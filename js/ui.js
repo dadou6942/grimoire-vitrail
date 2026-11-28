@@ -2652,7 +2652,29 @@
   }
 
   // ------------------------------------------------------------------ démarrage
+  /** Si quelque chose empêche l'affichage, on le dit au lieu de laisser un écran vide. */
+  function startupError(err) {
+    const el = $('#title');
+    if (!el) return;
+    el.classList.add('show');
+    el.innerHTML =
+      `<div class="boot-error"><h2>Le grimoire ne s’ouvre pas</h2>` +
+      `<p>Une erreur empêche le jeu de s’afficher sur cet appareil. Ta progression n’est pas touchée.</p>` +
+      `<p class="err">${String((err && err.message) || err).replace(/</g, '&lt;')}</p>` +
+      `<p>Envoie ce message au développeur, puis réessaie.</p>` +
+      `<button class="btn gold" id="b-reload">Réessayer</button></div>`;
+    $('#b-reload').onclick = () => location.reload();
+  }
+
   UI.init = function () {
+    try {
+      boot();
+    } catch (err) {
+      console.error(err);
+      startupError(err);
+    }
+  };
+  function boot() {
     window.addEventListener('keydown', onKey);
     R.loadMeta();
     R.askPersistence();
@@ -2677,7 +2699,7 @@
       if (current === 'combat' && C.combat && !C.busy && !C.combat.over) saveCombat('player');
       else R.save();
     });
-  };
+  }
 
   window.addEventListener('load', UI.init);
 })(window.G = window.G || {});

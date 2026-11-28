@@ -1165,3 +1165,9 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .boss-relics .shop-relic { width: auto; padding: 8px 6px; }
 .actions.duo { flex-wrap: nowrap; }
 .actions.duo .btn { flex: 1 1 0; min-width: 0; max-width: 240px; padding: 8px 18px; font-size: 16px; line-height: 1.15; white-space: normal; }
+
+/* ============================================================ v1.8.2 : erreur au démarrage */
+.boot-error { margin: auto; max-width: 420px; text-align: center; display: grid; gap: 12px; padding: 20px; }
+.boot-error h2 { font-size: 34px; color: var(--gold-hi); }
+.boot-error p { margin: 0; color: var(--parch-dim); }
+.boot-error .err { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #ffb2a4; background: #1a0f12; padding: 8px 10px; border-radius: 8px; overflow-wrap: anywhere; }
