@@ -1,0 +1,13 @@
+{
+  "name": "grimoire-vitrail-godot-tools",
+  "private": true,
+  "description": "Outils de la version Godot : export des données, tests dorés, rendu des vitraux.",
+  "scripts": {
+    "export": "node export-data.js",
+    "golden": "node make-golden.js",
+    "art": "node render-art.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
