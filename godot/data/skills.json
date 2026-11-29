@@ -1,0 +1,635 @@
+{
+ "nodes": {
+  "ch_a1": {
+   "id": "ch_a1",
+   "name": "Écu renforcé",
+   "desc": "Gagne 4 Armure au début de chaque combat.",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "block",
+      "n": 4
+     }
+    ]
+   }
+  },
+  "ch_a2": {
+   "id": "ch_a2",
+   "name": "Cuir épais",
+   "desc": "+6 PV maximum.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runMaxHp",
+      "n": 6
+     }
+    ]
+   }
+  },
+  "ch_a3": {
+   "id": "ch_a3",
+   "name": "Riposte innée",
+   "desc": "Commence chaque combat avec 2 Épines permanentes.",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "self",
+      "st": "epinesP",
+      "n": 2
+     }
+    ]
+   }
+  },
+  "ch_a4": {
+   "id": "ch_a4",
+   "name": "Bastion vivant",
+   "desc": "Au début de ton tour, si tu n’as pas d’Armure, gagne 3 Armure.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "pBlock"
+       ],
+       0
+      ],
+      "then": [
+       {
+        "op": "block",
+        "n": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ch_b1": {
+   "id": "ch_b1",
+   "name": "Fil aiguisé",
+   "desc": "Commence chaque combat avec 1 Force.",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "self",
+      "st": "force",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "ch_b2": {
+   "id": "ch_b2",
+   "name": "Élan",
+   "desc": "+1 Encre au premier tour de chaque combat.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "turn"
+       ],
+       1
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ch_b3": {
+   "id": "ch_b3",
+   "name": "Coup de grâce",
+   "desc": "Quand un ennemi tombe, gagne 1 Encre.",
+   "hooks": {
+    "enemyKilled": [
+     {
+      "op": "if",
+      "cond": [
+       "not",
+       [
+        "over"
+       ]
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ch_b4": {
+   "id": "ch_b4",
+   "name": "Maître d’armes",
+   "desc": "Les récompenses proposent 1 carte de plus.",
+   "rewardChoices": 1
+  },
+  "ch_c1": {
+   "id": "ch_c1",
+   "name": "Bourse de pèlerin",
+   "desc": "Commence chaque ascension avec 40 or de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runGold",
+      "n": 40
+     }
+    ]
+   }
+  },
+  "ch_c2": {
+   "id": "ch_c2",
+   "name": "Herboriste",
+   "desc": "Commence chaque ascension avec une fiole de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runPotion"
+     }
+    ]
+   }
+  },
+  "ch_c3": {
+   "id": "ch_c3",
+   "name": "Prière fervente",
+   "desc": "Les autels soignent 10 PV de plus.",
+   "altarHeal": 10
+  },
+  "ch_c4": {
+   "id": "ch_c4",
+   "name": "Reliquaire de voyage",
+   "desc": "Commence chaque ascension avec une relique commune.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runRelic",
+      "rarity": "c"
+     }
+    ]
+   }
+  },
+  "so_a1": {
+   "id": "so_a1",
+   "name": "Étincelles errantes",
+   "desc": "Au début de chaque combat, applique 2 Brûlure à tous les ennemis.",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "apply",
+      "st": "brulure",
+      "n": 2,
+      "to": "all"
+     }
+    ]
+   }
+  },
+  "so_a2": {
+   "id": "so_a2",
+   "name": "Combustible",
+   "desc": "Au début de ton tour, applique 1 Brûlure à la cible.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "apply",
+      "st": "brulure",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "so_a3": {
+   "id": "so_a3",
+   "name": "Page familière",
+   "desc": "Commence chaque combat avec Page ardente (1).",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "self",
+      "st": "braise",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "so_a4": {
+   "id": "so_a4",
+   "name": "Incendie",
+   "desc": "Quand un ennemi tombe, applique 3 Brûlure aux autres.",
+   "hooks": {
+    "enemyKilled": [
+     {
+      "op": "apply",
+      "st": "brulure",
+      "n": 3,
+      "to": "all"
+     }
+    ]
+   }
+  },
+  "so_b1": {
+   "id": "so_b1",
+   "name": "Mémoire vive",
+   "desc": "Pioche 1 carte de plus au premier tour.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "turn"
+       ],
+       1
+      ],
+      "then": [
+       {
+        "op": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "so_b2": {
+   "id": "so_b2",
+   "name": "Élan",
+   "desc": "+1 Encre au premier tour de chaque combat.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "turn"
+       ],
+       1
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "so_b3": {
+   "id": "so_b3",
+   "name": "Réminiscence",
+   "desc": "Les récompenses proposent 1 carte de plus.",
+   "rewardChoices": 1
+  },
+  "so_b4": {
+   "id": "so_b4",
+   "name": "Litanie sans fin",
+   "desc": "Gagne 1 Encre quand tu joues ta 4e carte d’un tour.",
+   "hooks": {
+    "cardPlayed": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "playedTurn"
+       ],
+       4
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "so_c1": {
+   "id": "so_c1",
+   "name": "Bourse de pèlerin",
+   "desc": "Commence chaque ascension avec 40 or de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runGold",
+      "n": 40
+     }
+    ]
+   }
+  },
+  "so_c2": {
+   "id": "so_c2",
+   "name": "Herboriste",
+   "desc": "Commence chaque ascension avec une fiole de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runPotion"
+     }
+    ]
+   }
+  },
+  "so_c3": {
+   "id": "so_c3",
+   "name": "Prière fervente",
+   "desc": "Les autels soignent 10 PV de plus.",
+   "altarHeal": 10
+  },
+  "so_c4": {
+   "id": "so_c4",
+   "name": "Reliquaire de voyage",
+   "desc": "Commence chaque ascension avec une relique commune.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runRelic",
+      "rarity": "c"
+     }
+    ]
+   }
+  },
+  "sa_a1": {
+   "id": "sa_a1",
+   "name": "Veines larges",
+   "desc": "+8 PV maximum.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runMaxHp",
+      "n": 8
+     }
+    ]
+   }
+  },
+  "sa_a2": {
+   "id": "sa_a2",
+   "name": "Cicatrisation",
+   "desc": "Soigne 3 PV après chaque combat.",
+   "hooks": {
+    "combatEnd": [
+     {
+      "op": "runHeal",
+      "n": 3
+     }
+    ]
+   }
+  },
+  "sa_a3": {
+   "id": "sa_a3",
+   "name": "Soif innée",
+   "desc": "Commence chaque combat avec Soif (1).",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "self",
+      "st": "soif",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "sa_a4": {
+   "id": "sa_a4",
+   "name": "Vampire",
+   "desc": "Quand un ennemi tombe, soigne 5 PV.",
+   "hooks": {
+    "enemyKilled": [
+     {
+      "op": "heal",
+      "n": 5
+     }
+    ]
+   }
+  },
+  "sa_b1": {
+   "id": "sa_b1",
+   "name": "Rage froide",
+   "desc": "Commence chaque combat avec 1 Force.",
+   "hooks": {
+    "combatStart": [
+     {
+      "op": "self",
+      "st": "force",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "sa_b2": {
+   "id": "sa_b2",
+   "name": "Élan",
+   "desc": "+1 Encre au premier tour de chaque combat.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "==",
+       [
+        "var",
+        "turn"
+       ],
+       1
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "sa_b3": {
+   "id": "sa_b3",
+   "name": "Frénésie",
+   "desc": "Sous la moitié de tes PV, +1 Encre à chaque tour.",
+   "hooks": {
+    "turnStart": [
+     {
+      "op": "if",
+      "cond": [
+       "<",
+       [
+        "*",
+        [
+         "var",
+         "pHp"
+        ],
+        2
+       ],
+       [
+        "var",
+        "pMaxHp"
+       ]
+      ],
+      "then": [
+       {
+        "op": "ink",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "sa_b4": {
+   "id": "sa_b4",
+   "name": "Goût du sang",
+   "desc": "Les récompenses proposent 1 carte de plus.",
+   "rewardChoices": 1
+  },
+  "sa_c1": {
+   "id": "sa_c1",
+   "name": "Bourse de pèlerin",
+   "desc": "Commence chaque ascension avec 40 or de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runGold",
+      "n": 40
+     }
+    ]
+   }
+  },
+  "sa_c2": {
+   "id": "sa_c2",
+   "name": "Herboriste",
+   "desc": "Commence chaque ascension avec une fiole de plus.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runPotion"
+     }
+    ]
+   }
+  },
+  "sa_c3": {
+   "id": "sa_c3",
+   "name": "Prière fervente",
+   "desc": "Les autels soignent 10 PV de plus.",
+   "altarHeal": 10
+  },
+  "sa_c4": {
+   "id": "sa_c4",
+   "name": "Reliquaire de voyage",
+   "desc": "Commence chaque ascension avec une relique commune.",
+   "hooks": {
+    "runStart": [
+     {
+      "op": "runRelic",
+      "rarity": "c"
+     }
+    ]
+   }
+  }
+ },
+ "trees": {
+  "chevalier": [
+   {
+    "name": "Rempart",
+    "nodes": [
+     "ch_a1",
+     "ch_a2",
+     "ch_a3",
+     "ch_a4"
+    ]
+   },
+   {
+    "name": "Lame",
+    "nodes": [
+     "ch_b1",
+     "ch_b2",
+     "ch_b3",
+     "ch_b4"
+    ]
+   },
+   {
+    "name": "Pèlerin",
+    "nodes": [
+     "ch_c1",
+     "ch_c2",
+     "ch_c3",
+     "ch_c4"
+    ]
+   }
+  ],
+  "sorciere": [
+   {
+    "name": "Cendre",
+    "nodes": [
+     "so_a1",
+     "so_a2",
+     "so_a3",
+     "so_a4"
+    ]
+   },
+   {
+    "name": "Verbe",
+    "nodes": [
+     "so_b1",
+     "so_b2",
+     "so_b3",
+     "so_b4"
+    ]
+   },
+   {
+    "name": "Pèlerine",
+    "nodes": [
+     "so_c1",
+     "so_c2",
+     "so_c3",
+     "so_c4"
+    ]
+   }
+  ],
+  "saigneur": [
+   {
+    "name": "Sang",
+    "nodes": [
+     "sa_a1",
+     "sa_a2",
+     "sa_a3",
+     "sa_a4"
+    ]
+   },
+   {
+    "name": "Fureur",
+    "nodes": [
+     "sa_b1",
+     "sa_b2",
+     "sa_b3",
+     "sa_b4"
+    ]
+   },
+   {
+    "name": "Pèlerin",
+    "nodes": [
+     "sa_c1",
+     "sa_c2",
+     "sa_c3",
+     "sa_c4"
+    ]
+   }
+  ]
+ }
+}

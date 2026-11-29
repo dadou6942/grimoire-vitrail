@@ -1,0 +1,444 @@
+[
+ {
+  "id": "reliquaireVerre",
+  "title": "Le Reliquaire de verre",
+  "art": "chalice",
+  "pal": "saphir",
+  "text": "Sous une cloche de cristal, un coussin de velours attend une offrande. La lumière y tombe en colonne, comme sur un saint.",
+  "choices": [
+   {
+    "label": "Y déposer une carte",
+    "detail": "Bénis une carte de ton choix.",
+    "do": [
+     {
+      "op": "chooseEnchant",
+      "kind": "bless"
+     }
+    ]
+   },
+   {
+    "label": "Garder tes distances",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "La lumière se retire doucement."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forgeNoire",
+  "title": "La Forge noire",
+  "art": "flame",
+  "pal": "nuit",
+  "text": "Un four où brûle un feu sans couleur. Ce qu’on y trempe en ressort plus fort, et plus avide.",
+  "choices": [
+   {
+    "label": "Tremper une carte",
+    "detail": "Maudis une carte : plus puissante, mais avec un prix.",
+    "do": [
+     {
+      "op": "chooseEnchant",
+      "kind": "curse"
+     }
+    ]
+   },
+   {
+    "label": "Reculer",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "Le feu sans couleur te regarde partir."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "confessionnal",
+  "title": "Le Confessionnal",
+  "art": "hand",
+  "pal": "nuit",
+  "text": "Derrière la grille de bois, quelqu’un respire. Une voix sans âge murmure : « Dis-moi ce que tu portes, et je t’en délivrerai. »",
+  "choices": [
+   {
+    "label": "Avouer",
+    "detail": "Perds 6 PV. Retire une carte de ton paquet.",
+    "do": [
+     {
+      "op": "runHurt",
+      "n": 6
+     },
+     {
+      "op": "chooseRemove"
+     }
+    ]
+   },
+   {
+    "label": "Garder le silence",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "Tu repars, plus lourd qu’avant."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fontaine",
+  "title": "La Fontaine de cire",
+  "art": "chalice",
+  "pal": "ambre",
+  "text": "Une vasque déborde de cire tiède. Elle a la couleur du miel et l’odeur des cierges éteints.",
+  "choices": [
+   {
+    "label": "S’y baigner les mains",
+    "detail": "Soigne 20 PV.",
+    "do": [
+     {
+      "op": "runHeal",
+      "n": 20
+     },
+     {
+      "op": "text",
+      "s": "La chaleur remonte jusqu’au cœur."
+     }
+    ]
+   },
+   {
+    "label": "Fouiller le fond",
+    "detail": "Gagne une relique. Ajoute un Doute à ton paquet.",
+    "do": [
+     {
+      "op": "runRandomRelic"
+     },
+     {
+      "op": "runAddCard",
+      "id": "doute",
+      "n": 1
+     },
+     {
+      "op": "text",
+      "s": "Tes doigts se referment sur quelque chose de froid."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "orgue",
+  "title": "L’Orgue silencieux",
+  "art": "tower",
+  "pal": "or",
+  "text": "Les tuyaux montent dans l’ombre comme une forêt d’argent. Les touches sont tachées de sang séché.",
+  "choices": [
+   {
+    "label": "Jouer",
+    "detail": "Perds 7 PV. Améliore 2 cartes au hasard.",
+    "do": [
+     {
+      "op": "runHurt",
+      "n": 7
+     },
+     {
+      "op": "runUpgradeRandom",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "label": "Écouter le silence",
+    "detail": "Soigne 8 PV.",
+    "do": [
+     {
+      "op": "runHeal",
+      "n": 8
+     },
+     {
+      "op": "text",
+      "s": "Le silence, parfois, guérit."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gisant",
+  "title": "Le Gisant",
+  "art": "sword",
+  "pal": "os",
+  "text": "Un chevalier de pierre dort sur son tombeau, les mains jointes sur une épée qui, elle, n’est pas de pierre.",
+  "choices": [
+   {
+    "label": "Prendre l’épée",
+    "detail": "Perds 10 PV. Gagne une carte rare.",
+    "do": [
+     {
+      "op": "runHurt",
+      "n": 10
+     },
+     {
+      "op": "runRandomCard",
+      "rarity": "r"
+     }
+    ]
+   },
+   {
+    "label": "Prier à ses côtés",
+    "detail": "Soigne 12 PV.",
+    "do": [
+     {
+      "op": "runHeal",
+      "n": 12
+     },
+     {
+      "op": "text",
+      "s": "Il te semble l’entendre respirer."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vitrailPleure",
+  "title": "Le Vitrail qui pleure",
+  "art": "eye",
+  "pal": "saphir",
+  "text": "Le visage d’une sainte, sur le vitrail, verse des larmes de verre bleu qui s’amassent au sol.",
+  "choices": [
+   {
+    "label": "Recueillir les larmes",
+    "detail": "+6 PV maximum.",
+    "do": [
+     {
+      "op": "runMaxHp",
+      "n": 6
+     },
+     {
+      "op": "text",
+      "s": "Elles ont le goût du sel et de la pluie."
+     }
+    ]
+   },
+   {
+    "label": "Briser le vitrail",
+    "detail": "Gagne 75 or. Ajoute une Plaie à ton paquet.",
+    "do": [
+     {
+      "op": "runGold",
+      "n": 75
+     },
+     {
+      "op": "runAddCard",
+      "id": "blessure",
+      "n": 1
+     },
+     {
+      "op": "text",
+      "s": "Le verre te mord en tombant."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pelerin",
+  "title": "Le Pèlerin",
+  "art": "feather",
+  "pal": "nuit",
+  "text": "Un vieil homme sans yeux tend une main ouverte. « Une pièce, chevalier, et je te dirai ce que j’ai vu avant de perdre la vue. »",
+  "choices": [
+   {
+    "label": "Donner 40 or",
+    "detail": "Gagne une relique.",
+    "do": [
+     {
+      "op": "runGold",
+      "n": -40
+     },
+     {
+      "op": "runRandomRelic"
+     },
+     {
+      "op": "text",
+      "s": "Il te glisse un objet dans la paume."
+     }
+    ],
+    "cond": [
+     ">=",
+     [
+      "var",
+      "gold"
+     ],
+     40
+    ]
+   },
+   {
+    "label": "Passer ton chemin",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "Il rit doucement dans ton dos."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cloches",
+  "title": "La Chambre des cloches",
+  "art": "bell",
+  "pal": "ambre",
+  "text": "Des cordes pendent du plafond, chacune reliée à une cloche invisible. L’une d’elles est tressée d’or.",
+  "choices": [
+   {
+    "label": "Tirer la corde d’or",
+    "detail": "50 % : une relique. 50 % : perds 12 PV.",
+    "do": [
+     {
+      "op": "chance",
+      "p": 0.5,
+      "then": [
+       {
+        "op": "runRandomRelic"
+       },
+       {
+        "op": "text",
+        "s": "Un tintement clair. Quelque chose tombe à tes pieds."
+       }
+      ],
+      "else": [
+       {
+        "op": "runHurt",
+        "n": 12
+       },
+       {
+        "op": "text",
+        "s": "Le bourdon s’abat. Tes oreilles saignent."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "label": "Ne rien toucher",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "Les cordes oscillent encore quand tu t’éloignes."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bibliotheque",
+  "title": "La Bibliothèque engloutie",
+  "art": "book",
+  "pal": "emeraude",
+  "text": "L’eau monte jusqu’aux genoux. Sur les étagères, des grimoires gonflés d’humidité murmurent leurs pages.",
+  "choices": [
+   {
+    "label": "Lire",
+    "detail": "Choisis 1 carte parmi 5.",
+    "do": [
+     {
+      "op": "chooseCard",
+      "n": 5
+     }
+    ]
+   },
+   {
+    "label": "Dormir",
+    "detail": "Soigne 15 PV.",
+    "do": [
+     {
+      "op": "runHeal",
+      "n": 15
+     },
+     {
+      "op": "text",
+      "s": "Tu rêves de lettres enluminées."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pacte",
+  "title": "Le Pacte",
+  "art": "skull",
+  "pal": "rubis",
+  "text": "Sur un lutrin, un parchemin et une plume trempée dans quelque chose de trop rouge pour être de l’encre.",
+  "choices": [
+   {
+    "label": "Signer",
+    "detail": "Gagne 120 or. Ajoute 2 Doutes à ton paquet.",
+    "do": [
+     {
+      "op": "runGold",
+      "n": 120
+     },
+     {
+      "op": "runAddCard",
+      "id": "doute",
+      "n": 2
+     },
+     {
+      "op": "text",
+      "s": "Ton nom brûle un instant, puis disparaît."
+     }
+    ]
+   },
+   {
+    "label": "Refuser",
+    "detail": "Rien ne se passe.",
+    "do": [
+     {
+      "op": "text",
+      "s": "La plume se brise d’elle-même."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forge",
+  "title": "La Forge des verriers",
+  "art": "flame",
+  "pal": "ambre",
+  "text": "Le four ronfle encore. Des cannes de souffleur attendent, et des moules en forme de saints.",
+  "choices": [
+   {
+    "label": "Retremper une carte",
+    "detail": "Améliore une carte de ton choix.",
+    "do": [
+     {
+      "op": "chooseUpgrade"
+     }
+    ]
+   },
+   {
+    "label": "Se réchauffer",
+    "detail": "Soigne 10 PV.",
+    "do": [
+     {
+      "op": "runHeal",
+      "n": 10
+     },
+     {
+      "op": "text",
+      "s": "Le feu chasse le froid des cryptes."
+     }
+    ]
+   }
+  ]
+ }
+]

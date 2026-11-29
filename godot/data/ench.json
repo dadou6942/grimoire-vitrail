@@ -1,0 +1,102 @@
+{
+ "eco": {
+  "name": "Économe",
+  "kind": "bless",
+  "desc": "Coûte 1 Encre de moins.",
+  "ok": [
+   ">=",
+   [
+    "var",
+    "defCost"
+   ],
+   1
+  ]
+ },
+ "vive": {
+  "name": "Vive",
+  "kind": "bless",
+  "desc": "Pioche 1 carte quand tu la joues.",
+  "onPlay": [
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "tenace": {
+  "name": "Tenace",
+  "kind": "bless",
+  "desc": "Reste dans ta main à la fin du tour.",
+  "ok": [
+   "!=",
+   [
+    "var",
+    "defType"
+   ],
+   "pow"
+  ]
+ },
+ "ardente": {
+  "name": "Ardente",
+  "kind": "bless",
+  "desc": "Inflige 3 dégâts à la cible quand tu la joues.",
+  "onPlay": [
+   {
+    "op": "pierce",
+    "n": 3
+   }
+  ]
+ },
+ "sainte": {
+  "name": "Sainte",
+  "kind": "bless",
+  "desc": "Soigne 2 PV quand tu la joues.",
+  "onPlay": [
+   {
+    "op": "heal",
+    "n": 2
+   }
+  ]
+ },
+ "sanglante": {
+  "name": "Sanglante",
+  "kind": "curse",
+  "desc": "Ses valeurs augmentent de moitié, mais elle coûte 2 PV.",
+  "mul": 1.5,
+  "hp": 2,
+  "ok": [
+   ">",
+   [
+    "var",
+    "defVals"
+   ],
+   0
+  ]
+ },
+ "fragile": {
+  "name": "Fragile",
+  "kind": "curse",
+  "desc": "Ses valeurs doublent, mais elle s’épuise.",
+  "mul": 2,
+  "exhaust": true,
+  "ok": [
+   "and",
+   [
+    ">",
+    [
+     "var",
+     "defVals"
+    ],
+    0
+   ],
+   [
+    "!=",
+    [
+     "var",
+     "defType"
+    ],
+    "pow"
+   ]
+  ]
+ }
+}

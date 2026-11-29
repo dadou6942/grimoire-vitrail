@@ -1,0 +1,177 @@
+{
+ "floors": 5,
+ "paliers": [
+  "Ascension ordinaire.",
+  "Les ennemis ont 10 % de PV en plus.",
+  "Les élites commencent enragées (+2 Force).",
+  "Tu commences avec un Doute dans ton paquet.",
+  "Les autels soignent moitié moins, et tu pars sans fiole.",
+  "Les gardiens ont 20 % de PV en plus et 1 Force."
+ ],
+ "mods": {
+  "fervent": {
+   "name": "Enragé",
+   "desc": "L’ennemi commence avec 2 Force.",
+   "reward": "+50 % d’or, cartes plus rares",
+   "gold": 1.5,
+   "rare": 0.15
+  },
+  "cuirasse": {
+   "name": "Cuirassé",
+   "desc": "L’ennemi a plus de PV et commence avec 10 Armure.",
+   "reward": "Or doublé",
+   "gold": 2
+  },
+  "brume": {
+   "name": "Dans la brume",
+   "desc": "Ses intentions sont cachées.",
+   "reward": "Une fiole garantie",
+   "potion": true
+  }
+ },
+ "minion": {
+  "pack2": {
+   "hp": 0.6,
+   "dmg": 0.6
+  },
+  "pack3": {
+   "hp": 0.45,
+   "dmg": 0.45
+  },
+  "escort": {
+   "hp": 0.3,
+   "dmg": 0.4
+  }
+ },
+ "maxLevel": 15,
+ "achievements": [
+  {
+   "id": "premier",
+   "name": "Premier sang",
+   "desc": "Remporter un combat."
+  },
+  {
+   "id": "gardien",
+   "name": "Briseur de gardien",
+   "desc": "Vaincre un gardien.",
+   "unlock": {
+    "relic": "vitrailSaint"
+   }
+  },
+  {
+   "id": "victoire",
+   "name": "La rosace est sauve",
+   "desc": "Remporter une ascension.",
+   "unlock": {
+    "pact": "nuee"
+   }
+  },
+  {
+   "id": "pacte1",
+   "name": "Signé à l’encre",
+   "desc": "Remporter une ascension avec au moins un pacte.",
+   "unlock": {
+    "pact": "verre"
+   }
+  },
+  {
+   "id": "pactes3",
+   "name": "Trois fois parjure",
+   "desc": "Remporter une ascension avec trois pactes."
+  },
+  {
+   "id": "meute",
+   "name": "Dresseur de meutes",
+   "desc": "Vaincre une meute de trois ennemis.",
+   "unlock": {
+    "card": "tourbillon"
+   }
+  },
+  {
+   "id": "escorte",
+   "name": "Sans témoin",
+   "desc": "Vaincre une élite et toute son escorte.",
+   "unlock": {
+    "card": "nova"
+   }
+  },
+  {
+   "id": "rempart50",
+   "name": "Cathédrale vivante",
+   "desc": "Avoir 50 Armure en même temps.",
+   "unlock": {
+    "card": "forteresse"
+   }
+  },
+  {
+   "id": "pyromane",
+   "name": "Pyromane",
+   "desc": "Infliger 40 dégâts de Brûlure en un seul combat.",
+   "unlock": {
+    "card": "immolation"
+   }
+  },
+  {
+   "id": "hemophile",
+   "name": "Hémophile",
+   "desc": "Payer 25 PV en un seul combat.",
+   "unlock": {
+    "card": "pluieSang"
+   }
+  },
+  {
+   "id": "intouchable",
+   "name": "Intouchable",
+   "desc": "Vaincre un gardien sans perdre de PV pendant le combat.",
+   "unlock": {
+    "relic": "aureole"
+   }
+  },
+  {
+   "id": "eclair",
+   "name": "Éclair",
+   "desc": "Remporter un combat dès le premier tour."
+  },
+  {
+   "id": "cent",
+   "name": "Moissonneur",
+   "desc": "Vaincre 100 ennemis au total.",
+   "unlock": {
+    "card": "festin"
+   }
+  },
+  {
+   "id": "trio",
+   "name": "Trinité",
+   "desc": "Remporter une ascension avec chacun des trois héros.",
+   "unlock": {
+    "relic": "trinite"
+   }
+  },
+  {
+   "id": "palier3",
+   "name": "Ascension sévère",
+   "desc": "Remporter une ascension au palier 3 ou plus."
+  },
+  {
+   "id": "riche",
+   "name": "Trésorier",
+   "desc": "Posséder 300 or en même temps."
+  },
+  {
+   "id": "alchimiste",
+   "name": "Alchimiste",
+   "desc": "Boire 10 fioles au total."
+  },
+  {
+   "id": "verrier",
+   "name": "Maître verrier",
+   "desc": "Transformer 5 cartes au total."
+  },
+  {
+   "id": "niveau5",
+   "name": "Vétéran",
+   "desc": "Monter un héros au niveau 5."
+  }
+ ]
+}

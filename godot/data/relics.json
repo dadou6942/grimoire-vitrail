@@ -1,0 +1,441 @@
+{
+ "cendrier": {
+  "name": "Cendrier ardent",
+  "rarity": "start",
+  "art": "flame",
+  "pal": "amethyste",
+  "desc": "Au début de chaque combat, applique 3 Brûlure à tous les ennemis.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "apply",
+     "st": "brulure",
+     "n": 3,
+     "to": "all"
+    }
+   ]
+  }
+ },
+ "calice": {
+  "name": "Calice de sang",
+  "rarity": "start",
+  "art": "chalice",
+  "pal": "rubis",
+  "desc": "Après chaque combat, soigne 9 PV.",
+  "hooks": {
+   "combatEnd": [
+    {
+     "op": "runHeal",
+     "n": 9
+    }
+   ]
+  }
+ },
+ "vitrailSaint": {
+  "name": "Vitrail saint",
+  "rarity": "c",
+  "lock": "gardien",
+  "art": "sun",
+  "pal": "saphir",
+  "desc": "Au début de chaque combat, soigne 3 PV.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "heal",
+     "n": 3
+    }
+   ]
+  }
+ },
+ "aureole": {
+  "name": "Auréole ternie",
+  "rarity": "u",
+  "lock": "intouchable",
+  "art": "crown",
+  "pal": "or",
+  "desc": "Élites et gardiens commencent chaque combat avec 1 Faiblesse.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "apply",
+     "st": "faib",
+     "n": 1,
+     "to": "allEliteBoss"
+    }
+   ]
+  }
+ },
+ "trinite": {
+  "name": "Trinité",
+  "rarity": "r",
+  "lock": "trio",
+  "art": "rose",
+  "pal": "amethyste",
+  "desc": "+1 Encre par tour.",
+  "energy": 1
+ },
+ "ecuSaphir": {
+  "name": "Écu de saphir",
+  "rarity": "start",
+  "art": "shield",
+  "pal": "saphir",
+  "desc": "Au début de chaque combat, gagne 6 Armure.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "block",
+     "n": 6
+    }
+   ]
+  }
+ },
+ "chapelet": {
+  "name": "Chapelet d’ambre",
+  "rarity": "c",
+  "art": "rose",
+  "pal": "ambre",
+  "desc": "Après chaque combat, soigne 6 PV.",
+  "hooks": {
+   "combatEnd": [
+    {
+     "op": "runHeal",
+     "n": 6
+    }
+   ]
+  }
+ },
+ "encrier": {
+  "name": "Encrier sans fond",
+  "rarity": "c",
+  "art": "chalice",
+  "pal": "nuit",
+  "desc": "+1 Encre au premier tour de chaque combat.",
+  "hooks": {
+   "turnStart": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "var",
+       "turn"
+      ],
+      1
+     ],
+     "then": [
+      {
+       "op": "ink",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "plume": {
+  "name": "Plume de corbeau",
+  "rarity": "c",
+  "art": "feather",
+  "pal": "nuit",
+  "desc": "Pioche 2 cartes de plus au premier tour.",
+  "hooks": {
+   "turnStart": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "var",
+       "turn"
+      ],
+      1
+     ],
+     "then": [
+      {
+       "op": "draw",
+       "n": 2
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "cierge": {
+  "name": "Cierge éternel",
+  "rarity": "c",
+  "art": "candle",
+  "pal": "or",
+  "desc": "Au début de chaque combat, gagne 1 Force.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "self",
+     "st": "force",
+     "n": 1
+    }
+   ]
+  }
+ },
+ "sablier": {
+  "name": "Sablier fêlé",
+  "rarity": "c",
+  "art": "hourglass",
+  "pal": "ambre",
+  "desc": "Les ennemis commencent chaque combat avec 2 Fêlure.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "apply",
+     "st": "fel",
+     "n": 2,
+     "to": "all"
+    }
+   ]
+  }
+ },
+ "cendre": {
+  "name": "Cendre bénite",
+  "rarity": "c",
+  "art": "flame",
+  "pal": "os",
+  "desc": "Les ennemis commencent chaque combat avec 1 Faiblesse.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "apply",
+     "st": "faib",
+     "n": 1,
+     "to": "all"
+    }
+   ]
+  }
+ },
+ "couronne": {
+  "name": "Couronne d’épines",
+  "rarity": "c",
+  "art": "crown",
+  "pal": "rubis",
+  "desc": "Au début de chaque combat, gagne 3 Épines permanentes.",
+  "hooks": {
+   "combatStart": [
+    {
+     "op": "self",
+     "st": "epinesP",
+     "n": 3
+    }
+   ]
+  }
+ },
+ "bourse": {
+  "name": "Bourse du passeur",
+  "rarity": "c",
+  "art": "coin",
+  "pal": "or",
+  "desc": "Gagne 50 % d’or en plus."
+ },
+ "lanterne": {
+  "name": "Lanterne sourde",
+  "rarity": "u",
+  "art": "candle",
+  "pal": "ambre",
+  "desc": "Au début de ton tour, si tu n’as pas d’Armure, gagne 4 Armure.",
+  "hooks": {
+   "turnStart": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "var",
+       "pBlock"
+      ],
+      0
+     ],
+     "then": [
+      {
+       "op": "block",
+       "n": 4
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ampoule": {
+  "name": "Ampoule sacrée",
+  "rarity": "u",
+  "art": "drop",
+  "pal": "rubis",
+  "desc": "La première fois par combat que tes PV passent sous la moitié, gagne 12 Armure.",
+  "hooks": {
+   "hpLow": [
+    {
+     "op": "block",
+     "n": 12
+    }
+   ]
+  }
+ },
+ "reliquaire": {
+  "name": "Reliquaire",
+  "rarity": "u",
+  "art": "book",
+  "pal": "or",
+  "desc": "Les récompenses proposent 4 cartes au lieu de 3."
+ },
+ "cle": {
+  "name": "Clé de la crypte",
+  "rarity": "u",
+  "art": "key",
+  "pal": "os",
+  "desc": "Le marchand fait 25 % de remise."
+ },
+ "sceau": {
+  "name": "Sceau de l’abbé",
+  "rarity": "u",
+  "art": "sun",
+  "pal": "or",
+  "desc": "Les autels soignent 15 PV de plus."
+ },
+ "clocheBronze": {
+  "name": "Cloche de bronze",
+  "rarity": "u",
+  "art": "bell",
+  "pal": "ambre",
+  "desc": "Toutes les 6 cartes jouées, pioche 1 carte.",
+  "hooks": {
+   "cardPlayed": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "%",
+       [
+        "var",
+        "played"
+       ],
+       6
+      ],
+      0
+     ],
+     "then": [
+      {
+       "op": "draw",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "gantFer": {
+  "name": "Gantelet de fer",
+  "rarity": "r",
+  "art": "fist",
+  "pal": "nuit",
+  "desc": "Les cartes à 0 Encre infligent 3 dégâts à l’ennemi.",
+  "hooks": {
+   "cardPlayed": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "var",
+       "cardCost"
+      ],
+      0
+     ],
+     "then": [
+      {
+       "op": "pierce",
+       "n": 3
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "eclatRosace": {
+  "name": "Éclat de rosace",
+  "rarity": "r",
+  "art": "rose",
+  "pal": "saphir",
+  "desc": "Tous les 3 tours, gagne 1 Encre.",
+  "hooks": {
+   "turnStart": [
+    {
+     "op": "if",
+     "cond": [
+      "==",
+      [
+       "%",
+       [
+        "var",
+        "turn"
+       ],
+       3
+      ],
+      0
+     ],
+     "then": [
+      {
+       "op": "ink",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "coeurVerre": {
+  "name": "Cœur de verre",
+  "rarity": "r",
+  "art": "heart",
+  "pal": "rubis",
+  "desc": "+10 PV maximum.",
+  "hooks": {
+   "onGain": [
+    {
+     "op": "runMaxHp",
+     "n": 10
+    }
+   ]
+  }
+ },
+ "ostensoir": {
+  "name": "Ostensoir",
+  "rarity": "boss",
+  "art": "sun",
+  "pal": "or",
+  "desc": "+1 Encre par tour. Les autels ne soignent plus.",
+  "energy": 1
+ },
+ "rosaceOr": {
+  "name": "Rosace d’or",
+  "rarity": "boss",
+  "art": "rose",
+  "pal": "or",
+  "desc": "+1 Encre par tour. Pioche 1 carte de moins.",
+  "energy": 1,
+  "drawMod": -1
+ },
+ "grimoireScelle": {
+  "name": "Grimoire scellé",
+  "rarity": "boss",
+  "art": "book",
+  "pal": "rubis",
+  "desc": "+1 Encre par tour. Ajoute 2 Doutes à ton paquet.",
+  "energy": 1,
+  "hooks": {
+   "onGain": [
+    {
+     "op": "runAddCard",
+     "id": "doute",
+     "n": 2
+    }
+   ]
+  }
+ }
+}

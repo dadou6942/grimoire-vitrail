@@ -1,0 +1,70 @@
+{
+ "chevalier": {
+  "id": "chevalier",
+  "name": "Le Chevalier",
+  "title": "Gardien de la nef",
+  "hp": 80,
+  "color": "saphir",
+  "deck": [
+   "taille",
+   "taille",
+   "taille",
+   "taille",
+   "taille",
+   "egide",
+   "egide",
+   "egide",
+   "egide",
+   "heurt"
+  ],
+  "relic": "ecuSaphir",
+  "art": "knight",
+  "desc": "Armure, contre-attaques et endurance. Il tient la ligne jusqu’à ce que l’ennemi se brise."
+ },
+ "sorciere": {
+  "id": "sorciere",
+  "name": "La Sorcière",
+  "title": "Lectrice des cendres",
+  "hp": 66,
+  "color": "amethyste",
+  "deck": [
+   "trait",
+   "trait",
+   "trait",
+   "trait",
+   "trait",
+   "voile",
+   "voile",
+   "voile",
+   "voile",
+   "embrasement"
+  ],
+  "relic": "cendrier",
+  "art": "witch",
+  "unlock": 1,
+  "desc": "Elle enflamme l’ennemi et enchaîne les sorts. La Brûlure ronge sa cible à chaque tour, à travers l’Armure."
+ },
+ "saigneur": {
+  "id": "saigneur",
+  "name": "Le Saigneur",
+  "title": "Prêtre du sang",
+  "hp": 90,
+  "color": "rubis",
+  "deck": [
+   "entaille",
+   "entaille",
+   "entaille",
+   "entaille",
+   "entaille",
+   "gardeFer",
+   "gardeFer",
+   "gardeFer",
+   "gardeFer",
+   "saignee"
+  ],
+  "relic": "calice",
+  "art": "bleeder",
+  "unlock": 3,
+  "desc": "Il paie en PV des coups dévastateurs et se soigne en volant la vie. Plus il saigne, plus il frappe fort."
+ }
+}

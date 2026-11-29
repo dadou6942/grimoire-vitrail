@@ -1,0 +1,128 @@
+{
+ "force": {
+  "name": "Force",
+  "icon": "force",
+  "good": true,
+  "desc": "Chaque coup inflige {n} dégâts de plus."
+ },
+ "faib": {
+  "name": "Faiblesse",
+  "icon": "faib",
+  "good": false,
+  "desc": "Inflige 25 % de dégâts en moins. {n} tour(s)."
+ },
+ "fel": {
+  "name": "Fêlure",
+  "icon": "fel",
+  "good": false,
+  "desc": "Subit 50 % de dégâts en plus. {n} tour(s)."
+ },
+ "epines": {
+  "name": "Épines",
+  "icon": "epines",
+  "good": true,
+  "desc": "Renvoie {n} dégâts à chaque coup reçu ce tour."
+ },
+ "epinesP": {
+  "name": "Couronne d’épines",
+  "icon": "epines",
+  "good": true,
+  "desc": "Renvoie {n} dégâts à chaque coup reçu."
+ },
+ "rempart": {
+  "name": "Rempart",
+  "icon": "rempart",
+  "good": true,
+  "desc": "L’Armure ne disparaît plus à la fin du tour."
+ },
+ "martyre": {
+  "name": "Martyre",
+  "icon": "martyre",
+  "good": true,
+  "desc": "Gagne {n} Armure au début de chaque tour."
+ },
+ "veille": {
+  "name": "Veille",
+  "icon": "veille",
+  "good": true,
+  "desc": "Gagne {n} Encre au prochain tour."
+ },
+ "rituel": {
+  "name": "Rituel",
+  "icon": "force",
+  "good": true,
+  "desc": "Gagne {n} Force à la fin de chaque tour."
+ },
+ "banniere": {
+  "name": "Bannière",
+  "icon": "banniere",
+  "good": true,
+  "desc": "Inflige {n} dégâts chaque fois que tu gagnes de l’Armure."
+ },
+ "brulure": {
+  "name": "Brûlure",
+  "icon": "flame",
+  "good": false,
+  "desc": "Subit {n} dégâts au début de son tour (à travers l’Armure), puis la Brûlure baisse de 1."
+ },
+ "braise": {
+  "name": "Page ardente",
+  "icon": "flame",
+  "good": true,
+  "desc": "Chaque Technique jouée applique {n} Brûlure."
+ },
+ "brasier": {
+  "name": "Brasier",
+  "icon": "flame",
+  "good": true,
+  "desc": "Applique {n} Brûlure au début de chaque tour."
+ },
+ "echo": {
+  "name": "Écho",
+  "icon": "bell",
+  "good": true,
+  "desc": "La première carte de chaque tour est jouée deux fois."
+ },
+ "soif": {
+  "name": "Soif",
+  "icon": "drop",
+  "good": true,
+  "desc": "Gagne {n} Force chaque fois que tu paies des PV."
+ },
+ "pacte": {
+  "name": "Pacte de sang",
+  "icon": "drop",
+  "good": true,
+  "desc": "Paie {n} PV et gagne 1 Encre au début de chaque tour."
+ },
+ "calice": {
+  "name": "Grand calice",
+  "icon": "heart",
+  "good": true,
+  "desc": "Chaque coup qui inflige des dégâts te soigne de {n} PV."
+ },
+ "veillee": {
+  "name": "Veillée",
+  "icon": "flame",
+  "good": true,
+  "desc": "Quand un allié tombe, gagne {n} Force."
+ },
+ "plomb": {
+  "name": "Corps de plomb",
+  "icon": "rempart",
+  "good": true,
+  "desc": "Gagne {n} Armure à chaque coup reçu."
+ },
+ "scelle": {
+  "name": "Scellé",
+  "icon": "key",
+  "good": true,
+  "desc": "Abats-le avant {n} tour(s) : il s’ouvre et rend une relique en plus."
+ },
+ "vigilance": {
+  "name": "Vigilance",
+  "icon": "veille",
+  "good": true,
+  "desc": "Pioche {n} carte(s) de plus à chaque tour."
+ }
+}

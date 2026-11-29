@@ -1,0 +1,94 @@
+{
+ "larme": {
+  "name": "Larme de sainte",
+  "pal": "ciel",
+  "desc": "Soigne 18 PV. Utilisable partout.",
+  "anywhere": true,
+  "effects": [
+   {
+    "op": "heal",
+    "n": 18
+   }
+  ]
+ },
+ "feu": {
+  "name": "Feu grégeois",
+  "pal": "ambre",
+  "desc": "Inflige 20 dégâts à l’ennemi.",
+  "effects": [
+   {
+    "op": "pierce",
+    "n": 20
+   }
+  ]
+ },
+ "verre": {
+  "name": "Verre fondu",
+  "pal": "saphir",
+  "desc": "Gagne 14 Armure.",
+  "effects": [
+   {
+    "op": "block",
+    "n": 14
+   }
+  ]
+ },
+ "encre": {
+  "name": "Encre de seiche",
+  "pal": "nuit",
+  "desc": "Gagne 2 Encre.",
+  "effects": [
+   {
+    "op": "ink",
+    "n": 2
+   }
+  ]
+ },
+ "acide": {
+  "name": "Acide de verrier",
+  "pal": "emeraude",
+  "desc": "Applique 3 Fêlure.",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": 3
+   }
+  ]
+ },
+ "elixir": {
+  "name": "Élixir du templier",
+  "pal": "rubis",
+  "desc": "Gagne 3 Force pour ce combat.",
+  "effects": [
+   {
+    "op": "self",
+    "st": "force",
+    "n": 3
+   }
+  ]
+ },
+ "corbeau": {
+  "name": "Encre de corbeau",
+  "pal": "amethyste",
+  "desc": "Pioche 3 cartes.",
+  "effects": [
+   {
+    "op": "draw",
+    "n": 3
+   }
+  ]
+ },
+ "cendre": {
+  "name": "Cendre grise",
+  "pal": "os",
+  "desc": "Applique 2 Faiblesse.",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": 2
+   }
+  ]
+ }
+}

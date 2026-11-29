@@ -1,0 +1,59 @@
+{
+ "1": {
+  "normal": [
+   "goule",
+   "acolyte",
+   "essaim",
+   "gargouille",
+   "ratMoine",
+   "lecteur",
+   "cierges"
+  ],
+  "elite": [
+   "chevalierCreux",
+   "sentinelle"
+  ],
+  "boss": "mereOs",
+  "name": "Les Cryptes",
+  "pal": "emeraude"
+ },
+ "2": {
+  "normal": [
+   "penitent",
+   "vitrailPossede",
+   "soeur",
+   "chien",
+   "cierge",
+   "clochePleure"
+  ],
+  "elite": [
+   "inquisiteur",
+   "bourreau",
+   "reliquaireAmb"
+  ],
+  "boss": "choeur",
+  "bosses": [
+   "choeur",
+   "mereVerriere"
+  ],
+  "name": "La Nef",
+  "pal": "rubis"
+ },
+ "3": {
+  "normal": [
+   "angeDechu",
+   "cloche",
+   "scribe",
+   "gisant",
+   "heraut"
+  ],
+  "elite": [
+   "seraphin",
+   "reflet",
+   "angePlomb"
+  ],
+  "boss": "eveque",
+  "name": "Le Sanctuaire",
+  "pal": "saphir"
+ }
+}

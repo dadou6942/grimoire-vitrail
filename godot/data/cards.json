@@ -1,0 +1,2389 @@
+{
+ "taille": {
+  "hero": "chevalier",
+  "name": "Taille",
+  "type": "atk",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "d": 6
+  },
+  "up": {
+   "d": 9
+  },
+  "text": "Inflige {D} dégâts.",
+  "art": "sword",
+  "quote": "Le fer se souvient de chaque prière.",
+  "id": "taille",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "egide": {
+  "hero": "chevalier",
+  "name": "Égide",
+  "type": "skl",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "b": 5
+  },
+  "up": {
+   "b": 8
+  },
+  "text": "Gagne {b} Armure.",
+  "art": "shield",
+  "quote": "Derrière le verre, la lumière ; derrière l’écu, le cœur.",
+  "id": "egide",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "heurt": {
+  "hero": "chevalier",
+  "name": "Heurt du pavois",
+  "type": "atk",
+  "rarity": "start",
+  "cost": 2,
+  "v": {
+   "d": 8,
+   "f": 2
+  },
+  "up": {
+   "d": 10,
+   "f": 3
+  },
+  "text": "Inflige {D} dégâts. Applique {f} Fêlure.",
+  "art": "shieldSword",
+  "quote": "Un bouclier est aussi un marteau.",
+  "id": "heurt",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": "$f"
+   }
+  ]
+ },
+ "riposte": {
+  "hero": "chevalier",
+  "name": "Riposte",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "b": 4,
+   "t": 3
+  },
+  "up": {
+   "b": 6,
+   "t": 5
+  },
+  "text": "Gagne {b} Armure et {t} Épines ce tour.",
+  "art": "swords",
+  "quote": "Frappe-moi, et tu frapperas l’acier.",
+  "id": "riposte",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "self",
+    "st": "epines",
+    "n": "$t"
+   }
+  ]
+ },
+ "doubleTaille": {
+  "hero": "chevalier",
+  "name": "Double taille",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 4
+  },
+  "up": {
+   "d": 6
+  },
+  "text": "Inflige {D} dégâts deux fois.",
+  "art": "swords",
+  "quote": "L’aller, puis le retour.",
+  "id": "doubleTaille",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "hits": 2
+   }
+  ]
+ },
+ "lameVitrail": {
+  "hero": "chevalier",
+  "name": "Lame de vitrail",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 0,
+  "v": {
+   "d": 3
+  },
+  "up": {
+   "d": 5
+  },
+  "text": "Inflige {D} dégâts. Pioche 1 carte.",
+  "art": "shard",
+  "quote": "Un éclat de saint, aiguisé.",
+  "id": "lameVitrail",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "bastion": {
+  "hero": "chevalier",
+  "name": "Bastion",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "b": 7
+  },
+  "up": {
+   "b": 10
+  },
+  "text": "Gagne {b} Armure. Pioche 1 carte.",
+  "art": "tower",
+  "quote": "Les murs aussi savent attendre.",
+  "id": "bastion",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "pommeau": {
+  "hero": "chevalier",
+  "name": "Coup de pommeau",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 0,
+  "v": {
+   "d": 3,
+   "f": 1
+  },
+  "up": {
+   "d": 5,
+   "f": 2
+  },
+  "text": "Inflige {D} dégâts. Applique {f} Faiblesse.",
+  "art": "fist",
+  "quote": "La garde est une arme que l’on oublie.",
+  "id": "pommeau",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": "$f"
+   }
+  ]
+ },
+ "ordalie": {
+  "hero": "chevalier",
+  "name": "Ordalie",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 8,
+   "f": 1
+  },
+  "up": {
+   "d": 10,
+   "f": 2
+  },
+  "text": "Inflige {D} dégâts. Applique {f} Fêlure.",
+  "art": "flame",
+  "quote": "Le feu dira qui ment.",
+  "id": "ordalie",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": "$f"
+   }
+  ]
+ },
+ "murLances": {
+  "hero": "chevalier",
+  "name": "Mur de lances",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 2,
+  "v": {
+   "d": 8,
+   "b": 8
+  },
+  "up": {
+   "d": 11,
+   "b": 11
+  },
+  "text": "Inflige {D} dégâts. Gagne {b} Armure.",
+  "art": "lance",
+  "quote": "Cent pointes, un seul serment.",
+  "id": "murLances",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "contreCoup": {
+  "hero": "chevalier",
+  "name": "Contre-coup",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 6,
+   "b": 6
+  },
+  "up": {
+   "d": 8,
+   "b": 9
+  },
+  "text": "Inflige {D} dégâts. Si l’ennemi prépare une attaque, gagne {b} Armure.",
+  "art": "shieldSword",
+  "quote": "Lire le geste avant le geste.",
+  "id": "contreCoup",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "if",
+    "cond": [
+     "enemyAttacks"
+    ],
+    "then": [
+     {
+      "op": "block",
+      "n": "$b"
+     }
+    ]
+   }
+  ]
+ },
+ "veille": {
+  "hero": "chevalier",
+  "name": "Veille",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "b": 6
+  },
+  "up": {
+   "b": 9
+  },
+  "text": "Gagne {b} Armure. Au prochain tour, gagne 1 Encre.",
+  "art": "candle",
+  "quote": "Une flamme pour la nuit, une autre pour l’aube.",
+  "id": "veille",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "self",
+    "st": "veille",
+    "n": 1
+   }
+  ]
+ },
+ "chargeSainte": {
+  "hero": "chevalier",
+  "name": "Charge sainte",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 2,
+  "v": {
+   "d": 14
+  },
+  "up": {
+   "d": 19
+  },
+  "text": "Inflige {D} dégâts.",
+  "art": "lance",
+  "quote": "La nef tremble sous les sabots.",
+  "id": "chargeSainte",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "ferContreFer": {
+  "hero": "chevalier",
+  "name": "Fer contre fer",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "x": 0
+  },
+  "up": {
+   "x": 5
+  },
+  "text": "Inflige des dégâts égaux à ton Armure.",
+  "textUp": "Inflige des dégâts égaux à ton Armure +{x}.",
+  "art": "shield",
+  "quote": "Mon rempart est ma colère.",
+  "id": "ferContreFer",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     [
+      "var",
+      "pBlock"
+     ],
+     "$x"
+    ]
+   }
+  ],
+  "preview": [
+   "+",
+   [
+    "var",
+    "pBlock"
+   ],
+   "$x"
+  ]
+ },
+ "voeuPierre": {
+  "hero": "chevalier",
+  "name": "Vœu de pierre",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 2,
+  "v": {
+   "b": 13
+  },
+  "up": {
+   "b": 18
+  },
+  "text": "Gagne {b} Armure.",
+  "art": "tower",
+  "quote": "Je serai la colonne.",
+  "id": "voeuPierre",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "serment": {
+  "hero": "chevalier",
+  "name": "Serment de fer",
+  "type": "pow",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "s": 2
+  },
+  "up": {
+   "s": 3
+  },
+  "text": "Gagne {s} Force.",
+  "art": "hand",
+  "quote": "Les mots gravés ne s’effacent pas.",
+  "id": "serment",
+  "effects": [
+   {
+    "op": "self",
+    "st": "force",
+    "n": "$s"
+   }
+  ]
+ },
+ "couronneFer": {
+  "hero": "chevalier",
+  "name": "Couronne de fer",
+  "type": "pow",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "t": 3
+  },
+  "up": {
+   "t": 5
+  },
+  "text": "Gagne {t} Épines permanentes.",
+  "art": "crown",
+  "quote": "Qui me touche se blesse.",
+  "id": "couronneFer",
+  "effects": [
+   {
+    "op": "self",
+    "st": "epinesP",
+    "n": "$t"
+   }
+  ]
+ },
+ "defi": {
+  "hero": "chevalier",
+  "name": "Défi",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 0,
+  "exhaust": true,
+  "v": {
+   "f": 2
+  },
+  "up": {
+   "f": 3
+  },
+  "text": "Applique {f} Faiblesse. Épuise.",
+  "art": "fist",
+  "quote": "Viens. Je t’attends.",
+  "id": "defi",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": "$f"
+   }
+  ]
+ },
+ "bouclierArdent": {
+  "hero": "chevalier",
+  "name": "Bouclier ardent",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 2,
+  "v": {
+   "b": 11,
+   "t": 5
+  },
+  "up": {
+   "b": 14,
+   "t": 7
+  },
+  "text": "Gagne {b} Armure et {t} Épines ce tour.",
+  "art": "shieldFlame",
+  "quote": "L’écu rougeoie comme une forge.",
+  "id": "bouclierArdent",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "self",
+    "st": "epines",
+    "n": "$t"
+   }
+  ]
+ },
+ "lumiereChoeur": {
+  "hero": "chevalier",
+  "name": "Lumière du chœur",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "exhaust": true,
+  "v": {
+   "h": 6
+  },
+  "up": {
+   "h": 10
+  },
+  "text": "Soigne {h} PV. Épuise.",
+  "art": "sun",
+  "quote": "Le soleil traverse les saints et se pose sur toi.",
+  "id": "lumiereChoeur",
+  "effects": [
+   {
+    "op": "heal",
+    "n": "$h"
+   }
+  ]
+ },
+ "execution": {
+  "hero": "chevalier",
+  "name": "Exécution",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 2,
+  "v": {
+   "d": 10
+  },
+  "up": {
+   "d": 13
+  },
+  "text": "Inflige {D} dégâts. Double si l’ennemi a moins de la moitié de ses PV.",
+  "art": "axe",
+  "quote": "Le dernier coup est toujours le plus juste.",
+  "id": "execution",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "?",
+     [
+      "<",
+      [
+       "*",
+       [
+        "var",
+        "eHp"
+       ],
+       2
+      ],
+      [
+       "var",
+       "eMaxHp"
+      ]
+     ],
+     [
+      "*",
+      "$d",
+      2
+     ],
+     "$d"
+    ]
+   }
+  ]
+ },
+ "benediction": {
+  "hero": "chevalier",
+  "name": "Grâce du verrier",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 0,
+  "v": {
+   "n": 2
+  },
+  "up": {
+   "n": 3
+  },
+  "text": "Pioche {n} cartes.",
+  "art": "chalice",
+  "quote": "Le verre se souffle, la grâce aussi.",
+  "id": "benediction",
+  "effects": [
+   {
+    "op": "draw",
+    "n": "$n"
+   }
+  ]
+ },
+ "frappeVerre": {
+  "hero": "chevalier",
+  "name": "Frappe de verre",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "d": 5
+  },
+  "up": {
+   "d": 8
+  },
+  "text": "Inflige {D} dégâts. Applique 1 Fêlure et 1 Faiblesse.",
+  "art": "shard",
+  "quote": "Le vitrail coupe ceux qui le brisent.",
+  "id": "frappeVerre",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": 1
+   },
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": 1
+   }
+  ]
+ },
+ "rempart": {
+  "hero": "chevalier",
+  "name": "Rempart",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 2,
+  "upCost": 1,
+  "v": {},
+  "up": {},
+  "text": "Ton Armure ne disparaît plus à la fin du tour.",
+  "art": "tower",
+  "quote": "Pierre sur pierre, jusqu’au ciel.",
+  "id": "rempart",
+  "effects": [
+   {
+    "op": "self",
+    "st": "rempart",
+    "n": 1
+   }
+  ]
+ },
+ "martyre": {
+  "hero": "chevalier",
+  "name": "Martyre",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 2,
+  "v": {
+   "b": 4
+  },
+  "up": {
+   "b": 6
+  },
+  "text": "Au début de chaque tour, gagne {b} Armure.",
+  "art": "heart",
+  "quote": "Chaque blessure devient un vitrail.",
+  "id": "martyre",
+  "effects": [
+   {
+    "op": "self",
+    "st": "martyre",
+    "n": "$b"
+   }
+  ]
+ },
+ "echoCloche": {
+  "hero": "chevalier",
+  "name": "Écho de cloche",
+  "type": "skl",
+  "rarity": "r",
+  "cost": 2,
+  "upCost": 1,
+  "v": {},
+  "up": {},
+  "text": "Double ton Armure.",
+  "art": "bell",
+  "quote": "Un seul coup, et la tour entière répond.",
+  "id": "echoCloche",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "var",
+     "pBlock"
+    ]
+   }
+  ]
+ },
+ "jugement": {
+  "hero": "chevalier",
+  "name": "Jugement",
+  "type": "atk",
+  "rarity": "r",
+  "cost": 3,
+  "v": {
+   "d": 22
+  },
+  "up": {
+   "d": 30
+  },
+  "text": "Inflige {D} dégâts. Applique 3 Fêlure.",
+  "art": "eye",
+  "quote": "Rien n’échappe au regard de la rosace.",
+  "id": "jugement",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": 3
+   }
+  ]
+ },
+ "derniereCathedrale": {
+  "hero": "chevalier",
+  "name": "Dernière nef",
+  "type": "skl",
+  "rarity": "r",
+  "cost": 1,
+  "v": {
+   "b": 3
+  },
+  "up": {
+   "b": 4
+  },
+  "text": "Gagne {b} Armure pour chaque carte dans ta main.",
+  "art": "rose",
+  "quote": "Chaque carte, une pierre ; chaque pierre, une prière.",
+  "id": "derniereCathedrale",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "*",
+     "$b",
+     [
+      "var",
+      "hand"
+     ]
+    ]
+   }
+  ]
+ },
+ "coupEcu": {
+  "hero": "chevalier",
+  "name": "Coup d’écu",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 5,
+   "x": 5
+  },
+  "up": {
+   "d": 7,
+   "x": 6
+  },
+  "text": "Inflige {D} dégâts. Si tu as de l’Armure, {x} dégâts de plus.",
+  "art": "shield",
+  "quote": "Le rebord de l’écu est une lame qui s’ignore.",
+  "id": "coupEcu",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     "$d",
+     [
+      "?",
+      [
+       ">",
+       [
+        "var",
+        "pBlock"
+       ],
+       0
+      ],
+      "$x",
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "priereGuet": {
+  "hero": "chevalier",
+  "name": "Prière du guet",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 0,
+  "exhaust": true,
+  "v": {
+   "b": 4
+  },
+  "up": {
+   "b": 7
+  },
+  "text": "Gagne {b} Armure. Pioche 1 carte. Épuise.",
+  "art": "candle",
+  "quote": "Que la nuit passe sans moi.",
+  "id": "priereGuet",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "assaut": {
+  "hero": "chevalier",
+  "name": "Assaut furieux",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "d": 4
+  },
+  "up": {
+   "d": 6
+  },
+  "text": "Inflige {D} dégâts, une fois de plus par Attaque déjà jouée ce tour.",
+  "art": "axe",
+  "quote": "Chaque coup appelle le suivant.",
+  "id": "assaut",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "hits": [
+     "max",
+     1,
+     [
+      "var",
+      "atkTurn"
+     ]
+    ]
+   }
+  ]
+ },
+ "paradeParfaite": {
+  "hero": "chevalier",
+  "name": "Parade parfaite",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "m": 20
+  },
+  "up": {
+   "m": 32
+  },
+  "text": "Gagne autant d’Armure que les dégâts annoncés par l’ennemi (au plus {m}).",
+  "art": "shieldSword",
+  "quote": "Je savais où tu frapperais.",
+  "id": "paradeParfaite",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "min",
+     "$m",
+     [
+      "var",
+      "intentDmg"
+     ]
+    ]
+   }
+  ]
+ },
+ "banniere": {
+  "hero": "chevalier",
+  "name": "Bannière de la nef",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 1,
+  "v": {
+   "n": 3
+  },
+  "up": {
+   "n": 4
+  },
+  "text": "Chaque fois que tu gagnes de l’Armure, inflige {n} dégâts.",
+  "art": "lance",
+  "quote": "Tant que flotte la bannière, la nef tient.",
+  "id": "banniere",
+  "effects": [
+   {
+    "op": "self",
+    "st": "banniere",
+    "n": "$n"
+   }
+  ]
+ },
+ "vigilance": {
+  "hero": "chevalier",
+  "name": "Vigilance",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 1,
+  "upCost": 0,
+  "v": {},
+  "up": {},
+  "text": "Pioche 1 carte de plus au début de chaque tour.",
+  "art": "eye",
+  "quote": "Le sommeil est pour les gisants.",
+  "id": "vigilance",
+  "effects": [
+   {
+    "op": "self",
+    "st": "vigilance",
+    "n": 1
+   }
+  ]
+ },
+ "trait": {
+  "hero": "sorciere",
+  "name": "Trait de cendre",
+  "type": "atk",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "d": 6
+  },
+  "up": {
+   "d": 9
+  },
+  "text": "Inflige {D} dégâts.",
+  "art": "feather",
+  "quote": "La plume trempée dans la braise écrit en lettres de feu.",
+  "id": "trait",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "voile": {
+  "hero": "sorciere",
+  "name": "Voile d’ombre",
+  "type": "skl",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "b": 5
+  },
+  "up": {
+   "b": 8
+  },
+  "text": "Gagne {b} Armure.",
+  "art": "moon",
+  "quote": "La nuit m’habille.",
+  "id": "voile",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "embrasement": {
+  "hero": "sorciere",
+  "name": "Embrasement",
+  "type": "skl",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "u": 3
+  },
+  "up": {
+   "u": 5
+  },
+  "text": "Applique {u} Brûlure.",
+  "art": "flame",
+  "quote": "Tout ce qui brûle finit par parler.",
+  "id": "embrasement",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u"
+   }
+  ]
+ },
+ "etincelle": {
+  "hero": "sorciere",
+  "name": "Étincelle",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 0,
+  "v": {
+   "d": 3,
+   "u": 1
+  },
+  "up": {
+   "d": 4,
+   "u": 2
+  },
+  "text": "Inflige {D} dégâts. Applique {u} Brûlure.",
+  "art": "star",
+  "quote": "Il suffit d’une seule.",
+  "id": "etincelle",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u"
+   }
+  ]
+ },
+ "litanie": {
+  "hero": "sorciere",
+  "name": "Litanie",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 4,
+   "x": 2
+  },
+  "up": {
+   "d": 5,
+   "x": 3
+  },
+  "text": "Inflige {D} dégâts, +{x} par carte déjà jouée ce tour.",
+  "art": "book",
+  "quote": "Chaque verset appelle le suivant.",
+  "id": "litanie",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     "$d",
+     [
+      "*",
+      "$x",
+      [
+       "var",
+       "playedTurn"
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "cendresVives": {
+  "hero": "sorciere",
+  "name": "Cendres vives",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "u": 2
+  },
+  "up": {
+   "u": 4
+  },
+  "text": "Applique {u} Brûlure. Pioche 1 carte.",
+  "art": "flame",
+  "quote": "Souffle doucement, et la braise répond.",
+  "id": "cendresVives",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u"
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "murCendres": {
+  "hero": "sorciere",
+  "name": "Mur de cendres",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "b": 7,
+   "x": 4
+  },
+  "up": {
+   "b": 9,
+   "x": 5
+  },
+  "text": "Gagne {b} Armure, et {x} de plus si l’ennemi brûle.",
+  "art": "tower",
+  "quote": "Un rempart de suie entre moi et toi.",
+  "id": "murCendres",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "+",
+     "$b",
+     [
+      "?",
+      [
+       ">",
+       [
+        "var",
+        "burn"
+       ],
+       0
+      ],
+      "$x",
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "murmure": {
+  "hero": "sorciere",
+  "name": "Murmure",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 0,
+  "exhaust": true,
+  "v": {
+   "n": 2
+  },
+  "up": {
+   "n": 3
+  },
+  "text": "Pioche {n} cartes. Épuise.",
+  "art": "eye",
+  "quote": "Les pages tournent toutes seules.",
+  "id": "murmure",
+  "effects": [
+   {
+    "op": "draw",
+    "n": "$n"
+   }
+  ]
+ },
+ "flecheSoufre": {
+  "hero": "sorciere",
+  "name": "Flèche de soufre",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 8
+  },
+  "up": {
+   "d": 11
+  },
+  "text": "Inflige {D} dégâts. Applique 1 Faiblesse.",
+  "art": "lance",
+  "quote": "Elle sent l’œuf pourri et l’enfer.",
+  "id": "flecheSoufre",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": 1
+   }
+  ]
+ },
+ "braiseNoire": {
+  "hero": "sorciere",
+  "name": "Braise noire",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 2,
+  "v": {
+   "d": 7
+  },
+  "up": {
+   "d": 10
+  },
+  "text": "Inflige {D} dégâts. Augmente de moitié la Brûlure de l’ennemi.",
+  "art": "flame",
+  "quote": "Le feu noir ne s’éteint jamais tout à fait.",
+  "id": "braiseNoire",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "if",
+    "cond": [
+     ">",
+     [
+      "var",
+      "burn"
+     ],
+     1
+    ],
+    "then": [
+     {
+      "op": "apply",
+      "st": "brulure",
+      "n": [
+       "div",
+       [
+        "var",
+        "burn"
+       ],
+       2
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "sceauLunaire": {
+  "hero": "sorciere",
+  "name": "Sceau lunaire",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "b": 6
+  },
+  "up": {
+   "b": 9
+  },
+  "text": "Gagne {b} Armure. Au prochain tour, gagne 1 Encre.",
+  "art": "moon",
+  "quote": "La lune garde ce que je lui confie.",
+  "id": "sceauLunaire",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "self",
+    "st": "veille",
+    "n": 1
+   }
+  ]
+ },
+ "combustion": {
+  "hero": "sorciere",
+  "name": "Combustion",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "d": 4
+  },
+  "up": {
+   "d": 7
+  },
+  "text": "Inflige {D} dégâts, plus la Brûlure de l’ennemi.",
+  "art": "sun",
+  "quote": "Ce qui couvait éclate.",
+  "id": "combustion",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     "$d",
+     [
+      "var",
+      "burn"
+     ]
+    ]
+   }
+  ],
+  "preview": [
+   "+",
+   "$d",
+   [
+    "var",
+    "burn"
+   ]
+  ]
+ },
+ "pageArdente": {
+  "hero": "sorciere",
+  "name": "Page ardente",
+  "type": "pow",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "u": 1
+  },
+  "up": {
+   "u": 2
+  },
+  "text": "Chaque fois que tu joues une Technique, applique {u} Brûlure.",
+  "art": "book",
+  "quote": "Le grimoire s’enflamme sans se consumer.",
+  "id": "pageArdente",
+  "effects": [
+   {
+    "op": "self",
+    "st": "braise",
+    "n": "$u"
+   }
+  ]
+ },
+ "cercleCendre": {
+  "hero": "sorciere",
+  "name": "Cercle de cendre",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 2,
+  "v": {
+   "b": 11,
+   "u": 2
+  },
+  "up": {
+   "b": 14,
+   "u": 3
+  },
+  "text": "Gagne {b} Armure. Applique {u} Brûlure.",
+  "art": "rose",
+  "quote": "Nul ne franchit le cercle.",
+  "id": "cercleCendre",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u"
+   }
+  ]
+ },
+ "incantation": {
+  "hero": "sorciere",
+  "name": "Incantation",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "upCost": 0,
+  "exhaust": true,
+  "v": {},
+  "up": {},
+  "text": "Gagne 2 Encre. Épuise.",
+  "art": "chalice",
+  "quote": "Les mots anciens ont un goût de fer.",
+  "id": "incantation",
+  "effects": [
+   {
+    "op": "ink",
+    "n": 2
+   }
+  ]
+ },
+ "tisonnier": {
+  "hero": "sorciere",
+  "name": "Tisonnier",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "d": 5
+  },
+  "up": {
+   "d": 7
+  },
+  "text": "Inflige {D} dégâts deux fois. Applique 1 Brûlure par coup.",
+  "art": "sword",
+  "quote": "Remue les braises, et elles mordent.",
+  "id": "tisonnier",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": 1
+   },
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": 1
+   }
+  ]
+ },
+ "evocation": {
+  "hero": "sorciere",
+  "name": "Évocation",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "n": 2
+  },
+  "up": {
+   "n": 3
+  },
+  "text": "Ajoute {n} Étincelles à ta main (elles s’épuisent).",
+  "art": "star",
+  "quote": "Viens, petite flamme. Et tes sœurs aussi.",
+  "id": "evocation",
+  "effects": [
+   {
+    "op": "addToHand",
+    "id": "etincelle",
+    "n": "$n"
+   }
+  ]
+ },
+ "maledictionCendres": {
+  "hero": "sorciere",
+  "name": "Anathème",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "exhaust": true,
+  "v": {
+   "f": 2
+  },
+  "up": {
+   "f": 3
+  },
+  "text": "Applique {f} Fêlure et {f} Faiblesse. Épuise.",
+  "art": "skull",
+  "quote": "Que ton verre se fende et ton bras se lasse.",
+  "id": "maledictionCendres",
+  "effects": [
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": "$f"
+   },
+   {
+    "op": "apply",
+    "st": "faib",
+    "n": "$f"
+   }
+  ]
+ },
+ "brasier": {
+  "hero": "sorciere",
+  "name": "Brasier",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 2,
+  "v": {
+   "u": 3
+  },
+  "up": {
+   "u": 4
+  },
+  "text": "Au début de chaque tour, applique {u} Brûlure.",
+  "art": "flame",
+  "quote": "La nef entière devient fournaise.",
+  "id": "brasier",
+  "effects": [
+   {
+    "op": "self",
+    "st": "brasier",
+    "n": "$u"
+   }
+  ]
+ },
+ "pluieFeu": {
+  "hero": "sorciere",
+  "name": "Pluie de feu",
+  "type": "atk",
+  "rarity": "r",
+  "cost": 3,
+  "v": {
+   "d": 4
+  },
+  "up": {
+   "d": 5
+  },
+  "text": "Inflige {D} dégâts 5 fois. Applique 1 Brûlure par coup.",
+  "art": "sun",
+  "quote": "Le ciel de la rosace se met à pleuvoir.",
+  "id": "pluieFeu",
+  "effects": [
+   {
+    "op": "repeat",
+    "n": 5,
+    "do": [
+     {
+      "op": "attack",
+      "d": "$d"
+     },
+     {
+      "op": "apply",
+      "st": "brulure",
+      "n": 1
+     }
+    ]
+   }
+  ]
+ },
+ "echoInterdit": {
+  "hero": "sorciere",
+  "name": "Écho interdit",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 2,
+  "upCost": 1,
+  "v": {},
+  "up": {},
+  "text": "La première carte jouée à chaque tour est jouée deux fois.",
+  "art": "bell",
+  "quote": "Ce que je dis, la voûte le redit.",
+  "id": "echoInterdit",
+  "effects": [
+   {
+    "op": "self",
+    "st": "echo",
+    "n": 1
+   }
+  ]
+ },
+ "phenix": {
+  "hero": "sorciere",
+  "name": "Cendres du phénix",
+  "type": "skl",
+  "rarity": "r",
+  "cost": 2,
+  "exhaust": true,
+  "v": {
+   "h": 6,
+   "u": 4
+  },
+  "up": {
+   "h": 9,
+   "u": 6
+  },
+  "text": "Soigne {h} PV. Applique {u} Brûlure. Épuise.",
+  "art": "feather",
+  "quote": "Je renais de ce qui te consume.",
+  "id": "phenix",
+  "effects": [
+   {
+    "op": "heal",
+    "n": "$h"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u"
+   }
+  ]
+ },
+ "entaille": {
+  "hero": "saigneur",
+  "name": "Entaille",
+  "type": "atk",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "d": 6
+  },
+  "up": {
+   "d": 9
+  },
+  "text": "Inflige {D} dégâts.",
+  "art": "axe",
+  "quote": "Une ligne rouge, nette comme une prière.",
+  "id": "entaille",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "gardeFer": {
+  "hero": "saigneur",
+  "name": "Garde de fer",
+  "type": "skl",
+  "rarity": "start",
+  "cost": 1,
+  "v": {
+   "b": 5
+  },
+  "up": {
+   "b": 8
+  },
+  "text": "Gagne {b} Armure.",
+  "art": "shield",
+  "quote": "Même le sang a besoin d’un rempart.",
+  "id": "gardeFer",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "saignee": {
+  "hero": "saigneur",
+  "name": "Saignée",
+  "type": "atk",
+  "rarity": "start",
+  "cost": 0,
+  "hp": 3,
+  "v": {
+   "d": 10
+  },
+  "up": {
+   "d": 14
+  },
+  "text": "Paie 3 PV. Inflige {D} dégâts.",
+  "art": "drop",
+  "quote": "Je te donne mon sang ; tu me donnes le tien.",
+  "id": "saignee",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "morsureSang": {
+  "hero": "saigneur",
+  "name": "Morsure",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 7
+  },
+  "up": {
+   "d": 10
+  },
+  "text": "Inflige {D} dégâts. Rends-toi la moitié des dégâts infligés en PV.",
+  "art": "skull",
+  "quote": "Le goût du fer, puis la chaleur.",
+  "id": "morsureSang",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "drain": 0.5
+   }
+  ]
+ },
+ "petitPacte": {
+  "hero": "saigneur",
+  "name": "Petit pacte",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 0,
+  "hp": 2,
+  "upHp": 1,
+  "v": {},
+  "up": {},
+  "text": "Paie 2 PV. Gagne 1 Encre. Pioche 1 carte.",
+  "textUp": "Paie 1 PV. Gagne 1 Encre. Pioche 1 carte.",
+  "art": "hand",
+  "quote": "Un doigt, pas la main entière.",
+  "id": "petitPacte",
+  "effects": [
+   {
+    "op": "ink",
+    "n": 1
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "lameEcarlate": {
+  "hero": "saigneur",
+  "name": "Lame écarlate",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 7,
+   "x": 7
+  },
+  "up": {
+   "d": 9,
+   "x": 9
+  },
+  "text": "Inflige {D} dégâts, et {x} de plus si tes PV sont sous la moitié.",
+  "art": "sword",
+  "quote": "Plus je saigne, plus je frappe.",
+  "id": "lameEcarlate",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     "$d",
+     [
+      "?",
+      [
+       "<",
+       [
+        "*",
+        [
+         "var",
+         "pHp"
+        ],
+        2
+       ],
+       [
+        "var",
+        "pMaxHp"
+       ]
+      ],
+      "$x",
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "carapaceSang": {
+  "hero": "saigneur",
+  "name": "Carapace de sang",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "hp": 2,
+  "v": {
+   "b": 9
+  },
+  "up": {
+   "b": 12
+  },
+  "text": "Paie 2 PV. Gagne {b} Armure.",
+  "art": "shield",
+  "quote": "Le sang séché fait une armure étonnante.",
+  "id": "carapaceSang",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "frappeAveugle": {
+  "hero": "saigneur",
+  "name": "Frappe aveugle",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 2,
+  "hp": 4,
+  "v": {
+   "d": 20
+  },
+  "up": {
+   "d": 26
+  },
+  "text": "Paie 4 PV. Inflige {D} dégâts.",
+  "art": "fist",
+  "quote": "Je ne vois plus rien. Je n’en ai pas besoin.",
+  "id": "frappeAveugle",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "transfusion": {
+  "hero": "saigneur",
+  "name": "Transfusion",
+  "type": "skl",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "h": 4
+  },
+  "up": {
+   "h": 7
+  },
+  "text": "Soigne {h} PV. Pioche 1 carte.",
+  "art": "chalice",
+  "quote": "Ce qui coule peut aussi remonter.",
+  "id": "transfusion",
+  "effects": [
+   {
+    "op": "heal",
+    "n": "$h"
+   },
+   {
+    "op": "draw",
+    "n": 1
+   }
+  ]
+ },
+ "griffes": {
+  "hero": "saigneur",
+  "name": "Griffes",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 3
+  },
+  "up": {
+   "d": 4
+  },
+  "text": "Inflige {D} dégâts trois fois.",
+  "art": "axe",
+  "quote": "Trois sillons, trois souvenirs.",
+  "id": "griffes",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "hits": 3
+   }
+  ]
+ },
+ "hemorragie": {
+  "hero": "saigneur",
+  "name": "Hémorragie",
+  "type": "atk",
+  "rarity": "c",
+  "cost": 1,
+  "v": {
+   "d": 5,
+   "f": 2
+  },
+  "up": {
+   "d": 7,
+   "f": 3
+  },
+  "text": "Inflige {D} dégâts. Applique {f} Fêlure.",
+  "art": "drop",
+  "quote": "La plaie s’ouvre et ne se referme plus.",
+  "id": "hemorragie",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "fel",
+    "n": "$f"
+   }
+  ]
+ },
+ "soif": {
+  "hero": "saigneur",
+  "name": "Soif",
+  "type": "pow",
+  "rarity": "u",
+  "cost": 1,
+  "upCost": 0,
+  "v": {},
+  "up": {},
+  "text": "Chaque fois que tu paies des PV, gagne 1 Force.",
+  "art": "chalice",
+  "quote": "Chaque goutte versée m’en réclame une autre.",
+  "id": "soif",
+  "effects": [
+   {
+    "op": "self",
+    "st": "soif",
+    "n": 1
+   }
+  ]
+ },
+ "sacrifice": {
+  "hero": "saigneur",
+  "name": "Sacrifice",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "hp": 6,
+  "upHp": 4,
+  "v": {},
+  "up": {},
+  "text": "Paie 6 PV. Gagne 2 Encre et pioche 2 cartes.",
+  "textUp": "Paie 4 PV. Gagne 2 Encre et pioche 2 cartes.",
+  "art": "heart",
+  "quote": "On n’ouvre pas la porte sans s’ouvrir la main.",
+  "id": "sacrifice",
+  "effects": [
+   {
+    "op": "ink",
+    "n": 2
+   },
+   {
+    "op": "draw",
+    "n": 2
+   }
+  ]
+ },
+ "etreinte": {
+  "hero": "saigneur",
+  "name": "Étreinte vampirique",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 2,
+  "exhaust": true,
+  "v": {
+   "d": 9
+  },
+  "up": {
+   "d": 13
+  },
+  "text": "Inflige {D} dégâts. Rends-toi tous les dégâts infligés en PV. Épuise.",
+  "art": "heart",
+  "quote": "Viens plus près.",
+  "id": "etreinte",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "drain": 1
+   }
+  ]
+ },
+ "rage": {
+  "hero": "saigneur",
+  "name": "Rage écarlate",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "hp": 3,
+  "v": {
+   "s": 2
+  },
+  "up": {
+   "s": 3
+  },
+  "text": "Paie 3 PV. Gagne {s} Force.",
+  "art": "flame",
+  "quote": "La douleur est un tambour de guerre.",
+  "id": "rage",
+  "effects": [
+   {
+    "op": "self",
+    "st": "force",
+    "n": "$s"
+   }
+  ]
+ },
+ "cicatrices": {
+  "hero": "saigneur",
+  "name": "Cicatrices",
+  "type": "skl",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "m": 20
+  },
+  "up": {
+   "m": 30
+  },
+  "text": "Gagne 1 Armure pour 2 PV manquants (au plus {m}).",
+  "art": "shield",
+  "quote": "Chaque marque est un bouclier.",
+  "id": "cicatrices",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "min",
+     "$m",
+     [
+      "div",
+      [
+       "var",
+       "missingHp"
+      ],
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ "communion": {
+  "hero": "saigneur",
+  "name": "Communion",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "v": {
+   "d": 4
+  },
+  "up": {
+   "d": 8
+  },
+  "text": "Inflige {D} dégâts, plus les PV que tu as payés ce combat (au plus 30).",
+  "art": "chalice",
+  "quote": "Bois, c’est mon sang offert.",
+  "id": "communion",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "+",
+     "$d",
+     [
+      "min",
+      30,
+      [
+       "var",
+       "paid"
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ "pacteSang": {
+  "hero": "saigneur",
+  "name": "Pacte de sang",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 1,
+  "upCost": 0,
+  "v": {
+   "n": 1
+  },
+  "up": {
+   "n": 1
+  },
+  "text": "Au début de chaque tour, paie {n} PV et gagne 1 Encre.",
+  "art": "book",
+  "quote": "Signé, scellé, saigné.",
+  "id": "pacteSang",
+  "effects": [
+   {
+    "op": "self",
+    "st": "pacte",
+    "n": "$n"
+   }
+  ]
+ },
+ "grandCalice": {
+  "hero": "saigneur",
+  "name": "Grand calice",
+  "type": "pow",
+  "rarity": "r",
+  "cost": 2,
+  "upCost": 1,
+  "v": {},
+  "up": {},
+  "text": "Chaque coup qui te fait infliger des dégâts te soigne de 1 PV.",
+  "art": "chalice",
+  "quote": "La coupe ne désemplit jamais.",
+  "id": "grandCalice",
+  "effects": [
+   {
+    "op": "self",
+    "st": "calice",
+    "n": 1
+   }
+  ]
+ },
+ "massacre": {
+  "hero": "saigneur",
+  "name": "Massacre",
+  "type": "atk",
+  "rarity": "r",
+  "cost": 3,
+  "hp": 5,
+  "v": {
+   "d": 32
+  },
+  "up": {
+   "d": 42
+  },
+  "text": "Paie 5 PV. Inflige {D} dégâts.",
+  "art": "axe",
+  "quote": "Il ne restera que le silence et le rouge.",
+  "id": "massacre",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d"
+   }
+  ]
+ },
+ "dernierSouffle": {
+  "hero": "saigneur",
+  "name": "Dernier souffle",
+  "type": "skl",
+  "rarity": "r",
+  "cost": 2,
+  "exhaust": true,
+  "v": {
+   "b": 12,
+   "x": 30
+  },
+  "up": {
+   "b": 16,
+   "x": 40
+  },
+  "text": "Gagne {b} Armure, ou {x} si tes PV sont sous le quart. Épuise.",
+  "art": "heart",
+  "quote": "Pas encore.",
+  "id": "dernierSouffle",
+  "effects": [
+   {
+    "op": "block",
+    "n": [
+     "?",
+     [
+      "<",
+      [
+       "*",
+       [
+        "var",
+        "pHp"
+       ],
+       4
+      ],
+      [
+       "var",
+       "pMaxHp"
+      ]
+     ],
+     "$x",
+     "$b"
+    ]
+   }
+  ]
+ },
+ "tourbillon": {
+  "hero": "chevalier",
+  "name": "Tourbillon",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 2,
+  "lock": "meute",
+  "v": {
+   "d": 10
+  },
+  "up": {
+   "d": 13
+  },
+  "text": "Inflige {D} dégâts à tous les ennemis.",
+  "art": "swords",
+  "quote": "La lame trace un cercle ; personne n’en sort.",
+  "id": "tourbillon",
+  "effects": [
+   {
+    "op": "attackAll",
+    "d": "$d"
+   }
+  ]
+ },
+ "forteresse": {
+  "hero": "chevalier",
+  "name": "Forteresse",
+  "type": "skl",
+  "rarity": "r",
+  "cost": 3,
+  "upCost": 2,
+  "exhaust": true,
+  "lock": "rempart50",
+  "v": {
+   "b": 30
+  },
+  "up": {
+   "b": 30
+  },
+  "text": "Gagne {b} Armure. Épuise.",
+  "art": "tower",
+  "quote": "Je suis devenu les murs.",
+  "id": "forteresse",
+  "effects": [
+   {
+    "op": "block",
+    "n": "$b"
+   }
+  ]
+ },
+ "nova": {
+  "hero": "sorciere",
+  "name": "Nova de cendre",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 2,
+  "lock": "escorte",
+  "v": {
+   "d": 5,
+   "u": 2
+  },
+  "up": {
+   "d": 7,
+   "u": 3
+  },
+  "text": "Inflige {D} dégâts à tous les ennemis et leur applique {u} Brûlure.",
+  "art": "sun",
+  "quote": "Une seule étincelle, et la nef s’embrase.",
+  "id": "nova",
+  "effects": [
+   {
+    "op": "attackAll",
+    "d": "$d"
+   },
+   {
+    "op": "apply",
+    "st": "brulure",
+    "n": "$u",
+    "to": "all"
+   }
+  ]
+ },
+ "immolation": {
+  "hero": "sorciere",
+  "name": "Immolation",
+  "type": "atk",
+  "rarity": "r",
+  "cost": 2,
+  "lock": "pyromane",
+  "v": {
+   "x": 2
+  },
+  "up": {
+   "x": 3
+  },
+  "text": "Inflige {x} fois la Brûlure de la cible en dégâts.",
+  "art": "flame",
+  "quote": "Ce qui couvait devient brasier.",
+  "id": "immolation",
+  "effects": [
+   {
+    "op": "attack",
+    "d": [
+     "*",
+     [
+      "var",
+      "burn"
+     ],
+     "$x"
+    ]
+   }
+  ]
+ },
+ "pluieSang": {
+  "hero": "saigneur",
+  "name": "Pluie de sang",
+  "type": "atk",
+  "rarity": "u",
+  "cost": 1,
+  "hp": 3,
+  "lock": "hemophile",
+  "v": {
+   "d": 10
+  },
+  "up": {
+   "d": 14
+  },
+  "text": "Paie 3 PV. Inflige {D} dégâts à tous les ennemis.",
+  "art": "drop",
+  "quote": "Le ciel de la nef saigne avec moi.",
+  "id": "pluieSang",
+  "effects": [
+   {
+    "op": "attackAll",
+    "d": "$d"
+   }
+  ]
+ },
+ "festin": {
+  "hero": "saigneur",
+  "name": "Festin",
+  "type": "atk",
+  "rarity": "r",
+  "cost": 2,
+  "lock": "cent",
+  "v": {
+   "d": 12
+  },
+  "up": {
+   "d": 16
+  },
+  "text": "Inflige {D} dégâts. Si la cible tombe, gagne 3 PV maximum.",
+  "art": "chalice",
+  "quote": "Rien ne se perd.",
+  "id": "festin",
+  "effects": [
+   {
+    "op": "attack",
+    "d": "$d",
+    "onKill": [
+     {
+      "op": "maxHp",
+      "n": 4
+     }
+    ]
+   }
+  ]
+ },
+ "doute": {
+  "name": "Doute",
+  "type": "curse",
+  "rarity": "curse",
+  "cost": -1,
+  "unplayable": true,
+  "v": {},
+  "up": {},
+  "text": "Injouable.",
+  "art": "eye",
+  "quote": "Et si la lumière mentait ?",
+  "id": "doute",
+  "effects": []
+ },
+ "glasEcho": {
+  "name": "Écho du glas",
+  "type": "curse",
+  "rarity": "curse",
+  "cost": -1,
+  "unplayable": true,
+  "v": {},
+  "up": {},
+  "text": "Injouable. Disparaît à la fin du combat.",
+  "art": "bell",
+  "quote": "Le son revient toujours, un peu plus faible.",
+  "id": "glasEcho",
+  "effects": []
+ },
+ "blessure": {
+  "name": "Plaie",
+  "type": "curse",
+  "rarity": "curse",
+  "cost": -1,
+  "unplayable": true,
+  "v": {},
+  "up": {},
+  "text": "Injouable. Si elle est en main à la fin du tour, perds 2 PV.",
+  "art": "drop",
+  "quote": "Elle ne se referme jamais tout à fait.",
+  "id": "blessure",
+  "effects": []
+ }
+}
