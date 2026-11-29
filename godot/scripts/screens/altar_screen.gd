@@ -12,6 +12,7 @@ static func make(g: Game) -> AltarScreen:
 
 
 func _ready() -> void:
+	game.save_resume({"screen": "altar"})
 	add_child(TopBar.make(game, "L’Autel"))
 	var art := TextureRect.new()
 	art.texture = Kit.art("events", "altar")

@@ -631,6 +631,8 @@ func use_potion(idx: int) -> bool:
 		return false
 	var id: String = run.data.potions[idx]
 	run.data.potions.remove_at(idx)
+	var ms := run.meta.stats()
+	ms.potions = int(ms.potions) + 1
 	emit({"t": "potion", "id": id})
 	Effects.run_ops(Db.potions[id].effects, Effects.make_ctx(self, run))
 	return true
@@ -697,6 +699,7 @@ static func restore(run_state: RunState, snap: Dictionary) -> Combat:
 	var c := Combat.new(run_state, snap.spec, snap.get("mod", ""))
 	run_state.rng.set_state(saved_rng)  # la reconstruction ne doit pas consommer de hasard
 	c.p = snap.p.duplicate(true)
+	c.p.uid = "p"
 	for i in mini(c.enemies.size(), snap.enemies.size()):
 		var s: Dictionary = snap.enemies[i]
 		var x: Dictionary = c.enemies[i]
@@ -707,8 +710,13 @@ static func restore(run_state: RunState, snap: Dictionary) -> Combat:
 		x.block = int(x.block)
 		x.turn = int(x.turn)
 		x.st = _ints(s.st)
+		x.away = bool(s.get("away", false)) if s.get("away") != null else false
+		x.splitDone = bool(s.get("splitDone", false)) if s.get("splitDone") != null else false
 		x.intent = def_of(x).moves.get(s.moveKey) if s.moveKey != null else null
-	c.killed = snap.get("killed", []).duplicate()
+	if snap.has("killed"):
+		c.killed = snap.killed.duplicate()
+	else:  # photo du jeu web : indices des ennemis tombés
+		c.killed = (snap.get("killedIdx", []) as Array).map(func(i): return "e%d" % int(i))
 	c.target = int(snap.get("target", 0))
 	c.pile = snap.pile.duplicate(true)
 	c.hand = snap.hand.duplicate(true)
@@ -721,7 +729,11 @@ static func restore(run_state: RunState, snap: Dictionary) -> Combat:
 	c.stolen = int(snap.get("stolen", 0))
 	c.hp_low_used = snap.get("hpLowUsed", false)
 	c.last_atk = snap.get("lastAtk")
+	if c.last_atk != null:
+		c.last_atk.dmg = int(c.last_atk.dmg)
 	c.reform = snap.get("reform")
+	if c.reform != null:
+		c.reform.turns = int(c.reform.turns)
 	c.bonus_relic = int(snap.get("bonusRelic", 0))
 	c.p.hp = int(c.p.hp)
 	c.p.maxHp = int(c.p.maxHp)

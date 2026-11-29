@@ -283,4 +283,32 @@ const AI = {
   vitrailPossede: { type: 'chance', first: 'eclats', p: 0.6, yes: 'eclats', no: 'reflet' },
 };
 
-module.exports = { CARDS, PREVIEW, RELICS, PACTS, SKILLS, POTIONS, EVENTS, ENCH, AI };
+// ---------------------------------------------------------------- succès
+// Conditions évaluées sur un événement : k ('combat' | 'run' | 'tick'), type (porte), won,
+// pacts / palier (partie), enemies / maxBlock / burn / paid / hpLost / cturn (combat gagné),
+// kills / potions / ench / maxLevel / trio (méta), gold (partie en cours, 0 sinon).
+const combat = (cond) => ['and', ['==', V('k'), 'combat'], cond];
+const runWon = (cond) => ['and', ['==', V('k'), 'run'], V('won'), cond];
+const ACH = {
+  premier: ['==', V('k'), 'combat'],
+  gardien: combat(['==', V('type'), 'boss']),
+  victoire: runWon(true),
+  pacte1: runWon(['>=', V('pacts'), 1]),
+  pactes3: runWon(['>=', V('pacts'), 3]),
+  meute: combat(['and', ['==', V('type'), 'combat'], ['>=', V('enemies'), 3]]),
+  escorte: combat(['and', ['==', V('type'), 'elite'], ['>=', V('enemies'), 2]]),
+  rempart50: combat(['>=', V('maxBlock'), 50]),
+  pyromane: combat(['>=', V('burn'), 40]),
+  hemophile: combat(['>=', V('paid'), 25]),
+  intouchable: combat(['and', ['==', V('type'), 'boss'], ['==', V('hpLost'), 0]]),
+  eclair: combat(['==', V('cturn'), 1]),
+  cent: ['>=', V('kills'), 100],
+  trio: V('trio'),
+  palier3: runWon(['>=', V('palier'), 3]),
+  riche: ['>=', V('gold'), 300],
+  alchimiste: ['>=', V('potions'), 10],
+  verrier: ['>=', V('ench'), 5],
+  niveau5: ['>=', V('maxLevel'), 5],
+};
+
+module.exports = { CARDS, PREVIEW, RELICS, PACTS, SKILLS, POTIONS, EVENTS, ENCH, AI, ACH };

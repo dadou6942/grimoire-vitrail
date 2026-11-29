@@ -39,6 +39,8 @@ func _gold() -> int:
 
 
 func _render() -> void:
+	game.save_resume({"screen": "shop", "stock": stock})
+	game.flush()
 	_top.refresh()
 	for ch in _content.get_children():
 		ch.queue_free()

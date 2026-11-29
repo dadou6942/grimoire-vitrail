@@ -40,10 +40,11 @@ func _process(delta: float) -> void:
 	if _acted == s:
 		return
 	_acted = s
-	if s is TitleScreen:
-		game.show_heroes()
-	elif s is HeroSelectScreen:
-		game.start_run(Db.heroes.keys()[runs_done % Db.heroes.size()])
+	if s is HomeScreen:
+		if Storage.has_run():
+			game.continue_run()
+		else:
+			game.start_run(Db.heroes.keys()[runs_done % Db.heroes.size()])
 	elif s is MapScreen:
 		game.enter_door(int(_rng.next_float() * game.run.data.doors.size()))
 	elif s is RewardScreen:
@@ -151,10 +152,10 @@ func _end(s: EndScreen) -> void:
 	runs_done += 1
 	if s.won:
 		wins += 1
-	floors.append(int(game.run.data.floor))
-	print("Ascension %d : %s (%s), étage %d, %d ennemis, %d cartes, PV %d/%d" % [runs_done, "victoire" if s.won else "défaite", game.run.data.hero, int(game.run.data.floor), int(game.run.data.stats.kills), game.run.data.deck.size(), int(game.run.data.hp), int(game.run.data.maxHp)])
+	floors.append(int(s.res.get("xp", 0)))
+	print("Ascension %d : %s %s" % [runs_done, "victoire" if s.won else "défaite", JSON.stringify(game.meta.stats().history[0])])
 	if runs_done >= runs_wanted:
 		print("PILOTE AUTOMATIQUE TERMINÉ : %d ascension(s), %d victoire(s)" % [runs_done, wins])
 		get_tree().quit()
 	else:
-		game.show_heroes()
+		game.show_home("play")

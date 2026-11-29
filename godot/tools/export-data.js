@@ -148,11 +148,79 @@ const rules = {
   mods: G.MODS,
   minion: { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 } },
   maxLevel: G.Meta.MAX_LEVEL,
-  achievements: (G.ACH || []).map((a) => {
+  achievements: G.ACH.map((a) => {
     const { out } = plain(a);
+    if (!FX.ACH[a.id]) fail(`succès « ${a.id} » : condition non traduite`);
+    out.cond = FX.ACH[a.id];
     return out;
   }),
+  pactOrder: Object.keys(G.PACTS),
 };
+verifyAchievements();
+
+/** Petit évaluateur JS du langage d'expressions (le même que scripts/core/effects.gd), pour les succès. */
+function evalExpr(x, vars) {
+  if (typeof x === 'number' || typeof x === 'boolean') return x;
+  if (typeof x === 'string') return x;
+  const [op, a, b] = x;
+  const v = (y) => evalExpr(y, vars);
+  switch (op) {
+    case 'var': return vars[a];
+    case 'and': return x.slice(1).every((y) => !!v(y));
+    case 'or': return x.slice(1).some((y) => !!v(y));
+    case 'not': return !v(a);
+    case '==': return v(a) === v(b);
+    case '>=': return v(a) >= v(b);
+    case '<': return v(a) < v(b);
+    case '>': return v(a) > v(b);
+  }
+  throw new Error('opérateur ' + op);
+}
+
+/** Compare chaque condition de succès au jeu web sur des situations tirées au hasard. */
+function verifyAchievements() {
+  const R = G.Run;
+  const M = G.Meta;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const heroes = Object.keys(G.HEROES);
+  for (let i = 0; i < 4000; i++) {
+    const k = pick(['combat', 'run', 'tick']);
+    const type = pick(['combat', 'elite', 'boss']);
+    const won = rnd() < 0.5;
+    const pacts = Object.keys(G.PACTS).slice(0, Math.floor(rnd() * 4));
+    const palier = Math.floor(rnd() * 6);
+    const n = 1 + Math.floor(rnd() * 3);
+    const cs = { maxBlock: pick([0, 49, 50, 80]), burn: pick([0, 39, 40, 55]), paid: pick([0, 24, 25, 40]), hpLost: pick([0, 0, 3]), cards: {} };
+    const cturn = pick([1, 1, 2, 5]);
+    const stats = { kills: pick([0, 99, 100, 150]), potions: pick([0, 9, 10]), ench: pick([0, 4, 5]), heroes: {} };
+    for (const h of heroes) if (rnd() < 0.7) stats.heroes[h] = { runs: 1, wins: rnd() < 0.6 ? 1 : 0, bestAct: 1 };
+    const xps = {};
+    for (const h of heroes) xps[h] = { xp: pick([0, 200, 600, 1000, 3000]), alloc: [] };
+    const gold = pick([0, 299, 300, 500]);
+    const hasRun = rnd() < 0.8;
+    R.meta = R.migrateMeta({ stats, heroes: xps });
+    M.stats();
+    R.run = hasRun ? { gold, pacts, palier, stats: {} } : null;
+    const ev = { k, type, won, run: { pacts, palier }, c: { enemies: new Array(n), stats: cs, turn: cturn } };
+    const vars = {
+      k, type, won, pacts: pacts.length, palier, enemies: n, maxBlock: cs.maxBlock, burn: cs.burn, paid: cs.paid, hpLost: cs.hpLost, cturn,
+      kills: stats.kills, potions: stats.potions, ench: stats.ench, gold: hasRun ? gold : 0,
+      maxLevel: Math.max(...heroes.map((h) => M.levelOf(xps[h].xp).level)),
+      trio: heroes.every((h) => stats.heroes[h] && stats.heroes[h].wins > 0),
+    };
+    for (const a of G.ACH) {
+      let exp;
+      try { exp = !!a.check(ev); } catch { exp = false; }
+      const got = !!evalExpr(FX.ACH[a.id], vars);
+      if (exp !== got) {
+        fail(`succès « ${a.id} » : traduction différente du jeu web (${JSON.stringify(vars)})`);
+        return;
+      }
+    }
+  }
+}
 
 if (errors.length) {
   console.error('Export interrompu :\n  - ' + errors.join('\n  - '));

@@ -26,7 +26,7 @@ function loadWeb(files) {
   const SeededMath = Object.create(Math);
   SeededMath.random = () => gen();
   const ctx = {
-    window, Math: SeededMath, JSON, console, Date, Object,
+    window, Math: SeededMath, JSON, console, Date, Object, btoa, atob, escape, unescape, encodeURIComponent, decodeURIComponent,
     localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] },
   };
   vm.createContext(ctx);

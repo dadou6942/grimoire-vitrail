@@ -21,6 +21,8 @@ static func make(g: Game, reward_value: Dictionary, type_value: String) -> Rewar
 
 
 func _ready() -> void:
+	if reward.has("bossChoice"):
+		_boss_choice = reward.bossChoice if reward.bossChoice != null else ""
 	add_child(TopBar.make(game, "Butin"))
 	var t := Kit.shadowed(Kit.label("Le gardien tombe" if type == "boss" else "Victoire", Kit.display(600), 72, Kit.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER), 10)
 	t.position = Vector2(0, 84)
@@ -35,6 +37,17 @@ func _ready() -> void:
 	_body.size = Vector2(1600, 740)
 	_body.add_theme_constant_override("separation", 14)
 	add_child(_body)
+	_render()
+
+
+## Mémorise le choix de relique de gardien (reprise exacte).
+func _set_boss_choice(v: Variant) -> void:
+	_boss_choice = v
+	if v == null:
+		reward.erase("bossChoice")
+	else:
+		reward.bossChoice = v
+	game.save_resume({"screen": "reward", "rw": reward, "type": type})
 	_render()
 
 
@@ -72,7 +85,7 @@ func _render() -> void:
 		line.add_child(_loot(Kit.art("relics", _boss_choice) if _boss_choice != "" else null, name, Db.relics[_boss_choice].desc if _boss_choice != "" else "Tu as laissé les reliques au gardien."))
 		var change := PlateButton.make("Changer", "ghost", 20)
 		change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		change.pressed.connect(func(): _boss_choice = null; _render())
+		change.pressed.connect(func(): _set_boss_choice(null))
 		line.add_child(change)
 		_body.add_child(line)
 	_body.add_child(Kit.label(("Étape 2 sur 2 · " if _has_boss() else "") + "Ajoute une carte à ton grimoire", Kit.label_font(500), 28, Kit.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
@@ -117,7 +130,7 @@ func _render_boss_step() -> void:
 	for id in reward.bossRelics:
 		var b := ChoiceButton.create(Db.relics[id].name, Db.relics[id].desc)
 		b.custom_minimum_size = Vector2(460, 120)
-		b.pressed.connect(func(): _boss_choice = id; _render())
+		b.pressed.connect(func(): _set_boss_choice(id))
 		row.add_child(b)
 	var actions := HBoxContainer.new()
 	actions.set_meta("action", true)
@@ -126,7 +139,7 @@ func _render_boss_step() -> void:
 	actions.size = Vector2(1920, 70)
 	add_child(actions)
 	var none := PlateButton.make("N’en prendre aucune", "ghost")
-	none.pressed.connect(func(): _boss_choice = ""; _render())
+	none.pressed.connect(func(): _set_boss_choice(""))
 	actions.add_child(none)
 
 

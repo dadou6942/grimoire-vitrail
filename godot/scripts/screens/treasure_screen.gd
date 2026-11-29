@@ -14,6 +14,7 @@ static func make(g: Game, pool_value: Array) -> TreasureScreen:
 
 
 func _ready() -> void:
+	game.save_resume({"screen": "treasure", "pool": pool})
 	add_child(TopBar.make(game, "Le Trésor"))
 	var t := Kit.shadowed(Kit.label("Le Trésor", Kit.display(600), 72, Kit.GOLD_HI, HORIZONTAL_ALIGNMENT_CENTER), 8)
 	t.position = Vector2(0, 120)

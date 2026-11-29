@@ -5,16 +5,34 @@ extends Control
 ## Les règles vivent dans scripts/core ; ici, seulement le déroulé et l'affichage.
 
 var run: RunState
+var meta: MetaState
 var screen: Control
+## Choix de l'accueil (porteur, palier, pactes) pour la prochaine ascension.
+var sel_hero := "chevalier"
+var sel_palier := -1
+var sel_pacts: Array = []
 var _layer_screen: Control
 var _layer_overlay: Control
 var _fade: ColorRect
 var _toast_box: VBoxContainer
-var _busy := false
+var _time_acc := 0.0
 
 
 func _ready() -> void:
 	Db.ensure()
+	# démonstrations et pilote automatique : sauvegardes à part, la vraie progression n'est jamais touchée
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--autopilot=") or a.begins_with("--demo="):
+			Storage.dir = "user://essais"
+			DirAccess.make_dir_recursive_absolute(Storage.dir)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--quit-after="):  # coupure brutale (test de reprise) : aucune sauvegarde de sortie
+			get_tree().create_timer(float(a.trim_prefix("--quit-after=")), true, false, true).timeout.connect(func(): get_tree().quit())
+		if (a.begins_with("--autopilot=") or a.begins_with("--demo=")) and not OS.get_cmdline_user_args().has("--keep-saves"):
+			Storage.drop(Storage.RUN_FILE)
+			Storage.drop(Storage.META_FILE)
+	meta = Storage.load_meta()
+	get_tree().set_auto_accept_quit(false)  # on sauvegarde avant de fermer
 	theme = UiTheme.build()
 	Kit.full_rect(self)
 	var bg := _Backdrop.new()
@@ -85,25 +103,79 @@ func go(next: Control) -> void:
 
 
 func show_title() -> void:
-	go(TitleScreen.make(self))
+	show_home("play")
+
+
+## Accueil à onglets : collection, héros, jouer, succès, profil.
+func show_home(tab: String = "play") -> void:
+	go(HomeScreen.make(self, tab))
 
 
 func show_heroes() -> void:
-	go(HeroSelectScreen.make(self))
+	show_home("heroes")
 
 
 func start_run(hero: String) -> void:
-	run = RunState.new()
-	run.new_run(hero)
+	sel_hero = hero
+	var palier := clampi(sel_palier, 0, meta.max_palier(hero)) if sel_palier >= 0 else meta.max_palier(hero)
+	run = RunState.new(-1, meta)
+	run.new_run(hero, palier, sel_pacts.filter(func(id): return meta.pact_available(id)))
+	flush()
+	await show_map()
+	toast("Acte I · %s" % Db.act_pool(1).name)
+
+
+## Reprend la partie sauvegardée exactement où on l'avait laissée.
+func continue_run() -> void:
+	run = Storage.load_run(meta)
+	if run == null:
+		toast("Aucune ascension à reprendre.")
+		return
+	var st: Variant = run.data.get("resume")
+	var d: Variant = run.data.get("pending")
+	if st != null:
+		match st.screen:
+			"combat":
+				go(CombatScreen.make(self, st.snap.spec, st.type, st.get("mod", ""), st.snap, st.get("phase", "player")))
+				return
+			"reward":
+				go(RewardScreen.make(self, st.rw, st.type))
+				return
+			"shop":
+				go(ShopScreen.make(self, st.stock))
+				return
+			"event":
+				go(EventScreen.make(self, run.event_by_id(st.id), st.get("result")))
+				return
+			"altar":
+				go(AltarScreen.make(self))
+				return
+			"treasure":
+				go(TreasureScreen.make(self, st.pool))
+				return
+	if d != null:  # une porte franchie juste avant de quitter : on y retourne
+		_open_door(d)
+		return
 	show_map()
 
 
+func abandon_run() -> void:
+	Storage.clear_run()
+	run = null
+
+
 func show_map() -> void:
-	go(MapScreen.make(self))
+	run.data.resume = null
+	save_run()
+	await go(MapScreen.make(self))
 
 
 func enter_door(i: int) -> void:
-	var d := run.choose_door(i)
+	_open_door(run.choose_door(i))
+
+
+func _open_door(d: Dictionary) -> void:
+	save_run()
 	match d.type:
 		"combat", "elite", "boss":
 			go(CombatScreen.make(self, RunState.door_spec(d), d.type, d.get("mod", "")))
@@ -120,11 +192,17 @@ func enter_door(i: int) -> void:
 ## Étage terminé : retour au carrefour.
 func complete_node() -> void:
 	if run.finish_step():
+		flush()
 		show_map()
 
 
 func combat_won(c: Combat, type: String, mod: String) -> void:
 	var reward := run.combat_won(c, type, mod)
+	if reward.has("woke"):
+		for h in reward.woke:
+			toast("%s s’éveille : un nouveau porteur t’attend !" % Db.heroes[h].name)
+	save_resume({"screen": "reward", "rw": reward, "type": type})
+	flush()
 	go(RewardScreen.make(self, reward, type))
 
 
@@ -134,12 +212,59 @@ func next_act() -> void:
 		end_run(true)
 		return
 	run.start_next_act()
-	await go(MapScreen.make(self))
+	await show_map()
 	toast("Acte %s · %s — PV restaurés" % [Kit.ROMAN[int(run.data.act)], Db.act_pool(run.data.act).name])
 
 
-func end_run(won: bool) -> void:
-	go(EndScreen.make(self, won))
+func end_run(won: bool, killer: Variant = null) -> void:
+	var res := run.end_run(won, killer)
+	meta.check({"k": "tick"}, run.data)
+	Storage.clear_run()  # la partie est finie : surtout ne plus la réenregistrer
+	flush(false)
+	go(EndScreen.make(self, won, res))
+
+
+# ------------------------------------------------------------------ sauvegardes
+## Mémorise l'écran en cours (combat, butin, marchand…) pour reprendre exactement là.
+func save_resume(state: Dictionary) -> void:
+	if run == null:
+		return
+	run.data.resume = state
+	save_run()
+
+
+func save_run() -> void:
+	if run != null and not run.data.is_empty():
+		Storage.save_run(run)
+
+
+## Enregistre la progression et annonce les succès obtenus.
+func flush(with_run: bool = true) -> void:
+	if run != null and with_run:
+		meta.check({"k": "tick"}, run.data)
+		save_run()
+	Storage.save_meta(meta)
+	for a in meta.take_new_achievements():
+		var u := MetaState.unlock_text(a.get("unlock"))
+		toast("Succès : %s%s" % [a.name, (" — " + u) if u != "" else ""])
+
+
+func _process(delta: float) -> void:
+	# temps de jeu (statistiques), compté seulement pendant une ascension
+	if run == null or run.data.is_empty() or screen is HomeScreen or screen is EndScreen:
+		return
+	_time_acc += delta
+	if _time_acc >= 5.0:
+		_time_acc -= 5.0
+		run.data.stats.time = int(run.data.stats.get("time", 0)) + 5
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if run != null and not (screen is EndScreen):
+			save_run()
+		Storage.save_meta(meta)
+		get_tree().quit()
 
 
 # ------------------------------------------------------------------ fenêtres modales
@@ -248,7 +373,13 @@ func show_card_zoom(card: Dictionary, c: Combat = null) -> void:
 # ------------------------------------------------------------------ démonstration (tests visuels)
 ## Ouvre directement un écran (--demo=combat|boss|map|shop|event|altar|reward|heroes|end).
 func _demo(which: String) -> void:
-	run = RunState.new(7)
+	if which == "continue":
+		continue_run()
+		return
+	if which in ["home", "heroes", "collection", "ach", "profile"]:
+		show_home("play" if which == "home" else which)
+		return
+	run = RunState.new(7, meta)
 	run.new_run("chevalier" if which != "boss" else "sorciere")
 	run.add_card("doubleTaille", true)
 	run.add_card("ferContreFer")
@@ -270,10 +401,8 @@ func _demo(which: String) -> void:
 			go(AltarScreen.make(self))
 		"reward":
 			go(RewardScreen.make(self, {"gold": 34, "relic": "sablier", "bossRelics": null, "cards": ["chargeSainte", "execution", "rempart"], "upgraded": [false, true, false], "potion": "feu", "stolen": 0, "bonusRelic": null}, "elite"))
-		"heroes":
-			show_heroes()
 		"end":
-			go(EndScreen.make(self, true))
+			go(EndScreen.make(self, true, run.end_run(true)))
 		_:
 			show_title()
 

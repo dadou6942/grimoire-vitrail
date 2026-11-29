@@ -149,8 +149,34 @@ const fights = FIGHTS.map((f) => {
   return Object.assign({}, f, { gold: R.run.gold, trace });
 });
 
+// ---------------------------------------------------------------- 4. méta-progression et transfert
+const M = G.Meta;
+const meta = {
+  levels: [0, 59, 60, 100, 160, 1000, 5000, 99999].map((xp) => ({ xp, lv: M.levelOf(xp) })),
+  runXp: [
+    { run: { floor: 7, stats: { kills: 9, elites: 1, bosses: 1 }, pacts: [], palier: 0 }, won: false },
+    { run: { floor: 17, stats: { kills: 30, elites: 3, bosses: 3 }, pacts: ['fer', 'hate'], palier: 2 }, won: true },
+  ].map((x) => Object.assign(x, { xp: M.runXp(x.run, x.won) })),
+};
+// une progression et une partie en plein combat, exportées par le jeu web
+G.setSeed(4242);
+R.meta = R.migrateMeta({ wins: 1, guardians: 4, palier: { chevalier: 1 }, winsBy: { chevalier: 1 }, ach: { premier: 1, victoire: 2 }, heroes: { chevalier: { xp: 700, alloc: ['ch_a1', 'ch_b1'] } } });
+M.stats().kills = 57;
+R.newRun('sorciere', 0, []);
+R.run.relics.push('plume');
+const tc = new G.Combat([{ id: 'goule', minion: 'pack2' }, { id: 'acolyte', minion: 'pack2' }], null, 'fervent');
+tc.start();
+botTurn(tc);
+tc.endTurn();
+tc.enemyTurn();
+tc.startTurn();
+R.run.hp = tc.p.hp;
+R.run.pending = { type: 'combat', enemy: 'goule', group: ['goule', 'acolyte'], minion: 'pack2', mod: 'fervent' };
+R.saveResume({ screen: 'combat', type: 'combat', mod: 'fervent', phase: 'player', snap: tc.snapshot() });
+meta.transfer = { code: R.exportCode(), combat: digest(tc), deck: R.run.deck.length, hero: R.run.hero, gold: R.run.gold, xp: 700, guardians: 4, kills: 57 };
+
 const out = path.join(__dirname, '..', 'tests', 'golden.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify({ rng, situations: SITUATIONS, pile: PILE, hand: HAND, cards, fights }) + '\n');
+fs.writeFileSync(out, JSON.stringify({ rng, situations: SITUATIONS, pile: PILE, hand: HAND, cards, fights, meta }) + '\n');
 console.log(`Tests dorés : ${cards.length} cartes jouées, ${fights.length} combats (${fights.map((f) => f.trace.length).join(', ')} états) → ${path.relative(process.cwd(), out)}`);
 console.log('Issues :', fights.map((f) => `${f.hero}/${typeof f.spec === 'string' ? f.spec : f.spec[0].id}:${f.trace[f.trace.length - 1].won ? 'V' : 'D'}`).join(' '));

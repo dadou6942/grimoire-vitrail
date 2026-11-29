@@ -48,7 +48,15 @@
   {
    "id": "premier",
    "name": "Premier sang",
-   "desc": "Remporter un combat."
+   "desc": "Remporter un combat.",
+   "cond": [
+    "==",
+    [
+     "var",
+     "k"
+    ],
+    "combat"
+   ]
   },
   {
    "id": "gardien",
@@ -56,7 +64,26 @@
    "desc": "Vaincre un gardien.",
    "unlock": {
     "relic": "vitrailSaint"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     "==",
+     [
+      "var",
+      "type"
+     ],
+     "boss"
+    ]
+   ]
   },
   {
    "id": "victoire",
@@ -64,7 +91,23 @@
    "desc": "Remporter une ascension.",
    "unlock": {
     "pact": "nuee"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "run"
+    ],
+    [
+     "var",
+     "won"
+    ],
+    true
+   ]
   },
   {
    "id": "pacte1",
@@ -72,12 +115,58 @@
    "desc": "Remporter une ascension avec au moins un pacte.",
    "unlock": {
     "pact": "verre"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "run"
+    ],
+    [
+     "var",
+     "won"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "pacts"
+     ],
+     1
+    ]
+   ]
   },
   {
    "id": "pactes3",
    "name": "Trois fois parjure",
-   "desc": "Remporter une ascension avec trois pactes."
+   "desc": "Remporter une ascension avec trois pactes.",
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "run"
+    ],
+    [
+     "var",
+     "won"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "pacts"
+     ],
+     3
+    ]
+   ]
   },
   {
    "id": "meute",
@@ -85,7 +174,37 @@
    "desc": "Vaincre une meute de trois ennemis.",
    "unlock": {
     "card": "tourbillon"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "type"
+      ],
+      "combat"
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "enemies"
+      ],
+      3
+     ]
+    ]
+   ]
   },
   {
    "id": "escorte",
@@ -93,7 +212,37 @@
    "desc": "Vaincre une élite et toute son escorte.",
    "unlock": {
     "card": "nova"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "type"
+      ],
+      "elite"
+     ],
+     [
+      ">=",
+      [
+       "var",
+       "enemies"
+      ],
+      2
+     ]
+    ]
+   ]
   },
   {
    "id": "rempart50",
@@ -101,7 +250,26 @@
    "desc": "Avoir 50 Armure en même temps.",
    "unlock": {
     "card": "forteresse"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "maxBlock"
+     ],
+     50
+    ]
+   ]
   },
   {
    "id": "pyromane",
@@ -109,7 +277,26 @@
    "desc": "Infliger 40 dégâts de Brûlure en un seul combat.",
    "unlock": {
     "card": "immolation"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "burn"
+     ],
+     40
+    ]
+   ]
   },
   {
    "id": "hemophile",
@@ -117,7 +304,26 @@
    "desc": "Payer 25 PV en un seul combat.",
    "unlock": {
     "card": "pluieSang"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "paid"
+     ],
+     25
+    ]
+   ]
   },
   {
    "id": "intouchable",
@@ -125,12 +331,61 @@
    "desc": "Vaincre un gardien sans perdre de PV pendant le combat.",
    "unlock": {
     "relic": "aureole"
-   }
+   },
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     "and",
+     [
+      "==",
+      [
+       "var",
+       "type"
+      ],
+      "boss"
+     ],
+     [
+      "==",
+      [
+       "var",
+       "hpLost"
+      ],
+      0
+     ]
+    ]
+   ]
   },
   {
    "id": "eclair",
    "name": "Éclair",
-   "desc": "Remporter un combat dès le premier tour."
+   "desc": "Remporter un combat dès le premier tour.",
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "combat"
+    ],
+    [
+     "==",
+     [
+      "var",
+      "cturn"
+     ],
+     1
+    ]
+   ]
   },
   {
    "id": "cent",
@@ -138,7 +393,15 @@
    "desc": "Vaincre 100 ennemis au total.",
    "unlock": {
     "card": "festin"
-   }
+   },
+   "cond": [
+    ">=",
+    [
+     "var",
+     "kills"
+    ],
+    100
+   ]
   },
   {
    "id": "trio",
@@ -146,32 +409,102 @@
    "desc": "Remporter une ascension avec chacun des trois héros.",
    "unlock": {
     "relic": "trinite"
-   }
+   },
+   "cond": [
+    "var",
+    "trio"
+   ]
   },
   {
    "id": "palier3",
    "name": "Ascension sévère",
-   "desc": "Remporter une ascension au palier 3 ou plus."
+   "desc": "Remporter une ascension au palier 3 ou plus.",
+   "cond": [
+    "and",
+    [
+     "==",
+     [
+      "var",
+      "k"
+     ],
+     "run"
+    ],
+    [
+     "var",
+     "won"
+    ],
+    [
+     ">=",
+     [
+      "var",
+      "palier"
+     ],
+     3
+    ]
+   ]
   },
   {
    "id": "riche",
    "name": "Trésorier",
-   "desc": "Posséder 300 or en même temps."
+   "desc": "Posséder 300 or en même temps.",
+   "cond": [
+    ">=",
+    [
+     "var",
+     "gold"
+    ],
+    300
+   ]
   },
   {
    "id": "alchimiste",
    "name": "Alchimiste",
-   "desc": "Boire 10 fioles au total."
+   "desc": "Boire 10 fioles au total.",
+   "cond": [
+    ">=",
+    [
+     "var",
+     "potions"
+    ],
+    10
+   ]
   },
   {
    "id": "verrier",
    "name": "Maître verrier",
-   "desc": "Transformer 5 cartes au total."
+   "desc": "Transformer 5 cartes au total.",
+   "cond": [
+    ">=",
+    [
+     "var",
+     "ench"
+    ],
+    5
+   ]
   },
   {
    "id": "niveau5",
    "name": "Vétéran",
-   "desc": "Monter un héros au niveau 5."
+   "desc": "Monter un héros au niveau 5.",
+   "cond": [
+    ">=",
+    [
+     "var",
+     "maxLevel"
+    ],
+    5
+   ]
   }
+ ],
+ "pactOrder": [
+  "fer",
+  "misere",
+  "sang",
+  "doute",
+  "hate",
+  "cierges",
+  "brume",
+  "nuee",
+  "verre"
  ]
 }

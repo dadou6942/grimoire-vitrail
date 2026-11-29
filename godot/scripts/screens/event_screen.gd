@@ -8,11 +8,15 @@ var _choices: VBoxContainer
 var _top: TopBar
 
 
-static func make(g: Game, event_value: Dictionary) -> EventScreen:
+static func make(g: Game, event_value: Dictionary, saved_result: Variant = null) -> EventScreen:
 	var s := EventScreen.new()
 	s.game = g
 	s.ev = event_value
+	s._saved = saved_result
 	return s
+
+
+var _saved: Variant = null
 
 
 func _ready() -> void:
@@ -49,6 +53,9 @@ func _ready() -> void:
 		b.disabled = not game.run.event_choice_enabled(ev, i)
 		b.pressed.connect(_choose.bind(i))
 		_choices.add_child(b)
+	game.save_resume({"screen": "event", "id": ev.id, "result": _saved})
+	if _saved != null:
+		_show_result(str(_saved))
 
 
 func _choose(i: int) -> void:
@@ -59,9 +66,15 @@ func _choose(i: int) -> void:
 	if not (res.pending as Array).is_empty():
 		await game.resolve_pending(res.pending)
 		_top.refresh()
+	game.save_resume({"screen": "event", "id": ev.id, "result": res.text})
+	game.flush()
+	_show_result(res.text)
+
+
+func _show_result(text: String) -> void:
 	for ch in _choices.get_children():
 		ch.queue_free()
-	var r := Kit.label(res.text, Kit.body_italic(), 30, Kit.GOLD_HI)
+	var r := Kit.label(text, Kit.body_italic(), 30, Kit.GOLD_HI)
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	r.custom_minimum_size = Vector2(840, 10)
 	_choices.add_child(r)

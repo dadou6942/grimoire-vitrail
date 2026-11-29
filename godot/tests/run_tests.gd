@@ -16,6 +16,8 @@ func _init() -> void:
 	test_fights(golden.fights)
 	test_snapshot()
 	test_run_flow()
+	test_meta(golden.meta)
+	test_saves()
 	print("")
 	if failures == 0:
 		print("TOUS LES TESTS PASSENT (%d vérifications)" % checks)
@@ -263,3 +265,86 @@ func test_run_flow() -> void:
 	c.check_end()
 	var rw := r.combat_won(c, "combat", "")
 	check(int(rw.gold) >= 14 and rw.cards.size() == 3, "butin d'un combat ordinaire")
+
+
+# ------------------------------------------------------------------ 6. méta-progression et code de transfert
+func test_meta(g: Dictionary) -> void:
+	print("Méta-progression et code de transfert du jeu web…")
+	for x in g.levels:
+		check(diff(norm(x.lv), norm(MetaState.level_of(int(x.xp)))) == "", "niveau pour %d exp." % int(x.xp))
+	for x in g.runXp:
+		check(MetaState.run_xp(Combat._ints(x.run), x.won) == int(x.xp), "expérience d'une ascension")
+	Storage.dir = "user://tests"
+	DirAccess.make_dir_recursive_absolute(Storage.dir)
+	Storage.drop(Storage.META_FILE)
+	Storage.drop(Storage.RUN_FILE)
+	var meta := MetaState.new()
+	var err := Storage.import_code(g.transfer.code, meta)
+	check(err == "", "import du code web : " + err)
+	check(int(meta.hero("chevalier").xp) == int(g.transfer.xp), "expérience importée")
+	check(meta.hero("chevalier").alloc == ["ch_a1", "ch_b1"], "compétences importées")
+	check(int(meta.data.guardians) == int(g.transfer.guardians) and meta.hero_unlocked("saigneur"), "gardiens et héros éveillés")
+	check(int(meta.stats().kills) == int(g.transfer.kills), "statistiques importées")
+	check(meta.max_palier("chevalier") == 1 and meta.has_ach("victoire"), "paliers et succès importés")
+	var run := Storage.load_run(meta)
+	if check(run != null, "partie importée"):
+		check(run.data.hero == g.transfer.hero and run.data.deck.size() == int(g.transfer.deck), "paquet importé")
+		check(run.data.resume != null and run.data.resume.screen == "combat", "combat en cours importé")
+		var c := Combat.restore(run, run.data.resume.snap)
+		var d := diff(norm(g.transfer.combat), digest(c))
+		check(d == "", "reprise du combat venu du web " + d)
+		c.end_turn()
+		c.enemy_turn()
+		check(not c.over or c.p.hp >= 0, "le combat repris se poursuit")
+	check(Storage.import_code("n’importe quoi", meta) != "", "un code invalide est refusé")
+	var broken: String = g.transfer.code.substr(0, g.transfer.code.length() - 8)
+	check(Storage.import_code(broken, meta) != "", "un code tronqué est refusé")
+	# aller-retour : export depuis Godot, import dans une progression vierge
+	var code := Storage.export_code(meta)
+	var fresh := MetaState.new()
+	check(Storage.import_code(code, fresh) == "" and int(fresh.hero("chevalier").xp) == 700, "aller-retour du code de transfert")
+	# succès et éveil
+	var m2 := MetaState.new()
+	var r2 := RunState.new(11, m2)
+	r2.new_run("chevalier")
+	var cb := Combat.new(r2, "goule")
+	cb.start()
+	for x in cb.enemies:
+		x.hp = 0
+	cb.check_end()
+	r2.combat_won(cb, "boss", "")
+	check(m2.has_ach("premier") and m2.has_ach("gardien"), "succès « Premier sang » et « Briseur de gardien »")
+	check(m2.hero_unlocked("sorciere") and not m2.hero_unlocked("saigneur"), "la Sorcière s'éveille après un gardien")
+	check(not r2.card_pool("u").has("tourbillon"), "carte verrouillée absente des récompenses")
+	m2.data.ach.meute = 1
+	check(r2.card_pool("u").has("tourbillon"), "carte débloquée par un succès")
+	var res := r2.end_run(true)
+	check(int(res.palier) == 1 and int(m2.data.wins) == 1 and int(res.xp) > 0, "victoire : palier 1 et expérience")
+	check(m2.points("chevalier") >= 1 and m2.learn("chevalier", "ch_a1") and not m2.learn("chevalier", "ch_a3"), "arbre : on apprend dans l'ordre de la branche")
+
+
+# ------------------------------------------------------------------ 7. sauvegarde et relecture d'une partie
+func test_saves() -> void:
+	print("Sauvegarde et relecture d'une partie…")
+	Storage.dir = "user://tests"
+	var meta := MetaState.new()
+	var run := RunState.new(321, meta)
+	run.new_run("saigneur", 0, ["fer"])
+	run.choose_door(0)
+	run.finish_step()
+	Storage.save_run(run)
+	var back := Storage.load_run(meta)
+	check(back != null and diff(norm(run.data), norm(back.data)) == "", "la partie relue est identique")
+	if back != null:
+		check(back.rng.get_state() == run.rng.get_state(), "le hasard reprend au même point")
+		check(diff(norm(run.make_doors()), norm(back.make_doors())) == "", "mêmes portes après relecture")
+	# une sauvegarde abîmée : on se rabat sur la copie de secours
+	var f := FileAccess.open(Storage.dir.path_join(Storage.RUN_FILE), FileAccess.WRITE)
+	f.store_string("{ abîmé")
+	f.close()
+	check(Storage.load_run(meta) != null, "copie de secours utilisée si la sauvegarde est abîmée")
+	Storage.save_meta(meta)
+	check(Storage.load_meta().data.runs == meta.data.runs, "méta relue")
+	Storage.clear_run()
+	check(not Storage.has_run(), "partie effacée")
+	Storage.dir = "user://"

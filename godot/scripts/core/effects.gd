@@ -104,6 +104,8 @@ static func truthy(x: Variant, ctx: Dictionary) -> bool:
 
 
 static func _var(name: String, ctx: Dictionary) -> Variant:
+	if ctx.has("vars") and ctx.vars.has(name):
+		return ctx.vars[name]
 	var c: Combat = ctx.c
 	match name:
 		"pBlock":

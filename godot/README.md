@@ -10,7 +10,7 @@ en GDScript, rendu **Compatibility** (OpenGL : fonctionne sur presque tous les P
 |---|---|---|
 | 1 | Squelette, données, combat jouable à la souris | fait |
 | 2 | Ascension complète : portes, butin, événements, marchand, autel, trésor, gardiens, 3 actes | fait |
-| 3 | Méta-progression (pactes, paliers, arbres, succès, collection) et sauvegardes avec reprise exacte | à faire |
+| 3 | Méta-progression (pactes, paliers, arbres, succès, collection, statistiques), sauvegardes avec reprise exacte, code de transfert web ↔ PC | fait |
 | 4 | Finitions visuelles et sonores | à faire |
 | 5 | Export Windows (puis Mac, Linux) | à faire |
 
@@ -26,6 +26,19 @@ Commandes en combat :
 - **clic droit** sur une carte : l'agrandir ; **clic sur un ennemi** : le viser ;
 - clavier : **1 à 9** (0 = 10e carte), **← →** changer de cible, **Entrée/Espace** fin du tour, **Échap** annuler.
 - fioles : clic dans la barre du haut.
+
+Accueil à onglets, comme le jeu web : **Collection · Héros · Jouer · Succès · Profil**.
+- **Héros** : choix du porteur (la Sorcière s'éveille après 1 gardien vaincu, le Saigneur après 3), palier,
+  pactes, arbre de compétences (un point par niveau, appris dans l'ordre de chaque branche).
+- **Profil** : statistiques, dernières ascensions et **code de transfert** `GV2-…` : le même que la version web.
+  Copie ton code dans le navigateur (menu Compte du jeu web) et colle-le ici pour retrouver ta progression, ou l'inverse.
+
+## Sauvegardes
+
+Tout est enregistré automatiquement après chaque action (chaque carte jouée, chaque achat, chaque choix).
+Si le jeu est fermé, même brutalement, « Continuer » reprend exactement au même endroit, au même tour de combat.
+Fichiers : `%APPDATA%\Godotpp_userdata\Grimoire de Vitrail\` (`meta.json` pour la progression, `run.json`
+pour la partie en cours, chacun avec une copie de secours `.bak`).
 
 ## Organisation
 
@@ -56,14 +69,19 @@ godot/
 ## Vérifier
 
 ```
-godot --headless --path godot -s tests/run_tests.gd           # 1664 vérifications contre le moteur JS
+godot --headless --path godot -s tests/run_tests.gd           # 1700 vérifications contre le moteur JS
 godot --headless --path godot -s tests/balance.gd -- 300      # taux de victoire du bot, par héros
 godot --headless --path godot -- --autopilot=3                # 3 ascensions jouées à travers l'interface
-godot --path godot -- --demo=combat --shot=capture.png        # capture d'un écran (combat, boss, map, shop, event, altar, reward, heroes, end)
+godot --path godot -- --demo=combat --shot=capture.png        # capture d'un écran (combat, boss, map, shop, event, altar, reward, home, heroes, collection, ach, profile, end)
 ```
+
+Le pilote automatique et les démonstrations utilisent un dossier de sauvegarde à part (`essais`) :
+ta vraie progression n'est jamais touchée.
 
 Les tests dorés comparent le moteur Godot au moteur JS : chaque carte (normale et améliorée) dans trois
 situations, et dix combats complets tour par tour (meutes, élites escortées, la Mère-Verrière qui se brise, Aldric).
+Ils vérifient aussi la méta : niveaux, expérience, succès (traduits en conditions et comparés au JS
+sur 4 000 situations), et un vrai code de transfert produit par le jeu web, importé puis repris en plein combat.
 Le bot donne les mêmes taux que `tools/balance.js` (600 parties : Chevalier 32,0 % contre 32,8 % en JS,
 Sorcière 25,5 % contre 26,3 %, Saigneur 28,2 % contre 28,5 %).
 

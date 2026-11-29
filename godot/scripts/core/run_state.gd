@@ -9,17 +9,20 @@ const MAX_PALIER := 5
 
 var data: Dictionary = {}
 var rng: Rng
-## Succès débloqués (méta-progression, étape 3) : déverrouille cartes et reliques « lock ».
-var achievements: Dictionary = {}
+## Progression entre les parties : succès (verrous « lock »), collection, statistiques.
+var meta: MetaState
 
 
-func _init(seed_value: int = -1) -> void:
+func _init(seed_value: int = -1, meta_state: MetaState = null) -> void:
 	Db.ensure()
 	rng = Rng.new(seed_value if seed_value >= 0 else randi())
+	meta = meta_state if meta_state != null else MetaState.new()
 
 
 # ------------------------------------------------------------------ nouvelle partie
-func new_run(hero_id: String, palier: int = 0, pacts: Array = [], skills: Array = []) -> void:
+func new_run(hero_id: String, palier: int = 0, pacts: Array = [], skills: Variant = null) -> void:
+	if skills == null:
+		skills = meta.hero(hero_id).alloc.duplicate()
 	var h: Dictionary = Db.heroes[hero_id]
 	data = {
 		"v": 2, "hero": hero_id, "palier": palier, "pacts": pacts.filter(func(id): return Db.pacts.has(id)),
@@ -28,6 +31,7 @@ func new_run(hero_id: String, palier: int = 0, pacts: Array = [], skills: Array 
 		"act": 1, "step": 0, "doors": [], "pending": null, "history": [], "actSeen": {},
 		"potions": ["larme"], "floor": 0, "stats": {"kills": 0, "elites": 0, "bosses": 0, "cards": 0, "time": 0},
 		"removeCost": 75, "seenEvents": [], "bosses": {}, "lastEnemy": null, "uidNext": 1, "resume": null,
+		"seed": rng.get_state(),
 	}
 	for id in h.deck:
 		data.deck.append(new_card(id))
@@ -39,7 +43,11 @@ func new_run(hero_id: String, palier: int = 0, pacts: Array = [], skills: Array 
 		var hooks: Dictionary = fx.get("hooks", {})
 		if hooks.has("runStart"):
 			Effects.run_ops(hooks.runStart, Effects.make_ctx(null, self))
+	meta.see_all("c", data.deck.map(func(c): return c.id))
+	meta.see_all("r", data.relics)
+	meta.see_all("p", data.potions)
 	data.doors = make_doors()
+	meta.data.runs = int(meta.data.runs) + 1
 
 
 func new_card(id: String, up: bool = false) -> Dictionary:
@@ -53,7 +61,7 @@ func has(relic_id: String) -> bool:
 
 
 func locked(lock: Variant) -> bool:
-	return lock != null and str(lock) != "" and not achievements.has(lock)
+	return meta.locked(lock)
 
 
 # ------------------------------------------------------------------ effets permanents
@@ -154,6 +162,9 @@ func enchant(uid: String, ench_id: String) -> bool:
 	if c == null or not Db.ench.has(ench_id):
 		return false
 	c.ench = ench_id
+	var st := meta.stats()
+	st.ench = int(st.ench) + 1
+	meta.check({"k": "tick"}, data)
 	return true
 
 
@@ -178,6 +189,7 @@ func gain_relic(id: Variant) -> void:
 	if id == null or not Db.relics.has(id) or has(id):
 		return
 	data.relics.append(id)
+	meta.see("r", id)
 	var hooks: Dictionary = Db.relics[id].get("hooks", {})
 	if hooks.has("onGain"):
 		Effects.run_ops(hooks.onGain, Effects.make_ctx(null, self))
@@ -214,6 +226,7 @@ func add_potion(id: Variant = null) -> bool:
 	if id == null:
 		id = rng.pick(Db.potions.keys())
 	data.potions.append(id)
+	meta.see("p", id)
 	return true
 
 
@@ -491,6 +504,7 @@ func combat_won(c: Combat, type: String, mod_id: String) -> Dictionary:
 		var hooks: Dictionary = fx.get("hooks", {})
 		if hooks.has("combatEnd"):
 			Effects.run_ops(hooks.combatEnd, Effects.make_ctx(null, self))
+	meta.record_combat(c, type, data)
 	var group := c.enemies.size() > 1
 	var mod: Dictionary = Db.rules.mods.get(mod_id, {})
 	var reward := {"gold": 0, "relic": null, "bossRelics": null, "cards": [], "upgraded": [], "potion": null, "stolen": c.stolen, "bonusRelic": null}
@@ -507,6 +521,10 @@ func combat_won(c: Combat, type: String, mod_id: String) -> Dictionary:
 		reward.relic = gain_random_relic()
 	if type == "boss":
 		data.stats.bosses += 1
+		var woke := meta.record_guardian()
+		if not woke.is_empty():
+			data.unlocks = data.get("unlocks", []) + woke
+			reward.woke = woke
 		reward.gold = gain_gold(70)
 		reward.bossRelics = rng.shuffle(relic_pool(["boss"])).slice(0, 3)
 	var pot_chance := 0.0 if type == "boss" else (1.0 if mod.get("potion", false) else (0.6 if type == "elite" else 0.4))
@@ -518,6 +536,10 @@ func combat_won(c: Combat, type: String, mod_id: String) -> Dictionary:
 	var boost := (0.12 if type == "elite" else 0.0) + float(mod.get("rare", 0.0)) + (0.05 if group else 0.0)
 	reward.cards = card_choices(n, 0.0, "r") if type == "boss" else card_choices(n, boost)
 	reward.upgraded = reward.cards.map(func(_id): return rng.next_float() < (0.35 if type == "elite" else 0.15))
+	meta.see_all("c", reward.cards)
+	if reward.bossRelics != null:
+		meta.see_all("r", reward.bossRelics)
+	meta.check({"k": "tick"}, data)
 	return reward
 
 
@@ -531,3 +553,122 @@ func make_treasure() -> Array:
 
 func is_last_act() -> bool:
 	return int(data.act) >= 3
+
+
+## Fin de l'ascension : palier débloqué, expérience, statistiques, succès.
+## Renvoie { xp, before, after, palier (nouveau palier ou -1), unlocks (héros éveillés) }.
+func end_run(won: bool, killer: Variant = null) -> Dictionary:
+	var new_palier := meta.record_win(data) if won else -1
+	var res := meta.record_run(data, won, killer)
+	res.palier = new_palier
+	res.unlocks = data.get("unlocks", [])
+	return res
+
+
+# ------------------------------------------------------------------ relecture d'une sauvegarde
+## Adapte une partie sauvegardée (par cette version, une plus ancienne, ou le jeu web). null si inutilisable.
+static func from_save(raw: Variant, meta_state: MetaState) -> RunState:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return null
+	var d: Dictionary = (raw as Dictionary).duplicate(true)
+	if not Db.heroes.has(d.get("hero", "")) or typeof(d.get("deck")) != TYPE_ARRAY:
+		return null
+	var run := RunState.new(0, meta_state)
+	var deck: Array = []
+	var max_uid := 0
+	for c in d.deck:
+		if typeof(c) != TYPE_DICTIONARY or not Db.cards.has(c.get("id", "")):
+			continue
+		var card := {"id": c.id, "up": bool(c.get("up", false)), "uid": str(c.get("uid", ""))}
+		if Db.ench.has(c.get("ench", "")):
+			card.ench = c.ench
+		var u: String = card.uid
+		if u.begins_with("c") and u.substr(1).is_valid_int():
+			max_uid = maxi(max_uid, int(u.substr(1)))
+		deck.append(card)
+	if deck.is_empty():
+		return null
+	d.deck = deck
+	d.uidNext = maxi(int(d.get("uidNext", 0)), max_uid + 1)
+	for c in d.deck:
+		if c.uid == "":
+			c.uid = "c%d" % int(d.uidNext)
+			d.uidNext = int(d.uidNext) + 1
+	d.pacts = (d.get("pacts", []) as Array).filter(func(id): return Db.pacts.has(id))
+	d.skills = (d.get("skills", []) as Array).filter(func(id): return Db.skills.has(id))
+	d.relics = (d.get("relics", []) as Array).filter(func(id): return Db.relics.has(id))
+	d.potions = (d.get("potions", []) as Array).filter(func(id): return Db.potions.has(id)).slice(0, POTION_MAX)
+	var st := {"kills": 0, "elites": 0, "bosses": 0, "cards": 0, "time": 0}
+	st.merge(Combat._ints(d.get("stats", {})), true)
+	d.stats = st
+	for k in ["history", "seenEvents"]:
+		if typeof(d.get(k)) != TYPE_ARRAY:
+			d[k] = []
+	for k in ["actSeen", "bosses"]:
+		if typeof(d.get(k)) != TYPE_DICTIONARY:
+			d[k] = {}
+	d.palier = int(d.get("palier", 0))
+	d.removeCost = int(d.get("removeCost", 75))
+	d.act = clampi(int(d.get("act", 1)), 1, 3)
+	d.maxHp = maxi(1, int(d.get("maxHp", Db.heroes[d.hero].hp)))
+	d.hp = clampi(int(d.get("hp", 1)), 1, int(d.maxHp))
+	d.gold = int(d.get("gold", 0))
+	d.floor = int(d.get("floor", 0))
+	d.step = clampi(int(d.get("step", 0)), 0, Db.floors())
+	if not d.has("lastEnemy"):
+		d.lastEnemy = null
+	run.data = d
+	# le hasard reprend exactement où il en était (ou repart de la graine d'une partie du jeu web)
+	run.rng.set_state(int(d.get("rngState", d.get("seed", randi()))))
+	var doors_ok := typeof(d.get("doors")) == TYPE_ARRAY and not (d.doors as Array).is_empty()
+	if doors_ok:
+		for door in d.doors:
+			doors_ok = doors_ok and _door_ok(door)
+	if not doors_ok:
+		d.pending = null
+		d.doors = run.make_doors()
+	if d.get("pending") != null and not _door_ok(d.pending):
+		d.pending = null
+	if d.get("resume") != null and not _resume_ok(d.resume):
+		d.resume = null
+	return run
+
+
+static func _door_ok(door: Variant) -> bool:
+	if typeof(door) != TYPE_DICTIONARY or not door.has("type"):
+		return false
+	if door.has("enemy") and not Db.enemies.has(door.enemy):
+		return false
+	if door.get("mod") != null and not Db.rules.mods.has(door.mod):
+		return false
+	if door.has("group"):
+		for id in door.group:
+			if not Db.enemies.has(id):
+				return false
+	return true
+
+
+static func _resume_ok(st: Variant) -> bool:
+	if typeof(st) != TYPE_DICTIONARY:
+		return false
+	match st.get("screen", ""):
+		"combat":
+			var snap: Variant = st.get("snap")
+			if typeof(snap) != TYPE_DICTIONARY or typeof(snap.get("spec")) != TYPE_ARRAY:
+				return false
+			for x in snap.spec:
+				if not Db.enemies.has(x.get("id", "")):
+					return false
+			for pile in ["hand", "pile", "discard", "exhausted"]:
+				for c in snap.get(pile, []):
+					if typeof(c) != TYPE_DICTIONARY or not Db.cards.has(c.get("id", "")):
+						return false
+			return true
+		"event":
+			for ev in Db.events:
+				if ev.id == st.get("id", ""):
+					return true
+			return false
+		"reward", "shop", "altar", "treasure":
+			return true
+	return false

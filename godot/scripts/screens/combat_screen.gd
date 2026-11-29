@@ -40,22 +40,53 @@ var _drag_from := Vector2.ZERO
 var _dragging := false
 
 
-static func make(g: Game, spec_value: Variant, type_value: String, mod_value: String) -> CombatScreen:
+## snap / phase : reprise d'un combat sauvegardé (phase « player », « ended » ou « enemy »).
+static func make(g: Game, spec_value: Variant, type_value: String, mod_value: String, snap_value: Variant = null, phase_value: String = "player") -> CombatScreen:
 	var s := CombatScreen.new()
 	s.game = g
 	s.spec = spec_value
 	s.type = type_value
-	s.mod = mod_value
+	s.mod = mod_value if mod_value != null else ""
+	s._snap = snap_value
+	s._phase = phase_value
 	return s
 
 
+var _snap: Variant = null
+var _phase := "player"
+
+
 func _ready() -> void:
-	c = Combat.new(game.run, spec, mod)
+	if _snap != null:
+		c = Combat.restore(game.run, _snap)
+	else:
+		c = Combat.new(game.run, spec, mod)
 	c.event.connect(_on_event)
 	_build()
-	c.start()
+	if _snap == null:
+		c.start()
+		for x in c.enemies:
+			game.meta.see("e", x.id)
+		_save("player")
+		refresh(true)
+		_show_banner(_title_text())
+		return
 	refresh(true)
-	_show_banner(_title_text())
+	# reprise au milieu d'un tour : on termine ce qui était en cours
+	if _phase == "ended":
+		busy = true
+		_enemy_phase()
+	elif _phase == "enemy":
+		busy = true
+		_start_phase()
+
+
+## Sauvegarde le combat (photo exacte) pour pouvoir le reprendre après fermeture.
+func _save(phase: String) -> void:
+	if c.over:
+		return
+	game.run.data.hp = c.p.hp
+	game.save_resume({"screen": "combat", "type": type, "mod": mod, "phase": phase, "snap": c.snapshot()})
 
 
 func _title_text() -> String:
@@ -437,6 +468,7 @@ func play_index(i: int) -> void:
 	v.queue_free()
 	c.play(card)
 	busy = false
+	_save("player")
 	refresh()
 	if c.over:
 		_handle_over()
@@ -457,11 +489,16 @@ func end_turn() -> void:
 		t.tween_property(v, "scale", Vector2(0.3, 0.3), 0.25)
 		t.tween_property(v, "modulate:a", 0.0, 0.25)
 	c.end_turn()
+	_save("ended")
 	await _wait(0.3)
 	refresh()
 	if c.over:
 		_handle_over()
 		return
+	_enemy_phase()
+
+
+func _enemy_phase() -> void:
 	await _wait(0.15)
 	var hits := 0
 	for x in c.alive():
@@ -472,12 +509,18 @@ func end_turn() -> void:
 	if hits:
 		await _wait(0.2)
 	c.enemy_turn()
+	_save("enemy")
 	refresh()
 	await _wait(0.4 + hits * 0.12 + (c.enemies.size() - 1) * 0.1)
 	if c.over:
 		_handle_over()
 		return
+	_start_phase()
+
+
+func _start_phase() -> void:
 	c.start_turn()
+	_save("player")
 	busy = false
 	refresh(true)
 	if c.over:
@@ -496,7 +539,11 @@ func _handle_over() -> void:
 		_shake_screen()
 		await _wait(1.8)
 		c.finish()
-		game.end_run(false)
+		var killer: Variant = null
+		var al := c.alive()
+		if not al.is_empty():
+			killer = al[0].id
+		game.end_run(false, killer)
 
 
 func _on_potion(idx: int) -> void:
@@ -505,6 +552,7 @@ func _on_potion(idx: int) -> void:
 	var id: String = game.run.data.potions[idx]
 	if c.use_potion(idx):
 		game.toast(Db.potions[id].name)
+		_save("player")
 		refresh()
 		if c.over:
 			_handle_over()
