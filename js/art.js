@@ -1366,7 +1366,74 @@
     if (cache[key]) return cache[key];
     const c = render(opts);
     cache[key] = c.toDataURL('image/png');
+    persist(key, c);
     return cache[key];
+  }
+
+  // ------------------------------------------------------------------ cache persistant
+  // Chaque vitrail dessiné est gardé sur l'appareil (IndexedDB, en image PNG) : aux lancements
+  // suivants, il s'affiche sans être redessiné. Le cache est vidé à chaque nouvelle version.
+  // Sans IndexedDB (navigation privée…), le jeu dessine simplement comme avant.
+  const DB_NAME = 'grimoire-vitrail-art';
+  let db = null;
+  let dbVersion = '';
+  function persist(key, canvas) {
+    if (!db || !canvas.toBlob) return;
+    canvas.toBlob((blob) => {
+      if (!blob || !db) return;
+      try {
+        db.transaction('img', 'readwrite').objectStore('img').put({ v: dbVersion, blob }, key);
+      } catch (err) {
+        db = null;
+      }
+    }, 'image/png');
+  }
+  /** Charge les vitraux déjà dessinés ; ne bloque jamais le démarrage plus de `wait` ms. */
+  function loadCache(version, wait) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      setTimeout(finish, wait || 700);
+      try {
+        if (typeof indexedDB === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return finish();
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('img');
+        req.onerror = finish;
+        req.onblocked = finish;
+        req.onsuccess = () => {
+          db = req.result;
+          dbVersion = version;
+          const stale = [];
+          const tx = db.transaction('img', 'readonly');
+          const cur = tx.objectStore('img').openCursor();
+          cur.onsuccess = () => {
+            const c = cur.result;
+            if (!c) return;
+            const v = c.value;
+            if (v && v.v === version && v.blob) {
+              if (!cache[c.key]) cache[c.key] = URL.createObjectURL(v.blob);
+            } else stale.push(c.key);
+            c.continue();
+          };
+          tx.oncomplete = () => {
+            if (stale.length) {
+              try {
+                const del = db.transaction('img', 'readwrite').objectStore('img');
+                stale.forEach((k) => del.delete(k));
+              } catch (err) {}
+            }
+            finish();
+          };
+          tx.onerror = finish;
+        };
+      } catch (err) {
+        finish();
+      }
+    });
   }
 
   // ------------------------------------------------------------------ préréglages
@@ -1386,6 +1453,7 @@
   const Art = {
     PAL,
     render,
+    loadCache,
     cardArt(id) {
       const def = G.CARDS[id];
       let st = TYPE_STYLE[def.type];
@@ -1442,9 +1510,11 @@
         pal: ev.pal, a: 'os', b: 'or', c: 'braise', cell: 30, layout: 'radial', center: [0.5, 0.5], light: [0.5, 0.2], scale: 0.9,
       });
     },
-    rosace(key, pal, size) {
-      return url('rosace:' + key, {
-        w: Math.round(size * DPR), h: Math.round(size * DPR), seed: seedOf(key), motif: 'rose',
+    /** res : résolution relative (le fond, presque transparent, se contente de peu). */
+    rosace(key, pal, size, res) {
+      const k = res ? res : DPR;
+      return url('rosace:' + key + (res ? '@' + res : ''), {
+        w: Math.round(size * k), h: Math.round(size * k), seed: seedOf(key), motif: 'rose',
         pal: 'nuit', a: pal, b: 'or', c: 'braise', cell: 22, layout: 'radial', shape: 'circle', light: [0.5, 0.5], scale: 0.95, halo: true,
       });
     },

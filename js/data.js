@@ -69,7 +69,7 @@
   });
   card('pommeau', {
     hero: 'chevalier', name: 'Coup de pommeau', type: 'atk', rarity: 'c', cost: 0,
-    v: { d: 4, f: 1 }, up: { d: 6, f: 2 }, text: 'Inflige {D} dégâts. Applique {f} Faiblesse.',
+    v: { d: 3, f: 1 }, up: { d: 5, f: 2 }, text: 'Inflige {D} dégâts. Applique {f} Faiblesse.',
     play: (c, v) => {
       c.attack(v.d);
       c.apply('faib', v.f);
@@ -171,7 +171,7 @@
     art: 'axe', quote: 'Le dernier coup est toujours le plus juste.',
   });
   card('benediction', {
-    hero: 'chevalier', name: 'Grâce du verrier', type: 'skl', rarity: 'u', cost: 1,
+    hero: 'chevalier', name: 'Grâce du verrier', type: 'skl', rarity: 'u', cost: 0,
     v: { n: 2 }, up: { n: 3 }, text: 'Pioche {n} cartes.',
     play: (c, v) => c.draw(v.n),
     art: 'chalice', quote: 'Le verre se souffle, la grâce aussi.',
@@ -252,8 +252,8 @@
     art: 'shieldSword', quote: 'Je savais où tu frapperais.',
   });
   card('banniere', {
-    hero: 'chevalier', name: 'Bannière de la nef', type: 'pow', rarity: 'r', cost: 2,
-    v: { n: 2 }, up: { n: 3 }, text: 'Chaque fois que tu gagnes de l’Armure, inflige {n} dégâts.',
+    hero: 'chevalier', name: 'Bannière de la nef', type: 'pow', rarity: 'r', cost: 1,
+    v: { n: 3 }, up: { n: 4 }, text: 'Chaque fois que tu gagnes de l’Armure, inflige {n} dégâts.',
     play: (c, v) => c.self('banniere', v.n),
     art: 'lance', quote: 'Tant que flotte la bannière, la nef tient.',
   });
@@ -403,7 +403,7 @@
   });
   card('brasier', {
     hero: SO, name: 'Brasier', type: 'pow', rarity: 'r', cost: 2,
-    v: { u: 2 }, up: { u: 3 }, text: 'Au début de chaque tour, applique {u} Brûlure.',
+    v: { u: 3 }, up: { u: 4 }, text: 'Au début de chaque tour, applique {u} Brûlure.',
     play: (c, v) => c.self('brasier', v.u),
     art: 'flame', quote: 'La nef entière devient fournaise.',
   });
@@ -419,14 +419,14 @@
     art: 'sun', quote: 'Le ciel de la rosace se met à pleuvoir.',
   });
   card('echoInterdit', {
-    hero: SO, name: 'Écho interdit', type: 'pow', rarity: 'r', cost: 3, upCost: 2,
+    hero: SO, name: 'Écho interdit', type: 'pow', rarity: 'r', cost: 2, upCost: 1,
     v: {}, up: {}, text: 'La première carte jouée à chaque tour est jouée deux fois.',
     play: (c) => c.self('echo', 1),
     art: 'bell', quote: 'Ce que je dis, la voûte le redit.',
   });
   card('phenix', {
     hero: SO, name: 'Cendres du phénix', type: 'skl', rarity: 'r', cost: 2, exhaust: true,
-    v: { h: 10, u: 5 }, up: { h: 15, u: 7 }, text: 'Soigne {h} PV. Applique {u} Brûlure. Épuise.',
+    v: { h: 6, u: 4 }, up: { h: 9, u: 6 }, text: 'Soigne {h} PV. Applique {u} Brûlure. Épuise.',
     play: (c, v) => {
       c.heal(v.h);
       c.apply('brulure', v.u);
@@ -528,7 +528,7 @@
   });
   card('etreinte', {
     hero: SA, name: 'Étreinte vampirique', type: 'atk', rarity: 'u', cost: 2, exhaust: true,
-    v: { d: 12 }, up: { d: 17 }, text: 'Inflige {D} dégâts. Rends-toi tous les dégâts infligés en PV. Épuise.',
+    v: { d: 9 }, up: { d: 13 }, text: 'Inflige {D} dégâts. Rends-toi tous les dégâts infligés en PV. Épuise.',
     play: (c, v) => c.attack(v.d, 1, 1),
     art: 'heart', quote: 'Viens plus près.',
   });
@@ -551,8 +551,8 @@
     art: 'chalice', quote: 'Bois, c’est mon sang offert.',
   });
   card('pacteSang', {
-    hero: SA, name: 'Pacte de sang', type: 'pow', rarity: 'r', cost: 1,
-    v: { n: 2 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV et gagne 1 Encre.',
+    hero: SA, name: 'Pacte de sang', type: 'pow', rarity: 'r', cost: 1, upCost: 0,
+    v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV et gagne 1 Encre.',
     play: (c, v) => c.self('pacte', v.n),
     art: 'book', quote: 'Signé, scellé, saigné.',
   });
@@ -578,7 +578,7 @@
   // ---------- cartes débloquées par les succès (champ lock)
   card('tourbillon', {
     hero: 'chevalier', name: 'Tourbillon', type: 'atk', rarity: 'u', cost: 2, lock: 'meute',
-    v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts à tous les ennemis.',
+    v: { d: 10 }, up: { d: 13 }, text: 'Inflige {D} dégâts à tous les ennemis.',
     play: (c, v) => c.attackAll(v.d),
     art: 'swords', quote: 'La lame trace un cercle ; personne n’en sort.',
   });
@@ -604,14 +604,14 @@
     art: 'flame', quote: 'Ce qui couvait devient brasier.',
   });
   card('pluieSang', {
-    hero: 'saigneur', name: 'Pluie de sang', type: 'atk', rarity: 'u', cost: 1, hp: 4, lock: 'hemophile',
-    v: { d: 9 }, up: { d: 13 }, text: 'Paie 4 PV. Inflige {D} dégâts à tous les ennemis.',
+    hero: 'saigneur', name: 'Pluie de sang', type: 'atk', rarity: 'u', cost: 1, hp: 3, lock: 'hemophile',
+    v: { d: 10 }, up: { d: 14 }, text: 'Paie 3 PV. Inflige {D} dégâts à tous les ennemis.',
     play: (c, v) => c.attackAll(v.d),
     art: 'drop', quote: 'Le ciel de la nef saigne avec moi.',
   });
   card('festin', {
     hero: 'saigneur', name: 'Festin', type: 'atk', rarity: 'r', cost: 2, lock: 'cent',
-    v: { d: 14 }, up: { d: 18 }, text: 'Inflige {D} dégâts. Si la cible tombe, gagne 4 PV maximum.',
+    v: { d: 12 }, up: { d: 16 }, text: 'Inflige {D} dégâts. Si la cible tombe, gagne 3 PV maximum.',
     play: (c, v) => {
       const t = c.e;
       c.attack(v.d);
@@ -771,8 +771,8 @@
       ai: (e, t) => (t % 3 === 0 ? 'flagellation' : 'discipline'),
     },
     vitrailPossede: {
-      name: 'Vitrail possédé', act: 2, hp: [58, 62], art: 'mask', pal: 'saphir', start: { epinesP: 2 },
-      moves: { eclats: { name: 'Éclats', dmg: 6, hits: 2 }, reflet: { name: 'Reflet', block: 13 } },
+      name: 'Vitrail possédé', act: 2, hp: [52, 56], art: 'mask', pal: 'saphir', start: { epinesP: 2 },
+      moves: { eclats: { name: 'Éclats', dmg: 5, hits: 2 }, reflet: { name: 'Reflet', block: 10 } },
       ai: (e, t, r) => (t === 0 || r() < 0.6 ? 'eclats' : 'reflet'),
     },
     soeur: {
@@ -818,7 +818,7 @@
       name: 'Le Bourreau', act: 2, elite: true, hp: [96, 100], art: 'executioner', pal: 'rubis',
       moves: {
         chaine: { name: 'Chaîne', dmg: 6, debuff: { fel: 2 } },
-        hache: { name: 'Hache', dmg: 17 },
+        hache: { name: 'Hache', dmg: 15 },
         aiguiser: { name: 'Aiguiser', block: 10, buff: { force: 2 } },
       },
       ai: (e, t) => ['chaine', 'hache', 'aiguiser'][t % 3],
@@ -891,7 +891,7 @@
     },
     gisant: {
       name: 'Gisant éveillé', act: 3, hp: [82, 86], art: 'effigy', pal: 'os',
-      moves: { sommeil: { name: 'Sommeil de pierre', block: 20 }, reveil: { name: 'Réveil', dmg: 22 }, poids: { name: 'Poids des siècles', dmg: 10, debuff: { fel: 2 } } },
+      moves: { sommeil: { name: 'Sommeil de pierre', block: 18 }, reveil: { name: 'Réveil', dmg: 19 }, poids: { name: 'Poids des siècles', dmg: 10, debuff: { fel: 2 } } },
       ai: (e, t) => ['sommeil', 'reveil', 'poids'][t % 3],
     },
     heraut: {
@@ -923,16 +923,16 @@
       moves: {
         ailes: { name: 'Six ailes', dmg: 4, hits: 4 },
         jugement: { name: 'Jugement', dmg: 18 },
-        gloire: { name: 'Gloire', block: 16, buff: { force: 2 } },
+        gloire: { name: 'Gloire', block: 14, buff: { force: 1 } },
       },
       ai: (e, t) => ['ailes', 'gloire', 'jugement'][t % 3],
     },
     eveque: {
-      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [240, 240], art: 'bishop', pal: 'saphir',
+      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [265, 265], art: 'bishop', pal: 'saphir',
       moves: {
         rosace: { name: 'Rosace', dmg: 7, hits: 3 },
-        hostie: { name: 'Hostie noire', debuff: { faib: 2, fel: 1 }, curse: 'doute', n: 1 },
-        ostensoir: { name: 'Ostensoir', block: 20, buff: { force: 2 } },
+        hostie: { name: 'Hostie noire', debuff: { faib: 1, fel: 1 }, curse: 'doute', n: 1 },
+        ostensoir: { name: 'Ostensoir', block: 20, buff: { force: 1 } },
         lumiereMorte: { name: 'Lumière morte', dmg: 26 },
       },
       ai: (e, t) => ['rosace', 'hostie', 'ostensoir', 'lumiereMorte', 'rosace'][t % 5],

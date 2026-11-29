@@ -2652,6 +2652,32 @@
   }
 
   // ------------------------------------------------------------------ démarrage
+  /**
+   * Pendant que le joueur est sur l'accueil, on dessine en tâche de fond les vitraux du début
+   * d'ascension (cartes de départ, portes, ennemis de l'acte I), un par moment libre.
+   * Ils restent ensuite en cache : le premier combat n'attend plus le dessin.
+   */
+  function warmArt() {
+    const jobs = [];
+    const heroes = Object.keys(G.HEROES).filter(R.heroUnlocked);
+    heroes.forEach((h) => new Set(G.HEROES[h].deck).forEach((id) => jobs.push(() => G.Art.cardArt(id))));
+    ['combat', 'elite', 'merchant', 'altar', 'event', 'boss', 'treasure'].forEach((t) => jobs.push(() => G.Art.node(t)));
+    const pool = G.ACT_POOLS[1];
+    pool.normal.concat(pool.elite, [pool.boss]).forEach((id) => jobs.push(() => G.Art.enemy(id)));
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 120));
+    const step = () => {
+      // jamais pendant un combat ou une transition : on ne fait que remplir les temps morts
+      if (!jobs.length) return;
+      if (current === 'title' || current === 'map') {
+        try {
+          jobs.shift()();
+        } catch (err) {}
+      }
+      idle(step, { timeout: 1500 });
+    };
+    idle(step, { timeout: 1500 });
+  }
+
   /** Si quelque chose empêche l'affichage, on le dit au lieu de laisser un écran vide. */
   function startupError(err) {
     const el = $('#title');
@@ -2667,12 +2693,16 @@
   }
 
   UI.init = function () {
-    try {
-      boot();
-    } catch (err) {
-      console.error(err);
-      startupError(err);
-    }
+    const start = () => {
+      try {
+        boot();
+      } catch (err) {
+        console.error(err);
+        startupError(err);
+      }
+    };
+    // vitraux déjà dessinés lors des lancements précédents (jamais plus de 0,7 s d'attente)
+    G.Art.loadCache(window.GRIMOIRE_VERSION || 'dev', 700).then(start, start);
   };
   function boot() {
     window.addEventListener('keydown', onKey);
@@ -2688,8 +2718,13 @@
       if (current === 'combat') layoutHand();
       if (current === 'map') renderMap();
     });
-    $('#backdrop .rose').src = G.Art.rosace('backdrop', 'rubis', 520);
-    $('#iris img').src = G.Art.rosace('iris', 'saphir', 360);
+    // le fond est à 11 % d'opacité : une petite rosace agrandie suffit, et se dessine 12 fois plus vite
+    $('#backdrop .rose').src = G.Art.rosace('backdrop', 'rubis', 300, 1);
+    // la rosace des transitions n'est utile qu'au premier changement d'écran
+    setTimeout(() => {
+      $('#iris img').src = G.Art.rosace('iris', 'saphir', 360);
+      warmArt();
+    }, 60);
     G.FX.init();
     renderTitle();
     show('title');

@@ -345,7 +345,7 @@
     return done.length ? 'Améliorées : ' + done.map((c) => G.CARDS[c.id].name).join(', ') + '.' : 'Aucune carte à améliorer.';
   };
   R.gainRelic = function (id) {
-    if (R.has(id)) return;
+    if (!id || !G.RELICS[id] || R.has(id)) return;
     R.run.relics.push(id);
     if (G.Meta) G.Meta.see('r', id);
     const r = G.RELICS[id];

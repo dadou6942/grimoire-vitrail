@@ -11,15 +11,15 @@
   // ================================================================== pactes
   // Choisis avant la partie : un malus pour toute l'ascension, contre un bonus d'expérience.
   const PACTS = {
-    fer: { name: 'Pacte de fer', desc: 'Tous les ennemis commencent avec 1 Force.', xp: 0.2, enemySpawn: (c, e) => (e.st.force = (e.st.force || 0) + 1) },
-    misere: { name: 'Pacte de misère', desc: 'Tu gagnes moitié moins d’or.', xp: 0.15, goldMul: -0.5 },
-    sang: { name: 'Pacte du sang', desc: 'Tes PV maximum sont réduits d’un quart.', xp: 0.2, runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; } },
-    doute: { name: 'Pacte du doute', desc: 'Ton paquet commence avec 2 Doutes.', xp: 0.15, runStart: (run) => R.addCard('doute', false, 2) },
-    hate: { name: 'Pacte de hâte', desc: 'Tu pioches 4 cartes par tour au lieu de 5.', xp: 0.25, drawMod: -1 },
+    fer: { name: 'Pacte de fer', desc: 'Tous les ennemis commencent avec 1 Force.', xp: 0.35, enemySpawn: (c, e) => (e.st.force = (e.st.force || 0) + 1) },
+    misere: { name: 'Pacte de misère', desc: 'Tu gagnes moitié moins d’or.', xp: 0.1, goldMul: -0.5 },
+    sang: { name: 'Pacte du sang', desc: 'Tes PV maximum sont réduits d’un cinquième.', xp: 0.3, runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.8); run.hp = run.maxHp; } },
+    doute: { name: 'Pacte du doute', desc: 'Ton paquet commence avec 2 Doutes.', xp: 0.3, runStart: (run) => R.addCard('doute', false, 2) },
+    hate: { name: 'Pacte de hâte', desc: 'Tu pioches 4 cartes par tour au lieu de 5.', xp: 0.4, drawMod: -1 },
     cierges: { name: 'Pacte des cierges éteints', desc: 'Les autels ne soignent plus.', xp: 0.2, noAltarHeal: true },
-    brume: { name: 'Pacte de la brume', desc: 'Les intentions des élites et des gardiens sont cachées.', xp: 0.2, combatStart: (c) => { if (c.enemies.some((e) => e.def.elite || e.def.boss)) c.hidden = true; } },
+    brume: { name: 'Pacte de la brume', desc: 'Les intentions des élites et des gardiens sont cachées.', xp: 0.15, combatStart: (c) => { if (c.enemies.some((e) => e.def.elite || e.def.boss)) c.hidden = true; } },
     nuee: { name: 'Pacte de la nuée', desc: 'Les combats ordinaires opposent toujours une meute.', xp: 0.15, packAlways: true, lock: 'victoire' },
-    verre: { name: 'Pacte de verre', desc: 'Tu commences sans relique de départ.', xp: 0.25, lock: 'pacte1', runStart: (run) => { run.relics = []; } },
+    verre: { name: 'Pacte de verre', desc: 'Tu commences sans relique de départ.', xp: 0.2, lock: 'pacte1', runStart: (run) => { run.relics = []; } },
   };
   G.PACTS = PACTS;
   M.pactAvailable = (id) => !PACTS[id].lock || !!(R.meta.ach && R.meta.ach[PACTS[id].lock]);
