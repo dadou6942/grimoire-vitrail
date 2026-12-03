@@ -19,6 +19,7 @@ function load() {
   for (const f of ['data.js', 'engine.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx);
   const G = window.G;
   G.UI = { toast() {} };
+  if (process.env.HPMUL) G.HP_MUL = Number(process.env.HPMUL);
   return G;
 }
 
@@ -83,11 +84,25 @@ function reward(G, boost) {
   if (Math.random() < 0.85) R.addCard(ch[0]);
 }
 
+/** Offre de vitrail : on choisit parmi deux, de préférence un rare. */
+function vitrailOffer(G, ch) {
+  if (process.env.NOVIT) return;
+  const R = G.Run;
+  ch = ch.slice();
+  ch.sort((a, b) => (G.VITRAUX[b].rarity === 'r' ? 1 : 0) - (G.VITRAUX[a].rarity === 'r' ? 1 : 0));
+  R.gainVitrail(ch[0]);
+}
+
 function runOnce(G) {
   const R = G.Run;
   R.newRun(HERO);
+  if (process.env.FORCEV) {
+    R.gainVitrail(process.env.FORCEV);
+    if (process.env.LVL) R.run.vitraux[0].lvl = 1;
+  }
   for (let act = 1; act <= 3; act++) {
     R.run.act = act;
+    R.autoEquip();
     const pool = G.ACT_POOLS[act];
     const plan = ['combat', 'combat', Math.random() < 0.5 ? 'event' : 'combat', 'elite', 'altar', 'boss'];
     for (const step of plan) {
@@ -112,6 +127,8 @@ function runOnce(G) {
         R.gainGold(step === 'elite' ? 30 : step === 'boss' ? 60 : 15);
         for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(R.run);
         reward(G, step === 'elite' ? 0.1 : step === 'boss' ? 1 : 0);
+        const offer = step === 'boss' && act === 3 ? null : R.vitrailOffer(step);
+        if (offer) vitrailOffer(G, offer);
         if (step === 'elite') R.gainRandomRelic();
         if (step === 'boss') {
           R.gainRelic(G.pick(R.relicPool(['boss'])));
@@ -119,6 +136,7 @@ function runOnce(G) {
         }
       } else if (step === 'altar') {
         if (R.run.hp < R.run.maxHp * 0.7 && !R.has('ostensoir')) R.heal(Math.round(R.run.maxHp * 0.3) + (R.has('sceau') ? 15 : 0));
+        else if (R.run.vitraux.some((v) => !v.lvl)) R.reviveVitrail(R.run.vitraux.findIndex((v) => !v.lvl));
         else R.upgradeRandom(1);
       } else if (step === 'event') {
         R.heal(10);

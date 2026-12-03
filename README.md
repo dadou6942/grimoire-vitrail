@@ -32,13 +32,14 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 
 ## Règles
 
-- Tu grimpes **3 actes**. Chaque acte compte **5 étages** puis un gardien (boss).
-- **À chaque étage, tu choisis librement ta porte** parmi trois : combat (avec le portrait de l'ennemi), élite, marchand, autel, mystère ou trésor.
+- Tu grimpes **3 actes**. Chaque acte est une **carte à embranchements** de **5 étages** (3 ou 4 salles par étage) puis un gardien (boss).
+  La carte se lit **de bas en haut** : chaque salle est reliée par des chemins à celles de l'étage suivant, et l'on ne peut aller que là où le chemin mène.
+  Touche une salle (combat, élite, marchand, autel, mystère, trésor) pour voir ce qu'elle cache ; planifie ta route avant de la prendre.
   Certains combats ont une **variante** qui rapporte davantage :
   - **Enragé** : l'ennemi commence avec 2 Force. Tu gagnes plus d'or et des cartes plus rares.
   - **Cuirassé** : l'ennemi est plus robuste. Tu gagnes le double d'or.
   - **Dans la brume** : ses intentions sont cachées. Une fiole t'est garantie.
-- Un combat oppose ton héros à un ennemi, ou à une **meute de 2 ou 3 ennemis** (porte marquée ×2 ou ×3) ; certaines élites viennent **escortées**.
+- Un combat oppose ton héros à un ennemi, ou à une **meute de 2 ou 3 ennemis** (salle marquée ×2 ou ×3) ; certaines élites viennent **escortées**.
   Pour viser, **fais glisser la carte sur l'ennemi** choisi (ou touche un ennemi pour en faire ta cible).
 - Tu disposes de **3 points d'Encre** par tour et tu pioches 5 cartes.
   **Touche une carte** pour la choisir, puis **touche-la encore** pour la jouer, ou fais-la glisser vers le haut. Un appui long l'affiche en grand.
@@ -79,13 +80,20 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
   - **l'Ange de plomb** se cuirasse à chaque coup reçu ;
   - **la Mère-Verrière**, gardienne de l'acte II une partie sur deux, se brise en deux éclats qui se ressoudent s'ils survivent trois tours ;
   - **le Fossoyeur** (acte I) glisse des « Échos » injouables dans ta pioche, et **la Rosace noire** (acte III) te brûle et t'enveloppe de ténèbres : chacun est le gardien de son acte une partie sur deux.
-- **30 reliques** (dont 7 réservées aux gardiens), **8 fioles** et **18 événements**.
+- **Vitraux sertis** : les pouvoirs ne sont plus des cartes. Ce sont des vitraux que tu sertis dans ta **rosace** (bouton ✶ en haut de l'écran) :
+  **1 alvéole dans l'acte I, 2 dans l'acte II, 3 dans l'acte III**. Un vitrail serti agit **gratuitement au début de chaque combat**.
+  On en gagne après le premier combat, contre les élites et les gardiens, parfois après un combat, chez le marchand et dans certains événements.
+  Chaque vitrail a **deux niveaux** : l'autel peut le **raviver** ; on peut en changer entre deux combats.
+- **Réputation** : tes gestes de **Lumière** (aider, avouer, prier) et d'**Ombre** (voler, piller, mentir) remplissent une jauge de -6 à +6 qui change ce que le monde t'offre
+  (Lumière : autels plus généreux, marchand moins cher ; Ombre : plus d'or, une Force de départ).
+- **Événements** : plus aucun choix « sans conséquence » ; certains **se répondent** quelques étages plus tard (le pèlerin que tu as aidé ou volé, le pacte signé, le reclus libéré).
+- **30 reliques** (dont 7 réservées aux gardiens), **15 vitraux**, **8 fioles** et **25 événements**.
 
 ## Progression (Grimoire)
 
 Entre deux ascensions, cinq médaillons de verre en bas de l'écran donnent accès à tout :
 
-- **Collection** : cartes, reliques, ennemis et fioles rencontrés ;
+- **Collection** : cartes, reliques, vitraux, ennemis et fioles rencontrés ;
 - **Héros** : choix du porteur, palier, pactes et arbre de compétences ;
 - **Jouer** (la grande rosace du milieu) : la fiche de l'ascension en cours (acte, étage, PV, or) et « Continuer »,
   ou le porteur choisi et « Nouvelle ascension » ;
@@ -111,8 +119,8 @@ disparaît pour laisser toute la place au jeu.
 ```
 index.html, style.css   écrans et style
 fonts/                  polices (EB Garamond, Grenze, Grenze Gotisch), hébergées ici
-js/data.js              cartes, héros, ennemis, reliques, événements
-js/engine.js            partie en cours, portes, règles de combat, sauvegardes et migrations
+js/data.js              cartes, héros, ennemis, reliques, vitraux, événements
+js/engine.js            partie en cours, carte, vitraux, réputation, règles de combat, sauvegardes et migrations
 js/meta.js              expérience, compétences, pactes, succès, collection, statistiques
 js/cloud.js             comptes en ligne (Supabase) et synchronisation
 js/config.js            adresse et clé publique du projet Supabase (vides = sans compte)

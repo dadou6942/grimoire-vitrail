@@ -18,7 +18,7 @@ async function measure(port, label) {
   await p.waitForTimeout(1500);
   // premier étage : on choisit une porte de combat, puis « Franchir »
   const combat = await p.evaluate(() => Math.max(0, G.Run.run.doors.findIndex((d) => d.type === 'combat')));
-  await (await p.$$('.door'))[combat].click({ force: true });
+  await (await p.$$('.mn.reach'))[combat].click({ force: true });
   await p.waitForTimeout(200);
   await p.click('#b-door', { force: true });
   await p.waitForTimeout(1600);

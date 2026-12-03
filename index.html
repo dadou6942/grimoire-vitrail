@@ -13,8 +13,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="stylesheet" href="fonts/fonts.css?v=1.10.0">
-  <link rel="stylesheet" href="style.css?v=1.10.0">
+  <link rel="stylesheet" href="fonts/fonts.css?v=2.0.0">
+  <link rel="stylesheet" href="style.css?v=2.0.0">
 </head>
 <body>
 <!--BODY-->
@@ -33,6 +33,7 @@
   </div>
   <div id="deck" class="overlay"></div>
   <div id="pick" class="overlay"></div>
+  <div id="glass" class="overlay"></div>
   <div id="cardview" class="overlay"></div>
   <div id="menu" class="overlay"></div>
   <div id="account" class="overlay"></div>
@@ -45,16 +46,16 @@
   <div id="vignette"></div>
   <div id="iris"><div class="veil"></div><img alt=""></div>
 <!--/BODY-->
-  <script src="js/data.js?v=1.10.0"></script>
-  <script src="js/engine.js?v=1.10.0"></script>
-  <script src="js/config.js?v=1.10.0"></script>
-  <script src="js/cloud.js?v=1.10.0"></script>
-  <script src="js/meta.js?v=1.10.0"></script>
-  <script src="js/art.js?v=1.10.0"></script>
-  <script src="js/fx.js?v=1.10.0"></script>
-  <script src="js/ui.js?v=1.10.0"></script>
+  <script src="js/data.js?v=2.0.0"></script>
+  <script src="js/engine.js?v=2.0.0"></script>
+  <script src="js/config.js?v=2.0.0"></script>
+  <script src="js/cloud.js?v=2.0.0"></script>
+  <script src="js/meta.js?v=2.0.0"></script>
+  <script src="js/art.js?v=2.0.0"></script>
+  <script src="js/fx.js?v=2.0.0"></script>
+  <script src="js/ui.js?v=2.0.0"></script>
   <script>
-    window.GRIMOIRE_VERSION = '1.10.0';
+    window.GRIMOIRE_VERSION = '2.0.0';
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
         // vérifie s'il existe une nouvelle version à chaque retour dans l'app

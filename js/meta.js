@@ -191,7 +191,7 @@
 
   // ================================================================== collection
   M.see = function (kind, id) {
-    const seen = (R.meta.seen = R.meta.seen || { c: {}, r: {}, e: {}, p: {} });
+    const seen = (R.meta.seen = R.meta.seen || { c: {}, r: {}, e: {}, p: {}, v: {} });
     seen[kind] = seen[kind] || {};
     if (!id || seen[kind][id]) return;
     seen[kind][id] = 1;
@@ -205,15 +205,16 @@
     }
   };
   M.collection = function () {
-    const seen = R.meta.seen || { c: {}, r: {}, e: {}, p: {} };
-    const cards = Object.keys(G.CARDS).filter((id) => G.CARDS[id].hero);
+    const seen = R.meta.seen || { c: {}, r: {}, e: {}, p: {}, v: {} };
+    const cards = Object.keys(G.CARDS).filter((id) => G.CARDS[id].hero && !G.CARDS[id].legacy);
+    const vitraux = Object.keys(G.VITRAUX);
     const relics = Object.keys(G.RELICS);
     const enemies = Object.keys(G.ENEMIES);
     const pots = Object.keys(G.POTIONS);
     const count = (ids, k) => ids.filter((id) => seen[k] && seen[k][id]).length;
-    const total = cards.length + relics.length + enemies.length + pots.length;
-    const found = count(cards, 'c') + count(relics, 'r') + count(enemies, 'e') + count(pots, 'p');
-    return { cards, relics, enemies, pots, seen, total, found, pct: Math.round((found / total) * 100) };
+    const total = cards.length + relics.length + enemies.length + pots.length + vitraux.length;
+    const found = count(cards, 'c') + count(relics, 'r') + count(enemies, 'e') + count(pots, 'p') + count(vitraux, 'v');
+    return { cards, relics, enemies, pots, vitraux, seen, total, found, pct: Math.round((found / total) * 100) };
   };
 
   // ================================================================== statistiques
@@ -277,7 +278,7 @@
     const seenA = a.seen || {};
     const seenB = b.seen || {};
     out.seen = {};
-    for (const k of ['c', 'r', 'e', 'p']) out.seen[k] = Object.assign({}, seenB[k] || {}, seenA[k] || {});
+    for (const k of ['c', 'r', 'e', 'p', 'v']) out.seen[k] = Object.assign({}, seenB[k] || {}, seenA[k] || {});
     // héros : on garde le plus d'expérience ; les compétences de la version la plus récente
     out.heroes = Object.assign({}, a.heroes || {});
     const newer = (b.updatedAt || 0) > (a.updatedAt || 0);
@@ -318,7 +319,7 @@
       v = Math.floor(Number(v));
       return Number.isFinite(v) ? Math.min(hi || 1e9, Math.max(0, v)) : 0;
     };
-    const known = { c: G.CARDS, r: G.RELICS, e: G.ENEMIES, p: G.POTIONS };
+    const known = { c: G.CARDS, r: G.RELICS, e: G.ENEMIES, p: G.POTIONS, v: G.VITRAUX };
     const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
     const counters = (src, table, hi) => {
       const out = {};

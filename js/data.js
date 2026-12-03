@@ -771,7 +771,7 @@
   // ------------------------------------------------------------------ héros
   const HEROES = {
     chevalier: {
-      id: 'chevalier', name: 'Le Chevalier', title: 'Gardien de la nef', hp: 88, color: 'saphir',
+      id: 'chevalier', name: 'Le Chevalier', title: 'Gardien de la nef', hp: 96, color: 'saphir',
       deck: ['taille', 'taille', 'taille', 'taille', 'taille', 'egide', 'egide', 'egide', 'egide', 'heurt'],
       relic: 'ecuSaphir', art: 'knight',
       desc: 'Armure, contre-attaques et endurance. Il tient la ligne jusqu’à ce que l’ennemi se brise.',
@@ -816,6 +816,9 @@
     eclipse: { name: 'Éclipse', icon: 'flame', good: true, desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur deux.' },
     furie: { name: 'Furie', icon: 'drop', good: true, desc: 'Au début de ton tour, sous la moitié de tes PV, gagne {n} Force.' },
     transe: { name: 'Transe', icon: 'eye', good: true, desc: 'Pioche {n} carte(s) chaque fois que tu paies des PV.' },
+    remparts: { name: 'Rempart', icon: 'rempart', good: true, desc: 'Garde jusqu’à {n} Armure à la fin de chaque tour.' },
+    echoSecond: { name: 'Écho', icon: 'bell', good: true, desc: 'La première carte du deuxième tour est jouée deux fois.' },
+    echoEven: { name: 'Écho', icon: 'bell', good: true, desc: 'À chaque tour pair, la première carte est jouée deux fois.' },
   };
 
   // ------------------------------------------------------------------ ennemis
@@ -1136,29 +1139,32 @@
   };
 
   // ------------------------------------------------------------------ événements
+  // Chaque choix coûte quelque chose et rapporte quelque chose : plus aucune sortie « il ne se passe rien ».
+  // rep : +1 = geste de Lumière, -1 = geste d'Ombre (la réputation change ce que le monde t'offre).
+  // Les suites (requires) répondent à un choix passé, quelques étages plus tard.
   const EVENTS = [
     {
       id: 'reliquaireVerre', title: 'Le Reliquaire de verre', art: 'chalice', pal: 'saphir',
       text: 'Sous une cloche de cristal, un coussin de velours attend une offrande. La lumière y tombe en colonne, comme sur un saint.',
       choices: [
-        { label: 'Y déposer une carte', detail: 'Bénis une carte de ton choix.', act: (R) => R.chooseEnchant('bless') },
-        { label: 'Garder tes distances', detail: 'Rien ne se passe.', act: () => 'La lumière se retire doucement.' },
+        { label: 'Y déposer une carte', detail: 'Bénis une carte de ton choix.', rep: 1, act: (R) => R.chooseEnchant('bless') },
+        { label: 'Briser la cloche', detail: 'Gagne 45 or. Perds 6 PV.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(6), 'Le cristal chante en éclatant. Les éclats te mordent la main.') },
       ],
     },
     {
       id: 'forgeNoire', title: 'La Forge noire', art: 'flame', pal: 'nuit',
       text: 'Un four où brûle un feu sans couleur. Ce qu’on y trempe en ressort plus fort, et plus avide.',
       choices: [
-        { label: 'Tremper une carte', detail: 'Maudis une carte : plus puissante, mais avec un prix.', act: (R) => R.chooseEnchant('curse') },
-        { label: 'Reculer', detail: 'Rien ne se passe.', act: () => 'Le feu sans couleur te regarde partir.' },
+        { label: 'Tremper une carte', detail: 'Maudis une carte : plus puissante, mais avec un prix.', rep: -1, act: (R) => R.chooseEnchant('curse') },
+        { label: 'Remplir une fiole de feu noir', detail: 'Perds 5 PV. Gagne un Feu grégeois (ou 25 or si ta ceinture est pleine).', act: (R) => (R.hurt(5), R.addPotion('feu') ? 'Le feu sans couleur se laisse enfermer, à regret.' : (R.gainGold(25), 'Ta ceinture est pleine : le forgeron rachète le feu pour 25 or.')) },
       ],
     },
     {
       id: 'confessionnal', title: 'Le Confessionnal', art: 'hand', pal: 'nuit',
       text: 'Derrière la grille de bois, quelqu’un respire. Une voix sans âge murmure : « Dis-moi ce que tu portes, et je t’en délivrerai. »',
       choices: [
-        { label: 'Avouer', detail: 'Perds 6 PV. Retire une carte de ton paquet.', act: (R) => R.hurt(6) || R.chooseRemove() },
-        { label: 'Garder le silence', detail: 'Rien ne se passe.', act: () => 'Tu repars, plus lourd qu’avant.' },
+        { label: 'Avouer', detail: 'Perds 6 PV. Retire une carte de ton paquet.', rep: 1, act: (R) => R.hurt(6) || R.chooseRemove() },
+        { label: 'Mentir', detail: 'Gagne 30 or (la voix paie les beaux mensonges). Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(30), R.addCard('doute'), 'La voix rit, longtemps, et glisse une bourse sous la grille.') },
       ],
     },
     {
@@ -1174,31 +1180,31 @@
       text: 'Les tuyaux montent dans l’ombre comme une forêt d’argent. Les touches sont tachées de sang séché.',
       choices: [
         { label: 'Jouer', detail: 'Perds 7 PV. Améliore 2 cartes au hasard.', act: (R) => (R.hurt(7), R.upgradeRandom(2)) },
-        { label: 'Écouter le silence', detail: 'Soigne 8 PV.', act: (R) => R.heal(8) && 'Le silence, parfois, guérit.' },
+        { label: 'Écouter le silence', detail: 'Soigne 8 PV.', rep: 1, act: (R) => R.heal(8) && 'Le silence, parfois, guérit.' },
       ],
     },
     {
       id: 'gisant', title: 'Le Gisant', art: 'sword', pal: 'os',
       text: 'Un chevalier de pierre dort sur son tombeau, les mains jointes sur une épée qui, elle, n’est pas de pierre.',
       choices: [
-        { label: 'Prendre l’épée', detail: 'Perds 10 PV. Gagne une carte rare.', act: (R) => (R.hurt(10), R.gainRandomCard('r')) },
-        { label: 'Prier à ses côtés', detail: 'Soigne 12 PV.', act: (R) => R.heal(12) && 'Il te semble l’entendre respirer.' },
+        { label: 'Prendre l’épée', detail: 'Perds 10 PV. Gagne une carte rare.', rep: -1, act: (R) => (R.hurt(10), R.gainRandomCard('r')) },
+        { label: 'Prier à ses côtés', detail: 'Soigne 12 PV.', rep: 1, act: (R) => R.heal(12) && 'Il te semble l’entendre respirer.' },
       ],
     },
     {
       id: 'vitrailPleure', title: 'Le Vitrail qui pleure', art: 'eye', pal: 'saphir',
       text: 'Le visage d’une sainte, sur le vitrail, verse des larmes de verre bleu qui s’amassent au sol.',
       choices: [
-        { label: 'Recueillir les larmes', detail: '+6 PV maximum.', act: (R) => (R.addMaxHp(6), 'Elles ont le goût du sel et de la pluie.') },
-        { label: 'Briser le vitrail', detail: 'Gagne 75 or. Ajoute une Plaie à ton paquet.', act: (R) => (R.gainGold(75), R.addCard('blessure'), 'Le verre te mord en tombant.') },
+        { label: 'Recueillir les larmes', detail: '+6 PV maximum.', rep: 1, act: (R) => (R.addMaxHp(6), 'Elles ont le goût du sel et de la pluie.') },
+        { label: 'Briser le vitrail', detail: 'Gagne 75 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(75), R.addCard('blessure'), 'Le verre te mord en tombant.') },
       ],
     },
     {
       id: 'pelerin', title: 'Le Pèlerin', art: 'feather', pal: 'nuit',
-      text: 'Un vieil homme sans yeux tend une main ouverte. « Une pièce, chevalier, et je te dirai ce que j’ai vu avant de perdre la vue. »',
+      text: 'Un vieil homme sans yeux tend une main ouverte. « Une pièce, voyageur, et je te dirai ce que j’ai vu avant de perdre la vue. »',
       choices: [
-        { label: 'Donner 40 or', detail: 'Gagne une relique.', cond: (R) => R.run.gold >= 40, act: (R) => (R.gainGold(-40), R.gainRandomRelic(), 'Il te glisse un objet dans la paume.') },
-        { label: 'Passer ton chemin', detail: 'Rien ne se passe.', act: () => 'Il rit doucement dans ton dos.' },
+        { label: 'Donner 40 or', detail: 'Gagne une relique.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.gainRandomRelic(), R.setFlag('pelerin', 'aide'), 'Il te glisse un objet dans la paume. « Je me souviendrai de toi. »') },
+        { label: 'Lui prendre sa bourse', detail: 'Gagne 35 or. Perds 7 PV : il n’est pas si faible.', rep: -1, act: (R) => (R.gainGold(35), R.hurt(7), R.setFlag('pelerin', 'vol'), 'Sa canne te frappe aux côtes. Tu t’enfuis, la bourse en main. Il crie un nom, le tien.') },
       ],
     },
     {
@@ -1206,7 +1212,7 @@
       text: 'Des cordes pendent du plafond, chacune reliée à une cloche invisible. L’une d’elles est tressée d’or.',
       choices: [
         { label: 'Tirer la corde d’or', detail: '50 % : une relique. 50 % : perds 12 PV.', act: (R) => (Math.random() < 0.5 ? (R.gainRandomRelic(), 'Un tintement clair. Quelque chose tombe à tes pieds.') : (R.hurt(12), 'Le bourdon s’abat. Tes oreilles saignent.')) },
-        { label: 'Ne rien toucher', detail: 'Rien ne se passe.', act: () => 'Les cordes oscillent encore quand tu t’éloignes.' },
+        { label: 'Tirer une corde ordinaire', detail: 'Gagne 20 or, sans risque.', act: (R) => (R.gainGold(20), 'Une cloche sourde, et quelques pièces dans le creux de la corde.') },
       ],
     },
     {
@@ -1221,8 +1227,8 @@
       id: 'pacte', title: 'Le Pacte', art: 'skull', pal: 'rubis',
       text: 'Sur un lutrin, un parchemin et une plume trempée dans quelque chose de trop rouge pour être de l’encre.',
       choices: [
-        { label: 'Signer', detail: 'Gagne 120 or. Ajoute 2 Doutes à ton paquet.', act: (R) => (R.gainGold(120), R.addCard('doute', false, 2), 'Ton nom brûle un instant, puis disparaît.') },
-        { label: 'Refuser', detail: 'Rien ne se passe.', act: () => 'La plume se brise d’elle-même.' },
+        { label: 'Signer', detail: 'Gagne 120 or. Ajoute 2 Doutes à ton paquet.', rep: -1, act: (R) => (R.gainGold(120), R.addCard('doute', false, 2), R.setFlag('pacte', 'signe'), 'Ton nom brûle un instant, puis disparaît. Quelqu’un, quelque part, vient de le lire.') },
+        { label: 'Brûler le parchemin', detail: 'Perds 6 PV (la flamme est rouge aussi). Améliore une carte de ton choix.', rep: 1, act: (R) => (R.hurt(6), R.chooseUpgrade()) },
       ],
     },
     {
@@ -1238,7 +1244,7 @@
       text: 'Un miroir de plomb et de verre noir. Ton reflet te regarde une seconde trop tard, et il tient entre ses doigts une carte que tu connais déjà.',
       choices: [
         { label: 'Se regarder', detail: 'Perds 8 PV. Duplique une carte de ton choix.', cond: (R) => R.run.hp > 8, act: (R) => (R.hurt(8), R.chooseCopy()) },
-        { label: 'Détourner les yeux', detail: 'Rien ne se passe.', act: () => 'Le reflet te suit du regard jusqu’à la porte.' },
+        { label: 'Briser le miroir', detail: 'Gagne 45 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(45), R.addCard('blessure'), 'Sept ans de malchance, peut-être. Tu empoches les éclats d’argent.') },
       ],
     },
     {
@@ -1247,7 +1253,7 @@
       choices: [
         { label: 'Acheter une fiole', detail: 'Paie 35 or. Gagne une fiole au hasard.', cond: (R) => R.run.gold >= 35 && R.run.potions.length < 3, act: (R) => (R.gainGold(-35), R.addPotion(), 'Il glisse la fiole dans ta ceinture sans te regarder.') },
         { label: 'Boire un remède sur place', detail: 'Paie 20 or. Soigne 16 PV.', cond: (R) => R.run.gold >= 20, act: (R) => (R.gainGold(-20), R.heal(16), 'C’est amer, et ça marche.') },
-        { label: 'Passer', detail: 'Rien ne se passe.', act: () => 'Les fioles tintent doucement dans ton dos.' },
+        { label: 'Voler une fiole', detail: 'Gagne une fiole au hasard. Perds 8 PV.', cond: (R) => R.run.potions.length < 3, rep: -1, act: (R) => (R.hurt(8), R.addPotion(), 'Une fiole se casse sur ton épaule en guise d’avertissement. Tu pars avec l’autre.') },
       ],
     },
     {
@@ -1264,7 +1270,7 @@
       choices: [
         { label: 'Jeter 25 or', detail: '4 chances sur 10 : une relique. Sinon, rien.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), Math.random() < 0.4 ? (R.gainRandomRelic(), 'Le puits rend ce qu’on lui donne, parfois.') : 'Un écho lointain. Rien d’autre.') },
         { label: 'Descendre boire', detail: 'Une chance sur deux : +6 PV maximum. Sinon, perds 8 PV.', act: (R) => (Math.random() < 0.5 ? (R.addMaxHp(6), 'Une eau claire, venue de très loin.') : (R.hurt(8), 'L’eau est noire. Tu remontes en crachant.')) },
-        { label: 'Partir', detail: 'Rien ne se passe.', act: () => 'Les pièces te regardent partir.' },
+        { label: 'Repêcher des pièces', detail: 'Gagne 30 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(30), R.hurt(4), 'Les pierres du fond sont glissantes. Les pièces, elles, sont à toi.') },
       ],
     },
     {
@@ -1272,16 +1278,82 @@
       text: 'Un ermite emmuré ne montre que ses mains par la fente. Il murmure une bénédiction, mais tu sens qu’elle laisse un goût de doute.',
       choices: [
         { label: 'Recevoir sa bénédiction', detail: 'Bénis une carte. Ajoute un Doute à ton paquet.', act: (R) => (R.addCard('doute'), R.chooseEnchant('bless')) },
-        { label: 'Passer ton chemin', detail: 'Rien ne se passe.', act: () => 'Les mains se retirent dans l’ombre.' },
+        { label: 'Lui laisser 30 or', detail: 'Améliore 1 carte au hasard.', cond: (R) => R.run.gold >= 30, rep: 1, act: (R) => (R.gainGold(-30), R.setFlag('reclus', 'don'), R.upgradeRandom(1)) },
       ],
     },
     {
       id: 'banquet', title: 'Le Banquet funèbre', art: 'skull', pal: 'ambre',
       text: 'Une longue table dressée pour des convives absents. Le pain est encore chaud. Sur les chaises, des ossements en habits de fête attendent le premier toast.',
       choices: [
-        { label: 'S’attabler', detail: 'Perds 25 or. Soigne 22 PV.', act: (R) => (R.gainGold(-25), R.heal(22), 'Le festin est excellent. Les convives ne disent rien.') },
-        { label: 'Piller la table', detail: 'Gagne 50 or. Perds 8 PV.', act: (R) => (R.gainGold(50), R.hurt(8), 'Une main d’os se referme sur ton poignet, puis te lâche.') },
-        { label: 'Partir', detail: 'Rien ne se passe.', act: () => 'La musique reprend derrière toi.' },
+        { label: 'S’attabler', detail: 'Perds 25 or. Soigne 22 PV.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), R.heal(22), 'Le festin est excellent. Les convives ne disent rien.') },
+        { label: 'Piller la table', detail: 'Gagne 50 or. Perds 8 PV.', rep: -1, act: (R) => (R.gainGold(50), R.hurt(8), 'Une main d’os se referme sur ton poignet, puis te lâche.') },
+        { label: 'Boire seulement', detail: 'Soigne 8 PV.', act: (R) => R.heal(8) && 'Un seul toast, aux absents.' },
+      ],
+    },
+    // ---- nouveaux : vitraux et réputation
+    {
+      id: 'atelier', title: 'L’Atelier du maître verrier', art: 'flask', pal: 'or',
+      text: 'Sous la verrière, un vieux maître trie des éclats de couleur sur une table de plomb. « Chaque pièce attend sa rosace. Dis-moi ce qui te manque. »',
+      cond: (R) => R.vitrailPool().length > 0 || R.run.vitraux.some((v) => !v.lvl),
+      choices: [
+        { label: 'Commander un vitrail', detail: 'Paie 70 or. Choisis 1 vitrail parmi 2.', cond: (R) => R.run.gold >= 70 && R.vitrailPool().length > 0, act: (R) => (R.gainGold(-70), R.chooseVitrail(2, 'Commander un vitrail')) },
+        { label: 'Raviver un vitrail', detail: 'Perds 8 PV (le feu est vif). Améliore un vitrail au niveau supérieur.', cond: (R) => R.run.vitraux.some((v) => !v.lvl), act: (R) => (R.hurt(8), R.chooseRevive()) },
+        { label: 'Ramasser des éclats', detail: 'Gagne 25 or, sans risque.', act: (R) => (R.gainGold(25), 'Le maître hausse les épaules : « Ce ne sont que des chutes. »') },
+      ],
+    },
+    {
+      id: 'rosaceBrisee', title: 'La Rosace brisée', art: 'rose', pal: 'amethyste',
+      text: 'Une rosace gît au sol en mille morceaux. Au centre, un éclat vibre encore, comme s’il attendait une main. Il est tranchant.',
+      cond: (R) => R.vitrailPool().length > 0,
+      choices: [
+        { label: 'Prendre l’éclat vibrant', detail: 'Gagne un vitrail au hasard. Perds 8 PV.', rep: -1, act: (R) => (R.hurt(8), R.gainRandomVitrail()) },
+        { label: 'Réparer la rosace', detail: 'Paie 40 or. Soigne 12 PV, et +1 Lumière.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.heal(12), 'Le verre se ressoude sous tes doigts. Une chaleur douce te traverse.') },
+      ],
+    },
+    {
+      id: 'mendiant', title: 'Le Mendiant des marches', art: 'hand', pal: 'os',
+      text: 'Un mendiant s’est assis sur les marches du chœur. Il ne demande rien. Il regarde ta bourse, puis tes mains.',
+      choices: [
+        { label: 'Lui donner 20 or', detail: 'Soigne 10 PV (sa gratitude te réchauffe).', cond: (R) => R.run.gold >= 20, rep: 1, act: (R) => (R.gainGold(-20), R.heal(10), 'Il murmure une prière que tu ne connais pas. Elle te fait du bien.') },
+        { label: 'Le fouiller', detail: 'Gagne 25 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(25), R.hurt(4), 'Il ne se défend pas. Ses yeux, eux, te suivent longtemps.') },
+      ],
+    },
+    // ---- suites : elles répondent à un choix passé
+    {
+      id: 'pelerinGratitude', title: 'Le Pèlerin revient', art: 'feather', pal: 'or',
+      text: 'Une silhouette t’attend au carrefour, une canne à la main, les yeux toujours fermés. « Je t’avais dit que je me souviendrais. »',
+      requires: (R) => R.flag('pelerin') === 'aide',
+      choices: [
+        { label: 'Accepter son présent', detail: 'Choisis 1 vitrail parmi 2 (ou une relique, s’il n’en reste plus).', rep: 1, act: (R) => (R.clearFlag('pelerin'), R.vitrailPool().length ? R.chooseVitrail(2, 'Le présent du Pèlerin') : (R.gainRandomRelic(), 'Il te tend une relique, sans un mot.')) },
+        { label: 'Lui demander la route', detail: 'Soigne 15 PV. Gagne 30 or.', act: (R) => (R.clearFlag('pelerin'), R.heal(15), R.gainGold(30), 'Il te dit où dormir, où payer, où ne pas aller.') },
+      ],
+    },
+    {
+      id: 'pelerinTraque', title: 'Les Frères du Pèlerin', art: 'skull', pal: 'nuit',
+      text: 'Trois capuches te barrent la route. « Le vieux a dit ton nom. Il n’a pas dit que tu paierais. Mais tu vas payer. »',
+      requires: (R) => R.flag('pelerin') === 'vol',
+      choices: [
+        { label: 'Les affronter', detail: 'Perds 14 PV. Gagne 60 or sur leurs corps.', rep: -1, act: (R) => (R.clearFlag('pelerin'), R.hurt(14), R.gainGold(60), 'Ce fut sale et bref. Leurs bourses sont lourdes.') },
+        { label: 'Rendre la bourse et s’excuser', detail: 'Paie 40 or. Soigne 10 PV (ils partagent leur pain).', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.clearFlag('pelerin'), R.gainGold(-40), R.heal(10), 'Ils comptent les pièces, soupirent, et te laissent passer.') },
+      ],
+    },
+    {
+      id: 'creancier', title: 'Le Créancier', art: 'skull', pal: 'rubis',
+      text: 'Un homme tout en noir tient ton parchemin à bout de bras. Ta signature y brille encore. « L’échéance est venue. Comment comptes-tu régler ? »',
+      requires: (R) => R.flag('pacte') === 'signe',
+      choices: [
+        { label: 'Payer 60 or', detail: 'La dette est soldée.', cond: (R) => R.run.gold >= 60, rep: 1, act: (R) => (R.clearFlag('pacte'), R.gainGold(-60), 'Il déchire le parchemin avec un soin presque tendre.') },
+        { label: 'Payer en sang', detail: 'Perds 12 PV. Retire une carte de ton paquet.', act: (R) => (R.clearFlag('pacte'), R.hurt(12), R.chooseRemove()) },
+        { label: 'Refuser de payer', detail: 'Ajoute un Doute à ton paquet. Gagne 40 or (il n’emporte rien de ta bourse).', rep: -1, act: (R) => (R.clearFlag('pacte'), R.addCard('doute'), R.gainGold(40), 'Il sourit. « Alors la dette te suivra. » Il te laisse pourtant une bourse, pour la route.') },
+      ],
+    },
+    {
+      id: 'reclusLibere', title: 'Le Reclus libéré', art: 'hand', pal: 'or',
+      text: 'La cellule est ouverte. Un vieil homme t’attend sur le seuil, enfin visible. « Ton or a brisé le mur. Je ne l’oublierai pas. »',
+      requires: (R) => R.flag('reclus') === 'don',
+      choices: [
+        { label: 'Prendre son livre', detail: 'Choisis 1 carte parmi 4.', act: (R) => (R.clearFlag('reclus'), R.chooseCard(4)) },
+        { label: 'Recevoir sa bénédiction', detail: 'Bénis une carte, sans contrepartie.', rep: 1, act: (R) => (R.clearFlag('reclus'), R.chooseEnchant('bless')) },
       ],
     },
   ];
@@ -1306,6 +1378,46 @@
   G.ACT_POOLS = ACT_POOLS;
   G.RELICS = RELICS;
   G.EVENTS = EVENTS;
+
+  // ------------------------------------------------------------------ vitraux sertis
+  // Les pouvoirs ne sont plus des cartes : ce sont des vitraux que l'on sertit dans la rosace.
+  // Chaque vitrail posé agit gratuitement au début de chaque combat. Deux niveaux : l'autel peut raviver le premier.
+  // `st` : états gagnés au début du combat ; `fx` : effet additionnel du niveau (facultatif).
+  const VIT = {};
+  const addV = (id, o) => { o.id = id; VIT[id] = o; };
+  addV('serment', { hero: 'chevalier', name: 'Serment de fer', rarity: 'u', art: 'hand', pal: 'saphir', quote: 'Les mots gravés ne s’effacent pas.',
+    lv: [{ desc: 'Au début du combat, gagne 1 Force.', st: { force: 1 } }, { desc: 'Au début du combat, gagne 2 Force.', st: { force: 2 } }] });
+  addV('couronneFer', { hero: 'chevalier', name: 'Couronne de fer', rarity: 'u', art: 'crown', pal: 'nuit', quote: 'Qui te touche se blesse.',
+    lv: [{ desc: 'Au début du combat, gagne 1 Épine permanente.', st: { epinesP: 1 } }, { desc: 'Au début du combat, gagne 3 Épines permanentes.', st: { epinesP: 3 } }] });
+  addV('rempart', { hero: 'chevalier', name: 'Rempart', rarity: 'r', art: 'tower', pal: 'saphir', quote: 'Pierre sur pierre, jusqu’au ciel.',
+    lv: [{ desc: 'À la fin du tour, garde jusqu’à 3 Armure.', st: { remparts: 3 } }, { desc: 'À la fin du tour, garde jusqu’à 6 Armure. Commence le combat avec 4 Armure.', st: { remparts: 6 }, fx: (c) => c.block(4) }] });
+  addV('martyre', { hero: 'chevalier', name: 'Martyre', rarity: 'r', art: 'heart', pal: 'rubis', quote: 'Chaque blessure devient un vitrail.',
+    lv: [{ desc: 'Au début de chaque tour, gagne 1 Armure.', st: { martyre: 1 } }, { desc: 'Au début de chaque tour, gagne 2 Armure.', st: { martyre: 2 } }] });
+  addV('banniere', { hero: 'chevalier', name: 'Bannière de la nef', rarity: 'r', art: 'lance', pal: 'or', quote: 'Tant que flotte la bannière, la nef tient.',
+    lv: [{ desc: 'Chaque fois que tu gagnes de l’Armure, inflige 1 dégât.', st: { banniere: 1 } }, { desc: 'Chaque fois que tu gagnes de l’Armure, inflige 2 dégâts.', st: { banniere: 2 } }] });
+  addV('vigilance', { hero: 'chevalier', name: 'Vigilance', rarity: 'r', art: 'eye', pal: 'ciel', quote: 'Le sommeil est pour les gisants.',
+    lv: [{ desc: 'Au début du combat, pioche 2 cartes de plus.', st: {}, fx: (c) => c.draw(2) }, { desc: 'Pioche 1 carte de plus au début de chaque tour.', st: { vigilance: 1 } }] });
+  addV('pageArdente', { hero: SO, name: 'Page ardente', rarity: 'u', art: 'book', pal: 'amethyste', quote: 'Le grimoire s’enflamme sans se consumer.',
+    lv: [{ desc: 'La première Technique de chaque tour applique 1 Brûlure.', st: { braise: 1, braiseCap: 1 } }, { desc: 'Les deux premières Techniques de chaque tour appliquent 1 Brûlure.', st: { braise: 1, braiseCap: 2 } }] });
+  addV('brasier', { hero: SO, name: 'Brasier', rarity: 'r', art: 'flame', pal: 'rubis', quote: 'La nef entière devient fournaise.',
+    lv: [{ desc: 'Tous les deux tours, applique 1 Brûlure à l’ennemi visé.', st: { brasier: 1, brasierEvery: 2 } }, { desc: 'Au début de chaque tour, applique 1 Brûlure.', st: { brasier: 1 } }] });
+  addV('echoInterdit', { hero: SO, name: 'Écho interdit', rarity: 'r', art: 'bell', pal: 'amethyste', quote: 'Ce que je dis, la voûte le redit.',
+    lv: [{ desc: 'La première carte du deuxième tour est jouée deux fois.', st: { echoSecond: 1 } }, { desc: 'À chaque tour pair, la première carte jouée l’est deux fois.', st: { echoEven: 1 } }] });
+  addV('eclipse', { hero: SO, name: 'Éclipse', rarity: 'r', art: 'moon', pal: 'nuit', quote: 'Quand la lune cache le soleil, les braises s’attardent.',
+    lv: [{ desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur deux.', st: { eclipse: 1 } }, { desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur trois.', st: { eclipse: 2 } }] });
+  addV('soif', { hero: SA, name: 'Soif', rarity: 'u', art: 'chalice', pal: 'rubis', quote: 'Chaque goutte versée m’en réclame une autre.',
+    lv: [{ desc: 'Une fois par combat, quand tu paies des PV, gagne 1 Force.', st: { soif: 1, soifOnce: 1 } }, { desc: 'Une fois par tour, quand tu paies des PV, gagne 1 Force.', st: { soif: 1, soifCap: 1 } }] });
+  addV('pacteSang', { hero: SA, name: 'Pacte de sang', rarity: 'r', art: 'book', pal: 'rubis', quote: 'Signé, scellé, saigné.',
+    lv: [{ desc: 'Au début de chaque tour, paie 2 PV et gagne 1 Encre.', st: { pacte: 2 } }, { desc: 'Au début de chaque tour, paie 1 PV et gagne 1 Encre.', st: { pacte: 1 } }] });
+  addV('grandCalice', { hero: SA, name: 'Grand calice', rarity: 'r', art: 'chalice', pal: 'or', quote: 'La coupe ne désemplit jamais.',
+    lv: [{ desc: 'Ton premier coup de chaque tour te soigne de 1 PV.', st: { calice: 1, caliceCap: 1 } }, { desc: 'Tes deux premiers coups de chaque tour te soignent de 1 PV.', st: { calice: 1, caliceCap: 2 } }] });
+  addV('furie', { hero: SA, name: 'Furie', rarity: 'u', art: 'flame', pal: 'rubis', quote: 'La douleur n’est plus un prix : c’est un carburant.',
+    lv: [{ desc: 'Au début de ton tour, si tes PV sont sous la moitié, gagne 1 Force.', st: { furie: 1 } }, { desc: 'Au début de ton tour, si tes PV sont sous la moitié, gagne 2 Force.', st: { furie: 2 } }] });
+  addV('transe', { hero: SA, name: 'Transe', rarity: 'r', art: 'eye', pal: 'amethyste', quote: 'Le sang tourne, et les pages avec lui.',
+    lv: [{ desc: 'Une fois par tour, quand tu paies des PV, pioche 1 carte.', st: { transe: 1, transeCap: 1 } }, { desc: 'Deux fois par tour, quand tu paies des PV, pioche 1 carte.', st: { transe: 1, transeCap: 2 } }] });
+  G.VITRAUX = VIT;
+  // les anciennes cartes-pouvoirs restent connues (anciennes sauvegardes) mais ne sont plus proposées
+  for (const id in VIT) if (CARDS[id]) CARDS[id].legacy = true;
 
   // ------------------------------------------------------------------ cartes transformées
   // Une carte peut porter une transformation : bénédiction (avantage pur) ou malédiction

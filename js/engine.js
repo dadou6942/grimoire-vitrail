@@ -37,6 +37,8 @@
     meta: { wins: 0, runs: 0, best: 0, guardians: 0, palier: {}, winsBy: {} },
   };
   G.Run = R;
+  /** Les vitraux sertis rendent le héros plus fort d'emblée : tous les ennemis ont 20 % de PV en plus (réglé au robot d'équilibrage). */
+  G.HP_MUL = 1.2;
 
   // ---------------------------------------------------------------- stockage durable
   // Les clés ne changent jamais d'une version à l'autre : les sauvegardes existantes restent valides.
@@ -95,7 +97,7 @@
   };
 
   R.migrateMeta = function (m) {
-    const base = { wins: 0, runs: 0, best: 0, guardians: 0, palier: {}, winsBy: {}, updatedAt: 0, ach: {}, seen: { c: {}, r: {}, e: {}, p: {} }, heroes: {}, stats: {} };
+    const base = { wins: 0, runs: 0, best: 0, guardians: 0, palier: {}, winsBy: {}, updatedAt: 0, ach: {}, seen: { c: {}, r: {}, e: {}, p: {}, v: {} }, heroes: {}, stats: {} };
     m = Object.assign(base, m || {});
     m.palier = m.palier || {};
     m.winsBy = m.winsBy || {};
@@ -143,11 +145,62 @@
     if (run.step === undefined) run.step = Math.min(R.FLOORS, run.pos ? run.pos.row + 1 : 0);
     run.step = int(run.step, 0, R.FLOORS, 0);
     const doorOk = (d) => d && NODE_TYPES.includes(d.type) && (!d.enemy || G.ENEMIES[d.enemy]) && (!d.mod || G.MODS[d.mod]) && (!d.group || (Array.isArray(d.group) && d.group.every((id) => G.ENEMIES[id])));
-    if (!Array.isArray(run.doors) || !run.doors.length || !run.doors.every(doorOk)) {
-      run.pending = null;
+    // vitraux : les anciens pouvoirs du paquet deviennent des vitraux sertis
+    run.vitraux = (Array.isArray(run.vitraux) ? run.vitraux : [])
+      .filter((v) => v && G.VITRAUX[v.id])
+      .map((v) => ({ id: v.id, lvl: v.lvl ? 1 : 0, on: !!v.on }))
+      .filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i);
+    const legacy = run.deck.filter((c) => G.CARDS[c.id].legacy && G.VITRAUX[c.id]);
+    if (legacy.length) {
+      run.deck = run.deck.filter((c) => !legacy.includes(c));
+      for (const c of legacy) {
+        const have = run.vitraux.find((v) => v.id === c.id);
+        if (have) have.lvl = have.lvl || (c.up ? 1 : 0);
+        else run.vitraux.push({ id: c.id, lvl: c.up ? 1 : 0, on: false });
+      }
+      if (!run.deck.length) return null;
+    }
+    let free = Math.min(3, run.act);
+    for (const v of run.vitraux) {
+      if (v.on && free > 0) free--;
+      else v.on = false;
+    }
+    for (const v of run.vitraux) if (!v.on && free > 0) (v.on = true), free--;
+    run.rep = int(run.rep, -R.REP_MAX, R.REP_MAX, 0);
+    const flags = {};
+    if (run.flags && typeof run.flags === 'object') {
+      for (const k of Object.keys(run.flags).slice(0, 12)) {
+        const f = run.flags[k];
+        if (/^[a-zA-Z]{1,20}$/.test(k) && f && typeof f.v === 'string' && f.v.length <= 20) flags[k] = { v: f.v, at: int(f.at, 0, 99, 0) };
+      }
+    }
+    run.flags = flags;
+    run.at = run.at === null || run.at === undefined ? null : int(run.at, 0, 4, 0);
+    run.path = (Array.isArray(run.path) ? run.path : []).slice(0, R.FLOORS).map((n) => int(n, -1, 4, -1));
+    // la carte de l'acte (nouvelle en version 2) : si elle manque ou semble abîmée, on en trace une nouvelle
+    const rowsOk =
+      run.route &&
+      Array.isArray(run.route.rows) &&
+      run.route.rows.length === R.FLOORS &&
+      run.route.rows.every(
+        (row, r) =>
+          Array.isArray(row) &&
+          row.length >= 1 &&
+          row.length <= R.COLS &&
+          row.every((n, i) => doorOk(n) && n.idx === i && Number.isInteger(n.col) && n.col >= 0 && n.col < R.COLS && Array.isArray(n.next) && n.next.length >= 1 && n.next.every((k) => Number.isInteger(k) && k >= 0 && k < (r === R.FLOORS - 1 ? 1 : run.route.rows[r + 1].length)))
+      );
+    if (!rowsOk || (run.at !== null && run.step > 0 && !(run.route.rows[run.step - 1] || [])[run.at])) {
+      run.route = null;
       run.doors = null;
+      run.at = null;
+    }
+    if (!Array.isArray(run.doors) || !run.doors.length || !run.doors.every(doorOk)) {
+      run.doors = null;
+      if (run.pending && !doorOk(run.pending)) run.pending = null;
     }
     if (run.pending && !doorOk(run.pending)) run.pending = null;
+    // une ancienne sauvegarde (sans carte) reprend à l'étage où elle en était, avec de nouvelles salles
+    if (!run.route) run.doors = null;
     if (run.resume) {
       const st = run.resume;
       const relicOk = (id) => id === null || id === undefined || !!G.RELICS[id];
@@ -155,12 +208,14 @@
       const rw = st.rw;
       const stock = st.stock;
       const bad =
-        (st.screen === 'reward' && !(rw && num(rw.gold) && relicOk(rw.relic) && relicOk(rw.bonusRelic) && relicOk(rw.bossChoice) && (!rw.stolen || num(rw.stolen)) && (!rw.potion || G.POTIONS[rw.potion]) && Array.isArray(rw.cards) && rw.cards.every((id) => G.CARDS[id]) && (!rw.bossRelics || (Array.isArray(rw.bossRelics) && rw.bossRelics.every((id) => G.RELICS[id]))))) ||
-        (st.screen === 'shop' && !(stock && ['cards', 'relics', 'potions'].every((k) => Array.isArray(stock[k]) && stock[k].every((x) => x && num(x.price) && (k === 'cards' ? G.CARDS[x.id] : k === 'relics' ? G.RELICS[x.id] : G.POTIONS[x.id]))) && num(stock.remove))) ||
+        (st.screen === 'reward' && !(rw && num(rw.gold) && relicOk(rw.relic) && relicOk(rw.bonusRelic) && relicOk(rw.bossChoice) && (!rw.stolen || num(rw.stolen)) && (!rw.potion || G.POTIONS[rw.potion]) && Array.isArray(rw.cards) && rw.cards.every((id) => G.CARDS[id]) && (!rw.bossRelics || (Array.isArray(rw.bossRelics) && rw.bossRelics.every((id) => G.RELICS[id]))) && (!rw.vitraux || (Array.isArray(rw.vitraux) && rw.vitraux.every((id) => G.VITRAUX[id]))) && (!rw.vitrailPick || !!G.VITRAUX[rw.vitrailPick]))) ||
+        (st.screen === 'shop' && !(stock && (!stock.vitraux || (Array.isArray(stock.vitraux) && stock.vitraux.every((x) => x && num(x.price) && G.VITRAUX[x.id]))) && ['cards', 'relics', 'potions'].every((k) => Array.isArray(stock[k]) && stock[k].every((x) => x && num(x.price) && (k === 'cards' ? G.CARDS[x.id] : k === 'relics' ? G.RELICS[x.id] : G.POTIONS[x.id]))) && num(stock.remove))) ||
         (st.screen === 'treasure' && !(Array.isArray(st.pool) && st.pool.every((id) => G.RELICS[id]))) ||
         (st.screen === 'event' && st.result !== undefined && typeof st.result !== 'string') ||
         (st.screen === 'combat' && (!st.snap || !G.ENEMIES[st.snap.enemyId] || (st.snap.spec || []).some((x) => !G.ENEMIES[x.id]) || [].concat(st.snap.hand, st.snap.pile, st.snap.discard).some((c) => !c || !G.CARDS[c.id]))) ||
         (st.screen === 'event' && !G.EVENTS.find((e) => e.id === st.id));
+      if (!bad && st.screen === 'reward' && rw) rw.cards = rw.cards.filter((id) => !G.CARDS[id].legacy);
+      if (!bad && st.screen === 'shop' && stock) stock.cards = stock.cards.filter((x) => !G.CARDS[x.id].legacy);
       if (bad) run.resume = null;
     }
     run.v = SCHEMA;
@@ -188,6 +243,7 @@
     const run = R.migrateRun(readJSON(SAVE_KEY));
     if (!run) return false;
     R.run = run;
+    if (!run.route) run.route = R.makeRoute();
     if (!run.doors) run.doors = R.makeDoors();
     return true;
   };
@@ -305,6 +361,12 @@
       act: 1,
       step: 0,
       doors: null,
+      route: null,
+      at: null,
+      path: [],
+      vitraux: [],
+      rep: 0,
+      flags: {},
       history: [],
       actSeen: {},
       potions: ['larme'],
@@ -323,6 +385,7 @@
       G.Meta.seeAll('r', R.run.relics);
       G.Meta.seeAll('p', R.run.potions);
     }
+    R.run.route = R.makeRoute();
     R.run.doors = R.makeDoors();
     R.meta.runs++;
     R.saveMeta();
@@ -393,7 +456,7 @@
   };
 
   R.cardPool = function (rarity) {
-    return Object.keys(G.CARDS).filter((id) => G.CARDS[id].hero === R.run.hero && G.CARDS[id].rarity === rarity && !(G.Meta && G.Meta.locked(G.CARDS[id].lock)));
+    return Object.keys(G.CARDS).filter((id) => G.CARDS[id].hero === R.run.hero && G.CARDS[id].rarity === rarity && !G.CARDS[id].legacy && !(G.Meta && G.Meta.locked(G.CARDS[id].lock)));
   };
   R.rollRarity = function (boost) {
     const r = rand();
@@ -443,70 +506,115 @@
     return list[list.length - 1][0];
   }
 
-  R.makeDoors = function () {
+  /** Détails d'un nœud (ennemi, variante, meute) pour un type donné ; `used` : ennemis déjà pris sur l'étage. */
+  function makeNode(type, step, used) {
     const run = R.run;
-    const step = run.step;
     const pool = G.ACT_POOLS[run.act];
-    if (step >= R.FLOORS) return [{ type: 'boss', enemy: R.bossOf(run.act) }];
-    const types = [];
-    if (step === 0) types.push('combat', 'combat', rand() < 0.5 ? 'event' : 'combat');
-    else if (step === R.FLOORS - 1) {
-      types.push('altar');
-      types.push(run.actSeen.merchant ? 'event' : 'merchant');
-      types.push(rand() < 0.5 ? 'elite' : 'combat');
-    } else {
-      types.push(rand() < 0.75 ? 'combat' : 'elite');
-      const opts = [
-        ['combat', 3],
-        ['elite', step >= 1 ? 1.4 : 0],
-        ['event', 2.2],
-        ['merchant', run.actSeen.merchant ? 0.2 : 1.2],
-        ['altar', step >= 2 ? 1 : 0.2],
-        ['treasure', step >= 2 && !run.actSeen.treasure ? 0.8 : 0],
-      ];
-      let guard = 0;
-      while (types.length < 3 && guard++ < 40) {
-        const t = weighted(opts);
-        if (t !== 'combat' && types.includes(t)) continue;
-        if (t === 'combat' && types.filter((x) => x === 'combat').length >= 2) continue;
-        types.push(t);
+    const d = { type };
+    if (type === 'combat' || type === 'elite') {
+      const list = type === 'elite' ? pool.elite : pool.normal;
+      let id;
+      let g = 0;
+      do {
+        id = pick(list);
+      } while ((used.includes(id) || id === run.lastEnemy || (step === 0 && G.ENEMIES[id].pack)) && g++ < 12);
+      used.push(id);
+      d.enemy = id;
+      if (type === 'combat' && step > 0 && rand() < 0.4) d.mod = pick(Object.keys(MODS));
+      // meutes (2 ou 3 ennemis plus faibles) et élites escortées
+      const packAlways = R.effects().some((fx) => fx.packAlways);
+      const loners = pool.normal.filter((x) => !G.ENEMIES[x].pack);
+      if (G.ENEMIES[id].pack) {
+        d.group = [id, id, id];
+        d.minion = 'pack3';
+      } else if (type === 'combat' && step > 0 && (packAlways || rand() < 0.3)) {
+        const n = rand() < 0.5 ? 2 : 3;
+        d.group = [id];
+        while (d.group.length < n) d.group.push(pick(loners));
+        d.minion = 'pack' + n;
+      }
+      if (type === 'elite' && rand() < 0.45) {
+        d.group = [id];
+        const n = rand() < 0.8 ? 1 : 2;
+        for (let k = 0; k < n; k++) d.group.push(pick(loners));
+        d.minion = 'escort';
       }
     }
-    // ennemis distincts et variantes
-    const used = [];
-    return shuffle(types).map((type) => {
-      const d = { type };
-      if (type === 'combat' || type === 'elite') {
-        const list = type === 'elite' ? pool.elite : pool.normal;
-        let id;
-        let g = 0;
-        do {
-          id = pick(list);
-        } while ((used.includes(id) || id === run.lastEnemy || (step === 0 && G.ENEMIES[id].pack)) && g++ < 12);
-        used.push(id);
-        d.enemy = id;
-        if (type === 'combat' && step > 0 && rand() < 0.4) d.mod = pick(Object.keys(MODS));
-        // meutes (2 ou 3 ennemis plus faibles) et élites escortées
-        const packAlways = R.effects().some((fx) => fx.packAlways);
-        const loners = pool.normal.filter((x) => !G.ENEMIES[x].pack);
-        if (G.ENEMIES[id].pack) {
-          d.group = [id, id, id];
-          d.minion = 'pack3';
-        } else if (type === 'combat' && step > 0 && (packAlways || rand() < 0.3)) {
-          const n = rand() < 0.5 ? 2 : 3;
-          d.group = [id];
-          while (d.group.length < n) d.group.push(pick(loners));
-          d.minion = 'pack' + n;
-        }
-        if (type === 'elite' && rand() < 0.45) {
-          d.group = [id];
-          const n = rand() < 0.8 ? 1 : 2;
-          for (let k = 0; k < n; k++) d.group.push(pick(loners));
-          d.minion = 'escort';
-        }
+    return d;
+  }
+
+  R.COLS = 5;
+  /**
+   * La carte d'un acte : 5 étages de 3 ou 4 salles, reliées par des chemins, puis le gardien.
+   * Chaque salle porte `col` (colonne sur la carte) et `next` (indices des salles de l'étage suivant qu'elle atteint).
+   */
+  R.makeRoute = function () {
+    const run = R.run;
+    const rows = [];
+    let merchants = 0;
+    let treasure = 0;
+    let altars = 0;
+    for (let step = 0; step < R.FLOORS; step++) {
+      const w = step === 0 || step === R.FLOORS - 1 ? 3 : rand() < 0.5 ? 3 : 4;
+      const cols = shuffle([0, 1, 2, 3, 4]).slice(0, w).sort((a, b) => a - b);
+      let types = [];
+      if (step === 0) types = ['combat', 'combat', rand() < 0.5 ? 'event' : 'combat'];
+      else if (step === R.FLOORS - 1) types = ['altar', merchants >= 1 ? 'event' : 'merchant', rand() < 0.5 ? 'elite' : 'combat'];
+      else {
+        types = ['combat'];
+        const opts = () => [
+          ['combat', 3],
+          ['elite', step >= 1 ? 1.2 : 0],
+          ['event', 2.2],
+          ['merchant', merchants >= 1 ? 0 : 1.2],
+          ['altar', step >= 2 && altars < 2 ? 1 : 0.2],
+          ['treasure', step >= 2 && !treasure ? 0.8 : 0],
+        ];
+        while (types.length < w) types.push(weighted(opts()));
+        let elite = false;
+        types = types.map((t) => (t === 'elite' ? (elite ? 'combat' : ((elite = true), 'elite')) : t));
       }
-      return d;
-    });
+      types = shuffle(types);
+      for (const t of types) {
+        if (t === 'merchant') merchants++;
+        if (t === 'treasure') treasure++;
+        if (t === 'altar') altars++;
+      }
+      const used = [];
+      rows.push(types.map((type, i) => Object.assign(makeNode(type, step, used), { col: cols[i], idx: i, next: [] })));
+    }
+    // chemins : chaque salle mène à ses voisines de l'étage suivant, et toute salle est atteignable
+    for (let r = 0; r < rows.length - 1; r++) {
+      const A = rows[r];
+      const B = rows[r + 1];
+      A.forEach((n) => {
+        n.next = B.filter((m) => Math.abs(m.col - n.col) <= 1).map((m) => m.idx);
+        if (!n.next.length) {
+          const best = B.reduce((x, m) => (Math.abs(m.col - n.col) < Math.abs(x.col - n.col) ? m : x));
+          n.next = [best.idx];
+        }
+      });
+      B.forEach((m) => {
+        if (A.some((n) => n.next.includes(m.idx))) return;
+        const best = A.reduce((x, n) => (Math.abs(n.col - m.col) < Math.abs(x.col - m.col) ? n : x));
+        best.next.push(m.idx);
+      });
+      // si tous les chemins se resserrent (une seule sortie partout), on en ouvre un second
+      A.forEach((n) => n.next.sort((x, y) => x - y));
+    }
+    rows[rows.length - 1].forEach((n) => (n.next = [0]));
+    return { rows };
+  };
+
+  /** Les salles que l'on peut franchir maintenant (copies : la carte garde l'original). */
+  R.makeDoors = function () {
+    const run = R.run;
+    if (run.step >= R.FLOORS) return [{ type: 'boss', enemy: R.bossOf(run.act), idx: 0, col: 2, next: [] }];
+    if (!run.route) run.route = R.makeRoute();
+    const row = run.route.rows[run.step];
+    const prev = run.step > 0 && run.at !== null && run.at !== undefined ? run.route.rows[run.step - 1][run.at] : null;
+    const list = prev ? prev.next.map((i) => row[i]).filter(Boolean) : row;
+    return JSON.parse(JSON.stringify(list.length ? list : row));
   };
 
   R.chooseDoor = function (i) {
@@ -530,6 +638,8 @@
     const run = R.run;
     if (!run.pending) return false;
     run.history.push(run.pending.type);
+    run.path = (run.path || []).concat(Number.isInteger(run.pending.idx) ? run.pending.idx : -1);
+    run.at = run.pending.type === 'boss' || !Number.isInteger(run.pending.idx) ? null : run.pending.idx;
     run.pending = null;
     run.resume = null;
     run.step++;
@@ -543,13 +653,17 @@
     const run = R.run;
     run.act++;
     run.step = 0;
+    run.at = null;
+    run.path = [];
     run.history = [];
     run.actSeen = {};
     run.pending = null;
     run.resume = null;
     run.floor++;
     run.hp = run.maxHp;
+    run.route = R.makeRoute();
     run.doors = R.makeDoors();
+    R.autoEquip();
     R.save();
   };
 
@@ -611,10 +725,18 @@
 
   R.nextEvent = function () {
     const run = R.run;
-    let pool = G.EVENTS.filter((e) => !run.seenEvents.includes(e.id));
+    // une suite attendue (un souvenir assez vieux) passe en priorité
+    const follow = G.EVENTS.filter((e) => e.requires && e.requires(R) && !run.seenEvents.includes(e.id));
+    if (follow.length && rand() < 0.7) {
+      const ev = pick(follow);
+      run.seenEvents.push(ev.id);
+      return ev;
+    }
+    const base = G.EVENTS.filter((e) => !e.requires && (!e.cond || e.cond(R)));
+    let pool = base.filter((e) => !run.seenEvents.includes(e.id));
     if (!pool.length) {
-      run.seenEvents = [];
-      pool = G.EVENTS.slice();
+      run.seenEvents = run.seenEvents.filter((id) => !base.some((e) => e.id === id));
+      pool = base.slice();
     }
     const ev = pick(pool);
     run.seenEvents.push(ev.id);
@@ -628,7 +750,95 @@
     for (const id of run.relics) out.push(Object.assign({ relic: id }, G.RELICS[id]));
     for (const id of run.pacts || []) if (G.PACTS && G.PACTS[id]) out.push(G.PACTS[id]);
     for (const id of run.skills || []) if (G.SKILL_NODES && G.SKILL_NODES[id]) out.push(G.SKILL_NODES[id]);
+    // vitraux sertis dans la rosace : agissent gratuitement au début de chaque combat
+    for (const v of run.vitraux || []) {
+      const def = v.on && G.VITRAUX[v.id];
+      if (!def) continue;
+      const lv = def.lv[v.lvl ? 1 : 0];
+      out.push({
+        relic: 'v:' + v.id,
+        combatStart: (c) => {
+          for (const k in lv.st) c.self(k, lv.st[k]);
+          if (lv.fx) lv.fx(c);
+        },
+      });
+    }
+    // réputation : la Lumière apaise, l'Ombre rapporte
+    const rep = run.rep || 0;
+    if (rep >= 2) out.push({ altarHeal: 6 });
+    if (rep <= -2) out.push({ goldMul: 0.2 });
+    if (rep <= -4) out.push({ combatStart: (c) => c.self('force', 1) });
     return out;
+  };
+
+  // ---------------------------------------------------------------- vitraux
+  /** Nombre d'alvéoles ouvertes dans la rosace : une par acte. */
+  R.slotCount = () => Math.min(3, Math.max(1, R.run.act));
+  R.equippedVitraux = () => (R.run.vitraux || []).filter((v) => v.on);
+  R.hasVitrail = (id) => (R.run.vitraux || []).some((v) => v.id === id);
+  R.vitrailLv = (v) => G.VITRAUX[v.id].lv[v.lvl ? 1 : 0];
+  /** Ajoute un vitrail (serti tout de suite s'il reste une alvéole). Renvoie 'on', 'stored' ou null. */
+  R.gainVitrail = function (id) {
+    const run = R.run;
+    if (!G.VITRAUX[id] || R.hasVitrail(id)) return null;
+    run.vitraux = run.vitraux || [];
+    const on = R.equippedVitraux().length < R.slotCount();
+    run.vitraux.push({ id, lvl: 0, on });
+    if (G.Meta) G.Meta.see('v', id);
+    return on ? 'on' : 'stored';
+  };
+  R.toggleVitrail = function (i) {
+    const v = R.run.vitraux[i];
+    if (!v) return false;
+    if (v.on) v.on = false;
+    else if (R.equippedVitraux().length < R.slotCount()) v.on = true;
+    else return false;
+    R.save();
+    return true;
+  };
+  R.autoEquip = function () {
+    for (const v of R.run.vitraux || []) if (!v.on && R.equippedVitraux().length < R.slotCount()) v.on = true;
+  };
+  R.reviveVitrail = function (i) {
+    const v = R.run.vitraux[i];
+    if (v) v.lvl = 1;
+  };
+  /** Un vitrail à gagner après ce combat ? Toujours le premier, les élites et les gardiens ; parfois un combat ordinaire. */
+  R.vitrailOffer = function (type) {
+    if (!R.vitrailPool().length) return null;
+    const first = !(R.run.vitraux || []).length;
+    if (!(first || type === 'elite' || type === 'boss' || rand() < 0.13)) return null;
+    const ch = R.vitrailChoices(2);
+    return ch.length ? ch : null;
+  };
+  R.vitrailPool = () => Object.keys(G.VITRAUX).filter((id) => G.VITRAUX[id].hero === R.run.hero && !R.hasVitrail(id));
+  /** Propose n vitraux différents (les peu communs sortent plus souvent). */
+  R.vitrailChoices = function (n) {
+    const pool = shuffle(R.vitrailPool());
+    pool.sort((a, b) => (G.VITRAUX[a].rarity === 'r' ? 1 : 0) - (G.VITRAUX[b].rarity === 'r' ? 1 : 0) + (rand() - 0.5) * 1.2);
+    return pool.slice(0, n);
+  };
+
+  // ---------------------------------------------------------------- réputation et suites d'événements
+  R.REP_MAX = 6;
+  R.repName = (n) => (n >= 2 ? 'Lumière' : n <= -2 ? 'Ombre' : 'Équilibre');
+  R.addRep = function (n) {
+    const run = R.run;
+    const before = run.rep || 0;
+    run.rep = Math.max(-R.REP_MAX, Math.min(R.REP_MAX, before + n));
+    return run.rep - before;
+  };
+  R.setFlag = function (key, v) {
+    R.run.flags = R.run.flags || {};
+    R.run.flags[key] = { v, at: R.run.floor };
+  };
+  /** La valeur d'un souvenir, une fois au moins 3 étages écoulés (sinon rien). */
+  R.flag = function (key) {
+    const f = R.run.flags && R.run.flags[key];
+    return f && R.run.floor - f.at >= 3 ? f.v : null;
+  };
+  R.clearFlag = function (key) {
+    if (R.run.flags) delete R.run.flags[key];
   };
   const sumFx = (key) => R.effects().reduce((s, fx) => s + (fx[key] || 0), 0);
   R.fxSum = sumFx;
@@ -645,6 +855,7 @@
     let hp = Math.round(def.hp[0] + rand() * (def.hp[1] - def.hp[0]));
     if (scale) hp = Math.max(6, Math.round(hp * scale.hp));
     if (mod === 'cuirasse') hp = Math.round(hp * 1.15);
+    hp = Math.round(hp * (G.HP_MUL || 1));
     const pal = run.palier || 0;
     if (pal >= 1) hp = Math.round(hp * 1.1);
     if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
@@ -757,10 +968,13 @@
       this.stats.paid += n;
       this.stats.hpLost += n;
       this.emit({ t: 'pay', n });
-      if (this.p.st.soif) this.self('force', this.p.st.soif);
+      if (this.p.st.soif && this.capOk('soif') && !(this.p.st.soifOnce && this.soifUsed)) {
+        this.soifUsed = true;
+        this.self('force', this.p.st.soif);
+      }
       this.checkLow();
       this.checkEnd();
-      if (this.p.st.transe && !this.over) this.draw(this.p.st.transe);
+      if (this.p.st.transe && !this.over && this.capOk('transe')) this.draw(this.p.st.transe);
     }
     addToHand(id, n) {
       for (let i = 0; i < (n || 1); i++) {
@@ -847,7 +1061,7 @@
       if (who === 'e') this.stats.dealt += dmg;
       else this.stats.hpLost += dmg;
       this.emit({ t: 'hit', who, uid: tgt.uid, dmg, blocked, kind, idx: idx || 0 });
-      if (who === 'e' && dmg > 0 && this.p.st.calice && this.p.hp > 0 && kind !== 'burn') {
+      if (who === 'e' && dmg > 0 && this.p.st.calice && this.p.hp > 0 && kind !== 'burn' && this.capOk('calice')) {
         this.p.hp = Math.min(this.p.maxHp, this.p.hp + this.p.st.calice);
       }
       if (who === 'p') this.checkLow();
@@ -957,11 +1171,22 @@
       return this.calcDamage(this.p, this.e, base, true);
     }
 
+    /** Effets limités par tour : `<clé>Cap` dans les états donne le nombre de déclenchements permis (0 = illimité). */
+    capOk(key) {
+      const lim = this.p.st[key + 'Cap'];
+      if (!lim) return true;
+      this.tcount = this.tcount || {};
+      this.tcount[key] = (this.tcount[key] || 0) + 1;
+      return this.tcount[key] <= lim;
+    }
+
     // ----- tours
     startTurn() {
       this.turn++;
       const p = this.p;
-      if (!p.st.rempart) p.block = 0;
+      if (p.st.remparts) p.block = Math.min(p.block, p.st.remparts);
+      else if (!p.st.rempart) p.block = 0;
+      this.tcount = {};
       p.st.epines = 0;
       this.ink = R.energyPerTurn();
       if (p.st.veille) {
@@ -972,7 +1197,7 @@
       this.stats.playedTurn = 0;
       if (p.st.furie && p.hp * 2 < p.maxHp) this.self('force', p.st.furie);
       if (p.st.martyre) this.block(p.st.martyre);
-      if (p.st.brasier) this.apply('brulure', p.st.brasier);
+      if (p.st.brasier && (!p.st.brasierEvery || this.turn % p.st.brasierEvery === 0)) this.apply('brulure', p.st.brasier);
       if (p.st.pacte) {
         this.payHp(p.st.pacte);
         this.gainInk(1);
@@ -1026,7 +1251,9 @@
       const vals = G.cardVals(card);
       if (def.type === 'atk' && vals.d) this.lastAtk = { id: card.id, dmg: vals.d };
       def.play(this, vals);
-      if (this.p.st.echo && this.stats.playedTurn === 0 && def.type !== 'pow' && !this.over) {
+      const st = this.p.st;
+      const dbl = (st.echo && this.stats.playedTurn < st.echo) || (this.stats.playedTurn === 0 && ((st.echoEven && this.turn % 2 === 0) || (st.echoSecond && this.turn === 2)));
+      if (dbl && def.type !== 'pow' && !this.over) {
         this.emit({ t: 'echo', card });
         def.play(this, vals);
       }
@@ -1034,7 +1261,7 @@
       // transformation de la carte (bénédiction)
       const ench = card.ench && G.ENCH[card.ench];
       if (ench && ench.onPlay && !this.over) ench.onPlay(this);
-      if (def.type === 'skl' && this.p.st.braise && !this.over) this.apply('brulure', this.p.st.braise);
+      if (def.type === 'skl' && this.p.st.braise && !this.over && this.capOk('braise')) this.apply('brulure', this.p.st.braise);
       if (def.type === 'pow') this.emit({ t: 'power', card });
       else if (def.exhaust || card.temp || (ench && ench.exhaust)) {
         this.exhausted.push(card);
@@ -1081,7 +1308,7 @@
         this.stats.burn += dmg;
         this.emit({ t: 'hit', who: 'e', uid: e.uid, dmg, blocked: 0, kind: 'burn', idx: 0 });
         // Éclipse : la Brûlure ne baisse qu'un tour sur deux
-        e.st.brulure = this.p.st.eclipse && e.turn % 2 === 1 ? b : b - 1;
+        e.st.brulure = this.p.st.eclipse && e.turn % (this.p.st.eclipse + 1) !== 0 ? b : b - 1;
         if (e.hp <= 0) this.enemyDown(e);
         this.checkEnd();
         if (this.over || e.hp <= 0) return;

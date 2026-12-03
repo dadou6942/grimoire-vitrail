@@ -1463,6 +1463,13 @@
         pal: 'nuit', a: r.pal, b: 'or', c: 'braise', cell: 20, layout: 'radial', shape: 'circle', light: [0.4, 0.3], scale: 0.85, leadScale: 1.4,
       });
     },
+    vitrail(id) {
+      const v = G.VITRAUX[id];
+      return url('vitrail:' + id, {
+        w: Math.round(84 * DPR), h: Math.round(84 * DPR), seed: seedOf('v' + id), motif: v.art,
+        pal: v.pal, a: 'os', b: 'or', c: 'braise', cell: 18, layout: 'radial', shape: 'circle', light: [0.4, 0.3], scale: 0.8, leadScale: 1.6, halo: true,
+      });
+    },
     node(type, done) {
       const m = { combat: ['sword', 'rubis'], elite: ['skull', 'amethyste'], merchant: ['coin', 'or'], altar: ['candle', 'ambre'], event: ['eye', 'saphir'], boss: ['crown', 'rubis'], treasure: ['key', 'or'] }[type];
       return url('node:' + type + (done ? ':d' : ''), {

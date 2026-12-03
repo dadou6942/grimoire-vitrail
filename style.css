@@ -238,7 +238,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 #map { gap: 6px; }
 .act-title { text-align: center; }
 .act-title .n { font-family: var(--label); letter-spacing: 0.3em; font-size: 12px; color: var(--parch-dim); text-transform: uppercase; }
-.act-title h2 { font-size: 36px; color: var(--gold-hi); line-height: 1; }
+.act-title h2 { font-size: 32px; color: var(--gold-hi); line-height: 1; }
 .map-wrap { flex: 1; position: relative; margin: 4px 0; }
 .map-wrap svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .map-wrap .links path { fill: none; stroke-linecap: round; }
@@ -1171,3 +1171,75 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .boot-error h2 { font-size: 34px; color: var(--gold-hi); }
 .boot-error p { margin: 0; color: var(--parch-dim); }
 .boot-error .err { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #ffb2a4; background: #1a0f12; padding: 8px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+
+/* ===================== version 2 : carte à embranchements, vitraux sertis, réputation ===================== */
+.map-board { position: relative; flex: 1; min-height: 300px; margin: 4px 4px 0; border-radius: 16px; background: radial-gradient(ellipse at 50% 12%, rgba(120, 60, 160, 0.22), transparent 60%), rgba(8, 6, 12, 0.35); box-shadow: inset 0 0 0 1px rgba(217, 173, 82, 0.15); }
+.map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.map-lines line { stroke: rgba(217, 173, 82, 0.2); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.map-lines line.open { stroke: rgba(245, 220, 150, 0.35); }
+.map-lines line.live { stroke: var(--gold-hi); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(245, 220, 150, 0.7)); }
+.map-lines line.done { stroke: var(--gold); stroke-width: 3; }
+.mn { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 8, 14, 0.85); box-shadow: 0 0 0 2px var(--lead), 0 0 0 3px rgba(217, 173, 82, 0.28); opacity: 0.55; transition: transform 0.2s, opacity 0.2s; }
+.mn img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.mn.t-elite { box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px #8247c4; }
+.mn.t-boss { width: 54px; height: 54px; margin: -27px 0 0 -27px; box-shadow: 0 0 0 2px var(--lead), 0 0 0 4px var(--ruby), 0 0 24px rgba(194, 31, 49, 0.35); opacity: 0.8; }
+.mn.reach { opacity: 1; box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px var(--gold-hi), 0 0 18px rgba(245, 220, 150, 0.55); animation: nodePulse 1.8s ease-in-out infinite; z-index: 2; }
+.mn.reach.t-boss { box-shadow: 0 0 0 2px var(--lead), 0 0 0 4px var(--gold-hi), 0 0 28px rgba(194, 31, 49, 0.55); }
+.mn.done { opacity: 0.9; box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px var(--gold); }
+.mn.past { opacity: 0.22; }
+.mn.far { opacity: 0.5; }
+.mn.sel { transform: scale(1.18); opacity: 1; z-index: 3; box-shadow: 0 0 0 2px var(--lead), 0 0 0 4px var(--gold-hi), 0 0 24px rgba(245, 220, 150, 0.7); animation: none; }
+.mn-count { position: absolute; right: -6px; top: -6px; font-family: var(--label); font-size: 11px; padding: 0 5px; border-radius: 8px; background: var(--lead); box-shadow: 0 0 0 1px var(--gold); color: var(--gold-hi); }
+.mn-mod { position: absolute; left: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 0 1.5px var(--lead), 0 0 6px var(--ruby-hi); }
+.door-detail .dd-art { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; }
+.dd-far { flex: none; font-style: italic; color: var(--parch-dim); font-size: 14px; text-align: center; max-width: 80px; }
+
+/* vitraux dans la ceinture */
+.relic.vit { border-radius: 8px; transform: rotate(45deg) scale(0.8); filter: drop-shadow(0 0 4px rgba(245, 220, 150, 0.55)); margin: 0 3px; }
+.relic.vit img { transform: rotate(-45deg) scale(1.3); border-radius: 50%; }
+.relic.vit.pulse { animation: none; filter: drop-shadow(0 0 10px var(--gold-hi)); }
+.topbar { gap: 6px; }
+
+/* rosace et coffre */
+.rosace-board { position: relative; width: 260px; height: 250px; margin: 6px auto 0; }
+.rosace-board::before { content: ''; position: absolute; inset: 10px 18px; border-radius: 50%; background: radial-gradient(circle, rgba(60, 40, 100, 0.55), rgba(10, 8, 14, 0.2) 70%); box-shadow: 0 0 0 2px var(--gold-lo), 0 0 0 6px var(--lead), 0 0 0 7px rgba(217, 173, 82, 0.4), 0 0 30px rgba(120, 60, 160, 0.35); }
+.gslot { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-family: var(--label); font-size: 12px; background: rgba(10, 8, 14, 0.85); box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px var(--gold-lo); color: var(--parch-dim); }
+.gslot.s0 { left: 50%; top: 25%; }
+.gslot.s1 { left: 27%; top: 68%; }
+.gslot.s2 { left: 73%; top: 68%; }
+.gslot.open { box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px var(--gold-hi), 0 0 14px rgba(245, 220, 150, 0.35); border: 0; }
+.gslot.full { background: none; box-shadow: 0 0 0 2px var(--lead), 0 0 0 3.5px var(--gold-hi), 0 0 24px rgba(245, 220, 150, 0.6); }
+.gslot.locked { opacity: 0.45; }
+.gslot img { width: 100%; height: 100%; border-radius: 50%; }
+.gslot .gname { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; white-space: nowrap; color: var(--parch); font-size: 11px; text-shadow: 0 1px 4px #000; }
+.gslot .gempty, .gslot .glock { font-style: italic; }
+.v-list { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+.v-item { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 0; border-radius: 12px; background: rgba(15, 12, 20, 0.75); box-shadow: 0 0 0 1px rgba(217, 173, 82, 0.25); color: var(--parch); }
+.v-item.on { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 14px rgba(245, 220, 150, 0.35); }
+.v-item img { width: 46px; height: 46px; flex: none; }
+.v-item .vt { flex: 1; min-width: 0; }
+.v-item .t { font-family: var(--label); font-size: 16px; }
+.v-item .d { font-size: 14px; color: var(--parch-dim); line-height: 1.25; }
+.v-item .d.lv1 { color: var(--gold); font-size: 13px; }
+.v-act { flex: none; font-family: var(--label); font-size: 13px; color: var(--gold-hi); border: 1px solid var(--gold-lo); border-radius: 10px; padding: 3px 9px; }
+.shop-vit.picked, .shop-relic.picked { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 18px rgba(245, 220, 150, 0.4); }
+.col-item .d.lv1 { color: var(--gold); }
+.col-item small { color: var(--parch-dim); font-size: 12px; }
+
+/* réputation */
+.rep-line, .rep-box { margin: 4px 0 8px; }
+.rep-bar { display: flex; align-items: center; gap: 8px; font-family: var(--label); font-size: 12px; color: var(--parch-dim); }
+.rep-bar .cells { flex: 1; display: flex; gap: 2px; }
+.rep-bar i { flex: 1; height: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
+.rep-bar i.mid { background: rgba(255, 255, 255, 0.3); }
+.rep-bar i.light.on { background: var(--gold-hi); box-shadow: 0 0 6px rgba(245, 220, 150, 0.7); }
+.rep-bar i.dark.on { background: #8247c4; box-shadow: 0 0 6px rgba(130, 71, 196, 0.8); }
+.rep-desc { margin-top: 4px; font-size: 13px; color: var(--parch-dim); text-align: center; }
+.rep-desc b { color: var(--parch); font-weight: 600; }
+em.rep { font-style: normal; font-size: 12px; padding: 0 6px; border-radius: 8px; white-space: nowrap; }
+em.rep.light { color: var(--void); background: var(--gold-hi); }
+em.rep.dark { color: #fff; background: #6b3aa0; }
+#altar { overflow-y: auto; }
+#altar .event-art { aspect-ratio: 3.4; }
+.altar-opts { gap: 8px; }
+.altar-opts .choice { padding-top: 9px; padding-bottom: 9px; }

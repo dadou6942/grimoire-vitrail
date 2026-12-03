@@ -144,5 +144,36 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('… la partie importée est numérique et valide', typeof run.gold === 'number' && typeof run.hp === 'number' && run.history.join() === 'combat' && !run.resume, JSON.stringify([run.hp, run.gold, run.history]));
 }
 
+// 7. version 2 : les pouvoirs du paquet deviennent des vitraux, la carte est tracée, rien d'invalide ne passe
+{
+  const old = {
+    hero: 'sorciere', hp: 40, maxHp: 70, gold: 90, act: 2, step: 2, floor: 8,
+    deck: [{ id: 'taille', uid: 'a1' }, { id: 'brasier', up: true, uid: 'a2' }, { id: 'pageArdente', uid: 'a3' }, { id: 'eclipse', uid: 'a4' }, { id: 'echoInterdit', uid: 'a5' }],
+    relics: ['cendrier'], doors: [{ type: 'combat', enemy: 'goule' }],
+  };
+  const store = { [RUN]: JSON.stringify(old) };
+  const G = boot(store);
+  G.Run.loadMeta();
+  ok('v1.10 : la sauvegarde se charge', G.Run.load());
+  const r = G.Run.run;
+  ok('… les pouvoirs quittent le paquet', r.deck.length === 1 && r.deck.every((c) => G.CARDS[c.id].type !== 'pow'), `${r.deck.length} cartes`);
+  ok('… et deviennent des vitraux (niveau gardé)', r.vitraux.length === 4 && r.vitraux.find((v) => v.id === 'brasier').lvl === 1);
+  ok('… sertis dans les alvéoles de l’acte', r.vitraux.filter((v) => v.on).length === G.Run.slotCount() && G.Run.slotCount() === 2, JSON.stringify(r.vitraux.map((v) => v.on)));
+  ok('… avec une carte tracée à l’étage où l’on en était', r.route.rows.length === G.Run.FLOORS && r.step === 2 && r.doors.length >= 1 && r.rep === 0);
+  // une carte abîmée est retracée, jamais crue sur parole
+  const bad = JSON.parse(JSON.stringify(G.Run.run));
+  bad.route.rows[1][0].next = [99];
+  bad.vitraux.push({ id: 'inconnu', lvl: 1, on: true }, { id: 'brasier', lvl: 0, on: true });
+  bad.rep = 99; bad.flags = { '<img>': { v: 'x', at: 1 }, pelerin: { v: 'aide', at: 'zz' } };
+  const fixed = G.Run.migrateRun(bad);
+  ok('carte invalide : retracée', fixed.route === null && fixed.doors === null);
+  ok('vitraux : inconnus et doublons retirés, réputation bornée', fixed.vitraux.length === 4 && fixed.rep === 6 && !fixed.flags['<img>'] && fixed.flags.pelerin.at === 0, JSON.stringify([fixed.vitraux.length, fixed.rep]));
+  G.Run.run = fixed;
+  G.Run.load = () => true;
+  fixed.route = G.Run.makeRoute();
+  fixed.doors = G.Run.makeDoors();
+  ok('… et une nouvelle carte est cohérente', fixed.doors.length >= 1 && fixed.route.rows.every((row) => row.every((n) => n.next.length >= 1)));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);
