@@ -760,6 +760,7 @@
       if (this.p.st.soif) this.self('force', this.p.st.soif);
       this.checkLow();
       this.checkEnd();
+      if (this.p.st.transe && !this.over) this.draw(this.p.st.transe);
     }
     addToHand(id, n) {
       for (let i = 0; i < (n || 1); i++) {
@@ -969,6 +970,7 @@
       }
       this.stats.atkTurn = 0;
       this.stats.playedTurn = 0;
+      if (p.st.furie && p.hp * 2 < p.maxHp) this.self('force', p.st.furie);
       if (p.st.martyre) this.block(p.st.martyre);
       if (p.st.brasier) this.apply('brulure', p.st.brasier);
       if (p.st.pacte) {
@@ -1078,7 +1080,8 @@
         this.stats.dealt += dmg;
         this.stats.burn += dmg;
         this.emit({ t: 'hit', who: 'e', uid: e.uid, dmg, blocked: 0, kind: 'burn', idx: 0 });
-        e.st.brulure = b - 1;
+        // Éclipse : la Brûlure ne baisse qu'un tour sur deux
+        e.st.brulure = this.p.st.eclipse && e.turn % 2 === 1 ? b : b - 1;
         if (e.hp <= 0) this.enemyDown(e);
         this.checkEnd();
         if (this.over || e.hp <= 0) return;

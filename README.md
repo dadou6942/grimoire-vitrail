@@ -68,17 +68,18 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 
 - **Trois héros**, chacun avec ses cartes et sa relique :
   - **le Chevalier** (36 cartes) : armure, épines, contre-attaques ;
-  - **la Sorcière** (24 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
-  - **le Saigneur** (23 cartes) : il **paie en PV** des coups dévastateurs et vole la vie.
+  - **la Sorcière** (31 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
+  - **le Saigneur** (32 cartes) : il **paie en PV** des coups dévastateurs et vole la vie.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (5 paliers de difficulté cumulables) pour le héros qui l'a remportée.
-- **31 ennemis** : 18 ennemis, 8 élites, 4 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
+- **33 ennemis** : 18 ennemis, 8 élites, 6 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
   - **le Lecteur sans yeux** recopie ta dernière attaque ; **l'Essaim de cierges** vient toujours à trois et te brûle ;
   - **la Cloche-qui-pleure** glisse des « Échos » injouables dans ta pioche ;
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
   - **l'Ange de plomb** se cuirasse à chaque coup reçu ;
-  - **la Mère-Verrière**, gardienne de l'acte II une partie sur deux, se brise en deux éclats qui se ressoudent s'ils survivent trois tours.
-- **30 reliques** (dont 7 réservées aux gardiens), **8 fioles** et **12 événements**.
+  - **la Mère-Verrière**, gardienne de l'acte II une partie sur deux, se brise en deux éclats qui se ressoudent s'ils survivent trois tours ;
+  - **le Fossoyeur** (acte I) glisse des « Échos » injouables dans ta pioche, et **la Rosace noire** (acte III) te brûle et t'enveloppe de ténèbres : chacun est le gardien de son acte une partie sur deux.
+- **30 reliques** (dont 7 réservées aux gardiens), **8 fioles** et **18 événements**.
 
 ## Progression (Grimoire)
 
@@ -126,4 +127,4 @@ tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
 tools/bump.js           numéro de version (à lancer avant chaque publication : node tools/bump.js X.Y.Z)
 ```
 
-Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 30 à 35 % de ses parties sans passer par le marchand ni boire de fiole.
+Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 25 à 32 % de ses parties sans passer par le marchand ni boire de fiole.

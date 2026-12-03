@@ -44,7 +44,7 @@
     gear: 'M10.5 2h3l.5 2.6 2 .9 2.2-1.5 2.1 2.1-1.5 2.2.9 2 2.6.5v3l-2.6.5-.9 2 1.5 2.2-2.1 2.1-2.2-1.5-2 .9-.5 2.6h-3l-.5-2.6-2-.9-2.2 1.5-2.1-2.1 1.5-2.2-.9-2L2 13.5v-3l2.6-.5.9-2L4 5.8l2.1-2.1 2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  const ST_ICON = { force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
+  const ST_ICON = { force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
   const TYPE_NAME = { atk: 'Attaque', skl: 'Technique', pow: 'Pouvoir', curse: 'Malédiction' };
   const KEYWORDS = {
     Armure: 'Absorbe les dégâts. Disparaît au début de ton tour.',
@@ -2140,7 +2140,7 @@
   }
 
   /** Choisir une carte du paquet. Renvoie une promesse : message, ou null si annulé. */
-  UI.pickFromDeck = function (title, filter, apply, verb, cancelable) {
+  UI.pickFromDeck = function (title, filter, apply, verb, cancelable, action) {
     return new Promise((resolve) => {
       const ov = $('#pick');
       const list = R.run.deck.filter(filter);
@@ -2162,7 +2162,7 @@
             draw();
             const ok = $('#b-pick-ok');
             ok.disabled = false;
-            ok.textContent = `${upgrading ? 'Améliorer' : 'Retirer'} : ${G.CARDS[card.id].name}`;
+            ok.textContent = `${action || (upgrading ? 'Améliorer' : 'Retirer')} : ${G.CARDS[card.id].name}`;
           };
           grid.appendChild(ce);
         });
@@ -2223,6 +2223,15 @@
     });
   };
   R.chooseCard = (n) => UI.cardReward(R.cardChoices(n, 0.08), 'Choisis une carte');
+  /** Événements : dupliquer une carte du paquet (sa transformation est copiée aussi). */
+  R.chooseCopy = () =>
+    UI.pickFromDeck('Dupliquer une carte', (c) => G.CARDS[c.id].type !== 'curse', (c) => {
+      R.addCard(c.id, c.up);
+      const copy = R.run.deck[R.run.deck.length - 1];
+      if (c.ench) copy.ench = c.ench;
+    }, 'Dupliquée', false, 'Dupliquer');
+  /** Événements : un manuscrit à copier, 3 cartes peu communes au choix. */
+  R.chooseScribe = () => UI.cardReward(R.cardChoices(3, 0, 'u'), 'Copier un manuscrit');
 
   /**
    * Transformer une carte : on choisit la carte, puis une transformation parmi celles proposées.
@@ -2578,7 +2587,7 @@
       el.innerHTML =
         `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(won ? 'win' : 'lose', won ? 'or' : 'nuit', 220)}"></div>` +
         `<h2>${won ? 'La rosace est sauve' : 'Ton vitrail s’est brisé'}</h2>` +
-        `<p>${won ? 'Aldric s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.' : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
+        `<p>${won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
         `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div></div>` +
         xpHTML +
         (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.PALIERS[newPalier]}</p>` : '') +

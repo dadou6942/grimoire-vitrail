@@ -575,6 +575,134 @@
     art: 'heart', quote: 'Pas encore.',
   });
 
+  // ---------- Sorcière : nouvelles cartes (lot 3)
+  card('souffleBraise', {
+    hero: SO, name: 'Souffle de braise', type: 'atk', rarity: 'c', cost: 1,
+    v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts à tous les ennemis.',
+    play: (c, v) => c.attackAll(v.d),
+    art: 'flame', quote: 'Elle souffle, et toute la nef s’éclaire.',
+  });
+  card('mecheLente', {
+    hero: SO, name: 'Mèche lente', type: 'skl', rarity: 'c', cost: 1,
+    v: { u: 3, b: 4 }, up: { u: 4, b: 6 }, text: 'Applique {u} Brûlure. Gagne {b} Armure.',
+    play: (c, v) => {
+      c.apply('brulure', v.u);
+      c.block(v.b);
+    },
+    art: 'candle', quote: 'Le temps de la regarder, il est déjà trop tard.',
+  });
+  card('plumeFeu', {
+    hero: SO, name: 'Plume de feu', type: 'atk', rarity: 'c', cost: 0,
+    v: { d: 3 }, up: { d: 5 }, text: 'Inflige {D} dégâts. Si l’ennemi brûle, pioche 1 carte.',
+    play: (c, v) => {
+      c.attack(v.d);
+      if (c.burn() > 0) c.draw(1);
+    },
+    art: 'feather', quote: 'Chaque rature laisse une cendre.',
+  });
+  card('ombrePortee', {
+    hero: SO, name: 'Ombre portée', type: 'skl', rarity: 'u', cost: 1,
+    v: { f: 1, b: 5 }, up: { f: 2, b: 8 }, text: 'Applique {f} Faiblesse. Gagne {b} Armure.',
+    play: (c, v) => {
+      c.apply('faib', v.f);
+      c.block(v.b);
+    },
+    art: 'moon', quote: 'Ce qui me suit est plus grand que moi.',
+  });
+  card('attiser', {
+    hero: SO, name: 'Attiser', type: 'skl', rarity: 'u', cost: 1, upCost: 0, exhaust: true,
+    v: {}, up: {}, text: 'Double la Brûlure de la cible. Épuise.',
+    play: (c) => {
+      if (c.burn() > 0) c.apply('brulure', c.burn());
+    },
+    art: 'flame', quote: 'Il suffit d’un souffle pour que la braise devienne bête.',
+  });
+  card('bucher', {
+    hero: SO, name: 'Bûcher', type: 'atk', rarity: 'r', cost: 2,
+    v: { d: 6, x: 3 }, up: { d: 8, x: 4 }, text: 'Inflige {D} dégâts, plus {x} par Brûlure de la cible. Consume sa Brûlure.',
+    play: (c, v) => {
+      const t = c.e;
+      c.attack(v.d + v.x * c.burn());
+      t.st.brulure = 0;
+    },
+    art: 'sun', quote: 'Tout ce qui brûlait en lui me revient.',
+  });
+  card('eclipse', {
+    hero: SO, name: 'Éclipse', type: 'pow', rarity: 'r', cost: 1, upCost: 0,
+    v: {}, up: {}, text: 'La Brûlure des ennemis ne baisse plus qu’un tour sur deux.',
+    play: (c) => c.self('eclipse', 1),
+    art: 'moon', quote: 'Quand la lune cache le soleil, les braises s’attardent.',
+  });
+
+  // ---------- Saigneur : nouvelles cartes (lot 3)
+  card('sangChaud', {
+    hero: SA, name: 'Sang chaud', type: 'skl', rarity: 'c', cost: 0, hp: 2,
+    v: { b: 6 }, up: { b: 9 }, text: 'Paie 2 PV. Gagne {b} Armure.',
+    play: (c, v) => c.block(v.b),
+    art: 'drop', quote: 'Il fume encore. Il protège encore.',
+  });
+  card('revenant', {
+    hero: SA, name: 'Revenant', type: 'atk', rarity: 'c', cost: 1,
+    v: { d: 6, h: 2 }, up: { d: 8, h: 3 }, text: 'Inflige {D} dégâts. Soigne {h} PV.',
+    play: (c, v) => {
+      c.attack(v.d);
+      c.heal(v.h);
+    },
+    art: 'skull', quote: 'On ne meurt pas : on s’absente.',
+  });
+  card('fouetSang', {
+    hero: SA, name: 'Fouet de sang', type: 'atk', rarity: 'c', cost: 1, hp: 2,
+    v: { d: 5 }, up: { d: 7 }, text: 'Paie 2 PV. Inflige {D} dégâts deux fois.',
+    play: (c, v) => c.attack(v.d, 2),
+    art: 'axe', quote: 'La corde claque, et la plaie répond.',
+  });
+  card('faucheuse', {
+    hero: SA, name: 'Faucheuse', type: 'atk', rarity: 'u', cost: 2,
+    v: { d: 10 }, up: { d: 14 }, text: 'Inflige {D} dégâts à tous les ennemis. Soigne 2 PV par ennemi vivant.',
+    play: (c, v) => {
+      const n = c.alive().length;
+      c.attackAll(v.d);
+      c.heal(2 * n);
+    },
+    art: 'axe', quote: 'La moisson est abondante.',
+  });
+  card('marqueSang', {
+    hero: SA, name: 'Marque de sang', type: 'skl', rarity: 'u', cost: 0, hp: 2,
+    v: { f: 2 }, up: { f: 3 }, text: 'Paie 2 PV. Applique {f} Fêlure. Pioche 1 carte.',
+    play: (c, v) => {
+      c.apply('fel', v.f);
+      c.draw(1);
+    },
+    art: 'eye', quote: 'Là. C’est là qu’il faudra frapper.',
+  });
+  card('furie', {
+    hero: SA, name: 'Furie', type: 'pow', rarity: 'u', cost: 2, upCost: 1,
+    v: {}, up: {}, text: 'Au début de ton tour, si tes PV sont sous la moitié, gagne 1 Force.',
+    play: (c) => c.self('furie', 1),
+    art: 'flame', quote: 'La douleur n’est plus un prix : c’est un carburant.',
+  });
+  card('transe', {
+    hero: SA, name: 'Transe', type: 'pow', rarity: 'r', cost: 1,
+    v: {}, up: {}, text: 'Chaque fois que tu paies des PV, pioche 1 carte.',
+    play: (c) => c.self('transe', 1),
+    art: 'eye', quote: 'Le sang tourne, et les pages avec lui.',
+  });
+  card('offrande', {
+    hero: SA, name: 'Offrande', type: 'skl', rarity: 'r', cost: 0, hp: 8, upHp: 6, exhaust: true,
+    v: {}, up: {}, text: 'Paie 8 PV. Gagne 3 Encre et pioche 3 cartes. Épuise.', textUp: 'Paie 6 PV. Gagne 3 Encre et pioche 3 cartes. Épuise.',
+    play: (c) => {
+      c.gainInk(3);
+      c.draw(3);
+    },
+    art: 'chalice', quote: 'Prends tout. Rends-moi plus.',
+  });
+  card('hecatombe', {
+    hero: SA, name: 'Hécatombe', type: 'atk', rarity: 'r', cost: 3, hp: 6,
+    v: { d: 22 }, up: { d: 28 }, text: 'Paie 6 PV. Inflige {D} dégâts à tous les ennemis.',
+    play: (c, v) => c.attackAll(v.d),
+    art: 'skull', quote: 'Que la nef se taise enfin.',
+  });
+
   // ---------- cartes débloquées par les succès (champ lock)
   card('tourbillon', {
     hero: 'chevalier', name: 'Tourbillon', type: 'atk', rarity: 'u', cost: 2, lock: 'meute',
@@ -685,6 +813,9 @@
     plomb: { name: 'Corps de plomb', icon: 'rempart', good: true, desc: 'Gagne {n} Armure à chaque coup reçu.' },
     scelle: { name: 'Scellé', icon: 'key', good: true, desc: 'Abats-le avant {n} tour(s) : il s’ouvre et rend une relique en plus.' },
     vigilance: { name: 'Vigilance', icon: 'veille', good: true, desc: 'Pioche {n} carte(s) de plus à chaque tour.' },
+    eclipse: { name: 'Éclipse', icon: 'flame', good: true, desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur deux.' },
+    furie: { name: 'Furie', icon: 'drop', good: true, desc: 'Au début de ton tour, sous la moitié de tes PV, gagne {n} Force.' },
+    transe: { name: 'Transe', icon: 'eye', good: true, desc: 'Pioche {n} carte(s) chaque fois que tu paies des PV.' },
   };
 
   // ------------------------------------------------------------------ ennemis
@@ -762,6 +893,18 @@
         etreinte: { name: 'Étreinte', dmg: 16 },
       },
       ai: (e, t) => ['pluie', 'lamentation', 'ossature', 'etreinte'][t % 4],
+    },
+
+    fossoyeur: {
+      name: 'Le Fossoyeur', act: 1, boss: true, hp: [92, 92], art: 'gravedigger', pal: 'ambre', palB: 'os',
+      quote: 'Il creuse depuis toujours. La fosse était prête avant ta naissance.',
+      moves: {
+        pelle: { name: 'Coup de pelle', dmg: 10 },
+        ensevelir: { name: 'Ensevelir', dmg: 6, curse: 'glasEcho', n: 2, curseTo: 'pile' },
+        fosse: { name: 'Fosse ouverte', block: 10, buff: { force: 1 } },
+        creuser: { name: 'Creuser', dmg: 4, hits: 3, debuff: { faib: 1 } },
+      },
+      ai: (e, t) => ['pelle', 'ensevelir', 'fosse', 'creuser'][t % 4],
     },
 
     // Acte II — la nef
@@ -927,6 +1070,17 @@
       },
       ai: (e, t) => ['ailes', 'gloire', 'jugement'][t % 3],
     },
+    rosaceNoire: {
+      name: 'La Rosace noire', act: 3, boss: true, hp: [195, 195], art: 'blackRose', pal: 'amethyste', palB: 'rubis',
+      quote: 'Elle regarde la nef depuis l’envers du jour.',
+      moves: {
+        rayon: { name: 'Rayon noir', dmg: 8, hits: 3 },
+        tenebres: { name: 'Vitrail de ténèbres', debuff: { fel: 1, faib: 2 }, curse: 'doute', n: 1 },
+        eclipse: { name: 'Éclipse', block: 18, buff: { force: 2 } },
+        inverse: { name: 'Lumière inversée', dmg: 22, debuff: { brulure: 2 } },
+      },
+      ai: (e, t) => ['rayon', 'tenebres', 'eclipse', 'inverse', 'rayon'][t % 5],
+    },
     eveque: {
       name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [220, 220], art: 'bishop', pal: 'saphir',
       moves: {
@@ -940,9 +1094,9 @@
   };
 
   const ACT_POOLS = {
-    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges'], elite: ['chevalierCreux', 'sentinelle'], boss: 'mereOs', name: 'Les Cryptes', pal: 'emeraude' },
+    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges'], elite: ['chevalierCreux', 'sentinelle'], boss: 'mereOs', bosses: ['mereOs', 'fossoyeur'], name: 'Les Cryptes', pal: 'emeraude' },
     2: { normal: ['penitent', 'vitrailPossede', 'soeur', 'chien', 'cierge', 'clochePleure'], elite: ['inquisiteur', 'bourreau', 'reliquaireAmb'], boss: 'choeur', bosses: ['choeur', 'mereVerriere'], name: 'La Nef', pal: 'rubis' },
-    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut'], elite: ['seraphin', 'reflet', 'angePlomb'], boss: 'eveque', name: 'Le Sanctuaire', pal: 'saphir' },
+    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut'], elite: ['seraphin', 'reflet', 'angePlomb'], boss: 'eveque', bosses: ['eveque', 'rosaceNoire'], name: 'Le Sanctuaire', pal: 'saphir' },
   };
 
   // ------------------------------------------------------------------ reliques
@@ -1077,6 +1231,57 @@
       choices: [
         { label: 'Retremper une carte', detail: 'Améliore une carte de ton choix.', act: (R) => R.chooseUpgrade() },
         { label: 'Se réchauffer', detail: 'Soigne 10 PV.', act: (R) => R.heal(10) && 'Le feu chasse le froid des cryptes.' },
+      ],
+    },
+    {
+      id: 'miroir', title: 'Le Miroir sans tain', art: 'eye', pal: 'saphir',
+      text: 'Un miroir de plomb et de verre noir. Ton reflet te regarde une seconde trop tard, et il tient entre ses doigts une carte que tu connais déjà.',
+      choices: [
+        { label: 'Se regarder', detail: 'Perds 8 PV. Duplique une carte de ton choix.', cond: (R) => R.run.hp > 8, act: (R) => (R.hurt(8), R.chooseCopy()) },
+        { label: 'Détourner les yeux', detail: 'Rien ne se passe.', act: () => 'Le reflet te suit du regard jusqu’à la porte.' },
+      ],
+    },
+    {
+      id: 'apothicaire', title: 'L’Apothicaire', art: 'flask', pal: 'emeraude',
+      text: 'Dans une niche, un apothicaire sans âge aligne des fioles de verre soufflé. « Ce qui guérit, ce qui brûle, ce qui rend lucide. Tout se vend. »',
+      choices: [
+        { label: 'Acheter une fiole', detail: 'Paie 35 or. Gagne une fiole au hasard.', cond: (R) => R.run.gold >= 35 && R.run.potions.length < 3, act: (R) => (R.gainGold(-35), R.addPotion(), 'Il glisse la fiole dans ta ceinture sans te regarder.') },
+        { label: 'Boire un remède sur place', detail: 'Paie 20 or. Soigne 16 PV.', cond: (R) => R.run.gold >= 20, act: (R) => (R.gainGold(-20), R.heal(16), 'C’est amer, et ça marche.') },
+        { label: 'Passer', detail: 'Rien ne se passe.', act: () => 'Les fioles tintent doucement dans ton dos.' },
+      ],
+    },
+    {
+      id: 'scriptorium', title: 'Le Scriptorium', art: 'book', pal: 'amethyste',
+      text: 'Des pupitres alignés, des plumes encore humides. Un moine mort copie toujours le même manuscrit, et t’invite d’un geste à en prendre une page.',
+      choices: [
+        { label: 'Copier un manuscrit', detail: 'Paie 50 or. Choisis 1 carte peu commune parmi 3.', cond: (R) => R.run.gold >= 50, act: (R) => (R.gainGold(-50), R.chooseScribe()) },
+        { label: 'Lire par-dessus son épaule', detail: 'Améliore 1 carte au hasard.', act: (R) => R.upgradeRandom(1) },
+      ],
+    },
+    {
+      id: 'puits', title: 'Le Puits aux vœux', art: 'drop', pal: 'ciel',
+      text: 'Au fond d’un puits sec brillent des centaines de pièces. On dit que l’eau est revenue, un jour, pour qui savait demander.',
+      choices: [
+        { label: 'Jeter 25 or', detail: '4 chances sur 10 : une relique. Sinon, rien.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), Math.random() < 0.4 ? (R.gainRandomRelic(), 'Le puits rend ce qu’on lui donne, parfois.') : 'Un écho lointain. Rien d’autre.') },
+        { label: 'Descendre boire', detail: 'Une chance sur deux : +6 PV maximum. Sinon, perds 8 PV.', act: (R) => (Math.random() < 0.5 ? (R.addMaxHp(6), 'Une eau claire, venue de très loin.') : (R.hurt(8), 'L’eau est noire. Tu remontes en crachant.')) },
+        { label: 'Partir', detail: 'Rien ne se passe.', act: () => 'Les pièces te regardent partir.' },
+      ],
+    },
+    {
+      id: 'reclus', title: 'La Cellule du reclus', art: 'hand', pal: 'os',
+      text: 'Un ermite emmuré ne montre que ses mains par la fente. Il murmure une bénédiction, mais tu sens qu’elle laisse un goût de doute.',
+      choices: [
+        { label: 'Recevoir sa bénédiction', detail: 'Bénis une carte. Ajoute un Doute à ton paquet.', act: (R) => (R.addCard('doute'), R.chooseEnchant('bless')) },
+        { label: 'Passer ton chemin', detail: 'Rien ne se passe.', act: () => 'Les mains se retirent dans l’ombre.' },
+      ],
+    },
+    {
+      id: 'banquet', title: 'Le Banquet funèbre', art: 'skull', pal: 'ambre',
+      text: 'Une longue table dressée pour des convives absents. Le pain est encore chaud. Sur les chaises, des ossements en habits de fête attendent le premier toast.',
+      choices: [
+        { label: 'S’attabler', detail: 'Perds 25 or. Soigne 22 PV.', act: (R) => (R.gainGold(-25), R.heal(22), 'Le festin est excellent. Les convives ne disent rien.') },
+        { label: 'Piller la table', detail: 'Gagne 50 or. Perds 8 PV.', act: (R) => (R.gainGold(50), R.hurt(8), 'Une main d’os se referme sur ton poignet, puis te lâche.') },
+        { label: 'Partir', detail: 'Rien ne se passe.', act: () => 'La musique reprend derrière toi.' },
       ],
     },
   ];

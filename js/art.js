@@ -837,6 +837,47 @@
     },
     paint: (x) => line(x, [45, 44, 50, 46, 55, 44]),
   };
+  // Le Fossoyeur : silhouette encapuchonnée, pelle plantée dans un tertre
+  F.gravedigger = {
+    draw: (x) => {
+      ell(x, 30, 114, 34, 9, B);
+      robe(x, 44, 46, 114, 16, 32, A);
+      hood(x, 44, 36, 17, B);
+      ell(x, 44, 38, 10, 12, '#000000');
+      eyes(x, 44, 37, 4.5, 2.3, C);
+      rect(x, 74, 18, 5, 90, B);
+      rect(x, 70, 16, 13, 5, B);
+      poly(x, [66, 104, 87, 104, 84, 120, 69, 120], C);
+      poly(x, [52, 62, 70, 70, 66, 76, 50, 68], A);
+    },
+    paint: (x) => {
+      line(x, [74, 24, 75, 100]);
+      line(x, [38, 62, 36, 100]);
+      line(x, [50, 64, 52, 100]);
+    },
+  };
+  // La Rosace noire : un vitrail rond qui regarde, entouré de pétales
+  F.blackRose = {
+    draw: (x) => {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ell(x, 50 + Math.cos(a) * 30, 56 + Math.sin(a) * 30, 9, 15, i % 2 ? B : C, a + Math.PI / 2);
+      }
+      ring(x, 50, 56, 22, 34, A);
+      circ(x, 50, 56, 22, B);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        poly(x, [50, 56, 50 + Math.cos(a - 0.2) * 22, 56 + Math.sin(a - 0.2) * 22, 50 + Math.cos(a + 0.2) * 22, 56 + Math.sin(a + 0.2) * 22], A);
+      }
+      ell(x, 50, 56, 11, 7, '#000000');
+      circ(x, 50, 56, 4, C);
+      poly(x, [40, 92, 60, 92, 66, 118, 34, 118], A);
+    },
+    paint: (x) => {
+      line(x, [39, 56, 45, 51, 55, 51, 61, 56]);
+      line(x, [39, 56, 45, 61, 55, 61, 61, 56]);
+    },
+  };
   F.rat = {
     draw: (x) => {
       robe(x, 50, 56, 116, 16, 30, A);
