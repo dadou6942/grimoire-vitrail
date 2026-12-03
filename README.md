@@ -2,12 +2,12 @@
 
 Un jeu de cartes en solo, dans un univers dark fantasy, pensé pour iPhone : en portrait, à une main, en parties de 15 à 20 minutes.
 Toutes les images sont des **vitraux générés par le code** : cellules de verre, plomb, grisaille et lumière qui suit le doigt.
-Il n'y a aucune image ni aucune dépendance, et pas d'étape de build.
+Il n'y a aucune image, aucune dépendance et pas d'étape de build ; les polices sont hébergées dans le dépôt (`fonts/`), rien n'est demandé à un serveur extérieur.
 
 ## Jouer
 
 Sur iPhone, ouvre la page du jeu dans Safari, puis **Partager → Sur l'écran d'accueil** : le jeu se lance alors en plein écran,
-comme une application, et fonctionne ensuite hors ligne.
+comme une application. Tous ses fichiers sont mis en cache dès la première ouverture : il fonctionne ensuite hors ligne.
 
 En local :
 
@@ -48,7 +48,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - **Armure** : absorbe les dégâts, et disparaît au début de ton tour. **Fêlure** : la cible subit 50 % de dégâts en plus.
   **Faiblesse** : la cible inflige 25 % de dégâts en moins. **Épines** : renvoient des dégâts à chaque coup reçu.
 - Tu portes **3 fioles** au plus à ta ceinture. Touche une fiole pour la boire.
-- Après chaque victoire, tu choisis une carte (parfois déjà améliorée). Les élites donnent une relique, les gardiens une relique puissante.
+- Après chaque victoire, tu choisis une carte (parfois déjà améliorée). Les élites donnent une relique, les gardiens une relique puissante (à choisir parmi trois, ou aucune). Le dernier gardien met fin à l'ascension.
   Tu récupères tous tes PV entre deux actes.
 - Un guide explique les gestes lors de la première partie. Le menu ☰ ouvre un pupitre en bas de l'écran : paquet, animations,
   conseils, compte, sauvegarder et quitter, ou abandonner.
@@ -78,7 +78,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
   - **l'Ange de plomb** se cuirasse à chaque coup reçu ;
   - **la Mère-Verrière**, gardienne de l'acte II une partie sur deux, se brise en deux éclats qui se ressoudent s'ils survivent trois tours.
-- **26 reliques**, **8 fioles** et **12 événements**.
+- **30 reliques** (dont 7 réservées aux gardiens), **8 fioles** et **12 événements**.
 
 ## Progression (Grimoire)
 
@@ -109,6 +109,7 @@ disparaît pour laisser toute la place au jeu.
 
 ```
 index.html, style.css   écrans et style
+fonts/                  polices (EB Garamond, Grenze, Grenze Gotisch), hébergées ici
 js/data.js              cartes, héros, ennemis, reliques, événements
 js/engine.js            partie en cours, portes, règles de combat, sauvegardes et migrations
 js/meta.js              expérience, compétences, pactes, succès, collection, statistiques
@@ -120,9 +121,9 @@ js/ui.js                écrans, main de cartes au doigt, déroulé animé des c
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/make-icons.js     icônes de l’application
-tools/test-saves.js     vérifie la migration des sauvegardes et le code de transfert
+tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
 tools/bump.js           numéro de version (à lancer avant chaque publication : node tools/bump.js X.Y.Z)
 ```
 
-Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 25 à 33 % de ses parties sans passer par le marchand ni boire de fiole.
+Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 30 à 35 % de ses parties sans passer par le marchand ni boire de fiole.

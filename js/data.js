@@ -15,7 +15,7 @@
   // ---------- Chevalier (saphir)
   card('taille', {
     hero: 'chevalier', name: 'Taille', type: 'atk', rarity: 'start', cost: 1,
-    v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts.',
+    v: { d: 7 }, up: { d: 10 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'sword', quote: 'Le fer se souvient de chaque prière.',
   });
@@ -643,7 +643,7 @@
   // ------------------------------------------------------------------ héros
   const HEROES = {
     chevalier: {
-      id: 'chevalier', name: 'Le Chevalier', title: 'Gardien de la nef', hp: 80, color: 'saphir',
+      id: 'chevalier', name: 'Le Chevalier', title: 'Gardien de la nef', hp: 88, color: 'saphir',
       deck: ['taille', 'taille', 'taille', 'taille', 'taille', 'egide', 'egide', 'egide', 'egide', 'heurt'],
       relic: 'ecuSaphir', art: 'knight',
       desc: 'Armure, contre-attaques et endurance. Il tient la ligne jusqu’à ce que l’ennemi se brise.',
@@ -754,12 +754,12 @@
       ai: (e, t) => ['charge', 'lance', 'parade'][t % 3],
     },
     mereOs: {
-      name: 'La Mère des Os', act: 1, boss: true, hp: [115, 115], art: 'boneMother', pal: 'os',
+      name: 'La Mère des Os', act: 1, boss: true, hp: [100, 100], art: 'boneMother', pal: 'os',
       moves: {
         pluie: { name: 'Pluie d’os', dmg: 4, hits: 3 },
         lamentation: { name: 'Lamentation', debuff: { faib: 2 }, curse: 'doute', n: 1 },
         ossature: { name: 'Ossature', block: 12, buff: { force: 1 } },
-        etreinte: { name: 'Étreinte', dmg: 18 },
+        etreinte: { name: 'Étreinte', dmg: 16 },
       },
       ai: (e, t) => ['pluie', 'lamentation', 'ossature', 'etreinte'][t % 4],
     },
@@ -928,7 +928,7 @@
       ai: (e, t) => ['ailes', 'gloire', 'jugement'][t % 3],
     },
     eveque: {
-      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [240, 240], art: 'bishop', pal: 'saphir',
+      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [220, 220], art: 'bishop', pal: 'saphir',
       moves: {
         rosace: { name: 'Rosace', dmg: 7, hits: 3 },
         hostie: { name: 'Hostie noire', debuff: { faib: 2, fel: 1 }, curse: 'doute', n: 1 },
@@ -974,6 +974,10 @@
     // reliques de boss
     ostensoir: { name: 'Ostensoir', rarity: 'boss', art: 'sun', pal: 'or', desc: '+1 Encre par tour. Les autels ne soignent plus.', energy: 1 },
     rosaceOr: { name: 'Rosace d’or', rarity: 'boss', art: 'rose', pal: 'or', desc: '+1 Encre par tour. Pioche 1 carte de moins.', energy: 1, drawMod: -1 },
+    sceptrePlomb: { name: 'Sceptre de plomb', rarity: 'boss', art: 'crown', pal: 'nuit', desc: '+1 Encre par tour. Les ennemis commencent chaque combat avec 1 Force.', energy: 1, combatStart: (c) => c.enemies.forEach((e) => c.apply('force', 1, e)) },
+    armureVerre: { name: 'Armure de verre', rarity: 'boss', art: 'shield', pal: 'saphir', desc: 'Gagne 4 Armure au début de chaque tour. Pioche 1 carte de moins.', drawMod: -1, turnStart: (c) => c.block(4) },
+    reliquaireCendre: { name: 'Reliquaire de cendre', rarity: 'boss', art: 'hourglass', pal: 'os', desc: 'Pioche 1 carte de plus à chaque tour. Les récompenses proposent 1 carte de moins.', drawMod: 1, rewardChoices: -1 },
+    coeurCathedrale: { name: 'Cœur de cathédrale', rarity: 'boss', art: 'heart', pal: 'rubis', desc: '+15 PV maximum. Tu gagnes moitié moins d’or.', goldMul: -0.5, onGain: () => G.Run.addMaxHp(15) },
     grimoireScelle: { name: 'Grimoire scellé', rarity: 'boss', art: 'book', pal: 'rubis', desc: '+1 Encre par tour. Ajoute 2 Doutes à ton paquet.', energy: 1, onGain: () => G.Run.addCard('doute', false, 2) },
   };
 

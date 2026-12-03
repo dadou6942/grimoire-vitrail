@@ -9,21 +9,18 @@ async function measure(port, label) {
   const p = await ctx.newPage();
   await p.addInitScript(() => {
     try {
-      localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ tuto: { doors: true, combat: true } }));
+      localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ tuto: { doors: true, combat: true, groups: true } }));
     } catch (e) {}
   });
   await p.goto(`http://localhost:${port}/index.html`);
   await p.waitForTimeout(800);
-  await p.click('#b-new');
-  await p.waitForTimeout(1000);
-  await p.click('#b-start');
-  await p.waitForTimeout(1300);
-  // entrer dans un combat (ancienne version : nœud de carte ; nouvelle : porte)
-  if (await p.$('.door')) {
-    await p.click('.door', { force: true });
-    await p.waitForTimeout(200);
-    await p.click('#b-door', { force: true });
-  } else await p.click('.map-node.avail', { force: true });
+  await p.click('#b-start'); // « Nouvelle ascension » : l'accueil s'ouvre sur l'onglet Jouer
+  await p.waitForTimeout(1500);
+  // premier étage : on choisit une porte de combat, puis « Franchir »
+  const combat = await p.evaluate(() => Math.max(0, G.Run.run.doors.findIndex((d) => d.type === 'combat')));
+  await (await p.$$('.door'))[combat].click({ force: true });
+  await p.waitForTimeout(200);
+  await p.click('#b-door', { force: true });
   await p.waitForTimeout(1600);
   await p.evaluate(() => { G.Run.run.hp = 999; G.UI.C.combat.p.hp = 999; G.UI.C.combat.p.maxHp = 999; });
   const cdp = await ctx.newCDPSession(p);

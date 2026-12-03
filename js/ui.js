@@ -8,6 +8,8 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  /** Échappe un texte avant de le glisser dans du HTML (noms de compte, résultats, données importées). */
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   // ------------------------------------------------------------------ icônes
   const ICON = {
@@ -81,6 +83,7 @@
   // ------------------------------------------------------------------ conseils de première partie
   const TUTO = {
     doors: [{ sel: '#map .doors', text: 'À chaque étage, trois portes. <b>Touche une porte</b> pour voir ce qu’elle cache, puis <b>Franchir</b>. Le chemin, c’est toi qui le choisis.' }],
+    groups: [{ sel: '#combat .foes', text: 'Plusieurs ennemis ! <b>Glisse une carte sur l’un d’eux</b> pour le viser, ou touche-le pour en faire ta cible. Le cadre doré montre qui est visé.' }],
     combat: [
       { sel: '#combat .intent', text: 'Voici ce que l’ennemi fera à son tour. Ici, l’épée indique une <b>attaque</b> et ses dégâts.' },
       { sel: '#combat .hand', text: '<b>Touche une carte</b> pour la choisir, puis <b>touche-la encore</b> pour la jouer. Tu peux aussi la glisser vers le haut. Un appui long l’affiche en grand.', finger: true },
@@ -411,7 +414,7 @@
       cloud = `<p class="acc-note">Les comptes en ligne ne sont pas encore activés pour ce jeu. En attendant, utilise le code de transfert ci-dessous pour passer d’un appareil à l’autre.</p>`;
     } else if (Cl.loggedIn()) {
       cloud =
-        `<p class="acc-status">${cloudLine()}</p><p class="acc-note">${Cl.session.user.email} · ta progression est enregistrée en ligne et te suit sur tous tes appareils.</p>` +
+        `<p class="acc-status">${esc(cloudLine())}</p><p class="acc-note">${esc(Cl.session.user.email)} · ta progression est enregistrée en ligne et te suit sur tous tes appareils.</p>` +
         `<div class="actions"><button class="btn blue sm" id="acc-sync">Synchroniser maintenant</button><button class="btn ghost sm" id="acc-out">Se déconnecter</button></div>`;
     } else {
       const sign = tab === 'signup';
@@ -514,7 +517,7 @@
           $('#acc-in-msg').textContent = err;
           return;
         }
-        R.save && R.run && (R.run = null);
+        R.run = null;
         R.saveMeta();
         UI.toast('Progression importée');
         close();
@@ -736,7 +739,7 @@
       `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${UI.settings.fast ? 'rapides' : 'normales'}</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
       `</div>` +
-      (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${cloudLine()}</div>` : '') +
+      (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${esc(cloudLine())}</div>` : '') +
       `<div class="stats-body"></div>` +
       `<div class="version">Version ${window.GRIMOIRE_VERSION || 'locale'}</div>`;
     $('#pf-account').onclick = () => openAccount();
@@ -770,7 +773,7 @@
     }
     if (st && st.screen === 'event') {
       const ev = G.EVENTS.find((x) => x.id === st.id);
-      if (ev) return go('event', () => renderEvent(ev, st.result));
+      if (ev) return go('event', () => renderEvent(ev, st.result || (st.chosen ? 'Tu as déjà fait ton choix. Tu poursuis ta route.' : undefined)));
     }
     if (st && st.screen === 'altar') return go('altar', renderAltar);
     if (st && st.screen === 'treasure') return go('reward', () => renderTreasure(st.pool));
@@ -891,6 +894,8 @@
   function renderTreasure(savedPool) {
     const el = $('#reward');
     const pool = savedPool || G.shuffle(R.relicPool(['c', 'u', 'r'])).slice(0, 2);
+    // plus aucune relique à offrir : une bourse à la place, donnée une seule fois (pas à chaque reprise)
+    if (!savedPool && !pool.length) R.gainGold(60);
     R.saveResume({ screen: 'treasure', pool });
     el.innerHTML =
       topbar(whereText()) +
@@ -907,7 +912,6 @@
         completeNode();
       };
     });
-    if (!pool.length) R.gainGold(60);
     $('#b-skip').onclick = () => completeNode();
   }
 
@@ -1346,7 +1350,6 @@
       hint.textContent = C.combat.canPlay(card) ? 'Touche encore pour jouer' : G.cardCost(card) < 0 ? 'Carte injouable' : 'Pas assez d’Encre';
       hint.classList.add('show');
     }
-    tutorial('select');
   }
 
   function deselect() {
@@ -1465,7 +1468,6 @@
     C.busy = false;
     renderCombat();
     saveCombat('player');
-    tutorial('played');
   }
 
   async function endTurn() {
@@ -1743,6 +1745,11 @@
       if (woke.length) {
         run.unlocks = (run.unlocks || []).concat(woke);
         setTimeout(() => UI.toast(`${G.HEROES[woke[0]].name} s’éveille : un nouveau porteur t’attend !`), 1600);
+      }
+      // dernier gardien : la partie est gagnée, pas de récompense à choisir
+      if (run.act >= 3) {
+        if (G.Meta) G.Meta.flush();
+        return endRun(true);
       }
       reward.gold = R.gainGold(70);
       reward.bossRelics = G.shuffle(R.relicPool(['boss'])).slice(0, 3);
@@ -2094,6 +2101,7 @@
         $$('.choice', el).forEach((x) => (x.disabled = true));
         let res = ev.choices[Number(b.dataset.i)].act(R);
         if (res && typeof res.then === 'function') res = await res;
+        else R.saveResume({ screen: 'event', id: ev.id, chosen: true }); // effet déjà appliqué : jamais reproposé
         showResult(typeof res === 'string' ? res : 'C’est fait.');
       };
     });
@@ -2101,7 +2109,7 @@
       R.saveResume({ screen: 'event', id: ev.id, result: text });
       refreshTopbar(el);
       const list = $('.choice-list', el);
-      list.innerHTML = `<p class="event-text result">${text}</p><div class="actions"><button class="btn gold" id="b-ev-ok">Continuer</button></div>`;
+      list.innerHTML = `<p class="event-text result">${esc(text)}</p><div class="actions"><button class="btn gold" id="b-ev-ok">Continuer</button></div>`;
       $('#b-ev-ok').onclick = () => completeNode();
     };
     if (savedResult) showResult(savedResult);
@@ -2463,7 +2471,7 @@
           .map((r) => {
             const d = new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
             const end = r.won ? '<b class="win">Victoire</b>' : `Acte ${ROMAN[r.act]}${r.killer && G.ENEMIES[r.killer] ? ', ' + G.ENEMIES[r.killer].name : ''}`;
-            return `<div class="hist ${r.won ? 'won' : ''}"><div class="h-top"><span>${G.HEROES[r.hero] ? G.HEROES[r.hero].name.replace(/^L[ea] /, '') : r.hero} · palier ${r.palier}</span><span>${d}</span></div><div class="h-mid">${end} · étage ${r.floor} · +${r.xp} exp.</div>${r.pacts && r.pacts.length ? `<div class="h-pacts">${r.pacts.map((p) => (G.PACTS[p] ? G.PACTS[p].name : p)).join(', ')}</div>` : ''}</div>`;
+            return `<div class="hist ${r.won ? 'won' : ''}"><div class="h-top"><span>${G.HEROES[r.hero] ? G.HEROES[r.hero].name.replace(/^L[ea] /, '') : esc(r.hero)} · palier ${r.palier}</span><span>${d}</span></div><div class="h-mid">${end} · étage ${r.floor} · +${r.xp} exp.</div>${r.pacts && r.pacts.length ? `<div class="h-pacts">${r.pacts.map((p) => (G.PACTS[p] ? G.PACTS[p].name : esc(p))).join(', ')}</div>` : ''}</div>`;
           })
           .join('')
       : '<p class="foot">Aucune partie terminée pour l’instant.</p>';
@@ -2473,9 +2481,9 @@
       tile(s.bestStreak, 'Meilleure série') + tile(s.bestPalier >= 0 ? s.bestPalier : '—', 'Plus haut palier gagné') + tile(s.kills, 'Ennemis vaincus') + tile(s.guardians, 'Gardiens vaincus') +
       `</div>` +
       `<div class="shop-sec">Par héros</div><table class="hero-tab"><thead><tr><th></th><th>Niv.</th><th>Parties</th><th>Victoires</th><th>Record</th></tr></thead><tbody>${heroRows}</tbody></table>` +
-      `<div class="shop-sec">Cartes les plus jouées</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : id))}` +
-      `<div class="shop-sec">Ennemis les plus vaincus</div>${list(top(s.enemies, 5), s.enemies, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : id))}` +
-      `<div class="shop-sec">Les plus meurtriers</div>${list(top(s.killers, 3), s.killers, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : id))}` +
+      `<div class="shop-sec">Cartes les plus jouées</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : esc(id)))}` +
+      `<div class="shop-sec">Ennemis les plus vaincus</div>${list(top(s.enemies, 5), s.enemies, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
+      `<div class="shop-sec">Les plus meurtriers</div>${list(top(s.killers, 3), s.killers, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
       `<div class="shop-sec">Dernières parties</div><div class="hist-list">${hist}</div>`;
   }
 

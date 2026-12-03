@@ -308,4 +308,64 @@
     out.stats = st;
     return out;
   };
+  // ================================================================== nettoyage des données venues d'ailleurs
+  /**
+   * Un code de transfert ou une sauvegarde en ligne vient de l'extérieur : on n'en garde que ce que le jeu
+   * connaît (identifiants existants, nombres bornés). Rien de ce qui est affiché ne peut ainsi contenir de HTML.
+   */
+  M.sanitize = function (m) {
+    const num = (v, hi) => {
+      v = Math.floor(Number(v));
+      return Number.isFinite(v) ? Math.min(hi || 1e9, Math.max(0, v)) : 0;
+    };
+    const known = { c: G.CARDS, r: G.RELICS, e: G.ENEMIES, p: G.POTIONS };
+    const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    const counters = (src, table, hi) => {
+      const out = {};
+      const o = obj(src);
+      for (const id of Object.keys(o)) if (Object.prototype.hasOwnProperty.call(table, id)) out[id] = num(o[id], hi);
+      return out;
+    };
+    for (const k of ['wins', 'runs', 'best', 'guardians', 'updatedAt']) m[k] = num(m[k], 1e15);
+    m.palier = counters(m.palier, G.HEROES);
+    m.winsBy = counters(m.winsBy, G.HEROES);
+    const ach = counters(m.ach, Object.fromEntries(ACH.map((a) => [a.id, 1])), 1e15);
+    m.ach = ach;
+    const seen = obj(m.seen);
+    m.seen = {};
+    for (const k in known) {
+      m.seen[k] = {};
+      const o = obj(seen[k]);
+      for (const id of Object.keys(o)) if (Object.prototype.hasOwnProperty.call(known[k], id)) m.seen[k][id] = 1;
+    }
+    const heroes = obj(m.heroes);
+    m.heroes = {};
+    for (const h of Object.keys(G.HEROES)) {
+      if (!heroes[h]) continue;
+      const ids = new Set(G.TREES[h].flatMap((br) => br.nodes.map((n) => n.id)));
+      const alloc = Array.isArray(heroes[h].alloc) ? heroes[h].alloc.filter((id, i, a) => typeof id === 'string' && ids.has(id) && a.indexOf(id) === i) : [];
+      m.heroes[h] = { xp: num(heroes[h].xp, 1e9), alloc: alloc.slice(0, M.MAX_LEVEL) };
+    }
+    const st = obj(m.stats);
+    const out = {};
+    for (const k of ['runs', 'wins', 'time', 'streak', 'bestStreak', 'kills', 'elites', 'guardians', 'potions', 'ench']) out[k] = num(st[k]);
+    out.bestPalier = st.bestPalier === undefined ? -1 : Math.min(G.Run.PALIERS.length - 1, Math.max(-1, Math.floor(Number(st.bestPalier)) || 0));
+    out.cards = counters(st.cards, G.CARDS);
+    out.enemies = counters(st.enemies, G.ENEMIES);
+    out.killers = counters(st.killers, G.ENEMIES);
+    out.heroes = {};
+    for (const h of Object.keys(G.HEROES)) {
+      const x = obj(obj(st.heroes)[h]);
+      if (obj(st.heroes)[h]) out.heroes[h] = { runs: num(x.runs), wins: num(x.wins), bestAct: num(x.bestAct, 4) };
+    }
+    out.history = (Array.isArray(st.history) ? st.history : [])
+      .filter((r) => r && typeof r === 'object' && G.HEROES[r.hero])
+      .slice(0, 20)
+      .map((r) => ({
+        date: num(r.date, 1e15), hero: r.hero, palier: num(r.palier, G.Run.PALIERS.length - 1), pacts: (Array.isArray(r.pacts) ? r.pacts : []).filter((p) => PACTS[p]),
+        act: Math.max(1, num(r.act, 3)), floor: num(r.floor, 99), won: !!r.won, killer: G.ENEMIES[r.killer] ? r.killer : null, xp: num(r.xp), kills: num(r.kills), time: num(r.time),
+      }));
+    m.stats = out;
+    return m;
+  };
 })(window.G = window.G || {});

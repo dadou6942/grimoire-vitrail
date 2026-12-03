@@ -112,5 +112,37 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('fusion des acquis : le meilleur de chaque côté', m.wins === 4 && m.guardians === 12 && m.palier.chevalier === 4 && m.palier.sorciere === 3, JSON.stringify(m.palier));
 }
 
+// 6. un code piégé ne peut rien injecter dans ce qui s'affiche
+{
+  const evil = '<img src=x onerror=alert(1)>';
+  const G = boot({});
+  G.Run.loadMeta();
+  const data = {
+    v: 2,
+    meta: {
+      wins: evil, ach: { premier: 1700000000000, [evil]: 1 },
+      seen: { c: { [evil]: 1, taille: 1 } },
+      heroes: { chevalier: { xp: evil, alloc: [evil, 'ch_a1', 'ch_a1'] }, [evil]: { xp: 5 } },
+      stats: {
+        runs: 3, cards: { [evil]: 4, taille: 2 }, killers: { [evil]: 1 },
+        history: [{ date: 5, hero: evil, palier: 0 }, { date: 7, hero: 'chevalier', palier: evil, act: evil, floor: evil, won: 1, killer: evil, pacts: [evil, 'fer'], xp: evil }],
+      },
+    },
+    run: { hero: 'chevalier', hp: evil, maxHp: 80, gold: evil, act: 1, step: 0, floor: evil, deck: [{ id: 'taille', uid: 'u1' }], history: [evil, 'combat'], unlocks: [evil], stats: { kills: evil }, resume: { screen: 'event', id: 'pacte', result: { x: 1 } } },
+  };
+  const json = JSON.stringify(data);
+  let sum = 0;
+  for (let i = 0; i < json.length; i++) sum = (sum * 31 + json.charCodeAt(i)) >>> 0;
+  const err = G.Run.importCode('GV2-' + sum.toString(36) + '-' + Buffer.from(json, 'utf8').toString('base64'));
+  const dump = JSON.stringify([G.Run.meta, G.Run.snapshotAll().run]);
+  ok('import piégé : accepté sans erreur', err === null, err || '');
+  ok('… aucun texte étranger ne subsiste', !dump.includes('<img'), dump.includes('<img') ? 'HTML présent !' : '');
+  ok('… mais les valeurs légitimes sont gardées', G.Run.meta.ach.premier === 1700000000000 && G.Run.meta.seen.c.taille === 1 && G.Run.meta.stats.cards.taille === 2);
+  const clean = G.Meta.sanitize({ heroes: data.meta.heroes });
+  ok('… compétences : seules les vraies, une fois chacune', JSON.stringify(clean.heroes) === '{"chevalier":{"xp":0,"alloc":["ch_a1"]}}', JSON.stringify(clean.heroes));
+  const run = G.Run.snapshotAll().run;
+  ok('… la partie importée est numérique et valide', typeof run.gold === 'number' && typeof run.hp === 'number' && run.history.join() === 'combat' && !run.resume, JSON.stringify([run.hp, run.gold, run.history]));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

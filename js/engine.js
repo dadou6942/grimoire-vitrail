@@ -101,6 +101,7 @@
     m.winsBy = m.winsBy || {};
     // un joueur qui a déjà gagné a forcément vaincu des gardiens (sauvegardes d'avant les déblocages)
     if (m.wins && m.guardians < m.wins * 3) m.guardians = m.wins * 3;
+    if (G.Meta && G.Meta.sanitize) G.Meta.sanitize(m);
     m.v = SCHEMA;
     return m;
   };
@@ -121,14 +122,27 @@
     run.history = run.history || [];
     run.actSeen = run.actSeen || {};
     run.seenEvents = run.seenEvents || [];
-    run.palier = run.palier || 0;
-    run.removeCost = run.removeCost || 75;
-    run.act = Math.min(3, Math.max(1, run.act || 1));
-    run.maxHp = Math.max(1, run.maxHp || G.HEROES[run.hero].hp);
-    run.hp = Math.min(run.maxHp, Math.max(1, run.hp || 1));
+    // tout ce qui s'affiche doit être un nombre : un code de transfert ne doit jamais pouvoir injecter autre chose
+    const int = (v, lo, hi, dflt) => {
+      v = Math.floor(Number(v));
+      return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt;
+    };
+    run.act = int(run.act, 1, 3, 1);
+    run.maxHp = int(run.maxHp, 1, 9999, G.HEROES[run.hero].hp);
+    run.hp = int(run.hp, 1, run.maxHp, 1);
+    run.gold = int(run.gold, 0, 99999, 0);
+    run.floor = int(run.floor, 0, 99, 0);
+    run.palier = int(run.palier, 0, R.PALIERS.length - 1, 0);
+    run.removeCost = int(run.removeCost, 0, 9999, 75);
+    for (const k in run.stats) run.stats[k] = int(run.stats[k], 0, 1e9, 0);
+    run.history = run.history.filter((t) => NODE_TYPES.includes(t)).slice(0, 8);
+    run.unlocks = (run.unlocks || []).filter((id) => G.HEROES[id]);
+    run.seenEvents = run.seenEvents.filter((id) => typeof id === 'string');
+    run.actSeen = { merchant: !!run.actSeen.merchant, treasure: !!run.actSeen.treasure };
     // version 1 : carte à embranchements
     if (run.step === undefined) run.step = Math.min(R.FLOORS, run.pos ? run.pos.row + 1 : 0);
-    const doorOk = (d) => d && d.type && (!d.enemy || G.ENEMIES[d.enemy]) && (!d.mod || G.MODS[d.mod]) && (!d.group || d.group.every((id) => G.ENEMIES[id]));
+    run.step = int(run.step, 0, R.FLOORS, 0);
+    const doorOk = (d) => d && NODE_TYPES.includes(d.type) && (!d.enemy || G.ENEMIES[d.enemy]) && (!d.mod || G.MODS[d.mod]) && (!d.group || (Array.isArray(d.group) && d.group.every((id) => G.ENEMIES[id])));
     if (!Array.isArray(run.doors) || !run.doors.length || !run.doors.every(doorOk)) {
       run.pending = null;
       run.doors = null;
@@ -136,7 +150,15 @@
     if (run.pending && !doorOk(run.pending)) run.pending = null;
     if (run.resume) {
       const st = run.resume;
+      const relicOk = (id) => id === null || id === undefined || !!G.RELICS[id];
+      const num = (v) => Number.isFinite(v);
+      const rw = st.rw;
+      const stock = st.stock;
       const bad =
+        (st.screen === 'reward' && !(rw && num(rw.gold) && relicOk(rw.relic) && relicOk(rw.bonusRelic) && relicOk(rw.bossChoice) && (!rw.stolen || num(rw.stolen)) && (!rw.potion || G.POTIONS[rw.potion]) && Array.isArray(rw.cards) && rw.cards.every((id) => G.CARDS[id]) && (!rw.bossRelics || (Array.isArray(rw.bossRelics) && rw.bossRelics.every((id) => G.RELICS[id]))))) ||
+        (st.screen === 'shop' && !(stock && ['cards', 'relics', 'potions'].every((k) => Array.isArray(stock[k]) && stock[k].every((x) => x && num(x.price) && (k === 'cards' ? G.CARDS[x.id] : k === 'relics' ? G.RELICS[x.id] : G.POTIONS[x.id]))) && num(stock.remove))) ||
+        (st.screen === 'treasure' && !(Array.isArray(st.pool) && st.pool.every((id) => G.RELICS[id]))) ||
+        (st.screen === 'event' && st.result !== undefined && typeof st.result !== 'string') ||
         (st.screen === 'combat' && (!st.snap || !G.ENEMIES[st.snap.enemyId] || (st.snap.spec || []).some((x) => !G.ENEMIES[x.id]) || [].concat(st.snap.hand, st.snap.pile, st.snap.discard).some((c) => !c || !G.CARDS[c.id]))) ||
         (st.screen === 'event' && !G.EVENTS.find((e) => e.id === st.id));
       if (bad) run.resume = null;
@@ -403,6 +425,7 @@
   // ---------------------------------------------------------------- carrefours
   // Chaque acte : 5 étages où l'on choisit librement une porte parmi 3, puis le gardien.
   R.FLOORS = 5;
+  const NODE_TYPES = ['combat', 'elite', 'merchant', 'altar', 'event', 'boss', 'treasure'];
   const MODS = {
     fervent: { name: 'Enragé', desc: 'L’ennemi commence avec 2 Force.', reward: '+50 % d’or, cartes plus rares', gold: 1.5, rare: 0.15 },
     cuirasse: { name: 'Cuirassé', desc: 'L’ennemi a plus de PV et commence avec 10 Armure.', reward: 'Or doublé', gold: 2 },
@@ -544,7 +567,7 @@
     const run = R.run;
     return Math.round(run.maxHp * ((run.palier || 0) >= 4 ? 0.15 : 0.3)) + (R.has('sceau') ? 15 : 0) + R.fxSum('altarHeal');
   };
-  R.rewardCount = () => 3 + (R.has('reliquaire') ? 1 : 0) + R.fxSum('rewardChoices');
+  R.rewardCount = () => Math.max(2, 3 + (R.has('reliquaire') ? 1 : 0) + R.fxSum('rewardChoices'));
   /** Transforme une carte du paquet (bénédiction ou malédiction). */
   R.enchant = function (uid, ench) {
     const c = R.run.deck.find((x) => x.uid === uid);
@@ -963,7 +986,7 @@
         this.checkEnd();
       }
       if (this.over) return;
-      this.draw(Math.max(1, R.drawPerTurn() + (p.st.vigilance || 0) - this.hand.length * 0));
+      this.draw(Math.max(1, R.drawPerTurn() + (p.st.vigilance || 0)));
       this.effectHook('turnStart');
       this.chooseIntents();
       this.emit({ t: 'turnStart', turn: this.turn });
@@ -1054,7 +1077,7 @@
         e.hp = Math.max(0, e.hp - b);
         this.stats.dealt += dmg;
         this.stats.burn += dmg;
-        this.emit({ t: 'hit', who: 'e', uid: e.uid, dmg: b, blocked: 0, kind: 'burn', idx: 0 });
+        this.emit({ t: 'hit', who: 'e', uid: e.uid, dmg, blocked: 0, kind: 'burn', idx: 0 });
         e.st.brulure = b - 1;
         if (e.hp <= 0) this.enemyDown(e);
         this.checkEnd();
