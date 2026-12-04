@@ -1182,6 +1182,83 @@
     },
     paint: (x) => { line(x, [40, 66, 36, 112]); line(x, [60, 66, 64, 112]); },
   };
+  // ---- v2.6 : le Sanctuaire reçoit de nouveaux habitants
+  F.cantor = {
+    draw: (x) => {
+      robe(x, 50, 48, 118, 26, 40, D);
+      robe(x, 50, 56, 116, 18, 30, A);
+      hood(x, 50, 34, 21, D);
+      ell(x, 50, 38, 14, 13, B);
+      slits(x, 50, 32, 6, 3.4, C);
+      maw(x, 50, 46, 16, 20, 5, B);
+      // partitions qui s'échappent de la bouche
+      poly(x, [34, 62, 14, 56, 8, 70, 28, 78], C);
+      poly(x, [66, 62, 86, 56, 92, 70, 72, 78], C);
+      for (let i = 0; i < 3; i++) {
+        rect(x, 14 + i * 4, 60 + i * 5, 12, 2, D);
+        rect(x, 74 + i * 4 - 8, 60 + i * 5, 12, 2, D);
+      }
+      ell(x, 30, 88, 9, 6, B);
+      ell(x, 70, 88, 9, 6, B);
+    },
+    paint: (x) => { line(x, [42, 84, 38, 112]); line(x, [58, 84, 62, 112]); },
+  };
+  F.monstrance = {
+    draw: (x) => {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const r1 = 24;
+        const r2 = i % 2 ? 34 : 44;
+        poly(x, [50 + Math.cos(a - 0.12) * r1, 46 + Math.sin(a - 0.12) * r1, 50 + Math.cos(a) * r2, 46 + Math.sin(a) * r2, 50 + Math.cos(a + 0.12) * r1, 46 + Math.sin(a + 0.12) * r1], i % 2 ? A : C);
+      }
+      circ(x, 50, 46, 25, D);
+      circ(x, 50, 46, 22, B);
+      ell(x, 50, 46, 15, 9, D);
+      circ(x, 50, 46, 6, C);
+      circ(x, 50, 46, 2.6, D);
+      rect(x, 45, 70, 10, 26, A);
+      circ(x, 50, 82, 8, B);
+      poly(x, [26, 116, 74, 116, 62, 98, 38, 98], D);
+      poly(x, [32, 114, 68, 114, 60, 102, 40, 102], A);
+      fangsDown(x, 36, 64, 98, 6, 6, B);
+    },
+    paint: (x) => { line(x, [30, 46, 70, 46]); line(x, [50, 22, 50, 70]); },
+  };
+  F.booth = {
+    draw: (x) => {
+      ell(x, 50, 34, 30, 24, D);
+      rect(x, 20, 34, 60, 84, D);
+      ell(x, 50, 36, 25, 20, A);
+      rect(x, 25, 36, 50, 78, A);
+      rect(x, 33, 46, 34, 30, D);
+      slits(x, 50, 58, 8, 4.4, C);
+      // grille et mains qui la saisissent
+      for (let i = 0; i < 4; i++) rect(x, 36 + i * 8, 46, 2, 30, B);
+      talons(x, 33, 62, 0, 4, 11, B);
+      talons(x, 67, 62, Math.PI, 4, 11, B);
+      poly(x, [28, 84, 72, 84, 72, 116, 28, 116], D);
+      for (let i = 0; i < 5; i++) poly(x, [30 + i * 9, 84, 36 + i * 9, 84, 34 + i * 9, 116, 28 + i * 9, 116], i % 2 ? B : C);
+    },
+    paint: (x) => { line(x, [50, 8, 50, 30]); line(x, [34, 46, 66, 46]); line(x, [34, 76, 66, 76]); },
+  };
+  F.organ = {
+    draw: (x) => {
+      rect(x, 10, 84, 80, 32, D);
+      rect(x, 14, 88, 72, 24, A);
+      for (let i = 0; i < 9; i++) {
+        const h = 62 - Math.abs(i - 4) * 9;
+        rect(x, 12 + i * 9, 84 - h, 7, h, B);
+        rect(x, 12 + i * 9, 84 - h, 7, 4, C);
+        ell(x, 15.5 + i * 9, 84 - h, 3.5, 2.5, D);
+      }
+      circ(x, 36, 62, 7, D);
+      circ(x, 64, 62, 7, D);
+      circ(x, 36, 62, 3.2, C);
+      circ(x, 64, 62, 3.2, C);
+      maw(x, 50, 98, 56, 16, 9, B);
+    },
+    paint: (x) => { line(x, [20, 30, 20, 84]); line(x, [80, 30, 80, 84]); line(x, [50, 16, 50, 84]); },
+  };
   F.leadAngel = {
     draw: (x) => {
       for (const s of [-1, 1]) {

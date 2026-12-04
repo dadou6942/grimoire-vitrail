@@ -137,6 +137,15 @@ disparaît pour laisser toute la place au jeu.
 - **Annulation** : refusée quand la pioche vient d'être mélangée (ou qu'un monstre surgit), car le hasard ne se rejouerait pas pareil.
 - **Nouveautés** : fenêtre affichée à l'écran titre après une mise à jour (jamais au tout premier lancement) ; texte dans `G.NEWS` de `js/data.js`, à compléter à chaque version.
 
+## Profondeur (v2.6)
+
+- **Paliers 6 à 10** : Cœurs de plomb (4 Armure aux ennemis ordinaires), Marchands avides (+20 % de prix), Plaies mal fermées (départ à 85 % des PV), Gardiens furieux (+2 Force à mi-vie), Dernier verre (second Doute, +10 % de PV aux ennemis). `R.FLEAUX` dans `js/engine.js` : un fléau de plus = un palier de plus.
+- **Gardiens à deux phases** : à mi-vie, un gardien passe à `phase2` (nouveaux coups et nouvel enchaînement, déclaré dans `js/data.js` par `phase2: { cry, buff, moves, ai }`). La Mère-Verrière garde son éclatement.
+- **Éclat au choix** : +1 Encre ou +4 Armure (le moteur attend le choix quand `askEclat` est activé ; sans interface, +1 Encre).
+- **Variantes pour toutes les cartes** : chaque carte non maudite a un `upB`. Un test de `tools/test-saves.js` refuse toute carte sans variante ou dont le texte cite une valeur absente.
+- **Contenu** : le Sanctuaire gagne le Chantre sans voix, l'Ostensoir vivant, le Confessionnal hanté et l'Orgue des damnés (élite) ; quatre fioles (Brume d'argent, Soufre pur, Sang de martyr, Sablier fêlé).
+- `PALIER=7 node tools/balance.js 300 chevalier` mesure le bot à un palier donné.
+
 ## Animations et retours
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.

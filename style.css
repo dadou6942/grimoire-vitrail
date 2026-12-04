@@ -1347,3 +1347,11 @@ html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
 .hand.scrolls::before { content: '‹'; left: 6px; }
 .hand.scrolls::after { content: '›'; right: 6px; }
 .hand.scrolls.at-start::before, .hand.scrolls.at-end::after { opacity: 0; }
+
+/* v2.6 : choix de l'Éclat */
+.eclat-pick { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 120; width: min(320px, 88%); padding: 16px 16px 14px; border-radius: 18px; background: var(--panel, #1a1322); box-shadow: 0 0 0 2px var(--gold-hi), 0 14px 40px rgba(0, 0, 0, 0.45); text-align: center; animation: epIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.eclat-pick .ep-t { font-family: var(--display); font-size: 28px; color: var(--gold-hi); }
+.eclat-pick .ep-d { margin: 4px 0 12px; font-size: 14px; opacity: 0.85; }
+.eclat-pick .ep-row { display: flex; gap: 8px; }
+.eclat-pick .ep-row .btn { flex: 1; min-height: 46px; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: 16px; }
+@keyframes epIn { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }

@@ -341,6 +341,11 @@
     { name: 'Doute tenace', desc: 'Tu commences avec un Doute dans ton paquet.' },
     { name: 'Autels éteints', desc: 'Les autels soignent moitié moins, et tu pars sans fiole.' },
     { name: 'Gardiens cuirassés', desc: 'Les gardiens ont 20 % de PV en plus et 1 Force.' },
+    { name: 'Cœurs de plomb', desc: 'Les ennemis ordinaires commencent avec 4 Armure.' },
+    { name: 'Marchands avides', desc: 'Tout coûte 20 % de plus chez le marchand.' },
+    { name: 'Plaies mal fermées', desc: 'Tu commences la partie avec 85 % de tes PV.' },
+    { name: 'Gardiens furieux', desc: 'À mi-vie, les gardiens gagnent 2 Force de plus.' },
+    { name: 'Dernier verre', desc: 'Un second Doute dans ton paquet, et 10 % de PV en plus pour les ennemis.' },
   ];
   R.PALIERS = R.FLEAUX.map((f) => f.desc);
   /** Fléaux en vigueur à ce palier (les paliers s'additionnent), du plus ancien au plus récent. */
@@ -446,6 +451,8 @@
     };
     if (palier >= 3) R.run.deck.push(newCard('doute'));
     if (palier >= 4) R.run.potions = [];
+    if (palier >= 8) R.run.hp = Math.round(R.run.maxHp * 0.85);
+    if (palier >= 10) R.run.deck.push(newCard('doute'));
     // pactes et compétences qui agissent au départ
     for (const fx of R.effects()) if (fx.runStart) fx.runStart(R.run);
     if (G.Meta) {
@@ -929,6 +936,7 @@
     hp = Math.round(hp * (G.HP_MUL || 1));
     const pal = run.palier || 0;
     if (pal >= 1) hp = Math.round(hp * 1.1);
+    if (pal >= 10) hp = Math.round(hp * 1.1);
     if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
     const e = {
       uid: 'e' + idx, id, def, name: def.name, hp, maxHp: hp, block: 0,
@@ -939,6 +947,7 @@
     if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 2;
     if (pal >= 5 && def.boss) e.st.force = (e.st.force || 0) + 1;
     if (mod === 'cuirasse') e.block = scale ? 5 : 10;
+    if (pal >= 6 && !def.boss && !def.elite) e.block += scale ? 2 : 4;
     return e;
   }
 
@@ -1144,8 +1153,32 @@
         this.emit({ t: 'block', who: 'e', uid: tgt.uid, n: tgt.st.plomb });
       }
       if (who === 'e' && tgt.hp > 0 && tgt.def.split && !tgt.splitDone && tgt.hp * 2 <= tgt.maxHp) this.split(tgt);
+      if (who === 'e' && tgt.hp > 0 && tgt.def.phase2 && !tgt.phase2 && tgt.hp * 2 <= tgt.maxHp) this.enterPhase2(tgt);
       if (who === 'e' && tgt.hp <= 0) this.enemyDown(tgt);
       this.checkEnd();
+    }
+
+    /** Les coups et les enchaînements d'un ennemi : ceux de sa seconde phase s'ajoutent à ceux du départ. */
+    movesOf(e) {
+      return e.phase2 && e.def.phase2 ? Object.assign({}, e.def.moves, e.def.phase2.moves) : e.def.moves;
+    }
+    moveKeyOf(e) {
+      if (e.phase2 && e.def.phase2 && e.def.phase2.ai) return e.def.phase2.ai(e, e.turn - (e.p2from || 0), this.rng);
+      return e.def.ai(e, e.turn, this.rng);
+    }
+    /** À mi-vie, un gardien change de manière de se battre (et s'enrage un peu). */
+    enterPhase2(e) {
+      const p = e.def.phase2;
+      e.phase2 = true;
+      e.p2from = e.turn + 1; // le premier coup de la nouvelle phase est annoncé au tour suivant
+      const buff = Object.assign({}, p.buff || {});
+      if ((R.run.palier || 0) >= 9) buff.force = (buff.force || 0) + 2;
+      for (const k of Object.keys(buff)) {
+        e.st[k] = (e.st[k] || 0) + buff[k];
+        this.emit({ t: 'status', who: 'e', uid: e.uid, st: k, n: buff[k] });
+      }
+      this.emit({ t: 'phase', uid: e.uid, text: p.cry || '' });
+      // le coup déjà annoncé ce tour reste : le nouveau jeu de coups commence au tour suivant (aucune surprise)
     }
 
     /** La gardienne se brise : elle s'efface et laisse place à ses éclats. */
@@ -1199,7 +1232,7 @@
     /** Le Lecteur sans yeux annonce la copie de ta dernière attaque. */
     refreshCopy() {
       for (const e of this.alive()) {
-        const m = e.def.moves[e.moveKey];
+        const m = this.movesOf(e)[e.moveKey];
         if (!m || !m.copy) continue;
         const la = this.lastAtk;
         const dmg = Math.max(m.min || 3, la ? Math.round(la.dmg * m.copy) : 0);
@@ -1298,9 +1331,9 @@
 
     chooseIntents() {
       for (const e of this.alive()) {
-        const key = e.def.ai(e, e.turn, this.rng);
+        const key = this.moveKeyOf(e);
         e.moveKey = key;
-        e.intent = e.def.moves[key];
+        e.intent = this.movesOf(e)[key];
       }
       this.refreshCopy();
     }
@@ -1308,10 +1341,18 @@
       this.chooseIntents();
     }
 
+    /** Choix de l'Éclat : 'ink' (+1 Encre) ou 'block' (+4 Armure). */
+    resolveEclat(kind) {
+      if (!this.eclatPending) return;
+      this.eclatPending = false;
+      if (kind === 'block') this.block(4);
+      else this.gainInk(1);
+    }
+
     canPlay(card) {
       const cost = G.cardCost(card);
       const hp = G.cardHp(card);
-      return !this.over && cost >= 0 && cost <= this.ink && (!hp || this.p.hp > hp);
+      return !this.over && !this.eclatPending && cost >= 0 && cost <= this.ink && (!hp || this.p.hp > hp);
     }
 
     play(card) {
@@ -1352,7 +1393,9 @@
         this.prism.push(def.type);
         if (this.prism.length === 3 && !this.eclat && !this.over) {
           this.eclat = true;
-          this.gainInk(1);
+          // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
+          if (this.askEclat) this.eclatPending = true;
+          else this.gainInk(1);
           this.emit({ t: 'eclat' });
         }
       }
@@ -1389,9 +1432,14 @@
 
     enemyTurn() {
       if (this.over) return;
-      for (const e of this.enemies) {
-        if (e.hp <= 0 || e.away || this.over) continue;
-        this.enemyAct(e);
+      this.enemyActing = true;
+      try {
+        for (const e of this.enemies) {
+          if (e.hp <= 0 || e.away || this.over) continue;
+          this.enemyAct(e);
+        }
+      } finally {
+        this.enemyActing = false;
       }
       this.tickReform();
     }
@@ -1552,7 +1600,7 @@
       mod: this.mod,
       target: this.target,
       p: { hp: this.p.hp, maxHp: this.p.maxHp, block: this.p.block, st: Object.assign({}, this.p.st) },
-      enemies: this.enemies.map((e) => ({ hp: e.hp, maxHp: e.maxHp, block: e.block, st: Object.assign({}, e.st), turn: e.turn, moveKey: e.moveKey, away: e.away || undefined, splitDone: e.splitDone || undefined })),
+      enemies: this.enemies.map((e) => ({ hp: e.hp, maxHp: e.maxHp, block: e.block, st: Object.assign({}, e.st), turn: e.turn, moveKey: e.moveKey, away: e.away || undefined, splitDone: e.splitDone || undefined, phase2: e.phase2 || undefined, p2from: e.p2from || undefined })),
       killedIdx: this.killed.map((e) => this.enemies.indexOf(e)),
       pile: strip(this.pile),
       hand: strip(this.hand),
@@ -1561,6 +1609,7 @@
       ink: this.ink,
       prism: this.prism.slice(),
       eclat: this.eclat,
+      eclatPending: this.eclatPending || undefined,
       turn: this.turn,
       stats: Object.assign({}, this.stats, { cards: Object.assign({}, this.stats.cards) }),
       hidden: this.hidden,
@@ -1581,8 +1630,8 @@
     c.enemies.forEach((e, i) => {
       const s = enemies[i];
       if (!s) return;
-      Object.assign(e, { hp: s.hp, maxHp: s.maxHp, block: s.block, st: Object.assign({}, s.st), turn: s.turn, moveKey: s.moveKey, away: !!s.away, splitDone: !!s.splitDone });
-      e.intent = e.def.moves[s.moveKey] || null;
+      Object.assign(e, { hp: s.hp, maxHp: s.maxHp, block: s.block, st: Object.assign({}, s.st), turn: s.turn, moveKey: s.moveKey, away: !!s.away, splitDone: !!s.splitDone, phase2: !!(s.phase2 && e.def.phase2), p2from: Math.max(0, Math.min(1e4, Number(s.p2from) || 0)) });
+      e.intent = c.movesOf(e)[s.moveKey] || null;
     });
     c.killed = (snap.killedIdx || []).map((i) => c.enemies[i]).filter(Boolean);
     c.target = snap.target || 0;
@@ -1593,6 +1642,7 @@
     c.ink = snap.ink;
     c.prism = Array.isArray(snap.prism) ? snap.prism.filter((t) => t === 'atk' || t === 'skl' || t === 'pow') : [];
     c.eclat = !!snap.eclat;
+    c.eclatPending = !!snap.eclatPending;
     c.turn = snap.turn;
     c.stats = Object.assign(c.stats, snap.stats);
     c.stats.cards = Object.assign({}, (snap.stats && snap.stats.cards) || {});

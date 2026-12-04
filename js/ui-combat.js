@@ -102,6 +102,7 @@
       C.combat = new G.Combat(spec, onEvent, mod);
     }
     const c = C.combat;
+    c.askEclat = true; // à l'écran, l'Éclat se choisit
     const n = c.enemies.length;
     if (G.Meta) c.enemies.forEach((e) => G.Meta.see('e', e.id));
     el.innerHTML =
@@ -136,6 +137,7 @@
       if (!resume.undone) setTimeout(() => UI.toast('Combat repris là où tu l’avais laissé'), 700);
       if (c.over) setTimeout(handleOver, 800);
       else saveCombat('player');
+      if (c.eclatPending) setTimeout(eclatPrompt, 800);
       return;
     }
     c.start();
@@ -700,6 +702,33 @@
     C.busy = false;
     renderCombat();
     saveCombat('player');
+    if (c.eclatPending) setTimeout(eclatPrompt, 450);
+  }
+
+  /** Éclat : le joueur choisit entre +1 Encre et +4 Armure (le jeu attend sa réponse). */
+  function eclatPrompt() {
+    const c = C.combat;
+    const root = $('#combat');
+    if (!c || !root || !c.eclatPending || c.over || $('.eclat-pick', root)) return;
+    C.busy = true;
+    const box = document.createElement('div');
+    box.className = 'eclat-pick';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Éclat');
+    box.innerHTML =
+      `<div class="ep-t">Éclat !</div><div class="ep-d">Attaque, Technique et Pouvoir dans le même tour. Choisis ta récompense.</div>` +
+      `<div class="ep-row"><button class="btn gold" data-k="ink">+1 Encre</button><button class="btn" data-k="block">+4 Armure</button></div>`;
+    root.appendChild(box);
+    const pick = (k) => {
+      if (!c.eclatPending) return;
+      c.resolveEclat(k);
+      box.parentNode && box.parentNode.removeChild(box);
+      C.busy = false;
+      renderCombat();
+      saveCombat('player');
+    };
+    $$('button', box).forEach((b) => (b.onclick = () => pick(b.dataset.k)));
+    S.eclatPick = pick;
   }
 
   async function endTurn() {
@@ -870,7 +899,7 @@
         break;
       }
       case 'eclat':
-        floatText('Éclat ! +1 Encre', pp.x, pp.y - 40, 'label', delay);
+        floatText('Éclat !', pp.x, pp.y - 40, 'label', delay);
         setTimeout(() => {
           const pr = $('#combat .prism');
           if (pr) {
@@ -917,6 +946,12 @@
             renderCombat();
             UI.toast(`Abats les deux éclats en ${ev.turns} tours, ou ils se ressoudent.`);
           }, T(650));
+        }, Math.max(0, delay) + 150);
+        break;
+      case 'phase':
+        setTimeout(() => {
+          banner(ev.text || 'Il change de forme');
+          renderCombat();
         }, Math.max(0, delay) + 150);
         break;
       case 'reform':

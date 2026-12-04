@@ -221,5 +221,40 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('nouveautés : versions bien formées, la plus récente en premier', G.NEWS.length >= 2 && G.NEWS.every((n) => /^\d+\.\d+\.\d+$/.test(n.v) && n.items.length) && nums(G.NEWS[0].v).join('') >= nums(G.NEWS[1].v).join(''));
 }
 
+// ---- v2.6 : variantes pour toutes les cartes, phases des gardiens, paliers 6 à 10
+{
+  const G = boot({});
+  const bad = [];
+  let total = 0;
+  for (const [id, c] of Object.entries(G.CARDS)) {
+    if (c.type === 'curse' || c.token || c.spawnOnly) continue;
+    total++;
+    if (!c.upB) { bad.push(id + ' sans variante'); continue; }
+    const inst = { id, up: true, ub: true, uid: 't' };
+    const v = G.cardVals(inst);
+    const txt = G.cardTextOf(inst);
+    for (const m of txt.matchAll(/\{(\w)\}/g)) if (m[1] === 'D' ? v.d === undefined : v[m[1]] === undefined) bad.push(id + ' {' + m[1] + '}');
+    if (G.cardCost(inst) < 0) bad.push(id + ' coût');
+  }
+  ok('variantes : toutes les cartes en ont une, textes complets (' + total + ')', bad.length === 0, bad.join(', '));
+  const bosses = Object.entries(G.ENEMIES).filter(([, e]) => e.boss);
+  const noPhase = bosses.filter(([id, e]) => !e.phase2 && !e.split).map(([id]) => id);
+  ok('gardiens : une seconde phase (ou un éclatement) chacun', noPhase.length === 0, noPhase.join(', '));
+  const brokenAi = bosses.filter(([, e]) => e.phase2).filter(([, e]) => [0, 1, 2, 3, 4, 5].some((t) => !{ ...e.moves, ...e.phase2.moves }[e.phase2.ai({}, t)])).map(([id]) => id);
+  ok('gardiens : la seconde phase ne désigne que des coups connus', brokenAi.length === 0, brokenAi.join(', '));
+  G.Run.loadMeta();
+  G.Run.newRun('chevalier', 10, []);
+  const r = G.Run.run;
+  ok('palier 10 : deux Doutes, PV à 85 %', r.deck.filter((c) => c.id === 'doute').length === 2 && r.hp === Math.round(r.maxHp * 0.85), r.hp + '/' + r.maxHp);
+  // la phase 2 se déclenche à mi-vie et se retrouve après sauvegarde
+  const c = new G.Combat('mereOs');
+  c.start();
+  const boss = c.enemies[0];
+  c.hit(boss, Math.ceil(boss.maxHp / 2), true);
+  ok('phase 2 : déclenchée à mi-vie', boss.phase2 === true);
+  const r2 = G.Combat.restore(c.snapshot(), () => {});
+  ok('phase 2 : conservée par la sauvegarde', r2.enemies[0].phase2 === true && !!r2.enemies[0].intent);
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

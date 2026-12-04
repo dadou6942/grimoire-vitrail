@@ -95,7 +95,7 @@ function vitrailOffer(G, ch) {
 
 function runOnce(G) {
   const R = G.Run;
-  R.newRun(HERO);
+  R.newRun(HERO, Number(process.env.PALIER) || 0);
   if (process.env.FORCEV) {
     R.gainVitrail(process.env.FORCEV);
     if (process.env.LVL) R.run.vitraux[0].lvl = 1;
