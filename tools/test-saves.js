@@ -175,5 +175,31 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('… et une nouvelle carte est cohérente', fixed.doors.length >= 1 && fixed.route.rows.every((row) => row.every((n) => n.next.length >= 1)));
 }
 
+// ---- v2.4 : variantes d'amélioration, Verrière du jour, fléaux
+{
+  const store = {};
+  const G = boot(store);
+  G.Run.loadMeta();
+  G.Run.newRun('chevalier', 0, []);
+  const r = G.Run.run;
+  r.deck[0].up = true;
+  r.deck[0].ub = true; // Taille : variante valide
+  r.deck[1].ub = true; // non améliorée : la variante n'a pas de sens
+  r.deck[2].up = true;
+  r.deck[2].ub = true; // Égide... ou autre carte sans variante
+  r.daily = '../<img>';
+  const fixed = G.Run.migrateRun(JSON.parse(JSON.stringify(r)));
+  ok('variantes : gardées si valides, retirées sinon', fixed.deck[0].ub === true && !fixed.deck[1].ub, JSON.stringify([fixed.deck[0].ub, fixed.deck[1].ub]));
+  ok('partie du jour : clé invalide ignorée', fixed.daily === undefined);
+  const a = G.Run.dailyInfo('2026-12-04');
+  const b = G.Run.dailyInfo('2026-12-04');
+  ok('Verrière du jour : même jour, même défi', a.hero === b.hero && a.palier === b.palier && G.HEROES[a.hero] && a.palier >= 0 && a.palier <= 2);
+  const m = G.Meta.sanitize({ daily: { streak: -5, best: 'x', last: { key: '<script>', hero: 'chevalier', status: 'won' } } });
+  ok('Verrière du jour : sauvegarde piégée nettoyée', m.daily.last === null && m.daily.streak === 0);
+  const m2 = G.Meta.sanitize({ daily: { streak: 3, best: 5, lastDone: '2026-12-03', last: { key: '2026-12-03', hero: 'saigneur', palier: 9, status: 'hack' } } });
+  ok('… et une valide est bornée', m2.daily.last.palier === 2 && m2.daily.last.status === 'lost' && m2.daily.streak === 3);
+  ok('fléaux : un nom par palier', G.Run.FLEAUX.length === G.Run.PALIERS.length && G.Run.FLEAUX.every((f) => f.name && f.desc));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

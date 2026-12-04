@@ -15,7 +15,25 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   };
-  const rand = Math.random;
+  let rng = Math.random;
+  const rand = () => rng();
+  const hashStr = (str) => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return h >>> 0;
+  };
+  /** Exécute fn avec un hasard déterministe (partie du jour) : la carte et les événements ne dépendent pas des actes du joueur. */
+  const seeded = (label, fn) => {
+    const run = G.Run && G.Run.run;
+    if (!run || !run.daily) return fn();
+    const prev = rng;
+    rng = G.rng(hashStr(run.daily + ':' + label));
+    try {
+      return fn();
+    } finally {
+      rng = prev;
+    }
+  };
   const pick = (arr, r) => arr[Math.floor((r || rand)() * arr.length)];
   const shuffle = (arr, r) => {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -97,7 +115,7 @@
   };
 
   R.migrateMeta = function (m) {
-    const base = { wins: 0, runs: 0, best: 0, guardians: 0, palier: {}, winsBy: {}, updatedAt: 0, ach: {}, seen: { c: {}, r: {}, e: {}, p: {}, v: {} }, heroes: {}, stats: {} };
+    const base = { wins: 0, runs: 0, best: 0, guardians: 0, palier: {}, winsBy: {}, updatedAt: 0, ach: {}, seen: { c: {}, r: {}, e: {}, p: {}, v: {} }, heroes: {}, stats: {}, daily: null };
     m = Object.assign(base, m || {});
     m.palier = m.palier || {};
     m.winsBy = m.winsBy || {};
@@ -113,6 +131,7 @@
     if (!run || !run.hero || !G.HEROES[run.hero] || !Array.isArray(run.deck)) return null;
     run.deck = run.deck.filter((c) => c && G.CARDS[c.id]).map((c) => (c.uid ? c : newCard(c.id, c.up)));
     run.deck.forEach((c) => {
+      if (c.ub && !(c.up && G.CARDS[c.id].upB)) delete c.ub;
       if (c.ench && !G.ENCH[c.ench]) delete c.ench;
     });
     run.pacts = (run.pacts || []).filter((id) => G.PACTS && G.PACTS[id]);
@@ -135,6 +154,7 @@
     run.gold = int(run.gold, 0, 99999, 0);
     run.floor = int(run.floor, 0, 99, 0);
     run.palier = int(run.palier, 0, R.PALIERS.length - 1, 0);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(run.daily || ''))) delete run.daily;
     run.removeCost = int(run.removeCost, 0, 9999, 75);
     for (const k in run.stats) run.stats[k] = int(run.stats[k], 0, 1e9, 0);
     run.history = run.history.filter((t) => NODE_TYPES.includes(t)).slice(0, 8);
@@ -313,14 +333,60 @@
   R.snapshotAll = () => ({ v: SCHEMA, meta: R.meta, run: readJSON(SAVE_KEY) });
 
   // ---------------------------------------------------------------- progression entre les parties
-  R.PALIERS = [
-    'Ascension ordinaire.',
-    'Les ennemis ont 10 % de PV en plus.',
-    'Les élites commencent enragées (+2 Force).',
-    'Tu commences avec un Doute dans ton paquet.',
-    'Les autels soignent moitié moins, et tu pars sans fiole.',
-    'Les gardiens ont 20 % de PV en plus et 1 Force.',
+  // chaque palier ajoute un « fléau » nommé, visible au départ et pendant la partie
+  R.FLEAUX = [
+    { name: 'Ascension ordinaire', desc: 'Ascension ordinaire.' },
+    { name: 'Chair épaisse', desc: 'Les ennemis ont 10 % de PV en plus.' },
+    { name: 'Élites enragées', desc: 'Les élites commencent enragées (+2 Force).' },
+    { name: 'Doute tenace', desc: 'Tu commences avec un Doute dans ton paquet.' },
+    { name: 'Autels éteints', desc: 'Les autels soignent moitié moins, et tu pars sans fiole.' },
+    { name: 'Gardiens cuirassés', desc: 'Les gardiens ont 20 % de PV en plus et 1 Force.' },
   ];
+  R.PALIERS = R.FLEAUX.map((f) => f.desc);
+  /** Fléaux en vigueur à ce palier (les paliers s'additionnent), du plus ancien au plus récent. */
+  R.activeFleaux = (palier) => R.FLEAUX.slice(1, (palier || 0) + 1);
+  // ---------------------------------------------------------------- Verrière du jour
+  // Une partie par jour, la même pour tous (même héros, même palier, même carte et mêmes événements).
+  const pad2 = (n) => (n < 10 ? '0' : '') + n;
+  R.dayKey = (d) => {
+    d = d || new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  };
+  R.dailyInfo = (key) => {
+    key = key || R.dayKey();
+    const n = hashStr('verriere:' + key);
+    const heroes = Object.keys(G.HEROES);
+    return { key, hero: heroes[n % heroes.length], palier: (n >>> 8) % 3 };
+  };
+  /** Résultat enregistré pour ce jour, ou null s'il n'a pas encore été joué. */
+  R.dailyToday = () => {
+    const d = R.meta.daily;
+    return d && d.last && d.last.key === R.dayKey() ? d.last : null;
+  };
+  const prevDay = (key) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return R.dayKey(new Date(y, m - 1, d - 1));
+  };
+  /** Marque la partie du jour comme commencée (une seule tentative par jour). */
+  R.dailyStart = (info) => {
+    const d = (R.meta.daily = R.meta.daily || { streak: 0, best: 0, last: null });
+    d.last = { key: info.key, hero: info.hero, palier: info.palier, status: 'playing', act: 1, floor: 0 };
+    R.saveMeta();
+  };
+  /** Fin de la partie du jour : victoire ou défaite, série de jours consécutifs. */
+  R.dailyEnd = (run, won) => {
+    const d = R.meta.daily;
+    if (!run || !run.daily || !d || !d.last || d.last.key !== run.daily) return;
+    d.last.status = won ? 'won' : 'lost';
+    d.last.act = run.act;
+    d.last.floor = run.floor;
+    d.last.time = run.stats.time || 0;
+    if (d.lastDone === prevDay(run.daily)) d.streak = (d.streak || 0) + 1;
+    else d.streak = 1;
+    d.lastDone = run.daily;
+    d.best = Math.max(d.best || 0, d.streak);
+    R.saveMeta();
+  };
   R.heroUnlocked = (id) => !G.HEROES[id].unlock || (R.meta.guardians || 0) >= G.HEROES[id].unlock;
   R.maxPalier = (id) => Math.min(R.PALIERS.length - 1, (R.meta.palier && R.meta.palier[id]) || 0);
   /** Enregistre un gardien vaincu ; renvoie les héros nouvellement débloqués. */
@@ -337,7 +403,7 @@
     R.meta.winsBy = R.meta.winsBy || {};
     R.meta.winsBy[run.hero] = (R.meta.winsBy[run.hero] || 0) + 1;
     let unlocked = null;
-    if ((run.palier || 0) >= R.maxPalier(run.hero) && R.maxPalier(run.hero) < R.PALIERS.length - 1) {
+    if (!run.daily && (run.palier || 0) >= R.maxPalier(run.hero) && R.maxPalier(run.hero) < R.PALIERS.length - 1) {
       R.meta.palier[run.hero] = (run.palier || 0) + 1;
       unlocked = R.meta.palier[run.hero];
     }
@@ -345,11 +411,13 @@
     return unlocked;
   };
 
-  R.newRun = function (heroId, palier, pacts) {
+  R.newRun = function (heroId, palier, pacts, opts) {
     const h = G.HEROES[heroId];
     palier = palier || 0;
+    const daily = opts && opts.daily ? String(opts.daily) : null;
     R.run = {
       palier,
+      daily: daily || undefined,
       pacts: (pacts || []).filter((id) => G.PACTS && G.PACTS[id]),
       skills: G.Meta ? G.Meta.hero(heroId).alloc.slice() : [],
       hero: heroId,
@@ -374,7 +442,7 @@
       stats: { kills: 0, elites: 0, bosses: 0, cards: 0, time: 0 },
       removeCost: 75,
       seenEvents: [],
-      seed: Math.floor(Math.random() * 1e9),
+      seed: daily ? hashStr(daily) : Math.floor(Math.random() * 1e9),
     };
     if (palier >= 3) R.run.deck.push(newCard('doute'));
     if (palier >= 4) R.run.potions = [];
@@ -419,9 +487,11 @@
   R.removeCard = function (uid) {
     R.run.deck = R.run.deck.filter((c) => c.uid !== uid);
   };
-  R.upgradeCard = function (uid) {
+  R.upgradeCard = function (uid, variantB) {
     const c = R.run.deck.find((x) => x.uid === uid);
-    if (c) c.up = true;
+    if (!c) return;
+    c.up = true;
+    if (variantB && G.CARDS[c.id].upB) c.ub = true;
   };
   R.upgradeRandom = function (n) {
     const pool = shuffle(R.run.deck.filter((c) => !c.up && G.CARDS[c.id].type !== 'curse'));
@@ -482,7 +552,7 @@
   };
   // choix délégués à l'interface : renvoient une promesse
   R.chooseRemove = () => G.UI.pickFromDeck('Retirer une carte', (c) => true, (c) => R.removeCard(c.uid), 'Retirée');
-  R.chooseUpgrade = () => G.UI.pickFromDeck('Améliorer une carte', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c) => R.upgradeCard(c.uid), 'Améliorée');
+  R.chooseUpgrade = () => G.UI.pickFromDeck('Améliorer une carte', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), 'Améliorée');
   R.chooseCard = (n) => G.UI.cardReward(R.cardChoices(n, 0.08), 'Choisis une carte');
 
   // ---------------------------------------------------------------- carrefours
@@ -517,7 +587,7 @@
       let g = 0;
       do {
         id = pick(list);
-      } while ((used.includes(id) || id === run.lastEnemy || (step === 0 && G.ENEMIES[id].pack)) && g++ < 12);
+      } while ((used.includes(id) || (!run.daily && id === run.lastEnemy) || (step === 0 && G.ENEMIES[id].pack)) && g++ < 12);
       used.push(id);
       d.enemy = id;
       if (type === 'combat' && step > 0 && rand() < 0.4) d.mod = pick(Object.keys(MODS));
@@ -548,7 +618,7 @@
    * La carte d'un acte : 5 étages de 3 ou 4 salles, reliées par des chemins, puis le gardien.
    * Chaque salle porte `col` (colonne sur la carte) et `next` (indices des salles de l'étage suivant qu'elle atteint).
    */
-  R.makeRoute = function () {
+  const makeRouteRaw = function () {
     const run = R.run;
     const rows = [];
     let merchants = 0;
@@ -605,6 +675,7 @@
     rows[rows.length - 1].forEach((n) => (n.next = [0]));
     return { rows };
   };
+  R.makeRoute = () => seeded('route' + R.run.act, makeRouteRaw);
 
   /** Les salles que l'on peut franchir maintenant (copies : la carte garde l'original). */
   R.makeDoors = function () {
@@ -897,6 +968,8 @@
       this.exhausted = [];
       this.ink = 0;
       this.turn = 0;
+      this.prism = [];
+      this.eclat = false;
       this.stats = { played: 0, dealt: 0, atkTurn: 0, playedTurn: 0, burn: 0, paid: 0, maxBlock: 0, hpLost: 0, cards: {} };
       this.killed = [];
       this.hidden = mod === 'brume';
@@ -1195,6 +1268,8 @@
       }
       this.stats.atkTurn = 0;
       this.stats.playedTurn = 0;
+      this.prism = [];
+      this.eclat = false;
       if (p.st.furie && p.hp * 2 < p.maxHp) this.self('force', p.st.furie);
       if (p.st.martyre) this.block(p.st.martyre);
       if (p.st.brasier && (!p.st.brasierEvery || this.turn % p.st.brasierEvery === 0)) this.apply('brulure', p.st.brasier);
@@ -1250,14 +1325,35 @@
       if (hp) this.payHp(hp);
       const vals = G.cardVals(card);
       if (def.type === 'atk' && vals.d) this.lastAtk = { id: card.id, dmg: vals.d };
-      def.play(this, vals);
+      const run = () => {
+        def.play(this, vals);
+        // effets ajoutés par une variante d'amélioration
+        if (this.over) return;
+        if (vals.Q) this.draw(vals.Q);
+        if (vals.A) this.block(vals.A);
+        if (vals.E) this.self('epines', vals.E);
+        if (vals.F) this.apply('fel', vals.F);
+        if (vals.W) this.apply('faib', vals.W);
+        if (vals.B) this.apply('brulure', vals.B);
+        if (vals.H) this.heal(vals.H);
+      };
+      run();
       const st = this.p.st;
       const dbl = (st.echo && this.stats.playedTurn < st.echo) || (this.stats.playedTurn === 0 && ((st.echoEven && this.turn % 2 === 0) || (st.echoSecond && this.turn === 2)));
       if (dbl && def.type !== 'pow' && !this.over) {
         this.emit({ t: 'echo', card });
-        def.play(this, vals);
+        run();
       }
       this.stats.playedTurn++;
+      // rosace du tour : une Attaque, une Technique et un Pouvoir joués dans le même tour = Éclat (+1 Encre)
+      if ((def.type === 'atk' || def.type === 'skl' || def.type === 'pow') && !this.prism.includes(def.type)) {
+        this.prism.push(def.type);
+        if (this.prism.length === 3 && !this.eclat && !this.over) {
+          this.eclat = true;
+          this.gainInk(1);
+          this.emit({ t: 'eclat' });
+        }
+      }
       // transformation de la carte (bénédiction)
       const ench = card.ench && G.ENCH[card.ench];
       if (ench && ench.onPlay && !this.over) ench.onPlay(this);
@@ -1368,6 +1464,7 @@
       s.spec = this.spec.slice();
       s.reform = this.reform && Object.assign({}, this.reform);
       s.pile = this.pile.slice();
+      s.prism = this.prism.slice();
       s.hand = this.hand.slice();
       s.discard = this.discard.slice();
       s.exhausted = this.exhausted.slice();
@@ -1445,7 +1542,7 @@
 
   // ----- photo du combat pour reprendre exactement où l'on en était
   Combat.prototype.snapshot = function () {
-    const strip = (cards) => cards.map((c) => ({ id: c.id, up: c.up, uid: c.uid, temp: c.temp || undefined, ench: c.ench || undefined }));
+    const strip = (cards) => cards.map((c) => ({ id: c.id, up: c.up, ub: c.ub || undefined, uid: c.uid, temp: c.temp || undefined, ench: c.ench || undefined }));
     return {
       v: 2,
       spec: this.spec,
@@ -1460,6 +1557,8 @@
       discard: strip(this.discard),
       exhausted: strip(this.exhausted),
       ink: this.ink,
+      prism: this.prism.slice(),
+      eclat: this.eclat,
       turn: this.turn,
       stats: Object.assign({}, this.stats, { cards: Object.assign({}, this.stats.cards) }),
       hidden: this.hidden,
@@ -1490,6 +1589,8 @@
     c.discard = snap.discard.slice();
     c.exhausted = snap.exhausted.slice();
     c.ink = snap.ink;
+    c.prism = Array.isArray(snap.prism) ? snap.prism.filter((t) => t === 'atk' || t === 'skl' || t === 'pow') : [];
+    c.eclat = !!snap.eclat;
     c.turn = snap.turn;
     c.stats = Object.assign(c.stats, snap.stats);
     c.stats.cards = Object.assign({}, (snap.stats && snap.stats.cards) || {});

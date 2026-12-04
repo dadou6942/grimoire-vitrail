@@ -120,6 +120,14 @@ disparaît pour laisser toute la place au jeu.
 - ↶ annule la dernière carte jouée (une fois par tour, pas après une fiole ni une fin de tour).
 - Glossaire (menu pause ou Profil) : règles en bref, mots-clés et états.
 
+## Profondeur (v2.4)
+
+- **Fléaux de palier** : chaque palier a un nom (Chair épaisse, Élites enragées, Doute tenace, Autels éteints, Gardiens cuirassés). Ils s'additionnent et sont rappelés dans le menu pause.
+- **Améliorations à choix** : à la forge, certaines cartes (17 pour l'instant) offrent deux chemins : renforcée (A) ou variante (B), par exemple Taille+ (10 dégâts) ou Taille vive (8 dégâts, pioche 1). Une variante se déclare dans `js/data.js` par `upB: { name, v, cost?, hp?, text? }` ; les clés `Q A E F W B H` de `v` ajoutent pioche, armure, épines, fêlure, faiblesse, brûlure et soin.
+- **Rosace du tour** : trois pastilles (attaque, technique, pouvoir). Les trois jouées dans le même tour : Éclat, +1 Encre.
+- **Verrière du jour** : un défi par jour (héros et palier imposés, même carte et mêmes événements pour tous), une seule tentative, série de jours consécutifs. Elle ne débloque pas de palier.
+- **Bilan** : à la fin d'une partie, une affiche à partager (image) et un résumé à copier.
+
 ## Animations et retours
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.

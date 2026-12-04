@@ -168,7 +168,7 @@
   function cardText(card, combat) {
     const def = G.CARDS[card.id];
     const v = G.cardVals(card);
-    let txt = card.up && def.textUp ? def.textUp : def.text;
+    let txt = G.cardTextOf(card);
     txt = txt.replace('{D}', () => {
       if (!combat) return `<b>${v.d}</b>`;
       const d = combat.previewDamage(v.d);
@@ -186,7 +186,7 @@
     el.className = `card lit t-${def.type}${card.up ? ' up' : ''}`;
     el.dataset.uid = card.uid;
     const cost = G.cardCost(card);
-    const plain = (card.up && def.textUp ? def.textUp : def.text).replace(/\{\w\}/g, '00');
+    const plain = G.cardTextOf(card).replace(/\{\w\}/g, '00');
     if (plain.length > 62) el.classList.add('xlong');
     else if (plain.length > 44) el.classList.add('long');
     if (def.name.length > 15) el.classList.add('longname');
@@ -196,7 +196,7 @@
       `<div class="c-art"><img alt="" src="${G.Art.cardArt(card.id)}"><div class="c-light"></div></div>` +
       (cost >= 0 ? `<div class="c-cost">${cost}</div>` : '') +
       (ench ? `<div class="c-ench" title="${ench.desc}">${ench.name}</div>` : '') +
-      `<div class="c-name">${def.name}${card.up ? '+' : ''}</div>` +
+      `<div class="c-name${G.cardName(card).length > 13 ? ' long' : ''}">${G.cardName(card)}</div>` +
       `<div class="c-type">${TYPE_NAME[def.type]}</div>` +
       `<div class="c-text"><span>${cardText(card, combat)}</span></div>` +
       `<div class="c-glint"></div>`;
@@ -353,6 +353,7 @@
       `<div class="sheet-head"><h2>Glossaire</h2><span>Règles en bref</span></div>` +
       `<div class="gl-scroll">` +
       `<div class="gl-rules"><b>Un tour</b> : tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.</div>` +
+      `<div class="gl-rules"><b>Rosace du tour</b> : les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, tu gagnes 1 Encre.</div>` +
       `<div class="gl-rules"><b>L’ennemi</b> annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.</div>` +
       `<div class="look-row"><div class="lab">Mots-clés</div>${words}</div>` +
       `<div class="look-row"><div class="lab">États</div>${states}</div>` +
@@ -424,6 +425,7 @@
       `<div class="sheet" role="dialog" aria-label="Pause"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>Pause</h2><span>${R.run ? whereText() + ` · étage ${Math.min(R.run.step + 1, R.FLOORS + 1)}` : ''}</span></div>` +
       (R.run ? `<div class="rep-line" title="Ta réputation">${repHTML()}</div>` : '') +
+      (R.run && R.run.palier ? `<div class="fleaux">${R.activeFleaux(R.run.palier).map((f) => `<span title="${f.desc}"><b>${f.name}</b> ${f.desc}</span>`).join('')}</div>` : '') +
       `<div class="tiles">` +
       (R.run ? tile('m-deck', 'deck', 'Mon paquet', `${R.run.deck.length} cartes`) : '') +
       (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
@@ -491,6 +493,7 @@
         return;
       }
       close();
+      if (R.run && R.run.daily) R.dailyEnd(R.run, false);
       R.clear();
       openHome('play');
     };
@@ -778,6 +781,40 @@
   }
 
   // ---- Jouer : l'ascension en cours, ou le porteur choisi et « Nouvelle ascension »
+  const dayLabel = (key) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  };
+  /** Texte à partager : une ligne, lisible dans une conversation. */
+  function shareLine(run, won) {
+    const h = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
+    const head = run.daily ? `Verrière du ${dayLabel(run.daily)}` : 'Grimoire de Vitrail';
+    return `${head} — ${h}, palier ${run.palier || 0} — ${won ? 'victoire' : `défaite à l’acte ${ROMAN[run.act]}`}, étage ${run.floor} · ${run.stats.kills} ennemis${run.stats.time ? ` · ${Math.max(1, Math.round(run.stats.time / 60))} min` : ''}`;
+  }
+  function copyText(txt) {
+    const done = () => UI.toast('Copié : tu peux le coller où tu veux.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => window.prompt('Copie ce texte :', txt));
+    else window.prompt('Copie ce texte :', txt);
+  }
+  /** Carte de la Verrière du jour sur l'écran « Jouer ». */
+  function dailyCard() {
+    const info = R.dailyInfo();
+    const done = R.dailyToday();
+    const d = R.meta.daily || {};
+    const h = G.HEROES[info.hero];
+    const hn = h.name.replace(/^L[ea] /, '');
+    const fl = info.palier ? ` · ${R.FLEAUX[info.palier].name}` : '';
+    let state;
+    if (!done) state = `<button class="btn sm gold" id="b-daily">Jouer</button>`;
+    else if (done.status === 'won') state = `<div class="d-res won">Victoire<small>étage ${done.floor}</small></div>`;
+    else if (done.status === 'playing') state = `<div class="d-res">Non terminée</div>`;
+    else state = `<div class="d-res">Acte ${ROMAN[done.act]}<small>étage ${done.floor}</small></div>`;
+    return (
+      `<div class="daily"><div class="d-head"><b>Verrière du ${dayLabel(info.key)}</b><span>${d.streak ? `série : ${d.streak} jour${d.streak > 1 ? 's' : ''}` : 'une tentative par jour'}</span></div>` +
+      `<div class="d-body"><img alt="" src="${G.Art.hero(info.hero)}"><div><b>${hn}</b><span>Palier ${info.palier}${fl}</span></div>${state}</div></div>`
+    );
+  }
+
   function homePlay(body) {
     const run = R.hasSave() && R.load() ? R.run : null;
     if (run) {
@@ -790,7 +827,7 @@
         `<div class="row"><span class="hp">${icon('heart')} ${run.hp} / ${run.maxHp}</span><span class="gold">${icon('coin')} ${run.gold} or</span><span>${run.deck.length} cartes</span></div></div>` +
         `<div class="play-hero"><img alt="" src="${G.Art.hero(run.hero)}"></div>` +
         `<h2 class="play-name">${h.name}</h2>` +
-        `<div class="chips"><span>Palier <b>${run.palier || 0}</b></span><span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span><span>Reliques : <b>${run.relics.length}</b></span></div>` +
+        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span><span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span><span>Reliques : <b>${run.relics.length}</b></span></div>` +
         `<button class="btn gold play-go" id="b-continue">Continuer</button>` +
         `<button class="link-btn" id="b-abandon">Abandonner et recommencer</button>`;
       $('#b-continue').onclick = () => continueRun();
@@ -802,6 +839,7 @@
           e.currentTarget.classList.add('armed');
           return;
         }
+        if (R.run && R.run.daily) R.dailyEnd(R.run, false);
         R.clear();
         renderTitle();
       };
@@ -817,7 +855,18 @@
       `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
       `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${selPacts.length ? selPacts.length + ' · +' + Math.round(G.Meta.pactXp(selPacts) * 100) + ' %' : 'aucun'}</b></button></div>` +
       `<button class="btn gold play-go" id="b-start">Nouvelle ascension</button>` +
+      dailyCard() +
       `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : 'La rosace attend ton retour.'}</div>`;
+    const dbtn = $('#b-daily');
+    if (dbtn) {
+      dbtn.onclick = () => {
+        const info = R.dailyInfo();
+        if (R.dailyToday()) return;
+        R.dailyStart(info);
+        R.newRun(info.hero, info.palier, [], { daily: info.key });
+        go('map', renderMap).then(() => UI.toast('Verrière du ' + dayLabel(info.key)));
+      };
+    }
     $('#b-pick-hero').onclick = () => openHome('heroes');
     $('#b-palier').onclick = () => openHome('heroes');
     $('#b-pacts').onclick = () => openPacts();
@@ -850,7 +899,7 @@
       (open
         ? `<div class="facts"><span>${icon('heart')} ${h.hp} PV</span><span>Relique : ${G.RELICS[h.relic].name}</span>${wins ? `<span>Victoires : ${wins}</span>` : ''}</div>` +
           `<div class="palier"><button class="icon-btn" id="p-minus" ${selPalier <= 0 ? 'disabled' : ''} aria-label="Palier inférieur">−</button>` +
-          `<div class="p-txt"><b>Palier ${selPalier}</b><span>${R.PALIERS[selPalier]}</span>${maxP === 0 ? '<span class="p-hint">Gagne une partie pour débloquer le palier 1.</span>' : selPalier > 0 ? '<span class="p-hint">Les paliers s’additionnent.</span>' : ''}</div>` +
+          `<div class="p-txt"><b>Palier ${selPalier}${selPalier ? ' · ' + R.FLEAUX[selPalier].name : ''}</b><span>${R.PALIERS[selPalier]}</span>${maxP === 0 ? '<span class="p-hint">Gagne une partie pour débloquer le palier 1.</span>' : selPalier > 0 ? '<span class="p-hint">Les paliers s’additionnent.</span>' : ''}</div>` +
           `<button class="icon-btn" id="p-plus" ${selPalier >= maxP ? 'disabled' : ''} aria-label="Palier supérieur">+</button></div>` +
           `<div class="hero-extra"><button class="btn sm" id="b-pacts">Pactes : ${selPacts.length ? selPacts.length + ' · +' + Math.round(G.Meta.pactXp(selPacts) * 100) + ' % exp.' : 'aucun'}</button>` +
           `<button class="btn gold sm" id="b-hero-play">Jouer ${h.name.replace(/^L[ea] /, 'avec le ').replace('avec le Sorcière', 'avec la Sorcière')}</button></div>`
@@ -1305,6 +1354,7 @@
     $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
     $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
     $('.b-undo', el).onclick = () => undoCard();
+    $('.ink', el).onclick = () => UI.toast('Rosace du tour : joue une Attaque, une Technique et un Pouvoir dans le même tour pour gagner 1 Encre (Éclat).');
     mountFoes();
     if (resume && resume.snap) {
       if (resume.phase === 'ended') c.enemyTurn();
@@ -1432,7 +1482,7 @@
     $('.p-bar', el).dataset.incoming = c.over ? 0 : c.incoming();
     $('.p-st', el).innerHTML = statusHTML(c.p.st);
     const ink = $('.ink', el);
-    ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small>`;
+    ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small><span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
     ink.classList.toggle('empty', c.ink === 0);
     $('.n-draw', el).textContent = c.pile.length;
     $('.n-disc', el).textContent = c.discard.length;
@@ -1441,6 +1491,11 @@
     $('.end-turn', el).classList.toggle('glow', !anyPlayable && !C.busy);
     $('.end-turn', el).disabled = C.busy || c.over;
     if (!selectedUid && !drag) $$('.dmg-chip', el).forEach((x) => x.parentNode.removeChild(x));
+    const pr = $('.prism', el);
+    if (pr) {
+      ['atk', 'skl', 'pow'].forEach((t) => pr.classList.toggle('on-' + t, c.prism.includes(t)));
+      pr.classList.toggle('eclat', c.eclat);
+    }
     const ub = $('.b-undo', el);
     if (ub) ub.hidden = !(C.undo && C.undo.turn === c.turn && !C.busy && !c.over);
   }
@@ -1969,6 +2024,18 @@
         }, Math.max(0, delay));
         break;
       }
+      case 'eclat':
+        floatText('Éclat ! +1 Encre', pp.x, pp.y - 40, 'label', delay);
+        setTimeout(() => {
+          const pr = $('#combat .prism');
+          if (pr) {
+            pr.classList.remove('flash');
+            void pr.offsetWidth;
+            pr.classList.add('flash');
+          }
+          G.FX.burst(pp.x, pp.y, '255,230,160', 16);
+        }, Math.max(0, delay));
+        break;
       case 'block': {
         const at = ev.who === 'e' ? pe : pp;
         floatText('+' + ev.n, at.x - 40, at.y, 'block', delay);
@@ -2539,6 +2606,49 @@
   }
 
   /** Choisir une carte du paquet. Renvoie une promesse : message, ou null si annulé. */
+  /** Deux améliorations possibles pour une carte : renforcée (A) ou variante (B). Renvoie 'a', 'b' ou null. */
+  UI.chooseVariant = function (card) {
+    return new Promise((resolve) => {
+      const ov = $('#variant');
+      const def = G.CARDS[card.id];
+      const A = Object.assign({}, card, { up: true, ub: false });
+      const B = Object.assign({}, card, { up: true, ub: true });
+      let sel = null;
+      ov.innerHTML =
+        `<div class="inner"><div class="panel-head"><h2>Deux chemins</h2><p>${def.name} : renforcer la carte, ou la faire évoluer ?</p></div>` +
+        `<div class="variant-row"></div>` +
+        `<div class="actions"><button class="btn ghost" id="b-var-cancel">Retour</button><button class="btn gold" id="b-var-ok" disabled>Choisis une version</button></div></div>`;
+      const row = $('.variant-row', ov);
+      const draw = () => {
+        row.innerHTML = '';
+        [['a', A, 'Renforcée'], ['b', B, 'Variante']].forEach(([k, inst, label]) => {
+          const w = document.createElement('div');
+          w.className = 'variant-opt';
+          w.innerHTML = `<div class="v-lab">${label}</div>`;
+          const ce = cardEl(inst);
+          if (sel === k) ce.classList.add('chosen');
+          ce.onclick = () => {
+            sel = k;
+            draw();
+            const ok = $('#b-var-ok');
+            ok.disabled = false;
+            ok.textContent = `Choisir : ${G.cardName(k === 'a' ? A : B)}`;
+          };
+          w.appendChild(ce);
+          row.appendChild(w);
+        });
+      };
+      draw();
+      ov.classList.add('show');
+      const done = (v) => {
+        ov.classList.remove('show');
+        resolve(v);
+      };
+      $('#b-var-ok').onclick = () => sel && done(sel);
+      $('#b-var-cancel').onclick = () => done(null);
+    });
+  };
+
   UI.pickFromDeck = function (title, filter, apply, verb, cancelable, action) {
     return new Promise((resolve) => {
       const ov = $('#pick');
@@ -2568,16 +2678,22 @@
       };
       draw();
       ov.classList.add('show');
-      $('#b-pick-ok').onclick = () => {
+      $('#b-pick-ok').onclick = async () => {
         if (!list.length) {
           ov.classList.remove('show');
           resolve('Rien ne se passe.');
           return;
         }
         if (!sel) return;
-        apply(sel);
+        let vb = false;
+        if (upgrading && G.CARDS[sel.id].upB) {
+          const choice = await UI.chooseVariant(sel);
+          if (!choice) return;
+          vb = choice === 'b';
+        }
+        apply(sel, vb);
         ov.classList.remove('show');
-        const msg = `${verb} : ${G.CARDS[sel.id].name}.`;
+        const msg = `${verb} : ${vb ? G.CARDS[sel.id].upB.name : G.CARDS[sel.id].name}.`;
         UI.toast(msg);
         resolve(msg);
       };
@@ -2590,7 +2706,7 @@
     });
   };
   R.chooseRemove = (cancelable) => UI.pickFromDeck('Effacer une page', () => true, (c) => R.removeCard(c.uid), 'Retirée', cancelable);
-  R.chooseUpgrade = (cancelable) => UI.pickFromDeck('Graver une rune', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c) => R.upgradeCard(c.uid), 'Améliorée', cancelable);
+  R.chooseUpgrade = (cancelable) => UI.pickFromDeck('Graver une rune', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), 'Améliorée', cancelable);
 
   /** Choisir une carte parmi des propositions (événements). */
   UI.cardReward = function (ids, title) {
@@ -2972,12 +3088,162 @@
   }, 5000);
 
   // ------------------------------------------------------------------ fin de partie
+  // ---- affiche de fin de partie (image à partager)
+  const loadImg = (src) =>
+    new Promise((ok) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => ok(null);
+      im.src = src;
+    });
+  async function runPoster(run, won) {
+    const W = 1080;
+    const H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const x = cv.getContext('2d');
+    const day = !!run.daily;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#a3202f';
+    const serif = "'DM Serif Display', Georgia, serif";
+    const sans = "'DM Sans', system-ui, sans-serif";
+    try {
+      await Promise.all([document.fonts.load(`64px ${serif}`), document.fonts.load(`28px ${sans}`)]);
+    } catch {
+      /* polices système */
+    }
+    // fond : verrière claire, ou nuit en cas de défaite
+    const g = x.createLinearGradient(0, 0, 0, H);
+    if (won) {
+      g.addColorStop(0, '#fbf3df');
+      g.addColorStop(1, '#e8d9b8');
+    } else {
+      g.addColorStop(0, '#2a2233');
+      g.addColorStop(1, '#120d18');
+    }
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    const ink = won ? '#231d2b' : '#f3e6c8';
+    const soft = won ? 'rgba(35,29,43,0.62)' : 'rgba(243,230,200,0.65)';
+    // rosace en filigrane
+    const ros = await loadImg(G.Art.rosace(won ? 'win' : 'lose', won ? 'or' : 'nuit', 720));
+    if (ros) {
+      x.globalAlpha = won ? 0.2 : 0.5;
+      x.drawImage(ros, W / 2 - 520, 120, 1040, 1040);
+      x.globalAlpha = 1;
+    }
+    x.textAlign = 'center';
+    x.fillStyle = accent;
+    x.font = `600 28px ${sans}`;
+    x.fillText((day ? 'VERRIÈRE DU ' + dayLabel(run.daily).toUpperCase() : 'UN JEU DE CARTES ET DE VERRE'), W / 2, 96);
+    x.fillStyle = ink;
+    x.font = `92px ${serif}`;
+    x.fillText('Grimoire de Vitrail', W / 2, 192);
+    // le héros dans son arche
+    const hero = await loadImg(G.Art.hero(run.hero));
+    const aw = 330;
+    const ah = 410;
+    const ax = W / 2 - aw / 2;
+    const ay = 250;
+    if (hero) {
+      x.save();
+      x.beginPath();
+      x.moveTo(ax, ay + ah);
+      x.lineTo(ax, ay + aw / 2);
+      x.arc(W / 2, ay + aw / 2, aw / 2, Math.PI, 0);
+      x.lineTo(ax + aw, ay + ah);
+      x.closePath();
+      x.clip();
+      x.drawImage(hero, ax, ay, aw, ah);
+      x.restore();
+      x.lineWidth = 6;
+      x.strokeStyle = '#b07d1e';
+      x.beginPath();
+      x.moveTo(ax, ay + ah);
+      x.lineTo(ax, ay + aw / 2);
+      x.arc(W / 2, ay + aw / 2, aw / 2, Math.PI, 0);
+      x.lineTo(ax + aw, ay + ah);
+      x.closePath();
+      x.stroke();
+    }
+    const hn = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
+    x.fillStyle = ink;
+    x.font = `72px ${serif}`;
+    x.fillText(hn, W / 2, 745);
+    x.fillStyle = won ? accent : '#e0a040';
+    x.font = `600 34px ${sans}`;
+    x.fillText(won ? 'LA ROSACE EST SAUVE' : `TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
+    x.fillStyle = soft;
+    x.font = `500 28px ${sans}`;
+    const fl = run.palier ? ` · ${R.FLEAUX[run.palier].name}` : '';
+    x.fillText(`Palier ${run.palier || 0}${fl}`, W / 2, 846);
+    // chiffres
+    const stats = [
+      [run.floor, 'étages'],
+      [run.stats.kills, 'ennemis'],
+      [run.stats.cards, 'cartes jouées'],
+      [Math.max(1, Math.round((run.stats.time || 0) / 60)), 'minutes'],
+    ];
+    stats.forEach(([n, l], i) => {
+      const cx = 180 + i * 240;
+      x.fillStyle = ink;
+      x.font = `66px ${serif}`;
+      x.fillText(String(n), cx, 950);
+      x.fillStyle = soft;
+      x.font = `500 24px ${sans}`;
+      x.fillText(l, cx, 988);
+    });
+    // reliques et vitraux
+    const icons = [];
+    (run.relics || []).slice(0, 7).forEach((id) => icons.push(G.Art.relic(id)));
+    (run.vitraux || []).filter((v) => v.on).slice(0, 4).forEach((v) => icons.push(G.Art.vitrail(v.id)));
+    const imgs = await Promise.all(icons.map(loadImg));
+    const sz = 84;
+    const gap = 16;
+    const total = imgs.length * sz + (imgs.length - 1) * gap;
+    imgs.forEach((im, i) => {
+      if (im) x.drawImage(im, W / 2 - total / 2 + i * (sz + gap), 1040, sz, sz);
+    });
+    x.fillStyle = soft;
+    x.font = `500 26px ${sans}`;
+    x.fillText(`${run.deck.length} cartes dans le paquet · ${run.relics.length} relique${run.relics.length > 1 ? 's' : ''}`, W / 2, 1180);
+    x.fillStyle = ink;
+    x.font = `34px ${serif}`;
+    x.fillText(day ? 'Même carte pour tous. Fais mieux ?' : 'Un jeu de cartes et de verre', W / 2, 1270);
+    return cv;
+  }
+  async function sharePoster(run, won) {
+    UI.toast('Je prépare l’affiche…');
+    const cv = await runPoster(run, won);
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    if (!blob) return UI.toast('Impossible de créer l’image.');
+    const file = new File([blob], 'grimoire-de-vitrail.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: shareLine(run, won) });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'grimoire-de-vitrail.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    UI.toast('Affiche enregistrée.');
+  }
+  UI.runPoster = runPoster;
+
   function endRun(won, killer) {
     const run = R.run;
     const s = run.stats;
     if (won) R.meta.wins++;
     R.meta.best = Math.max(R.meta.best || 0, run.act);
     const newPalier = won ? R.recordWin() : null;
+    R.dailyEnd(run, won);
     R.saveMeta();
     // expérience, niveaux, statistiques et succès
     const xp = G.Meta ? G.Meta.recordRun(run, won, killer) : null;
@@ -2998,12 +3264,15 @@
         `<p>${won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
         `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div></div>` +
         xpHTML +
-        (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.PALIERS[newPalier]}</p>` : '') +
+        (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}</p>` : '') +
         unlocks.map((id) => `<p class="unlock">${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !</p>`).join('') +
         `<div class="menu"><button class="btn gold" id="b-again">Nouvelle ascension</button>` +
+        `<div class="share-row"><button class="btn sm" id="b-share">Partager l’affiche</button><button class="btn sm ghost" id="b-copy">Copier le résumé</button></div>` +
         (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">Dépenser mes points</button>` : '') +
         `<button class="btn ghost" id="b-home">Accueil</button></div>`;
       $('#b-again').onclick = () => openHome('play', run.hero);
+      $('#b-share').onclick = () => sharePoster(run, won);
+      $('#b-copy').onclick = () => copyText(shareLine(run, won));
       const sk = $('#b-skills');
       if (sk) sk.onclick = () => openHome('heroes', run.hero);
       $('#b-home').onclick = () => openHome('play');

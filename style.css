@@ -1089,7 +1089,7 @@ html.wide .hero-pick { max-width: 190px; }
 .lv-xp i b { display: block; height: 100%; background: linear-gradient(90deg, #8f620c, #f5d77a); }
 .pts-chip { flex: none; border: 0; font-family: var(--label); font-size: 14px; padding: 5px 11px; border-radius: 999px; background: #2a1a12; color: var(--gold-hi); box-shadow: 0 0 0 1px var(--gold-lo), 0 0 12px rgba(245, 220, 150, 0.35); cursor: pointer; }
 .home-head .icon-btn svg { width: 22px; height: 22px; }
-.home-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 2px 56px; display: flex; flex-direction: column; }
+.home-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 2px 120px; display: flex; flex-direction: column; }
 .home-body.tab-play { align-items: center; text-align: center; justify-content: flex-start; gap: 10px; }
 /* centré verticalement, sans jamais couper le haut quand l'écran est court */
 .home-body.tab-play > :first-child { margin-top: auto; }
@@ -1114,7 +1114,7 @@ html.wide .hero-pick { max-width: 190px; }
 .play-title { display: grid; gap: 4px; }
 .play-title h1 { font-size: 46px; line-height: 0.9; color: var(--gold-hi); text-shadow: 0 0 24px rgba(217, 173, 82, 0.35), 0 3px 0 #2a1608; }
 .play-title h1 small { display: block; font-size: 0.55em; color: var(--parch); }
-.play-hero { border: 0; padding: 0; background: none; width: min(40vw, 17vh, 170px); flex: none; cursor: pointer; }
+.play-hero { border: 0; padding: 0; background: none; width: min(40vw, 14vh, 170px); flex: none; cursor: pointer; }
 .play-hero img { width: 100%; border-radius: 90px 90px 10px 10px / 110px 110px 10px 10px; box-shadow: 0 0 0 3px var(--lead), 0 0 0 4px var(--gold-lo), 0 0 40px rgba(120, 160, 255, 0.25); }
 .play-name { font-size: 34px; color: var(--parch); line-height: 1; }
 .play-sub { font-family: var(--label); color: var(--sapphire-hi); letter-spacing: 0.1em; font-size: 14px; margin-top: -6px; }
@@ -1294,3 +1294,48 @@ html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
 .card-row .card:nth-child(2) { animation-delay: 80ms; }
 .card-row .card:nth-child(3) { animation-delay: 160ms; }
 .card-row .card:nth-child(4) { animation-delay: 240ms; }
+
+/* fléaux de palier */
+.fleaux { display: grid; gap: 4px; font-size: 13px; line-height: 1.35; color: var(--parch-dim); }
+.fleaux b { color: var(--ruby); font-family: var(--label); font-weight: 400; font-size: 14px; margin-right: 4px; }
+
+/* choix entre deux améliorations */
+#variant .inner { justify-content: center; gap: 18px; }
+.variant-row { display: flex; justify-content: center; gap: 14px; }
+.variant-opt { display: grid; justify-items: center; gap: 8px; }
+.variant-opt .card { --cw: min(40vw, 170px); cursor: pointer; transition: transform 0.2s; }
+.v-lab { font-family: var(--label); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--parch-dim); }
+.card .c-name.long { font-size: 1.04em; }
+#variant { background: #0b0710; }
+
+/* rosace du tour : trois pastilles (attaque, technique, pouvoir) */
+.prism { display: flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
+.prism i { width: 11px; height: 11px; border-radius: 50%; background: rgba(120, 100, 130, 0.35); box-shadow: inset 0 0 0 1.5px rgba(217, 173, 82, 0.45); transition: background 0.25s, box-shadow 0.25s, transform 0.25s; }
+.prism.on-atk .pr-atk { background: #d02a3a; box-shadow: 0 0 8px #d02a3a; transform: scale(1.2); }
+.prism.on-skl .pr-skl { background: #3d6fe0; box-shadow: 0 0 8px #3d6fe0; transform: scale(1.2); }
+.prism.on-pow .pr-pow { background: #e0b040; box-shadow: 0 0 8px #e0b040; transform: scale(1.2); }
+.prism.eclat i { background: #fff3c2; box-shadow: 0 0 10px #ffd86a; }
+.prism.flash { animation: prismFlash 0.7s ease-out; }
+@keyframes prismFlash { 30% { transform: translateX(-50%) scale(1.5); filter: brightness(1.8); } }
+
+/* Verrière du jour */
+.daily { width: min(100%, 360px); margin-top: 8px; padding: 10px 14px; border-radius: 16px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); display: grid; gap: 6px; text-align: left; }
+.d-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.d-head b { font-family: var(--label); font-weight: 400; font-size: 17px; color: var(--gold-hi); }
+.d-head span { font-size: 13px; color: var(--parch-dim); }
+.d-body { display: flex; align-items: center; gap: 12px; }
+.d-body > :last-child { margin-left: auto; }
+.d-res small { display: block; font-size: 12px; opacity: 0.8; text-align: right; }
+.d-body img { width: 34px; height: 42px; object-fit: contain; flex: none; }
+.d-body div { display: grid; gap: 1px; }
+.d-body b { font-family: var(--label); font-weight: 400; font-size: 18px; }
+.d-body span { font-size: 13px; color: var(--parch-dim); }
+.d-res { font-size: 14px; color: var(--parch-dim); }
+.d-res.won { color: var(--gold-hi); }
+
+.share-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+/* rosace du tour : trois pastilles sous l'orbe d'Encre */
+.ink { position: relative; cursor: pointer; }
+.ink .prism { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 5px; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); min-width: 0; min-height: 0; pointer-events: none; }
+.ink .prism i { width: 9px; height: 9px; }

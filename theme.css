@@ -353,3 +353,6 @@ html[data-theme='jour'] #vignette.hurt { box-shadow: inset 0 0 120px rgba(220, 3
 html[data-theme='jour'] .dmg-chip { background: #fffaf0; color: var(--ink); box-shadow: 0 0 0 1.5px var(--accent), 0 6px 16px rgba(60, 38, 8, 0.3); }
 html[data-theme='jour'] .dmg-chip.lethal { background: var(--accent); color: var(--accent-ink); }
 html[data-theme='jour'] .pile.b-undo { color: var(--accent); }
+html[data-theme='jour'] .card .c-name.long { font-size: 0.98em; }
+html[data-theme='jour'] .fleaux b { color: var(--accent); }
+html[data-theme='jour'] #variant { background: #efe6d4; }

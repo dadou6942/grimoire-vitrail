@@ -307,6 +307,10 @@
     const uniq = {};
     st.history = hist.filter((r) => (uniq[r.date] ? false : (uniq[r.date] = true))).sort((x, y) => y.date - x.date).slice(0, 20);
     out.stats = st;
+    // Verrière du jour : on garde le jour le plus récent
+    const da = a.daily || null;
+    const db = b.daily || null;
+    if (db && (!da || ((db.last && db.last.key) || '') > ((da.last && da.last.key) || ''))) out.daily = db;
     return out;
   };
   // ================================================================== nettoyage des données venues d'ailleurs
@@ -367,6 +371,22 @@
         act: Math.max(1, num(r.act, 3)), floor: num(r.floor, 99), won: !!r.won, killer: G.ENEMIES[r.killer] ? r.killer : null, xp: num(r.xp), kills: num(r.kills), time: num(r.time),
       }));
     m.stats = out;
+    // Verrière du jour : dernier résultat et série de jours
+    const dk = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '');
+    const dd = obj(m.daily);
+    const last = obj(dd.last);
+    m.daily = {
+      streak: num(dd.streak, 4000),
+      best: num(dd.best, 4000),
+      lastDone: dk(dd.lastDone),
+      last: dk(last.key) && G.HEROES[last.hero]
+        ? {
+            key: dk(last.key), hero: last.hero, palier: Math.min(2, num(last.palier, 2)), act: Math.max(1, num(last.act, 4)),
+            floor: num(last.floor, 99), time: num(last.time, 1e7),
+            status: ['playing', 'won', 'lost'].includes(last.status) ? last.status : 'lost',
+          }
+        : null,
+    };
     return m;
   };
 })(window.G = window.G || {});

@@ -14,18 +14,21 @@
 
   // ---------- Chevalier (saphir)
   card('taille', {
+    upB: { name: 'Taille vive', v: { d: 8, Q: 1 }, text: 'Inflige {D} dégâts. Pioche {Q} carte.' },
     hero: 'chevalier', name: 'Taille', type: 'atk', rarity: 'start', cost: 1,
     v: { d: 7 }, up: { d: 10 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'sword', quote: 'Le fer se souvient de chaque prière.',
   });
   card('egide', {
+    upB: { name: 'Égide piquante', v: { b: 6, E: 2 }, text: 'Gagne {b} Armure et {E} Épines ce tour.' },
     hero: 'chevalier', name: 'Égide', type: 'skl', rarity: 'start', cost: 1,
     v: { b: 5 }, up: { b: 8 }, text: 'Gagne {b} Armure.',
     play: (c, v) => c.block(v.b),
     art: 'shield', quote: 'Derrière le verre, la lumière ; derrière l’écu, le cœur.',
   });
   card('heurt', {
+    upB: { name: 'Heurt léger', v: { d: 8, f: 2 }, cost: 1 },
     hero: 'chevalier', name: 'Heurt du pavois', type: 'atk', rarity: 'start', cost: 2,
     v: { d: 8, f: 2 }, up: { d: 10, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
     play: (c, v) => {
@@ -35,6 +38,7 @@
     art: 'shieldSword', quote: 'Un bouclier est aussi un marteau.',
   });
   card('riposte', {
+    upB: { name: 'Riposte vive', v: { b: 5, t: 3, Q: 1 }, text: 'Gagne {b} Armure et {t} Épines ce tour. Pioche {Q} carte.' },
     hero: 'chevalier', name: 'Riposte', type: 'skl', rarity: 'c', cost: 1,
     v: { b: 4, t: 3 }, up: { b: 6, t: 5 }, text: 'Gagne {b} Armure et {t} Épines ce tour.',
     play: (c, v) => {
@@ -44,6 +48,7 @@
     art: 'swords', quote: 'Frappe-moi, et tu frapperas l’acier.',
   });
   card('doubleTaille', {
+    upB: { name: 'Taille aiguë', v: { d: 5, W: 1 }, text: 'Inflige {D} dégâts deux fois. Applique {W} Faiblesse.' },
     hero: 'chevalier', name: 'Double taille', type: 'atk', rarity: 'c', cost: 1,
     v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts deux fois.',
     play: (c, v) => c.attack(v.d, 2),
@@ -113,6 +118,7 @@
     art: 'candle', quote: 'Une flamme pour la nuit, une autre pour l’aube.',
   });
   card('chargeSainte', {
+    upB: { name: 'Charge fendue', v: { d: 16, F: 2 }, text: 'Inflige {D} dégâts. Applique {F} Fêlure.' },
     hero: 'chevalier', name: 'Charge sainte', type: 'atk', rarity: 'c', cost: 2,
     v: { d: 14 }, up: { d: 19 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
@@ -126,12 +132,14 @@
     art: 'shield', quote: 'Mon rempart est ma colère.',
   });
   card('voeuPierre', {
+    upB: { name: 'Vœu léger', v: { b: 13 }, cost: 1 },
     hero: 'chevalier', name: 'Vœu de pierre', type: 'skl', rarity: 'u', cost: 2,
     v: { b: 13 }, up: { b: 18 }, text: 'Gagne {b} Armure.',
     play: (c, v) => c.block(v.b),
     art: 'tower', quote: 'Je serai la colonne.',
   });
   card('serment', {
+    upB: { name: 'Serment hâtif', v: { s: 2 }, cost: 0 },
     hero: 'chevalier', name: 'Serment de fer', type: 'pow', rarity: 'u', cost: 1,
     v: { s: 2 }, up: { s: 3 }, text: 'Gagne {s} Force.',
     play: (c, v) => c.self('force', v.s),
@@ -205,6 +213,7 @@
     art: 'bell', quote: 'Un seul coup, et la tour entière répond.',
   });
   card('jugement', {
+    upB: { name: 'Jugement hâtif', v: { d: 20 }, cost: 2 },
     hero: 'chevalier', name: 'Jugement', type: 'atk', rarity: 'r', cost: 3,
     v: { d: 22 }, up: { d: 30 }, text: 'Inflige {D} dégâts. Applique 3 Fêlure.',
     play: (c, v) => {
@@ -267,18 +276,21 @@
   // ---------- Sorcière (améthyste) : brûlure et sorts enchaînés
   const SO = 'sorciere';
   card('trait', {
+    upB: { name: 'Trait vif', v: { d: 7, B: 1 }, text: 'Inflige {D} dégâts. Applique {B} Brûlure.' },
     hero: SO, name: 'Trait de cendre', type: 'atk', rarity: 'start', cost: 1,
     v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'feather', quote: 'La plume trempée dans la braise écrit en lettres de feu.',
   });
   card('voile', {
+    upB: { name: 'Voile vif', v: { b: 6, Q: 1 }, text: 'Gagne {b} Armure. Pioche {Q} carte.' },
     hero: SO, name: 'Voile d’ombre', type: 'skl', rarity: 'start', cost: 1,
     v: { b: 5 }, up: { b: 8 }, text: 'Gagne {b} Armure.',
     play: (c, v) => c.block(v.b),
     art: 'moon', quote: 'La nuit m’habille.',
   });
   card('embrasement', {
+    upB: { name: 'Flamme lente', v: { u: 4, A: 4 }, text: 'Applique {u} Brûlure. Gagne {A} Armure.' },
     hero: SO, name: 'Embrasement', type: 'skl', rarity: 'start', cost: 1,
     v: { u: 3 }, up: { u: 5 }, text: 'Applique {u} Brûlure.',
     play: (c, v) => c.apply('brulure', v.u),
@@ -321,6 +333,7 @@
     art: 'eye', quote: 'Les pages tournent toutes seules.',
   });
   card('flecheSoufre', {
+    upB: { name: 'Flèche fêlante', v: { d: 9, F: 1 }, text: 'Inflige {D} dégâts. Applique 1 Faiblesse et {F} Fêlure.' },
     hero: SO, name: 'Flèche de soufre', type: 'atk', rarity: 'c', cost: 1,
     v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts. Applique 1 Faiblesse.',
     play: (c, v) => {
@@ -437,18 +450,21 @@
   // ---------- Saigneur (rubis) : payer en PV, vol de vie, frénésie
   const SA = 'saigneur';
   card('entaille', {
+    upB: { name: 'Entaille vive', v: { d: 7, Q: 1 }, text: 'Inflige {D} dégâts. Pioche {Q} carte.' },
     hero: SA, name: 'Entaille', type: 'atk', rarity: 'start', cost: 1,
     v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'axe', quote: 'Une ligne rouge, nette comme une prière.',
   });
   card('gardeFer', {
+    upB: { name: 'Garde vitale', v: { b: 6, H: 2 }, text: 'Gagne {b} Armure. Soigne {H} PV.' },
     hero: SA, name: 'Garde de fer', type: 'skl', rarity: 'start', cost: 1,
     v: { b: 5 }, up: { b: 8 }, text: 'Gagne {b} Armure.',
     play: (c, v) => c.block(v.b),
     art: 'shield', quote: 'Même le sang a besoin d’un rempart.',
   });
   card('saignee', {
+    upB: { name: 'Saignée sobre', v: { d: 10 }, hp: 2, text: 'Paie 2 PV. Inflige {D} dégâts.' },
     hero: SA, name: 'Saignée', type: 'atk', rarity: 'start', cost: 0, hp: 3,
     v: { d: 10 }, up: { d: 14 }, text: 'Paie 3 PV. Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
@@ -482,6 +498,7 @@
     art: 'shield', quote: 'Le sang séché fait une armure étonnante.',
   });
   card('frappeAveugle', {
+    upB: { name: 'Frappe sobre', v: { d: 20 }, hp: 2, text: 'Paie 2 PV. Inflige {D} dégâts.' },
     hero: SA, name: 'Frappe aveugle', type: 'atk', rarity: 'c', cost: 2, hp: 4,
     v: { d: 20 }, up: { d: 26 }, text: 'Paie 4 PV. Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
@@ -1442,20 +1459,40 @@
   G.cardCost = function (cardInst) {
     const def = CARDS[cardInst.id];
     if (def.unplayable) return -1;
-    let cost = cardInst.up && def.upCost !== undefined ? def.upCost : def.cost;
+    const vr = G.cardVariant(cardInst);
+    let cost = vr && vr.cost !== undefined ? vr.cost : cardInst.up && def.upCost !== undefined ? def.upCost : def.cost;
     if (cardInst.ench === 'eco') cost = Math.max(0, cost - 1);
     return cost;
   };
   /** PV à payer pour jouer la carte (Saigneur, cartes sanglantes). */
   G.cardHp = function (cardInst) {
     const def = CARDS[cardInst.id];
-    let hp = def.hp ? (cardInst.up && def.upHp !== undefined ? def.upHp : def.hp) : 0;
+    const vr = G.cardVariant(cardInst);
+    let hp = def.hp ? (vr && vr.hp !== undefined ? vr.hp : cardInst.up && def.upHp !== undefined ? def.upHp : def.hp) : 0;
     if (cardInst.ench && ENCH[cardInst.ench] && ENCH[cardInst.ench].hp) hp += ENCH[cardInst.ench].hp;
     return hp;
   };
+  /** Variante B de l'amélioration (si la carte a été améliorée dans ce sens), sinon null. */
+  G.cardVariant = (cardInst) => {
+    const def = CARDS[cardInst.id];
+    return cardInst.up && cardInst.ub && def.upB ? def.upB : null;
+  };
+  /** Nom affiché : « Taille+ » ou le nom propre de la variante. */
+  G.cardName = (cardInst) => {
+    const def = CARDS[cardInst.id];
+    const vr = G.cardVariant(cardInst);
+    return vr ? vr.name : def.name + (cardInst.up ? '+' : '');
+  };
+  G.cardTextOf = (cardInst) => {
+    const def = CARDS[cardInst.id];
+    const vr = G.cardVariant(cardInst);
+    if (vr && vr.text) return vr.text;
+    return cardInst.up && def.textUp ? def.textUp : def.text;
+  };
   G.cardVals = (cardInst) => {
     const def = CARDS[cardInst.id];
-    const v = cardInst.up ? Object.assign({}, def.v, def.up) : Object.assign({}, def.v);
+    const vr = G.cardVariant(cardInst);
+    const v = vr ? Object.assign({}, def.v, vr.v) : cardInst.up ? Object.assign({}, def.v, def.up) : Object.assign({}, def.v);
     const en = cardInst.ench && ENCH[cardInst.ench];
     if (en && en.mul) for (const k in v) if (typeof v[k] === 'number' && v[k] > 0) v[k] = Math.ceil(v[k] * en.mul);
     return v;
