@@ -120,6 +120,10 @@ disparaît pour laisser toute la place au jeu.
 - ↶ annule la dernière carte jouée (une fois par tour, pas après une fiole ni une fin de tour).
 - Glossaire (menu pause ou Profil) : règles en bref, mots-clés et états.
 
+## Animations et retours
+
+Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
+
 ## Apparence
 
 Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.

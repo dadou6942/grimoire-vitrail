@@ -390,6 +390,7 @@
           ACCENTS.map(([n, c]) => `<button data-v="${c}" aria-label="${n}" title="${n}" class="${(st.accent || ACCENTS[0][1]) === c ? 'on' : ''}" style="background:${c}"></button>`).join('') +
           `</div></div>`) +
       `<div class="look-row"><div class="lab">Police des titres</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">Grimoire de Vitrail</div></div>` +
+      (navigator.vibrate ? `<div class="look-row"><div class="lab">Vibrations</div><div class="seg" data-key="vibrate"><button data-v="1" class="${st.vibrate !== false ? 'on' : ''}">Oui<small>coups, dégâts</small></button><button data-v="0" class="${st.vibrate === false ? 'on' : ''}">Non</button></div></div>` : '') +
       `</div>` +
       `<button class="btn gold" id="lk-ok">Terminé</button></div>`;
     ov.classList.add('show');
@@ -404,7 +405,8 @@
     ov.querySelectorAll('[data-key]').forEach((grp) => {
       grp.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          st[grp.dataset.key] = b.dataset.v;
+          st[grp.dataset.key] = grp.dataset.key === 'vibrate' ? b.dataset.v === '1' : b.dataset.v;
+          if (grp.dataset.key === 'vibrate') haptic(1);
           saveSettings();
           applyLook();
           openLook(back);
@@ -425,7 +427,7 @@
       `<div class="tiles">` +
       (R.run ? tile('m-deck', 'deck', 'Mon paquet', `${R.run.deck.length} cartes`) : '') +
       (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
-      tile('m-speed', 'speed', 'Animations', UI.settings.fast ? 'rapides' : 'normales') +
+      tile('m-speed', 'speed', 'Animations', motionLabel()) +
       tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
       tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
       tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
@@ -455,8 +457,7 @@
       };
     }
     $('#m-speed').onclick = () => {
-      UI.settings.fast = !UI.settings.fast;
-      saveSettings();
+      cycleMotion();
       openMenu();
     };
     $('#m-look').onclick = () => openLook(() => openMenu());
@@ -628,7 +629,7 @@
   }
   UI.openAccount = openAccount;
 
-  UI.settings = { fast: false, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
+  UI.settings = { fast: false, reduce: false, vibrate: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
   const ACCENTS = [
     ['Rubis', '#a3202f'],
     ['Cobalt', '#2a56b8'],
@@ -652,10 +653,29 @@
     const f = TITLE_FONTS[st.titleFont];
     if (f && st.titleFont !== 'dm') root.style.setProperty('--display', f[1]);
     else root.style.removeProperty('--display');
+    root.classList.toggle('reduce-motion', !!st.reduce);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', nuit ? '#0b0710' : '#efe6d4');
   }
   UI.applyLook = applyLook;
+  const motionLabel = () => (UI.settings.reduce ? 'réduites' : UI.settings.fast ? 'rapides' : 'normales');
+  /** normales → rapides → réduites (sans secousses ni éclats) → normales */
+  function cycleMotion() {
+    const st = UI.settings;
+    if (st.reduce) {
+      st.reduce = false;
+      st.fast = false;
+    } else if (st.fast) st.reduce = true;
+    else st.fast = true;
+    saveSettings();
+    applyLook();
+  }
+  /** Petit retour tactile selon la force du coup (0 léger, 1 normal, 2 lourd). */
+  function haptic(tier) {
+    const st = UI.settings;
+    if (!st.vibrate || st.reduce || !navigator.vibrate) return;
+    navigator.vibrate(tier >= 2 ? [30, 30, 50] : tier === 1 ? 20 : 10);
+  }
   function loadSettings() {
     try {
       Object.assign(UI.settings, JSON.parse(localStorage.getItem('grimoire-vitrail.settings') || '{}'));
@@ -865,7 +885,7 @@
     body.innerHTML =
       `<div class="profile-top">` +
       `<button class="tile" id="pf-account">${icon('user')}<span class="t">Compte</span><span class="s">${G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn() ? 'connecté' : 'et sauvegarde'}</span></button>` +
-      `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${UI.settings.fast ? 'rapides' : 'normales'}</span></button>` +
+      `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${motionLabel()}</span></button>` +
       `<button class="tile" id="pf-look">${icon('rose')}<span class="t">Apparence</span><span class="s">${UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour'}</span></button>` +
       `<button class="tile" id="pf-gloss">${icon('bulb')}<span class="t">Glossaire</span><span class="s">règles en bref</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
@@ -875,8 +895,7 @@
       `<div class="version">Version ${window.GRIMOIRE_VERSION || 'locale'}</div>`;
     $('#pf-account').onclick = () => openAccount();
     $('#pf-speed').onclick = () => {
-      UI.settings.fast = !UI.settings.fast;
-      saveSettings();
+      cycleMotion();
       renderTitle();
     };
     $('#pf-look').onclick = () => openLook(() => renderTitle());
@@ -1100,7 +1119,7 @@
       const cls = ['mn', `t-${n.type}`, can ? 'reach' : '', done ? 'done' : '', r < run.step && !done ? 'past' : '', !can && r >= run.step ? 'far' : ''].filter(Boolean).join(' ');
       const badge = n.group ? `<span class="mn-count">×${n.group.length}</span>` : '';
       const mod = n.mod ? `<span class="mn-mod" title="${G.MODS[n.mod].name}"></span>` : '';
-      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}</button>`;
+      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}</button>`;
     };
     rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);
@@ -1923,10 +1942,18 @@
         setTimeout(() => {
           if (ev.who === 'e') {
             const w = $(foeSel(euid) + ' .window');
+            const tier = ev.dmg >= 15 ? 2 : ev.dmg >= 7 ? 1 : 0;
             if (w) {
-              w.classList.remove('hit');
+              w.classList.remove('hit', 'hit-0', 'hit-1', 'hit-2');
               void w.offsetWidth;
-              w.classList.add('hit');
+              w.classList.add('hit', 'hit-' + tier);
+            }
+            if (ev.dmg > 0) haptic(tier);
+            if (tier === 2) {
+              const scr = $('#combat');
+              scr.classList.remove('shake', 'shake-s');
+              void scr.offsetWidth;
+              scr.classList.add('shake-s');
             }
             G.FX.burst(at.x, at.y, ev.kind === 'thorns' ? '200,255,200' : '255,225,170', ev.dmg > 0 ? 14 : 6);
           } else if (ev.dmg > 0) {
@@ -1934,9 +1961,10 @@
             v.classList.add('hurt');
             setTimeout(() => v.classList.remove('hurt'), 120);
             const scr = $('#combat');
-            scr.classList.remove('shake');
+            scr.classList.remove('shake', 'shake-s');
             void scr.offsetWidth;
             scr.classList.add('shake');
+            haptic(ev.dmg >= 10 ? 2 : 1);
           }
         }, Math.max(0, delay));
         break;

@@ -438,7 +438,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 .window.lunge { animation: lunge 0.45s ease-in-out; }
 .window.boss { max-height: 370px; }
 @keyframes flash { 0% { opacity: 0.75; } 100% { opacity: 0; } }
-@keyframes hitShake { 20% { transform: translateX(-7px) rotate(-1deg); } 50% { transform: translateX(6px) rotate(1deg); } 80% { transform: translateX(-3px); } }
+@keyframes hitShake { 20% { transform: translateX(calc(-7px * var(--amp, 1))) rotate(calc(-1deg * var(--amp, 1))); } 50% { transform: translateX(calc(6px * var(--amp, 1))) rotate(calc(1deg * var(--amp, 1))); } 80% { transform: translateX(calc(-3px * var(--amp, 1))); } }
 @keyframes lunge { 40% { transform: translateY(22px) scale(1.08); } }
 .e-name { font-family: var(--display); font-size: 26px; color: var(--parch); margin-top: 2px; text-shadow: 0 2px 6px #000; text-align: center; line-height: 1; }
 .bar {
@@ -541,7 +541,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 40; box-shadow: inset 0 0 120px rgba(255, 0, 0, 0); transition: box-shadow 0.3s; }
 #vignette.hurt { box-shadow: inset 0 0 120px rgba(255, 30, 30, 0.55); transition: none; }
 .shake { animation: screenShake 0.35s; }
-@keyframes screenShake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(2px, -1px); } }
+@keyframes screenShake { 20% { transform: translate(calc(-6px * var(--amp, 1)), calc(3px * var(--amp, 1))); } 40% { transform: translate(calc(5px * var(--amp, 1)), calc(-4px * var(--amp, 1))); } 60% { transform: translate(calc(-4px * var(--amp, 1)), calc(2px * var(--amp, 1))); } 80% { transform: translate(calc(2px * var(--amp, 1)), calc(-1px * var(--amp, 1))); } }
 
 .float {
   position: fixed;
@@ -1268,3 +1268,29 @@ em.rep.dark { color: #fff; background: #6b3aa0; }
 /* les feuilles (pause, apparence, glossaire) défilent si l'écran est bas */
 .sheet { max-height: 94vh; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-height: 760px) { .sheet .tile { min-height: 70px; padding: 8px 8px 7px; } .sheet { gap: 10px; } }
+
+/* impacts : léger / normal / lourd */
+.window.hit-0 { --amp: 0.45; animation-duration: 0.2s; }
+.window.hit-1 { --amp: 1; }
+.window.hit-2 { --amp: 1.9; animation-duration: 0.4s; }
+.window.hit-2 .w-flash { animation-duration: 0.4s; filter: brightness(1.6); }
+.shake-s { animation: screenShake 0.3s; --amp: 0.5; }
+
+/* animations réduites (réglage) : pas de secousses, pas de mouvements décoratifs */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+html.reduce-motion .shake, html.reduce-motion .shake-s, html.reduce-motion .window.hit { animation: none !important; }
+html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
+
+/* la carte carte choisie : reflet qui la balaie */
+.hand .card.selected .c-glint, .hand .card.ready .c-glint { animation: glintSweep 1.6s ease-in-out infinite; }
+@keyframes glintSweep { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+
+/* la carte se dévoile : les nœuds apparaissent de bas en haut, les récompenses une à une */
+.map-board .mn { animation: nodeIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; animation-delay: calc(var(--r, 0) * 55ms); }
+.map-board .mn.reach { animation: nodeIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--r, 0) * 55ms) backwards, nodePulse 1.8s ease-in-out infinite; }
+.map-board .mn.sel { animation: none; }
+@keyframes nodeIn { from { opacity: 0; scale: 0.4; } }
+.card-row .card { animation: doorIn 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.card-row .card:nth-child(2) { animation-delay: 80ms; }
+.card-row .card:nth-child(3) { animation-delay: 160ms; }
+.card-row .card:nth-child(4) { animation-delay: 240ms; }
