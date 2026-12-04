@@ -1339,3 +1339,4 @@ html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
 .ink { position: relative; cursor: pointer; }
 .ink .prism { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 5px; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); min-width: 0; min-height: 0; pointer-events: none; }
 .ink .prism i { width: 9px; height: 9px; }
+@media (max-width: 380px) { .player-zone .piles { gap: 0; } .pile { min-width: 38px; } .pile.b-undo { min-width: 34px; } }
