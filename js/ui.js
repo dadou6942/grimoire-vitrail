@@ -321,6 +321,7 @@
       }
       if (inCombat) {
         C.fxDelay = 0;
+        C.undo = null;
         C.combat.usePotion(idx);
         saveCombat('player');
         refreshTopbar(root);
@@ -333,6 +334,38 @@
         refreshTopbar(root);
         R.save();
       }
+    };
+  }
+
+  // ---- glossaire et rappel des règles
+  function openGlossary(back) {
+    const ov = $('#menu');
+    const states = Object.values(G.STATUS)
+      .filter((st) => st.desc)
+      .map((st) => `<div class="gl-row"><b>${st.name}</b><span>${st.desc.replace(/\{n\}/g, 'X')}</span></div>`)
+      .join('');
+    const words = Object.entries(KEYWORDS)
+      .map(([k, v]) => `<div class="gl-row"><b>${k}</b><span>${v}</span></div>`)
+      .join('');
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="Glossaire"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>Glossaire</h2><span>Règles en bref</span></div>` +
+      `<div class="gl-scroll">` +
+      `<div class="gl-rules"><b>Un tour</b> : tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.</div>` +
+      `<div class="gl-rules"><b>L’ennemi</b> annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.</div>` +
+      `<div class="look-row"><div class="lab">Mots-clés</div>${words}</div>` +
+      `<div class="look-row"><div class="lab">États</div>${states}</div>` +
+      `</div>` +
+      `<button class="btn gold" id="gl-ok">Terminé</button></div>`;
+    ov.classList.add('show');
+    const done = () => {
+      ov.classList.remove('show');
+      if (back) back();
+    };
+    $('#gl-ok').onclick = done;
+    ov.onclick = (e) => {
+      if (e.target === ov) done();
     };
   }
 
@@ -394,6 +427,7 @@
       (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
       tile('m-speed', 'speed', 'Animations', UI.settings.fast ? 'rapides' : 'normales') +
       tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
+      tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
       tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
       tile('m-account', 'user', 'Compte', 'et sauvegarde') +
       `</div>` +
@@ -426,6 +460,7 @@
       openMenu();
     };
     $('#m-look').onclick = () => openLook(() => openMenu());
+    $('#m-gloss').onclick = () => openGlossary(() => openMenu());
     $('#m-account').onclick = () => {
       close();
       openAccount();
@@ -832,6 +867,7 @@
       `<button class="tile" id="pf-account">${icon('user')}<span class="t">Compte</span><span class="s">${G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn() ? 'connecté' : 'et sauvegarde'}</span></button>` +
       `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${UI.settings.fast ? 'rapides' : 'normales'}</span></button>` +
       `<button class="tile" id="pf-look">${icon('rose')}<span class="t">Apparence</span><span class="s">${UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour'}</span></button>` +
+      `<button class="tile" id="pf-gloss">${icon('bulb')}<span class="t">Glossaire</span><span class="s">règles en bref</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
       `</div>` +
       (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${esc(cloudLine())}</div>` : '') +
@@ -844,6 +880,7 @@
       renderTitle();
     };
     $('#pf-look').onclick = () => openLook(() => renderTitle());
+    $('#pf-gloss').onclick = () => openGlossary(() => renderTitle());
     $('#pf-tuto').onclick = () => {
       UI.settings.tuto = {};
       saveSettings();
@@ -1210,6 +1247,10 @@
     C.type = type;
     C.mod = mod || null;
     C.busy = false;
+    if (!(resume && resume.undone)) {
+      C.undo = null;
+      C.undoneTurn = -1;
+    }
     const el = $('#combat');
     // les éléments de cartes du combat précédent ne doivent pas être réutilisés
     handEls.clear();
@@ -1235,7 +1276,7 @@
       `<div class="player-zone">` +
       `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
       `<div class="statuses p-st"></div>` +
-      `<div class="piles"><button class="pile b-draw">${icon('deck')}<b class="n-draw">0</b></button><button class="pile b-disc">${icon('discard')}<b class="n-disc">0</b></button></div>` +
+      `<div class="piles"><button class="pile b-draw">${icon('deck')}<b class="n-draw">0</b></button><button class="pile b-disc">${icon('discard')}<b class="n-disc">0</b></button><button class="pile b-undo" hidden aria-label="Annuler la dernière carte jouée"><span aria-hidden="true">↶</span></button></div>` +
       `</div>` +
       `<button class="btn gold end-turn">Fin du tour</button>` +
       `</div>` +
@@ -1244,13 +1285,14 @@
     $('.end-turn', el).onclick = () => endTurn();
     $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
     $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
+    $('.b-undo', el).onclick = () => undoCard();
     mountFoes();
     if (resume && resume.snap) {
       if (resume.phase === 'ended') c.enemyTurn();
       if ((resume.phase === 'ended' || resume.phase === 'enemy') && !c.over) c.startTurn();
       renderCombat(true);
       setTimeout(layoutHand, 620);
-      setTimeout(() => UI.toast('Combat repris là où tu l’avais laissé'), 700);
+      if (!resume.undone) setTimeout(() => UI.toast('Combat repris là où tu l’avais laissé'), 700);
       if (c.over) setTimeout(handleOver, 800);
       else saveCombat('player');
       return;
@@ -1379,6 +1421,23 @@
     const anyPlayable = c.hand.some((k) => c.canPlay(k));
     $('.end-turn', el).classList.toggle('glow', !anyPlayable && !C.busy);
     $('.end-turn', el).disabled = C.busy || c.over;
+    if (!selectedUid && !drag) $$('.dmg-chip', el).forEach((x) => x.parentNode.removeChild(x));
+    const ub = $('.b-undo', el);
+    if (ub) ub.hidden = !(C.undo && C.undo.turn === c.turn && !C.busy && !c.over);
+  }
+
+  /** Annule la dernière carte jouée (une fois par tour) : on revient à la photo prise juste avant. */
+  function undoCard() {
+    const u = C.undo;
+    const c = C.combat;
+    if (!u || C.busy || !c || c.over || u.turn !== c.turn) return;
+    const run = R.run;
+    run.gold = u.gold;
+    run.stats.cards = u.cards;
+    C.undo = null;
+    C.undoneTurn = c.turn;
+    run.hp = u.snap.p.hp;
+    startCombat(null, C.type, C.mod, { snap: u.snap, phase: 'player', undone: true });
   }
 
   function intentText(m, info) {
@@ -1429,6 +1488,15 @@
     void fresh;
   }
 
+  /** Carte choisie : redressée et agrandie (texte ≥ 13 px), sans sortir de l'écran. */
+  function raisedPose(el) {
+    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
+    const k = 1.3;
+    const lim = Math.max(0, stageW() / 2 - (cw * k) / 2 - 6);
+    const x = Math.max(-lim, Math.min(lim, parseBaseX(el)));
+    return `translateX(calc(-50% + ${x}px)) translateY(-26px) scale(${k})`;
+  }
+
   function layoutHand() {
     const c = C.combat;
     const hand = $('#combat .hand');
@@ -1445,7 +1513,7 @@
       const rot = n > 1 ? off * Math.min(5, 22 / n) : 0;
       const y = Math.abs(off) ** 1.8 * 2.2;
       el.dataset.base = `translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rot}deg)`;
-      el.style.transform = card.uid === selectedUid ? el.dataset.base + ' translateY(-34px) scale(1.12)' : el.dataset.base;
+      el.style.transform = card.uid === selectedUid ? raisedPose(el) : el.dataset.base;
       if (card.uid === selectedUid) {
         el.style.zIndex = 60;
         return;
@@ -1484,7 +1552,7 @@
         }
       }, LONG_PRESS);
       el.classList.add('dragging');
-      el.style.transform = el.dataset.base + ' translateY(-30px) scale(1.12)';
+      el.style.transform = raisedPose(el);
       el.style.zIndex = 60;
       showPlayPreview(card);
     });
@@ -1642,6 +1710,19 @@
       barPreview(eb, e.hp, e.maxHp, 0, e.hp - after.hp);
       eb.classList.toggle('previewing', e.hp + e.block > after.hp + after.block);
       eb.classList.toggle('lethal', after.hp <= 0);
+      // chiffre net : PV perdus (et Armure absorbée), ou coup fatal
+      let chip = $('.dmg-chip', f);
+      const lost = e.hp - Math.max(0, after.hp);
+      const soaked = e.block - after.block;
+      if (lost > 0 || soaked > 0) {
+        if (!chip) {
+          chip = document.createElement('div');
+          chip.className = 'dmg-chip';
+          f.appendChild(chip);
+        }
+        chip.classList.toggle('lethal', after.hp <= 0);
+        chip.innerHTML = after.hp <= 0 ? 'Coup fatal' : lost > 0 ? `−${lost} PV${soaked > 0 ? `<small>${soaked} absorbés</small>` : ''}` : `<small>${soaked} absorbés</small>`;
+      } else if (chip) chip.parentNode.removeChild(chip);
     }
     // armure gagnée : la menace annoncée diminue
     const pb = $('.p-bar', el);
@@ -1654,6 +1735,7 @@
   function clearPlayPreview() {
     const el = $('#combat');
     if (!el || !C.combat) return;
+    $$('.dmg-chip', el).forEach((x) => x.parentNode.removeChild(x));
     $$('.e-bar', el).forEach((eb) => {
       eb.classList.toggle('previewing', false);
       eb.classList.toggle('lethal', false);
@@ -1687,7 +1769,10 @@
     await wait(T(170));
     const r2 = el.getBoundingClientRect();
     el.remove();
+    $$('.dmg-chip').forEach((x) => x.parentNode.removeChild(x));
     C.fxDelay = 0;
+    // photo juste avant la carte : permet de l’annuler (une seule fois par tour, pas après une fiole)
+    C.undo = C.undoneTurn === c.turn ? null : { snap: c.snapshot(), turn: c.turn, gold: R.run.gold, cards: R.run.stats.cards };
     c.play(card);
     const col = def.type === 'atk' ? '255,214,170' : def.type === 'skl' ? '170,205,255' : '245,220,150';
     G.FX.burst(r2.left + r2.width / 2, r2.top + r2.height / 2, col, def.type === 'pow' ? 26 : 12);
@@ -1702,6 +1787,7 @@
     const c = C.combat;
     if (C.busy || c.over) return;
     C.busy = true;
+    C.undo = null;
     renderCombat();
     // la main glisse vers la défausse
     const disc = $('#combat .b-disc').getBoundingClientRect();

@@ -114,6 +114,12 @@ disparaît pour laisser toute la place au jeu.
 - **Collection** : cartes, reliques, ennemis et fioles rencontrés ; ce qui reste à découvrir apparaît en silhouette.
 - **Statistiques** : générales, par héros, cartes les plus jouées, ennemis les plus vaincus et les plus meurtriers, et les 20 dernières parties.
 
+## Aides en combat
+
+- Touche une carte : elle se redresse en grand et un chiffre net annonce les PV que l’ennemi perdra (ou « Coup fatal »).
+- ↶ annule la dernière carte jouée (une fois par tour, pas après une fiole ni une fin de tour).
+- Glossaire (menu pause ou Profil) : règles en bref, mots-clés et états.
+
 ## Apparence
 
 Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
