@@ -1539,8 +1539,90 @@
     if (cache[key]) return cache[key];
     const c = render(opts);
     cache[key] = c.toDataURL('image/png');
+    persist(key, cache[key]);
     return cache[key];
   }
+
+  // ------------------------------------------------------------------ cache durable (IndexedDB)
+  // Les vitraux sont dessinés une seule fois par version du jeu et par densité d'écran :
+  // aux lancements suivants, on relit les images déjà prêtes au lieu de les redessiner.
+  const DB_NAME = 'grimoire-vitrail-art';
+  const STORE = 'img';
+  const tag = () => (window.GRIMOIRE_VERSION || 'dev') + '@' + DPR + ':';
+  let db = null;
+  let pending = [];
+  let flushing = false;
+
+  function openDb() {
+    return new Promise((ok) => {
+      try {
+        if (!window.indexedDB) return ok(null);
+        const rq = indexedDB.open(DB_NAME, 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore(STORE);
+        rq.onsuccess = () => ok(rq.result);
+        rq.onerror = () => ok(null);
+        rq.onblocked = () => ok(null);
+      } catch (e) {
+        ok(null);
+      }
+    });
+  }
+
+  /** Relit le cache durable (et efface les images des anciennes versions). */
+  function warm() {
+    return openDb().then(
+      (d) =>
+        new Promise((ok) => {
+          if (!d) return ok(0);
+          db = d;
+          try {
+            const mine = tag();
+            const tx = d.transaction(STORE, 'readwrite');
+            const st = tx.objectStore(STORE);
+            let n = 0;
+            const cur = st.openCursor();
+            cur.onsuccess = () => {
+              const c = cur.result;
+              if (!c) return;
+              if (typeof c.key === 'string' && c.key.startsWith(mine) && typeof c.value === 'string') {
+                const k = c.key.slice(mine.length);
+                if (!cache[k]) cache[k] = c.value;
+                n++;
+              } else c.delete();
+              c.continue();
+            };
+            tx.oncomplete = () => ok(n);
+            tx.onerror = tx.onabort = () => ok(n);
+          } catch (e) {
+            ok(0);
+          }
+        })
+    );
+  }
+
+  function persist(key, value) {
+    if (!db) return;
+    pending.push([key, value]);
+    if (flushing) return;
+    flushing = true;
+    const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    later(() => {
+      flushing = false;
+      const batch = pending;
+      pending = [];
+      try {
+        const tx = db.transaction(STORE, 'readwrite');
+        const st = tx.objectStore(STORE);
+        const mine = tag();
+        batch.forEach(([k, v]) => st.put(v, mine + k));
+      } catch (e) {
+        /* stockage plein ou refusé : le jeu continue sans cache durable */
+      }
+    });
+  }
+
+  /** Image déjà prête dans la mémoire ? (sert aux tests et au préchauffage) */
+  const cached = (key) => !!cache[key];
 
   // ------------------------------------------------------------------ préréglages
   const TYPE_STYLE = {
@@ -1632,5 +1714,7 @@
       });
     },
   };
+  Art.ready = warm();
+  Art.cached = cached;
   G.Art = Art;
 })(window.G = window.G || {});

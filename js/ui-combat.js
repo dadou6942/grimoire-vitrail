@@ -1,0 +1,975 @@
+/* Grimoire de Vitrail — interface : combat : main de cartes, cibles, tour des ennemis */
+(function (G) {
+  'use strict';
+  const UI = G.UI;
+  const S = UI.shared;
+  const R = G.Run;
+  const { $, $$, wait, esc } = S;
+  const {
+    ST_ICON,
+    T,
+    bindTopbar,
+    cardEl,
+    cardText,
+    haptic,
+    icon,
+    openCardView,
+    refreshTopbar,
+    topbar,
+    tutorial,
+    whereText,
+  } = S;
+
+  // ------------------------------------------------------------------ combat
+  const C = { combat: null, busy: false, type: null };
+  UI.C = C;
+  // redessine l'écran de combat (utilisé aussi par les tests)
+  UI.refresh = () => S.current === 'combat' && C.combat && renderCombat();
+
+  /** Mémorise le combat en cours. phase : 'player' (à toi de jouer), 'ended' (tour terminé), 'enemy' (l'ennemi a joué). */
+  function saveCombat(phase) {
+    const c = C.combat;
+    if (!c || c.over || !R.run) return;
+    R.run.hp = c.p.hp;
+    R.saveResume({ screen: 'combat', type: C.type, mod: C.mod, phase, snap: c.snapshot() });
+  }
+
+  /** Liste d'ennemis d'une porte (meute, élite escortée) ou identifiant seul. */
+  function doorSpec(d) {
+    if (!d.group) return d.enemy;
+    return d.group.map((id, i) => (d.minion === 'escort' && i === 0 ? { id } : { id, minion: d.minion }));
+  }
+  UI.doorSpec = doorSpec;
+
+  const foeSel = (uid) => `#combat .foe[data-uid="${uid}"]`;
+  function foeHTML(e, i, n, mod) {
+    const portrait = G.Art.enemy(e.id);
+    return (
+      `<div class="foe${e.minion ? ' minion' : ''}${e.def.boss ? ' boss' : ''}" data-uid="${e.uid}">` +
+      `<div class="intent" data-tip="intent:"></div>` +
+      `<div class="window"><img class="portrait" alt="${e.name}" src="${portrait}" style="animation-delay:-${i * 1.3}s"><div class="w-flash" style="--mask:url(${portrait})"></div><div class="aim-ring"></div></div>` +
+      `<div class="e-name">${n > 1 ? e.name.replace(/^(L[ae] |L’)/, '') : e.name}${mod && i === 0 && n === 1 ? ` <span class="e-mod" data-tip="intent:" data-title="${G.MODS[mod].name}" data-text="${G.MODS[mod].desc}">${G.MODS[mod].name}</span>` : ''}</div>` +
+      `<div class="bar-wrap e-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div>` +
+      `<div class="statuses e-st"></div>` +
+      `</div>`
+    );
+  }
+
+  /** Construit les vitraux des ennemis présents (refait quand la gardienne se brise ou se ressoude). */
+  function mountFoes() {
+    const c = C.combat;
+    const box = $('#combat .foes');
+    if (!c || !box) return;
+    const shown = c.enemies.filter((e) => !e.away);
+    box.className = 'foes n' + shown.length;
+    box.innerHTML = shown.map((e, i) => foeHTML(e, i, shown.length, C.mod)).join('');
+    // toucher un ennemi le prend pour cible
+    $$('.foe', box).forEach((f) => {
+      f.addEventListener('click', (ev) => {
+        if (ev.target.closest('[data-tip]') || C.combat.alive().length < 2) return;
+        C.combat.setTarget(f.dataset.uid);
+        renderCombat();
+        if (S.selectedUid) {
+          const card = C.combat.hand.find((k) => k.uid === S.selectedUid);
+          if (card) showPlayPreview(card);
+        }
+      });
+    });
+    // ennemis déjà tombés
+    c.killed.forEach((e) => {
+      const f = $(foeSel(e.uid));
+      if (f) f.classList.add('dead', 'gone');
+    });
+    recenterFoes();
+  }
+
+  function startCombat(spec, type, mod, resume) {
+    C.type = type;
+    C.mod = mod || null;
+    C.busy = false;
+    if (!(resume && resume.undone)) {
+      C.undo = null;
+      C.undoneTurn = -1;
+    }
+    const el = $('#combat');
+    // les éléments de cartes du combat précédent ne doivent pas être réutilisés
+    handEls.clear();
+    S.selectedUid = null;
+    drag = null;
+    if (resume && resume.snap) {
+      C.combat = G.Combat.restore(resume.snap, onEvent);
+    } else {
+      C.combat = new G.Combat(spec, onEvent, mod);
+    }
+    const c = C.combat;
+    const n = c.enemies.length;
+    if (G.Meta) c.enemies.forEach((e) => G.Meta.see('e', e.id));
+    el.innerHTML =
+      topbar(whereText()) +
+      `<div class="enemy-zone">` +
+      `<div class="move-banner"></div>` +
+      (n > 1 && mod ? `<div class="group-mod"><span class="e-mod" data-tip="intent:" data-title="${G.MODS[mod].name}" data-text="${G.MODS[mod].desc}">${G.MODS[mod].name}</span></div>` : '') +
+      `<div class="foes"></div>` +
+      `</div>` +
+      `<div class="controls">` +
+      `<div class="ink" aria-label="Encre"></div>` +
+      `<div class="player-zone">` +
+      `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
+      `<div class="statuses p-st"></div>` +
+      `<div class="piles"><button class="pile b-draw">${icon('deck')}<b class="n-draw">0</b></button><button class="pile b-disc">${icon('discard')}<b class="n-disc">0</b></button><button class="pile b-undo" hidden aria-label="Annuler la dernière carte jouée"><span aria-hidden="true">↶</span></button></div>` +
+      `</div>` +
+      `<button class="btn gold end-turn">Fin du tour</button>` +
+      `</div>` +
+      `<div class="hand"></div><div class="drop-hint">Relâche pour jouer</div>`;
+    bindTopbar(el);
+    $('.end-turn', el).onclick = () => endTurn();
+    $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
+    $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
+    $('.b-undo', el).onclick = () => undoCard();
+    $('.ink', el).onclick = () => UI.toast('Rosace du tour : joue une Attaque, une Technique et un Pouvoir dans le même tour pour gagner 1 Encre (Éclat).');
+    mountFoes();
+    if (resume && resume.snap) {
+      if (resume.phase === 'ended') c.enemyTurn();
+      if ((resume.phase === 'ended' || resume.phase === 'enemy') && !c.over) c.startTurn();
+      renderCombat(true);
+      setTimeout(layoutHand, 620);
+      if (!resume.undone) setTimeout(() => UI.toast('Combat repris là où tu l’avais laissé'), 700);
+      if (c.over) setTimeout(handleOver, 800);
+      else saveCombat('player');
+      return;
+    }
+    c.start();
+    renderCombat(true);
+    saveCombat('player');
+    setTimeout(layoutHand, 620);
+    const boss = c.enemies.find((e) => e.def.boss);
+    if (boss) setTimeout(() => banner(boss.name), 600);
+    else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? 'Une élite et son escorte' : 'Une meute'), 500);
+    setTimeout(() => tutorial(n > 1 ? 'groups' : 'combat'), 900);
+  }
+
+  /** Aperçu de dégâts sur une barre : `amount` PV en surbrillance au bout de la jauge. */
+  function barPreview(wrap, hp, max, block, amount) {
+    const pv = wrap && $('.preview', wrap);
+    if (!pv) return;
+    const lost = Math.max(0, Math.min(hp, amount - block));
+    if (lost <= 0) {
+      pv.style.width = '0';
+      return;
+    }
+    pv.style.left = ((hp - lost) / max) * 100 + '%';
+    pv.style.width = (lost / max) * 100 + '%';
+  }
+
+  /**
+   * Scène : sur un grand écran (PC, tablette à l'horizontale), toute l'interface est agrandie
+   * pour remplir la hauteur, et les écrans s'élargissent (classe « wide »).
+   * Sur téléphone, échelle 1 : rien ne change. UI.S convertit les pixels d'écran en pixels de scène.
+   */
+  UI.S = 1;
+  const sx = (v) => v / UI.S;
+  const stageW = () => window.innerWidth / UI.S;
+  const stageH = () => window.innerHeight / UI.S;
+  function fitStage() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const desk = w >= 700 && h >= 520 && w > h * 0.9;
+    const s = desk ? Math.min(2.4, Math.max(1, h / 800)) : 1;
+    UI.S = s;
+    const st = $('#stage');
+    st.style.width = w / s + 'px';
+    st.style.height = h / s + 'px';
+    st.style.transform = s === 1 ? 'none' : `scale(${s})`;
+    document.documentElement.classList.toggle('wide', w / s >= 900);
+    document.documentElement.classList.toggle('desk', desk);
+  }
+
+  function setCardWidth() {
+    const wide = document.documentElement.classList.contains('wide');
+    const w = Math.min(stageW(), wide ? 860 : 520);
+    const cw = Math.max(92, Math.min(wide ? 152 : 120, Math.floor(w * (wide ? 0.2 : 0.29))));
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+  }
+
+  function barUpdate(wrap, hp, max, block) {
+    if (!wrap) return;
+    const pct = Math.max(0, (hp / max) * 100) + '%';
+    $('.fill', wrap).style.width = pct;
+    $('.lag', wrap).style.width = pct;
+    $('.txt', wrap).textContent = `${hp} / ${max}`;
+    wrap.classList.toggle('blk', block > 0);
+    $('.bar', wrap).classList.toggle('has-block', block > 0);
+    $('.block-badge', wrap).textContent = block;
+  }
+  function statusHTML(st) {
+    return Object.keys(st)
+      .filter((k) => st[k] > 0 && G.STATUS[k])
+      .map((k) => {
+        const s = G.STATUS[k];
+        const val = ['rempart'].includes(k) ? '' : st[k];
+        return `<div class="st ${s.good ? '' : 'bad'}" data-tip="st:${k}" data-n="${st[k]}">${icon(ST_ICON[k] || 'up')}${val}</div>`;
+      })
+      .join('');
+  }
+
+  function intentHTML(info) {
+    const kinds = info.kinds;
+    let html = '';
+    if (kinds.includes('hidden')) html += icon('eye', 'i-curse') + '<span>?</span>';
+    if (kinds.includes('atk')) html += icon('sword', 'i-atk') + `<span>${info.dmg}${info.hits > 1 ? '×' + info.hits : ''}</span>`;
+    if (kinds.includes('def')) html += icon('shield', 'i-def');
+    if (kinds.includes('buff')) html += icon('up', 'i-buff');
+    if (kinds.includes('debuff')) html += icon('crack', 'i-debuff');
+    if (kinds.includes('curse')) html += icon('eye', 'i-curse');
+    return html + `<span class="nm">${info.name}</span>`;
+  }
+
+  function renderCombat(fresh) {
+    const c = C.combat;
+    const el = $('#combat');
+    R.run.hp = c.p.hp;
+    refreshTopbar(el);
+    const multi = c.alive().length > 1;
+    const target = c.e;
+    for (const e of c.enemies) {
+      const f = $(foeSel(e.uid));
+      if (!f) continue;
+      f.classList.toggle('target', multi && e === target && e.hp > 0 && !c.over);
+      const it = $('.intent', f);
+      const info = c.intentInfo(e);
+      if (info && !c.over) {
+        it.innerHTML = intentHTML(info);
+        it.className = 'intent' + (info.kinds.includes('atk') ? ' atk' : '');
+        it.style.visibility = '';
+        it.dataset.title = info.name;
+        it.dataset.text = info.kinds.includes('hidden') ? 'La brume cache ce que prépare l’ennemi.' : intentText(e.intent, info);
+      } else it.style.visibility = 'hidden';
+      barUpdate($('.e-bar', f), e.hp, e.maxHp, e.block);
+      barPreview($('.e-bar', f), e.hp, e.maxHp, e.block, 0);
+      $('.e-st', f).innerHTML = statusHTML(e.st);
+    }
+    barUpdate($('.p-bar', el), c.p.hp, c.p.maxHp, c.p.block);
+    // dégâts que tu vas subir si tu finis ton tour maintenant
+    barPreview($('.p-bar', el), c.p.hp, c.p.maxHp, 0, c.over ? 0 : c.incoming());
+    $('.p-bar', el).dataset.incoming = c.over ? 0 : c.incoming();
+    $('.p-st', el).innerHTML = statusHTML(c.p.st);
+    const ink = $('.ink', el);
+    ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small><span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
+    ink.classList.toggle('empty', c.ink === 0);
+    $('.n-draw', el).textContent = c.pile.length;
+    $('.n-disc', el).textContent = c.discard.length;
+    renderHand(fresh);
+    const anyPlayable = c.hand.some((k) => c.canPlay(k));
+    $('.end-turn', el).classList.toggle('glow', !anyPlayable && !C.busy);
+    $('.end-turn', el).disabled = C.busy || c.over;
+    if (!S.selectedUid && !drag) $$('.dmg-chip', el).forEach((x) => x.parentNode.removeChild(x));
+    const pr = $('.prism', el);
+    if (pr) {
+      ['atk', 'skl', 'pow'].forEach((t) => pr.classList.toggle('on-' + t, c.prism.includes(t)));
+      pr.classList.toggle('eclat', c.eclat);
+    }
+    const ub = $('.b-undo', el);
+    if (ub) ub.hidden = !(C.undo && C.undo.turn === c.turn && !C.busy && !c.over);
+  }
+
+  /** Annule la dernière carte jouée (une fois par tour) : on revient à la photo prise juste avant. */
+  function undoCard() {
+    const u = C.undo;
+    const c = C.combat;
+    if (!u || C.busy || !c || c.over || u.turn !== c.turn) return;
+    const run = R.run;
+    run.gold = u.gold;
+    run.stats.cards = u.cards;
+    C.undo = null;
+    C.undoneTurn = c.turn;
+    run.hp = u.snap.p.hp;
+    startCombat(null, C.type, C.mod, { snap: u.snap, phase: 'player', undone: true });
+  }
+
+  function intentText(m, info) {
+    const parts = [];
+    if (m.dmg) parts.push(`Attaque : ${info.dmg} dégâts${info.hits > 1 ? ` × ${info.hits}` : ''}.`);
+    if (m.block) parts.push(`Se protège (${m.block} Armure).`);
+    if (m.buff) parts.push('Se renforce : ' + Object.keys(m.buff).map((k) => `${G.STATUS[k].name} +${m.buff[k]}`).join(', ') + '.');
+    if (m.debuff) parts.push('T’affaiblit : ' + Object.keys(m.debuff).map((k) => `${G.STATUS[k].name} ${m.debuff[k]}`).join(', ') + '.');
+    if (m.copy) parts.push('Recopie la dernière attaque que tu as jouée, à moitié de sa force.');
+    if (m.curse) parts.push(`Ajoute ${m.n || 1} « ${G.CARDS[m.curse].name} » à ta ${m.curseTo === 'pile' ? 'pioche' : 'défausse'}.`);
+    return parts.join(' ');
+  }
+
+  // ---- main en éventail
+  const handEls = new Map();
+  function renderHand(fresh) {
+    const c = C.combat;
+    const hand = $('#combat .hand');
+    if (!hand) return;
+    const keep = new Set(c.hand.map((k) => k.uid));
+    if (S.selectedUid && !keep.has(S.selectedUid)) S.selectedUid = null;
+    for (const [uid, el] of handEls) {
+      if (!keep.has(uid)) {
+        el.remove();
+        handEls.delete(uid);
+      }
+    }
+    let delay = 0;
+    c.hand.forEach((card) => {
+      let el = handEls.get(card.uid);
+      if (!el) {
+        el = cardEl(card, c);
+        el.classList.add('drawn');
+        el.style.animationDelay = delay + 'ms';
+        delay += 70;
+        bindDrag(el, card);
+        hand.appendChild(el);
+        handEls.set(card.uid, el);
+        setTimeout(() => el.classList.remove('drawn'), 600 + delay);
+      } else {
+        $('.c-text span', el).innerHTML = cardText(card, c);
+      }
+      el.classList.toggle('unplayable', !c.canPlay(card));
+      const cost = $('.c-cost', el);
+      if (cost) cost.classList.toggle('dim', G.cardCost(card) > c.ink);
+    });
+    layoutHand();
+    void fresh;
+  }
+
+  /** Carte choisie : redressée et agrandie (texte ≥ 13 px), sans sortir de l'écran. */
+  function raisedPose(el) {
+    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
+    const k = 1.3;
+    const lim = Math.max(0, stageW() / 2 - (cw * k) / 2 - 6);
+    const x = Math.max(-lim, Math.min(lim, parseBaseX(el)));
+    return `translateX(calc(-50% + ${x}px)) translateY(-26px) scale(${k})`;
+  }
+
+  function layoutHand() {
+    const c = C.combat;
+    const hand = $('#combat .hand');
+    if (!hand) return;
+    const n = c.hand.length;
+    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
+    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 16;
+    // rangée de cartes en pleine taille ; si elle déborde, on la fait glisser du doigt (ou à la molette)
+    const step = cw + 8;
+    const total = n * step - 8;
+    S.handMax = Math.max(0, total - width);
+    if (S.handTurn !== c.turn) {
+      S.handTurn = c.turn;
+      S.handScroll = 0;
+    }
+    S.handScroll = Math.max(0, Math.min(S.handMax, S.handScroll || 0));
+    hand.classList.toggle('scrolls', S.handMax > 0);
+    hand.classList.toggle('at-start', S.handScroll < 4);
+    hand.classList.toggle('at-end', S.handScroll > S.handMax - 4);
+    c.hand.forEach((card, i) => {
+      const el = handEls.get(card.uid);
+      if (!el || el.classList.contains('dragging') || el.classList.contains('fly')) return;
+      const x = S.handMax > 0 ? -width / 2 + cw / 2 + 8 + i * step - S.handScroll : -total / 2 + cw / 2 + i * step;
+      el.dataset.base = `translateX(calc(-50% + ${x}px))`;
+      el.style.transform = card.uid === S.selectedUid ? raisedPose(el) : el.dataset.base;
+      if (card.uid === S.selectedUid) {
+        el.style.zIndex = 60;
+        return;
+      }
+      el.style.zIndex = 10 + i;
+    });
+  }
+
+  // ---- gestes sur les cartes
+  // toucher = sélectionner (aperçu), toucher à nouveau = jouer, glisser vers le haut = jouer,
+  // appui long = lire en grand. Le suivi du doigt se fait sur la fenêtre, sans capture de
+  // pointeur (la capture peut rester bloquée sur iOS, surtout dans une page intégrée).
+  let drag = null;
+  S.selectedUid = null;
+  const LONG_PRESS = 450;
+
+  function bindDrag(el, card) {
+    // à la souris : la carte se redresse et s'agrandit au survol (lisible sans cliquer)
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || drag || C.busy || C.combat.over || S.selectedUid) return;
+      el.style.transform = raisedPose(el);
+      el.style.zIndex = 60;
+    });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || drag || S.selectedUid === card.uid || el.classList.contains('dragging') || el.classList.contains('fly')) return;
+      if (el.dataset.base) el.style.transform = el.dataset.base;
+      const i = C.combat.hand.findIndex((k) => k.uid === card.uid);
+      el.style.zIndex = 10 + Math.max(0, i);
+    });
+    el.addEventListener('pointerdown', (e) => {
+      if (C.busy || C.combat.over) return;
+      if (drag) cancelDrag();
+      e.preventDefault();
+      // la carte choisie auparavant redescend dès qu'on en touche une autre
+      if (S.selectedUid && S.selectedUid !== card.uid) {
+        S.selectedUid = null;
+        handEls.forEach((x) => x.classList.toggle('selected', false));
+        clearPlayPreview();
+        layoutHand();
+      }
+      drag = { el, card, id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, ready: false, long: false };
+      drag.timer = setTimeout(() => {
+        if (drag && drag.el === el && !drag.moved) {
+          drag.long = true;
+          const c = card;
+          cancelDrag();
+          openCardView(c);
+        }
+      }, LONG_PRESS);
+      el.classList.add('dragging');
+      el.style.transform = raisedPose(el);
+      el.style.zIndex = 60;
+      showPlayPreview(card);
+    });
+  }
+
+  function onDragMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { el, card } = drag;
+    const dx = e.clientX - drag.x0;
+    const dy = e.clientY - drag.y0;
+    if (drag.scrolling) {
+      S.handScroll = Math.max(0, Math.min(S.handMax, drag.scroll0 - sx(dx)));
+      layoutHand();
+      return;
+    }
+    if (Math.hypot(dx, dy) > 10 && !drag.moved) {
+      // geste surtout horizontal sur une rangée qui déborde : on fait défiler au lieu de jouer
+      if (S.handMax > 0 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        clearTimeout(drag.timer);
+        drag.scrolling = true;
+        drag.scroll0 = S.handScroll || 0;
+        drag.el.classList.toggle('dragging', false);
+        $('#combat .hand').classList.add('scrolling');
+        clearPlayPreview();
+        return;
+      }
+      drag.moved = true;
+    }
+    if (!drag.moved) return;
+    const playable = C.combat.canPlay(card);
+    // visée : la carte glissée au-dessus d'un ennemi le prend pour cible
+    const aim = playable ? foeAt(e.clientX, e.clientY) : null;
+    if (aim !== drag.aim) {
+      drag.aim = aim;
+      $$('#combat .foe').forEach((f) => f.classList.toggle('aim', f.dataset.uid === aim));
+      if (aim && C.combat.enemies.length > 1) {
+        C.combat.setTarget(aim);
+        showPlayPreview(card);
+      }
+    }
+    drag.ready = playable && (!!aim || dy < -Math.min(100, window.innerHeight * 0.11));
+    el.classList.toggle('ready', drag.ready);
+    const hint = $('#combat .drop-hint');
+    const aimed = aim && C.combat.enemies.length > 1 ? C.combat.enemies.find((x) => x.uid === aim) : null;
+    hint.textContent = aimed ? 'Relâche pour viser : ' + aimed.name : 'Relâche pour jouer';
+    hint.classList.toggle('show', playable);
+    el.style.transform = `translateX(calc(-50% + ${sx(dx) + parseBaseX(el)}px)) translateY(${sx(dy) - 30}px) rotate(${Math.max(-6, Math.min(6, sx(dx) * 0.04))}deg) scale(1.12)`;
+  }
+  /** Ennemi vivant sous le point (x, y), avec une marge généreuse pour le doigt. */
+  function foeAt(x, y) {
+    const c = C.combat;
+    if (!c) return null;
+    for (const f of $$('#combat .foe')) {
+      const en = c.enemies.find((q) => q.uid === f.dataset.uid);
+      if (!en || en.hp <= 0) continue;
+      const r = $('.window', f).getBoundingClientRect();
+      if (x >= r.left - 14 && x <= r.right + 14 && y >= r.top - 30 && y <= r.bottom + 40) return f.dataset.uid;
+    }
+    return null;
+  }
+
+  function onDragEnd(e) {
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    const d = drag;
+    clearTimeout(d.timer);
+    drag = null;
+    d.el.classList.toggle('dragging', false);
+    d.el.classList.toggle('ready', false);
+    if (d.scrolling) {
+      const h = $('#combat .hand');
+      if (h) h.classList.toggle('scrolling', false);
+      layoutHand();
+      return;
+    }
+    $$('#combat .foe.aim').forEach((f) => f.classList.toggle('aim', false));
+    const hint = $('#combat .drop-hint');
+    if (hint) hint.classList.toggle('show', false);
+    if (d.aim) C.combat.setTarget(d.aim);
+    if (d.long || (e && e.type === 'pointercancel')) {
+      deselect();
+      return;
+    }
+    if (!d.moved) {
+      // simple toucher
+      if (S.selectedUid === d.card.uid) return tryPlay(d.card, d.el);
+      return select(d.card, d.el);
+    }
+    if (d.ready) {
+      S.selectedUid = null;
+      return playCard(d.card, d.el);
+    }
+    if (e && e.clientY - d.y0 < -60 && !C.combat.canPlay(d.card)) noInk(d.card);
+    deselect();
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    drag.el.classList.toggle('dragging', false);
+    drag.el.classList.toggle('ready', false);
+    drag = null;
+    const hint = $('#combat .drop-hint');
+    if (hint) hint.classList.toggle('show', false);
+    deselect();
+  }
+
+  /** Fait défiler la rangée pour que la carte soit entièrement visible. */
+  function revealCard(card) {
+    const hand = $('#combat .hand');
+    if (!hand || !S.handMax) return;
+    const i = C.combat.hand.findIndex((k) => k.uid === card.uid);
+    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
+    const width = hand.clientWidth - 16;
+    const left = 8 + i * (cw + 8);
+    if (left < S.handScroll + 8) S.handScroll = Math.max(0, left - 8);
+    else if (left + cw > S.handScroll + width) S.handScroll = Math.min(S.handMax, left + cw - width + 8);
+  }
+
+  function select(card, el) {
+    S.selectedUid = card.uid;
+    revealCard(card);
+    handEls.forEach((x) => x.classList.toggle('selected', x === el));
+    layoutHand(); // replace toutes les cartes : seule celle-ci reste levée
+    showPlayPreview(card);
+    const hint = $('#combat .drop-hint');
+    if (hint) {
+      hint.textContent = C.combat.canPlay(card) ? 'Touche encore pour jouer' : G.cardCost(card) < 0 ? 'Carte injouable' : 'Pas assez d’Encre';
+      hint.classList.add('show');
+    }
+  }
+
+  function deselect() {
+    S.selectedUid = null;
+    handEls.forEach((x) => x.classList.toggle('selected', false));
+    const hint = $('#combat .drop-hint');
+    if (hint) {
+      hint.classList.toggle('show', false);
+      hint.textContent = 'Relâche pour jouer';
+    }
+    clearPlayPreview();
+    layoutHand();
+  }
+
+  function tryPlay(card, el) {
+    if (!C.combat.canPlay(card)) {
+      noInk(card);
+      return deselect();
+    }
+    S.selectedUid = null;
+    const hint = $('#combat .drop-hint');
+    if (hint) hint.classList.toggle('show', false);
+    playCard(card, el);
+  }
+
+  function noInk(card) {
+    UI.toast(G.cardCost(card) < 0 ? 'Cette carte est injouable.' : 'Pas assez d’Encre.');
+    const ink = $('#combat .ink');
+    if (ink) {
+      ink.classList.toggle('flash', false);
+      void ink.offsetWidth;
+      ink.classList.add('flash');
+    }
+  }
+
+  // molette (ordinateur) : fait défiler la rangée de cartes quand elle déborde
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (S.current !== 'combat' || !S.handMax || !e.target.closest || !e.target.closest('.hand') || drag) return;
+      e.preventDefault();
+      S.handScroll = Math.max(0, Math.min(S.handMax, (S.handScroll || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)));
+      layoutHand();
+    },
+    { passive: false }
+  );
+  window.addEventListener('pointermove', onDragMove, { passive: true });
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragEnd);
+  window.addEventListener('blur', cancelDrag);
+  document.addEventListener('visibilitychange', cancelDrag);
+  // toucher hors de la main : annule la sélection ; un autre doigt annule un geste resté coincé
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (drag && e.pointerId !== drag.id) cancelDrag();
+      if (S.selectedUid && S.current === 'combat' && !e.target.closest('.hand .card') && !e.target.closest('.potion, #tip')) deselect();
+    },
+    true
+  );
+  // aperçu de l'effet d'une carte sur les jauges pendant qu'on la tient
+  function showPlayPreview(card) {
+    const c = C.combat;
+    if (!c.canPlay(card)) return;
+    const sim = c.simulate(card);
+    const el = $('#combat');
+    // chaque ennemi : PV qu'il va perdre, et coup fatal
+    for (const after of sim.enemies) {
+      const e = c.enemies.find((x) => x.uid === after.uid);
+      const f = $(foeSel(after.uid));
+      if (!e || !f || e.hp <= 0) continue;
+      const eb = $('.e-bar', f);
+      barPreview(eb, e.hp, e.maxHp, 0, e.hp - after.hp);
+      eb.classList.toggle('previewing', e.hp + e.block > after.hp + after.block);
+      eb.classList.toggle('lethal', after.hp <= 0);
+      // chiffre net : PV perdus (et Armure absorbée), ou coup fatal
+      let chip = $('.dmg-chip', f);
+      const lost = e.hp - Math.max(0, after.hp);
+      const soaked = e.block - after.block;
+      if (lost > 0 || soaked > 0) {
+        if (!chip) {
+          chip = document.createElement('div');
+          chip.className = 'dmg-chip';
+          f.appendChild(chip);
+        }
+        chip.classList.toggle('lethal', after.hp <= 0);
+        chip.innerHTML = after.hp <= 0 ? 'Coup fatal' : lost > 0 ? `−${lost} PV${soaked > 0 ? `<small>${soaked} absorbés</small>` : ''}` : `<small>${soaked} absorbés</small>`;
+      } else if (chip) chip.parentNode.removeChild(chip);
+    }
+    // armure gagnée : la menace annoncée diminue
+    const pb = $('.p-bar', el);
+    barPreview(pb, c.p.hp, c.p.maxHp, sim.pBlock, c.hidden ? 0 : c.incomingRaw());
+    if (sim.pBlock > c.p.block) {
+      pb.classList.add('blk', 'gain');
+      $('.block-badge', pb).textContent = sim.pBlock;
+    }
+  }
+  function clearPlayPreview() {
+    const el = $('#combat');
+    if (!el || !C.combat) return;
+    $$('.dmg-chip', el).forEach((x) => x.parentNode.removeChild(x));
+    $$('.e-bar', el).forEach((eb) => {
+      eb.classList.toggle('previewing', false);
+      eb.classList.toggle('lethal', false);
+    });
+    $('.p-bar', el).classList.toggle('gain', false);
+    renderCombat();
+  }
+
+  function parseBaseX(el) {
+    const m = /calc\(-50% \+ (-?[\d.]+)px\)/.exec(el.dataset.base || '');
+    return m ? parseFloat(m[1]) : 0;
+  }
+
+  async function playCard(card, el) {
+    const c = C.combat;
+    C.busy = true;
+    const def = G.CARDS[card.id];
+    const win = ($(foeSel(c.e.uid) + ' .window') || $('#combat .window')).getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const tx = sx(win.left + win.width / 2 - (r.left + r.width / 2));
+    const ty = sx(win.top + win.height * 0.55 - (r.top + r.height / 2));
+    // la carte s'envole vers sa cible et se dissout en lumière (animation légère : transform + opacité)
+    const toEnemy = def.type === 'atk';
+    el.classList.add('fly', 'played');
+    const cur = el.style.transform;
+    el.style.transform = toEnemy
+      ? `${cur} translate(${tx * 0.8}px, ${ty * 0.8}px) scale(0.55) rotate(8deg)`
+      : `${cur} translate(${tx * 0.25}px, ${ty * 0.35}px) scale(0.9)`;
+    el.style.opacity = '0';
+    handEls.delete(card.uid);
+    await wait(T(170));
+    const r2 = el.getBoundingClientRect();
+    el.remove();
+    $$('.dmg-chip').forEach((x) => x.parentNode.removeChild(x));
+    C.fxDelay = 0;
+    // photo juste avant la carte : permet de l’annuler (une seule fois par tour, pas après une fiole)
+    C.undo = C.undoneTurn === c.turn ? null : { snap: c.snapshot(), turn: c.turn, gold: R.run.gold, cards: R.run.stats.cards };
+    c.rolled = false;
+    c.play(card);
+    // la pioche a été mélangée (ou un monstre a surgi) : on ne propose pas d'annuler, le hasard serait retiré
+    if (c.rolled && C.undo) {
+      C.undo = null;
+      UI.toast('La pioche a été mélangée : plus d’annulation possible.');
+    }
+    const col = def.type === 'atk' ? '255,214,170' : def.type === 'skl' ? '170,205,255' : '245,220,150';
+    G.FX.burst(r2.left + r2.width / 2, r2.top + r2.height / 2, col, def.type === 'pow' ? 26 : 12);
+    renderCombat();
+    if (c.over) return handleOver();
+    C.busy = false;
+    renderCombat();
+    saveCombat('player');
+  }
+
+  async function endTurn() {
+    const c = C.combat;
+    if (C.busy || c.over) return;
+    C.busy = true;
+    C.undo = null;
+    renderCombat();
+    // la main glisse vers la défausse
+    const disc = $('#combat .b-disc').getBoundingClientRect();
+    for (const [uid, el] of handEls) {
+      const r = el.getBoundingClientRect();
+      el.classList.add('fly');
+      el.style.transform = `${el.dataset.base} translate(${sx(disc.left - r.left)}px, ${sx(disc.top - r.top)}px) scale(0.3)`;
+      el.style.opacity = '0';
+      void uid;
+    }
+    C.fxDelay = 0;
+    c.endTurn();
+    saveCombat('ended');
+    await wait(T(240));
+    handEls.forEach((el) => el.remove());
+    handEls.clear();
+    renderCombat();
+    if (c.over) return handleOver();
+    await wait(T(150));
+    // les ennemis qui attaquent prennent leur élan
+    let hits = 0;
+    for (const en of c.alive()) {
+      if (!en.intent || !en.intent.dmg) continue;
+      hits += en.intent.hits || 1;
+      const w = $(foeSel(en.uid) + ' .window');
+      if (w) {
+        w.classList.toggle('lunge', false);
+        void w.offsetWidth;
+        w.classList.add('lunge');
+      }
+    }
+    if (hits) await wait(T(180));
+    C.fxDelay = 0;
+    c.enemyTurn();
+    saveCombat('enemy');
+    renderCombat();
+    await wait(T(380 + hits * 130 + (c.enemies.length - 1) * 120));
+    if (c.over) return handleOver();
+    C.fxDelay = 0;
+    c.startTurn();
+    if (c.over) {
+      renderCombat();
+      return handleOver();
+    }
+    saveCombat('player');
+    C.busy = false;
+    renderCombat(true);
+  }
+
+  async function handleOver() {
+    const c = C.combat;
+    C.busy = true;
+    renderCombat();
+    if (c.won) {
+      await wait(T(200));
+      // les vitraux encore debout se brisent (normalement déjà fait à chaque mort)
+      c.enemies.forEach((en) => shatterFoe(en.uid));
+      await wait(T(1000));
+      S.onCombatWon();
+    } else {
+      document.body.classList.add('shake');
+      await wait(1400);
+      document.body.classList.remove('shake');
+      const killer = c.alive()[0];
+      S.endRun(false, killer ? killer.id : null);
+    }
+  }
+
+  /** Le vitrail d'un ennemi tombé se brise : le seul vrai bris de verre du jeu. */
+  function shatterFoe(uid) {
+    const f = $(foeSel(uid));
+    if (!f || f.dataset.shattered) return;
+    f.dataset.shattered = '1';
+    const win = $('.window', f);
+    const img = $('img.portrait', win);
+    const rect = win.getBoundingClientRect();
+    if (rect.width) G.FX.shatter(img, { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, { power: 1.1, count: C.combat.enemies.length > 1 ? 7 : 9 });
+    f.classList.add('dead');
+    setTimeout(() => {
+      f.classList.add('gone');
+      recenterFoes();
+    }, T(450));
+  }
+  /** Les ennemis restants reprennent la place libérée (2 ou 1 colonne). */
+  function recenterFoes() {
+    const box = $('#combat .foes');
+    if (!box) return;
+    const left = $$('.foe:not(.gone)', box).length;
+    if (left) box.className = 'foes n' + left;
+  }
+
+  // ---- réactions aux événements du moteur
+  function center(sel) {
+    const el = $(sel);
+    if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function floatText(text, x, y, cls, delay) {
+    setTimeout(() => {
+      const f = document.createElement('div');
+      f.className = 'float ' + (cls || '');
+      f.textContent = text;
+      f.style.left = sx(x) + (Math.random() - 0.5) * 30 + 'px';
+      f.style.top = sx(y) + (Math.random() - 0.5) * 16 + 'px';
+      $('#stage').appendChild(f);
+      setTimeout(() => f.remove(), 1050);
+    }, delay || 0);
+  }
+  function banner(text) {
+    const b = $('#combat .move-banner');
+    if (!b) return;
+    b.textContent = text;
+    b.classList.remove('show');
+    void b.offsetWidth;
+    b.classList.add('show');
+  }
+  function onEvent(ev) {
+    const d = (C.fxDelay = (C.fxDelay || 0) + (ev.t === 'hit' ? 130 : 40));
+    const delay = d - 130;
+    // position de l'ennemi concerné (ou de la cible)
+    const euid = ev.uid || (C.combat && C.combat.e.uid);
+    const pe = center(foeSel(euid) + ' .window');
+    const pp = center('#combat .p-bar');
+    switch (ev.t) {
+      case 'enemyDeath':
+        setTimeout(() => shatterFoe(ev.uid), Math.max(0, delay) + 120);
+        break;
+      case 'hit': {
+        const at = ev.who === 'e' ? { x: pe.x, y: pe.y - 10 } : pp;
+        if (ev.dmg > 0) floatText(ev.dmg, at.x, at.y, (ev.dmg >= 15 ? 'big ' : '') + (ev.kind === 'burn' ? 'burn' : ''), delay);
+        else if (ev.blocked > 0) floatText('Bloqué', at.x, at.y, 'blocked', delay);
+        setTimeout(() => {
+          if (ev.who === 'e') {
+            const w = $(foeSel(euid) + ' .window');
+            const tier = ev.dmg >= 15 ? 2 : ev.dmg >= 7 ? 1 : 0;
+            if (w) {
+              w.classList.remove('hit', 'hit-0', 'hit-1', 'hit-2');
+              void w.offsetWidth;
+              w.classList.add('hit', 'hit-' + tier);
+            }
+            if (ev.dmg > 0) haptic(tier);
+            if (tier === 2) {
+              const scr = $('#combat');
+              scr.classList.remove('shake', 'shake-s');
+              void scr.offsetWidth;
+              scr.classList.add('shake-s');
+            }
+            G.FX.burst(at.x, at.y, ev.kind === 'thorns' ? '200,255,200' : '255,225,170', ev.dmg > 0 ? 14 : 6);
+          } else if (ev.dmg > 0) {
+            const v = $('#vignette');
+            v.classList.add('hurt');
+            setTimeout(() => v.classList.remove('hurt'), 120);
+            const scr = $('#combat');
+            scr.classList.remove('shake', 'shake-s');
+            void scr.offsetWidth;
+            scr.classList.add('shake');
+            haptic(ev.dmg >= 10 ? 2 : 1);
+          }
+        }, Math.max(0, delay));
+        break;
+      }
+      case 'eclat':
+        floatText('Éclat ! +1 Encre', pp.x, pp.y - 40, 'label', delay);
+        setTimeout(() => {
+          const pr = $('#combat .prism');
+          if (pr) {
+            pr.classList.remove('flash');
+            void pr.offsetWidth;
+            pr.classList.add('flash');
+          }
+          G.FX.burst(pp.x, pp.y, '255,230,160', 16);
+        }, Math.max(0, delay));
+        break;
+      case 'block': {
+        const at = ev.who === 'e' ? pe : pp;
+        floatText('+' + ev.n, at.x - 40, at.y, 'block', delay);
+        break;
+      }
+      case 'heal':
+        if (ev.n > 0) floatText('+' + ev.n, pp.x, pp.y, 'heal', delay);
+        break;
+      case 'status': {
+        const at = ev.who === 'e' ? pe : pp;
+        const s = G.STATUS[ev.st];
+        if (s) floatText(`${s.name} ${ev.st === 'rempart' ? '' : (ev.n > 0 ? '+' : '') + ev.n}`, at.x, at.y + 30, 'label ' + (s.good ? '' : 'bad'), delay);
+        break;
+      }
+      case 'relic': {
+        const el = $(`#combat .relic[data-relic="${ev.id}"]`);
+        if (el) {
+          el.classList.remove('pulse');
+          void el.offsetWidth;
+          el.classList.add('pulse');
+        }
+        break;
+      }
+      case 'curse':
+        setTimeout(() => UI.toast(`${ev.n} « ${G.CARDS[ev.id].name} » ajouté${ev.n > 1 ? 's' : ''} à ta ${ev.to === 'pile' ? 'pioche' : 'défausse'}`), 500);
+        break;
+      case 'split':
+        setTimeout(() => {
+          shatterFoe(ev.uid);
+          banner('Elle se brise !');
+          setTimeout(() => {
+            if (G.Meta) C.combat.enemies.forEach((e) => G.Meta.see('e', e.id));
+            mountFoes();
+            renderCombat();
+            UI.toast(`Abats les deux éclats en ${ev.turns} tours, ou ils se ressoudent.`);
+          }, T(650));
+        }, Math.max(0, delay) + 150);
+        break;
+      case 'reform':
+        setTimeout(() => {
+          ev.from.forEach((u) => shatterFoe(u));
+          banner('Les éclats se ressoudent');
+          setTimeout(() => {
+            mountFoes();
+            renderCombat();
+          }, T(650));
+        }, Math.max(0, delay) + 150);
+        break;
+      case 'opened':
+        setTimeout(() => UI.toast('Le reliquaire s’ouvre : une relique de plus t’attend !'), 600);
+        break;
+      case 'enemyMove':
+        banner(ev.move.name);
+        break;
+      case 'pay':
+        floatText(`−${ev.n} PV`, pp.x, pp.y - 10, 'label bad', delay);
+        break;
+      case 'echo':
+        banner('Écho !');
+        break;
+      case 'steal':
+        floatText(`−${ev.n} or`, pp.x, pp.y - 20, 'label bad', delay);
+        setTimeout(() => UI.toast(`Il t’a volé ${ev.n} or. Abats-le pour le récupérer !`), 300);
+        refreshTopbar($('#combat'));
+        break;
+      case 'potion': {
+        const pot = G.POTIONS[ev.id];
+        floatText(pot.name, pp.x, pp.y - 30, 'label', 0);
+        G.FX.burst(pp.x, pp.y, '200,230,255', 18);
+        break;
+      }
+      case 'ink': {
+        const ink = $('#combat .ink');
+        if (ink) {
+          ink.classList.remove('flash');
+          void ink.offsetWidth;
+          ink.classList.add('flash');
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function openPile(title, cards, shuffled) {
+    const list = shuffled ? cards.slice().sort((a, b) => G.CARDS[a.id].name.localeCompare(G.CARDS[b.id].name)) : cards.slice().reverse();
+    S.openDeck(title, list, shuffled ? 'Ordre de pioche caché' : '');
+  }
+
+  Object.assign(S, { C, deselect, doorSpec, endTurn, fitStage, handEls, handleOver, layoutHand, renderCombat, saveCombat, select, setCardWidth, showPlayPreview, stageH, stageW, startCombat, sx, tryPlay });
+})(window.G = window.G || {});

@@ -1,0 +1,357 @@
+/* Grimoire de Vitrail — interface : fin de partie, clavier, démarrage */
+(function (G) {
+  'use strict';
+  const UI = G.UI;
+  const S = UI.shared;
+  const R = G.Run;
+  const { $, $$, wait, esc } = S;
+  const {
+    C,
+    ROMAN,
+    applyLook,
+    copyText,
+    dayLabel,
+    deselect,
+    endTurn,
+    fitStage,
+    go,
+    handEls,
+    layoutHand,
+    loadSettings,
+    openHome,
+    openMenu,
+    renderCombat,
+    renderMap,
+    renderTitle,
+    saveCombat,
+    select,
+    setCardWidth,
+    shareLine,
+    show,
+    showPlayPreview,
+    tryPlay,
+  } = S;
+
+  // ------------------------------------------------------------------ fin de partie
+  // ---- affiche de fin de partie (image à partager)
+  const loadImg = (src) =>
+    new Promise((ok) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => ok(null);
+      im.src = src;
+    });
+  async function runPoster(run, won) {
+    const W = 1080;
+    const H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const x = cv.getContext('2d');
+    const day = !!run.daily;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#a3202f';
+    const serif = "'DM Serif Display', Georgia, serif";
+    const sans = "'DM Sans', system-ui, sans-serif";
+    try {
+      await Promise.all([document.fonts.load(`64px ${serif}`), document.fonts.load(`28px ${sans}`)]);
+    } catch {
+      /* polices système */
+    }
+    // fond : verrière claire, ou nuit en cas de défaite
+    const g = x.createLinearGradient(0, 0, 0, H);
+    if (won) {
+      g.addColorStop(0, '#fbf3df');
+      g.addColorStop(1, '#e8d9b8');
+    } else {
+      g.addColorStop(0, '#2a2233');
+      g.addColorStop(1, '#120d18');
+    }
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    const ink = won ? '#231d2b' : '#f3e6c8';
+    const soft = won ? 'rgba(35,29,43,0.62)' : 'rgba(243,230,200,0.65)';
+    // rosace en filigrane
+    const ros = await loadImg(G.Art.rosace(won ? 'win' : 'lose', won ? 'or' : 'nuit', 720));
+    if (ros) {
+      x.globalAlpha = won ? 0.2 : 0.5;
+      x.drawImage(ros, W / 2 - 520, 120, 1040, 1040);
+      x.globalAlpha = 1;
+    }
+    x.textAlign = 'center';
+    x.fillStyle = accent;
+    x.font = `600 28px ${sans}`;
+    x.fillText((day ? 'VERRIÈRE DU ' + dayLabel(run.daily).toUpperCase() : 'UN JEU DE CARTES ET DE VERRE'), W / 2, 96);
+    x.fillStyle = ink;
+    x.font = `92px ${serif}`;
+    x.fillText('Grimoire de Vitrail', W / 2, 192);
+    // le héros dans son arche
+    const hero = await loadImg(G.Art.hero(run.hero));
+    const aw = 330;
+    const ah = 410;
+    const ax = W / 2 - aw / 2;
+    const ay = 250;
+    if (hero) {
+      x.save();
+      x.beginPath();
+      x.moveTo(ax, ay + ah);
+      x.lineTo(ax, ay + aw / 2);
+      x.arc(W / 2, ay + aw / 2, aw / 2, Math.PI, 0);
+      x.lineTo(ax + aw, ay + ah);
+      x.closePath();
+      x.clip();
+      x.drawImage(hero, ax, ay, aw, ah);
+      x.restore();
+      x.lineWidth = 6;
+      x.strokeStyle = '#b07d1e';
+      x.beginPath();
+      x.moveTo(ax, ay + ah);
+      x.lineTo(ax, ay + aw / 2);
+      x.arc(W / 2, ay + aw / 2, aw / 2, Math.PI, 0);
+      x.lineTo(ax + aw, ay + ah);
+      x.closePath();
+      x.stroke();
+    }
+    const hn = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
+    x.fillStyle = ink;
+    x.font = `72px ${serif}`;
+    x.fillText(hn, W / 2, 745);
+    x.fillStyle = won ? accent : '#e0a040';
+    x.font = `600 34px ${sans}`;
+    x.fillText(won ? 'LA ROSACE EST SAUVE' : `TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
+    x.fillStyle = soft;
+    x.font = `500 28px ${sans}`;
+    const fl = run.palier ? ` · ${R.FLEAUX[run.palier].name}` : '';
+    x.fillText(`Palier ${run.palier || 0}${fl}`, W / 2, 846);
+    // chiffres
+    const stats = [
+      [run.floor, 'étages'],
+      [run.stats.kills, 'ennemis'],
+      [run.stats.cards, 'cartes jouées'],
+      [Math.max(1, Math.round((run.stats.time || 0) / 60)), 'minutes'],
+    ];
+    stats.forEach(([n, l], i) => {
+      const cx = 180 + i * 240;
+      x.fillStyle = ink;
+      x.font = `66px ${serif}`;
+      x.fillText(String(n), cx, 950);
+      x.fillStyle = soft;
+      x.font = `500 24px ${sans}`;
+      x.fillText(l, cx, 988);
+    });
+    // reliques et vitraux
+    const icons = [];
+    (run.relics || []).slice(0, 7).forEach((id) => icons.push(G.Art.relic(id)));
+    (run.vitraux || []).filter((v) => v.on).slice(0, 4).forEach((v) => icons.push(G.Art.vitrail(v.id)));
+    const imgs = await Promise.all(icons.map(loadImg));
+    const sz = 84;
+    const gap = 16;
+    const total = imgs.length * sz + (imgs.length - 1) * gap;
+    imgs.forEach((im, i) => {
+      if (im) x.drawImage(im, W / 2 - total / 2 + i * (sz + gap), 1040, sz, sz);
+    });
+    x.fillStyle = soft;
+    x.font = `500 26px ${sans}`;
+    x.fillText(`${run.deck.length} cartes dans le paquet · ${run.relics.length} relique${run.relics.length > 1 ? 's' : ''}`, W / 2, 1180);
+    x.fillStyle = ink;
+    x.font = `34px ${serif}`;
+    x.fillText(day ? 'Même carte pour tous. Fais mieux ?' : 'Un jeu de cartes et de verre', W / 2, 1270);
+    return cv;
+  }
+  async function sharePoster(run, won) {
+    UI.toast('Je prépare l’affiche…');
+    const cv = await runPoster(run, won);
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    if (!blob) return UI.toast('Impossible de créer l’image.');
+    const file = new File([blob], 'grimoire-de-vitrail.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: shareLine(run, won) });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'grimoire-de-vitrail.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    UI.toast('Affiche enregistrée.');
+  }
+  UI.runPoster = runPoster;
+
+  function endRun(won, killer) {
+    const run = R.run;
+    const s = run.stats;
+    if (won) R.meta.wins++;
+    R.meta.best = Math.max(R.meta.best || 0, run.act);
+    const newPalier = won ? R.recordWin() : null;
+    R.dailyEnd(run, won);
+    R.saveMeta();
+    // expérience, niveaux, statistiques et succès
+    const xp = G.Meta ? G.Meta.recordRun(run, won, killer) : null;
+    R.clear();
+    const unlocks = run.unlocks || [];
+    const el = $('#end');
+    const lv = xp && G.Meta.levelOf(G.Meta.hero(run.hero).xp);
+    const xpHTML = xp
+      ? `<div class="xp-gain"><div class="xp-line"><b>+${xp.xp} expérience</b> pour ${G.HEROES[run.hero].name.toLowerCase()}` +
+        ((run.pacts || []).length ? ` <small>(pactes : +${Math.round(G.Meta.pactXp(run.pacts) * 100)} %)</small>` : '') +
+        `</div><div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
+        `<div class="xp-lv">Niveau ${lv.level}${xp.after > xp.before ? ` — <b>${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser</b>` : ''}</div></div>`
+      : '';
+    go('end', () => {
+      el.innerHTML =
+        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(won ? 'win' : 'lose', won ? 'or' : 'nuit', 220)}"></div>` +
+        `<h2>${won ? 'La rosace est sauve' : 'Ton vitrail s’est brisé'}</h2>` +
+        `<p>${won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
+        `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div></div>` +
+        xpHTML +
+        (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}</p>` : '') +
+        unlocks.map((id) => `<p class="unlock">${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !</p>`).join('') +
+        `<div class="menu"><button class="btn gold" id="b-again">Nouvelle ascension</button>` +
+        `<div class="share-row"><button class="btn sm" id="b-share">Partager l’affiche</button><button class="btn sm ghost" id="b-copy">Copier le résumé</button></div>` +
+        (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">Dépenser mes points</button>` : '') +
+        `<button class="btn ghost" id="b-home">Accueil</button></div>`;
+      $('#b-again').onclick = () => openHome('play', run.hero);
+      $('#b-share').onclick = () => sharePoster(run, won);
+      $('#b-copy').onclick = () => copyText(shareLine(run, won));
+      const sk = $('#b-skills');
+      if (sk) sk.onclick = () => openHome('heroes', run.hero);
+      $('#b-home').onclick = () => openHome('play');
+    });
+  }
+
+  // ------------------------------------------------------------------ clavier (PC)
+  // 1 à 9 (0 = 10e) : choisir une carte, la même touche la joue ; Entrée / Espace : fin du tour ;
+  // ← → : changer de cible ; Échap : annuler, fermer, ou ouvrir la pause.
+  const CLOSERS = { deck: '#b-deck-close', account: '#acc-close', pick: '#b-pick-cancel', menu: '#m-resume' };
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+    const coach = $('#coach.show');
+    if (coach) {
+      if (['Enter', ' ', 'Escape'].includes(e.key)) {
+        e.preventDefault();
+        coach.click();
+      }
+      return;
+    }
+    const ov = [...$$('.overlay.show')].pop();
+    if (ov) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      const btn = CLOSERS[ov.id] && $(CLOSERS[ov.id]);
+      if (btn) btn.click();
+      else if (ov.id === 'cardview' || ov.id === 'deck') ov.classList.remove('show');
+      return;
+    }
+    if (S.current !== 'combat' || !C.combat) return;
+    const c = C.combat;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (S.selectedUid) deselect();
+      else if (!C.busy) openMenu();
+      return;
+    }
+    if (C.busy || c.over) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (S.selectedUid) {
+        const card = c.hand.find((k) => k.uid === S.selectedUid);
+        if (card) return tryPlay(card, handEls.get(card.uid));
+      }
+      return endTurn();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const alive = c.alive();
+      if (alive.length < 2) return;
+      e.preventDefault();
+      const i = alive.indexOf(c.e);
+      const next = alive[(i + (e.key === 'ArrowRight' ? 1 : alive.length - 1)) % alive.length];
+      c.setTarget(next.uid);
+      renderCombat();
+      if (S.selectedUid) {
+        const card = c.hand.find((k) => k.uid === S.selectedUid);
+        if (card) showPlayPreview(card);
+      }
+      return;
+    }
+    if (/^[0-9]$/.test(e.key)) {
+      const idx = e.key === '0' ? 9 : +e.key - 1;
+      const card = c.hand[idx];
+      const el = card && handEls.get(card.uid);
+      if (!el) return;
+      e.preventDefault();
+      if (S.selectedUid === card.uid) tryPlay(card, el);
+      else select(card, el);
+    }
+  }
+
+  // ------------------------------------------------------------------ démarrage
+  /** Si quelque chose empêche l'affichage, on le dit au lieu de laisser un écran vide. */
+  function startupError(err) {
+    const el = $('#title');
+    if (!el) return;
+    el.classList.add('show');
+    el.innerHTML =
+      `<div class="boot-error"><h2>Le grimoire ne s’ouvre pas</h2>` +
+      `<p>Une erreur empêche le jeu de s’afficher sur cet appareil. Ta progression n’est pas touchée.</p>` +
+      `<p class="err">${String((err && err.message) || err).replace(/</g, '&lt;')}</p>` +
+      `<p>Envoie ce message au développeur, puis réessaie.</p>` +
+      `<button class="btn gold" id="b-reload">Réessayer</button></div>`;
+    $('#b-reload').onclick = () => location.reload();
+  }
+
+  UI.init = function () {
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      try {
+        boot();
+      } catch (err) {
+        console.error(err);
+        startupError(err);
+      }
+    };
+    // on attend (au plus 0,6 s) que le cache durable des vitraux soit relu : il évite de les redessiner
+    if (G.Art && G.Art.ready) {
+      G.Art.ready.then(go, go);
+      setTimeout(go, 600);
+    } else go();
+  };
+  function boot() {
+    window.addEventListener('keydown', onKey);
+    R.loadMeta();
+    R.askPersistence();
+    loadSettings();
+    applyLook();
+    if (G.Cloud) G.Cloud.init();
+    fitStage();
+    setCardWidth();
+    window.addEventListener('resize', () => {
+      fitStage();
+      setCardWidth();
+      if (S.current === 'combat') layoutHand();
+      if (S.current === 'map') renderMap();
+    });
+    $('#backdrop .rose').src = G.Art.rosace('backdrop', 'rubis', 520);
+    $('#iris img').src = G.Art.rosace('iris', 'saphir', 360);
+    G.FX.init();
+    renderTitle();
+    show('title');
+    UI.maybeNews();
+    document.addEventListener('visibilitychange', () => {
+      // l'app passe en arrière-plan (ou est fermée) : on sauvegarde l'état exact
+      if (!document.hidden || !R.run) return;
+      if (S.current === 'combat' && C.combat && !C.busy && !C.combat.over) saveCombat('player');
+      else R.save();
+    });
+  }
+
+  window.addEventListener('load', UI.init);
+  Object.assign(S, { endRun });
+})(window.G = window.G || {});

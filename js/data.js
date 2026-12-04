@@ -1388,6 +1388,30 @@
   };
 
   G.POTIONS = POTIONS;
+  /** Fenêtre « Nouveautés » : la plus récente en premier. */
+  G.NEWS = [
+    {
+      v: '2.5.0',
+      title: 'Plus fluide, plus lisible',
+      items: [
+        'Les vitraux ne sont plus redessinés à chaque lancement : le jeu s’ouvre plus vite.',
+        'La main se lit en pleine taille : fais-la glisser du doigt (ou à la molette) pour voir toutes tes cartes.',
+        'L’annulation n’est plus proposée quand la pioche vient d’être mélangée : le hasard ne se rejoue pas.',
+        'Textes plus grands, contrastes corrigés, écran de lancement clair comme le jeu.',
+        'Sur ordinateur : cartes plus grandes, et elles se redressent au survol.',
+        'Cette fenêtre « Nouveautés » apparaît après chaque mise à jour.',
+      ],
+    },
+    {
+      v: '2.4.0',
+      title: 'Profondeur et partage',
+      items: [
+        'Fléaux de palier, améliorations de cartes à choix, rosace du tour et Éclat.',
+        'La Verrière du jour : une partie identique pour tous, une tentative par jour.',
+        'Bilan de partie à partager.',
+      ],
+    },
+  ];
   G.CARDS = CARDS;
   G.HEROES = HEROES;
   G.STATUS = STATUS;

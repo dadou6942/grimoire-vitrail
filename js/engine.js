@@ -1088,6 +1088,7 @@
           if (!this.discard.length) break;
           this.pile = shuffle(this.discard);
           this.discard = [];
+          this.rolled = true; // du hasard a été tiré : revenir en arrière donnerait un autre résultat
           this.emit({ t: 'reshuffle' });
         }
         const c = this.pile.pop();
@@ -1164,6 +1165,7 @@
         made.push(n);
         this.effectHook('enemySpawn', n);
         n.st.force = Math.max(n.st.force || 0, e.st.force || 0);
+        this.rolled = true;
         n.moveKey = n.def.ai(n, n.turn, this.rng);
         n.intent = n.def.moves[n.moveKey];
       }

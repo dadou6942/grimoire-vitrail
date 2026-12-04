@@ -1,0 +1,21 @@
+name: Vérifications
+on:
+  push:
+    branches: ['**']
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntaxe de tous les scripts
+        run: for f in js/*.js sw.js tools/*.js; do node --check "$f" || exit 1; done
+      - name: Versions cohérentes (index.html, sw.js)
+        run: node tools/check-version.js
+      - name: Sauvegardes et règles
+        run: node tools/test-saves.js
+      - name: Bot d'équilibrage (rapide)
+        run: node tools/balance.js 40 chevalier

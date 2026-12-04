@@ -201,5 +201,25 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('fléaux : un nom par palier', G.Run.FLEAUX.length === G.Run.PALIERS.length && G.Run.FLEAUX.every((f) => f.name && f.desc));
 }
 
+// ---- v2.5 : hasard et annulation, fenêtre « Nouveautés »
+{
+  const G = boot({});
+  G.Run.loadMeta();
+  G.Run.newRun('chevalier', 0, []);
+  const c = new G.Combat('goule');
+  c.startTurn ? c.startTurn() : null;
+  // pioche vide, défausse pleine : piocher force un mélange (du hasard) -> `rolled`
+  c.pile = [];
+  c.discard = c.hand.splice(0).concat(c.discard);
+  c.rolled = false;
+  c.draw(1);
+  ok('annulation : un mélange de la pioche est signalé', c.rolled === true);
+  c.rolled = false;
+  c.draw(1);
+  ok('annulation : piocher sans mélange ne l’est pas', c.rolled === false);
+  const nums = (v) => v.split('.').map(Number);
+  ok('nouveautés : versions bien formées, la plus récente en premier', G.NEWS.length >= 2 && G.NEWS.every((n) => /^\d+\.\d+\.\d+$/.test(n.v) && n.items.length) && nums(G.NEWS[0].v).join('') >= nums(G.NEWS[1].v).join(''));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

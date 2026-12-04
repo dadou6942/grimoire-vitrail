@@ -1,0 +1,577 @@
+/* Grimoire de Vitrail — interface : accueil, vitraux, carrefour (la carte des portes) */
+(function (G) {
+  'use strict';
+  const UI = G.UI;
+  const S = UI.shared;
+  const R = G.Run;
+  const { $, $$, wait, esc } = S;
+  const {
+    ROMAN,
+    bindTopbar,
+    cloudLine,
+    cycleMotion,
+    go,
+    icon,
+    motionLabel,
+    openAccount,
+    openGlossary,
+    openLook,
+    refreshTopbar,
+    saveSettings,
+    topbar,
+    tutorial,
+    whereText,
+  } = S;
+
+  // ------------------------------------------------------------------ titre
+  // une nouvelle version est installée : on recharge à l'écran titre (jamais en pleine partie)
+  UI.onUpdateReady = function () {
+    if (S.current === 'title') location.reload();
+    else UI.toast('Mise à jour prête : elle s’appliquera au retour à l’écran titre.');
+  };
+  // ------------------------------------------------------------------ accueil : onglets en bas
+  // Collection · Héros · Jouer · Succès · Profil. La barre n'existe qu'entre deux ascensions.
+  const HOME_TABS = [
+    ['collection', 'Collection', 'grid', 'saphir'],
+    ['heroes', 'Héros', 'hero', 'rubis'],
+    ['play', 'Jouer', 'play', 'or'],
+    ['ach', 'Succès', 'trophy', 'amethyste'],
+    ['profile', 'Profil', 'user', 'emeraude'],
+  ];
+  let homeTab = 'play';
+  let selHero = 'chevalier';
+  let selPalier = null;
+  const anyPoints = () => G.Meta && Object.keys(G.HEROES).some((h) => R.heroUnlocked(h) && G.Meta.points(h) > 0);
+  const startHero = () => (R.heroUnlocked(selHero) ? selHero : 'chevalier');
+
+  /** Ouvre l'accueil sur un onglet (depuis n'importe quel écran). */
+  function openHome(tab, hero) {
+    if (tab) homeTab = tab;
+    if (hero) selHero = hero;
+    if (S.current === 'title') renderTitle();
+    else go('title', renderTitle);
+  }
+  UI.openHome = openHome;
+  // ancien point d'entrée du Grimoire : chaque page a maintenant son onglet
+  function openHub(tab, hero) {
+    const map = { skills: 'heroes', collection: 'collection', ach: 'ach', stats: 'profile' };
+    openHome(map[tab] || 'heroes', hero);
+  }
+  UI.openHub = openHub;
+
+  function renderTitle() {
+    if (window.GRIMOIRE_UPDATE && S.current && S.current !== 'title') {
+      location.reload();
+      return;
+    }
+    const el = $('#title');
+    const M = G.Meta;
+    // même onglet redessiné (compétence apprise, palier…) : on garde la position de défilement
+    const prevBody = $('.home-body', el);
+    const keepScroll = prevBody && prevBody.classList.contains('tab-' + homeTab) && S.current === 'title' ? prevBody.scrollTop : 0;
+    const hero = homeTab === 'play' && R.hasSave() && R.load() ? R.run.hero : startHero();
+    const lv = M.levelOf(M.hero(hero).xp);
+    const pts = M.points(hero);
+    el.innerHTML =
+      `<header class="home-head">` +
+      `<button class="lv-badge" id="h-level" aria-label="Niveau ${lv.level} : ouvrir les héros">${lv.level}</button>` +
+      `<div class="lv-xp"><span>${G.HEROES[hero].name.replace(/^L[ea] /, '')} · ${lv.next ? `${lv.into} / ${lv.next}` : 'niveau max'}</span><i><b style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></b></i></div>` +
+      (pts > 0 ? `<button class="pts-chip" id="h-points">${pts} point${pts > 1 ? 's' : ''}</button>` : '') +
+      `<button class="icon-btn" id="h-gear" aria-label="Profil et réglages">${icon('gear')}</button>` +
+      `</header>` +
+      `<div class="home-body tab-${homeTab}"></div>` +
+      `<nav class="tabbar" role="tablist">${HOME_TABS.map(
+        ([k, n, ic, pal]) =>
+          `<button role="tab" aria-selected="${k === homeTab}" class="${k === homeTab ? 'on' : ''}${k === 'play' ? ' play' : ''}" data-t="${k}">` +
+          `<span class="disc" style="background-image:url(${G.Art.rosace('tab-' + k, pal, k === 'play' ? 96 : 60)})">${icon(ic)}</span>` +
+          `<span class="nm">${n}</span>${k === 'heroes' && anyPoints() ? '<i class="dot"></i>' : ''}</button>`
+      ).join('')}</nav>`;
+    $$('.tabbar button', el).forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.t === homeTab) return;
+        homeTab = b.dataset.t;
+        renderTitle();
+      };
+    });
+    $('#h-level').onclick = () => openHome('heroes', hero);
+    $('#h-gear').onclick = () => openHome('profile');
+    if ($('#h-points')) $('#h-points').onclick = () => openHome('heroes', hero);
+    const body = $('.home-body', el);
+    if (homeTab === 'play') homePlay(body);
+    else if (homeTab === 'heroes') homeHeroes(body);
+    else if (homeTab === 'collection') S.hubCollection(body);
+    else if (homeTab === 'ach') S.hubAch(body);
+    else homeProfile(body);
+    body.scrollTop = keepScroll;
+  }
+
+  // ---- Jouer : l'ascension en cours, ou le porteur choisi et « Nouvelle ascension »
+  const dayLabel = (key) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  };
+  /** Texte à partager : une ligne, lisible dans une conversation. */
+  function shareLine(run, won) {
+    const h = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
+    const head = run.daily ? `Verrière du ${dayLabel(run.daily)}` : 'Grimoire de Vitrail';
+    return `${head} — ${h}, palier ${run.palier || 0} — ${won ? 'victoire' : `défaite à l’acte ${ROMAN[run.act]}`}, étage ${run.floor} · ${run.stats.kills} ennemis${run.stats.time ? ` · ${Math.max(1, Math.round(run.stats.time / 60))} min` : ''}`;
+  }
+  function copyText(txt) {
+    const done = () => UI.toast('Copié : tu peux le coller où tu veux.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => window.prompt('Copie ce texte :', txt));
+    else window.prompt('Copie ce texte :', txt);
+  }
+  /** Carte de la Verrière du jour sur l'écran « Jouer ». */
+  function dailyCard() {
+    const info = R.dailyInfo();
+    const done = R.dailyToday();
+    const d = R.meta.daily || {};
+    const h = G.HEROES[info.hero];
+    const hn = h.name.replace(/^L[ea] /, '');
+    const fl = info.palier ? ` · ${R.FLEAUX[info.palier].name}` : '';
+    let state;
+    if (!done) state = `<button class="btn sm gold" id="b-daily">Jouer</button>`;
+    else if (done.status === 'won') state = `<div class="d-res won">Victoire<small>étage ${done.floor}</small></div>`;
+    else if (done.status === 'playing') state = `<div class="d-res">Non terminée</div>`;
+    else state = `<div class="d-res">Acte ${ROMAN[done.act]}<small>étage ${done.floor}</small></div>`;
+    return (
+      `<div class="daily"><div class="d-head"><b>Verrière du ${dayLabel(info.key)}</b><span>${d.streak ? `série : ${d.streak} jour${d.streak > 1 ? 's' : ''}` : 'une tentative par jour'}</span></div>` +
+      `<div class="d-body"><img alt="" src="${G.Art.hero(info.hero)}"><div><b>${hn}</b><span>Palier ${info.palier}${fl}</span></div>${state}</div></div>`
+    );
+  }
+
+  function homePlay(body) {
+    const run = R.hasSave() && R.load() ? R.run : null;
+    if (run) {
+      const h = G.HEROES[run.hero];
+      const boss = run.step >= R.FLOORS;
+      const steps = Array.from({ length: R.FLOORS + 1 }, (_, i) => `<i class="${i < run.step ? 'd' : i === run.step ? 'c' : ''}${i === R.FLOORS ? ' boss' : ''}"></i>`).join('');
+      body.innerHTML =
+        `<div class="run-card"><div class="k">Ascension en cours</div><div class="t">Acte ${ROMAN[run.act]} · ${G.ACT_POOLS[run.act].name}</div>` +
+        `<div class="steps">${steps}<span>${boss ? 'le gardien' : `étage ${run.step + 1} sur ${R.FLOORS}`}</span></div>` +
+        `<div class="row"><span class="hp">${icon('heart')} ${run.hp} / ${run.maxHp}</span><span class="gold">${icon('coin')} ${run.gold} or</span><span>${run.deck.length} cartes</span></div></div>` +
+        `<div class="play-hero"><img alt="" src="${G.Art.hero(run.hero)}"></div>` +
+        `<h2 class="play-name">${h.name}</h2>` +
+        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span><span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span><span>Reliques : <b>${run.relics.length}</b></span></div>` +
+        `<button class="btn gold play-go" id="b-continue">Continuer</button>` +
+        `<button class="link-btn" id="b-abandon">Abandonner et recommencer</button>`;
+      $('#b-continue').onclick = () => continueRun();
+      let armed = false;
+      $('#b-abandon').onclick = (e) => {
+        if (!armed) {
+          armed = true;
+          e.currentTarget.textContent = 'Toucher encore : la partie en cours sera perdue';
+          e.currentTarget.classList.add('armed');
+          return;
+        }
+        if (R.run && R.run.daily) R.dailyEnd(R.run, false);
+        R.clear();
+        renderTitle();
+      };
+      return;
+    }
+    const id = startHero();
+    const h = G.HEROES[id];
+    const maxP = R.maxPalier(id);
+    if (selPalier === null || selPalier > maxP) selPalier = maxP;
+    body.innerHTML =
+      `<div class="play-title"><div class="kicker">Un jeu de cartes et de verre</div><h1>Grimoire<small>de Vitrail</small></h1></div>` +
+      `<button class="play-hero" id="b-pick-hero" aria-label="Changer de porteur"><img alt="" src="${G.Art.hero(id)}"></button>` +
+      `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
+      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.selPacts.length ? S.selPacts.length + ' · +' + Math.round(G.Meta.pactXp(S.selPacts) * 100) + ' %' : 'aucun'}</b></button></div>` +
+      `<button class="btn gold play-go" id="b-start">Nouvelle ascension</button>` +
+      dailyCard() +
+      `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : 'La rosace attend ton retour.'}</div>`;
+    const dbtn = $('#b-daily');
+    if (dbtn) {
+      dbtn.onclick = () => {
+        const info = R.dailyInfo();
+        if (R.dailyToday()) return;
+        R.dailyStart(info);
+        R.newRun(info.hero, info.palier, [], { daily: info.key });
+        go('map', renderMap).then(() => UI.toast('Verrière du ' + dayLabel(info.key)));
+      };
+    }
+    $('#b-pick-hero').onclick = () => openHome('heroes');
+    $('#b-palier').onclick = () => openHome('heroes');
+    $('#b-pacts').onclick = () => S.openPacts();
+    $('#b-start').onclick = () => {
+      R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)));
+      go('map', renderMap).then(() => UI.toast('Acte I · ' + G.ACT_POOLS[1].name));
+    };
+  }
+
+  // ---- Héros : choix du porteur, palier, pactes, arbre de compétences
+  function homeHeroes(body) {
+    const h = G.HEROES[selHero];
+    const open = R.heroUnlocked(selHero);
+    const maxP = R.maxPalier(selHero);
+    if (selPalier === null || selPalier > maxP) selPalier = maxP;
+    const g = R.meta.guardians || 0;
+    const lockText = (x) => `Bats ${x.unlock} gardien${x.unlock > 1 ? 's' : ''} (${Math.min(g, x.unlock)}/${x.unlock})`;
+    const wins = (R.meta.winsBy && R.meta.winsBy[selHero]) || 0;
+    body.innerHTML =
+      `<div class="hero-row">${Object.values(G.HEROES)
+        .map((x) => {
+          const ok = R.heroUnlocked(x.id);
+          return (
+            `<button class="hero-pick ${x.id === selHero ? 'sel' : ''} ${ok ? '' : 'locked'}" data-h="${x.id}"><img alt="" src="${G.Art.hero(x.id)}">` +
+            `<div class="nm">${x.name.replace(/^L[ea] /, '')}${ok && G.Meta.points(x.id) > 0 ? ' <i class="dot"></i>' : ''}</div>${ok ? '' : `<div class="lock">${lockText(x)}</div>`}</button>`
+          );
+        })
+        .join('')}</div>` +
+      `<div class="hero-info"><h3>${h.name}</h3><div class="sub">${h.title}</div><p>${h.desc}</p>` +
+      (open
+        ? `<div class="facts"><span>${icon('heart')} ${h.hp} PV</span><span>Relique : ${G.RELICS[h.relic].name}</span>${wins ? `<span>Victoires : ${wins}</span>` : ''}</div>` +
+          `<div class="palier"><button class="icon-btn" id="p-minus" ${selPalier <= 0 ? 'disabled' : ''} aria-label="Palier inférieur">−</button>` +
+          `<div class="p-txt"><b>Palier ${selPalier}${selPalier ? ' · ' + R.FLEAUX[selPalier].name : ''}</b><span>${R.PALIERS[selPalier]}</span>${maxP === 0 ? '<span class="p-hint">Gagne une partie pour débloquer le palier 1.</span>' : selPalier > 0 ? '<span class="p-hint">Les paliers s’additionnent.</span>' : ''}</div>` +
+          `<button class="icon-btn" id="p-plus" ${selPalier >= maxP ? 'disabled' : ''} aria-label="Palier supérieur">+</button></div>` +
+          `<div class="hero-extra"><button class="btn sm" id="b-pacts">Pactes : ${S.selPacts.length ? S.selPacts.length + ' · +' + Math.round(G.Meta.pactXp(S.selPacts) * 100) + ' % exp.' : 'aucun'}</button>` +
+          `<button class="btn gold sm" id="b-hero-play">Jouer ${h.name.replace(/^L[ea] /, 'avec le ').replace('avec le Sorcière', 'avec la Sorcière')}</button></div>`
+        : `<div class="facts"><span>${lockText(h)} pour l’éveiller.</span></div>`) +
+      `</div>` +
+      (open ? `<div class="shop-sec">Compétences</div><div class="hero-tree"></div>` : '');
+    $$('.hero-pick', body).forEach((b) => {
+      b.onclick = () => {
+        selHero = b.dataset.h;
+        selPalier = null;
+        renderTitle();
+      };
+    });
+    $$('.facts svg', body).forEach((x) => (x.style.cssText = 'width:16px;height:16px;fill:#c21f31;vertical-align:-2px'));
+    if (!open) return;
+    $('#b-pacts').onclick = () => S.openPacts();
+    $('#b-hero-play').onclick = () => openHome('play');
+    $('#p-minus').onclick = () => {
+      selPalier = Math.max(0, selPalier - 1);
+      renderTitle();
+    };
+    $('#p-plus').onclick = () => {
+      selPalier = Math.min(maxP, selPalier + 1);
+      renderTitle();
+    };
+    S.hubHero = selHero;
+    S.hubSkills($('.hero-tree', body));
+  }
+
+  // ---- Profil : compte, réglages, statistiques
+  function homeProfile(body) {
+    body.innerHTML =
+      `<div class="profile-top">` +
+      `<button class="tile" id="pf-account">${icon('user')}<span class="t">Compte</span><span class="s">${G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn() ? 'connecté' : 'et sauvegarde'}</span></button>` +
+      `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${motionLabel()}</span></button>` +
+      `<button class="tile" id="pf-look">${icon('rose')}<span class="t">Apparence</span><span class="s">${UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour'}</span></button>` +
+      `<button class="tile" id="pf-gloss">${icon('bulb')}<span class="t">Glossaire</span><span class="s">règles en bref</span></button>` +
+      `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
+      `</div>` +
+      (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${esc(cloudLine())}</div>` : '') +
+      `<div class="stats-body"></div>` +
+      `<div class="version">Version ${window.GRIMOIRE_VERSION || 'locale'}</div>`;
+    $('#pf-account').onclick = () => openAccount();
+    $('#pf-speed').onclick = () => {
+      cycleMotion();
+      renderTitle();
+    };
+    $('#pf-look').onclick = () => openLook(() => renderTitle());
+    $('#pf-gloss').onclick = () => openGlossary(() => renderTitle());
+    $('#pf-tuto').onclick = () => {
+      UI.settings.tuto = {};
+      saveSettings();
+      UI.toast('Les conseils réapparaîtront.');
+    };
+    S.hubStats($('.stats-body', body));
+  }
+
+  /** Reprend la partie exactement où on l'avait laissée. */
+  function continueRun() {
+    if (!R.load()) return;
+    const run = R.run;
+    const st = run.resume;
+    const d = run.pending;
+    if (st && st.screen === 'combat' && st.snap) return go('combat', () => S.startCombat(null, st.type, st.mod, st));
+    if (st && st.screen === 'reward') {
+      S.C.type = st.type;
+      return go('reward', () => S.renderReward(st.rw));
+    }
+    if (st && st.screen === 'shop') {
+      S.stock = st.stock;
+      return go('shop', () => S.renderShop(false));
+    }
+    if (st && st.screen === 'event') {
+      const ev = G.EVENTS.find((x) => x.id === st.id);
+      if (ev) return go('event', () => S.renderEvent(ev, st.result || (st.chosen ? 'Tu as déjà fait ton choix. Tu poursuis ta route.' : undefined)));
+    }
+    if (st && st.screen === 'altar') return go('altar', S.renderAltar);
+    if (st && st.screen === 'treasure') return go('reward', () => renderTreasure(st.pool));
+    // une porte franchie juste avant de quitter : on y retourne
+    if (d && !st) {
+      if (d.type === 'combat' || d.type === 'elite' || d.type === 'boss') return go('combat', () => S.startCombat(S.doorSpec(d), d.type, d.mod));
+      if (d.type === 'event') return go('event', () => S.renderEvent(R.nextEvent()));
+      if (d.type === 'merchant') return go('shop', () => S.renderShop(true));
+      if (d.type === 'altar') return go('altar', S.renderAltar);
+      if (d.type === 'treasure') return go('reward', () => renderTreasure());
+    }
+    go('map', renderMap);
+  }
+
+
+  // ------------------------------------------------------------------ vitraux : rosace, choix, réputation
+  /** Une tuile de vitrail (récompense, marchand, choix). */
+  function vitrailTile(id, lvl, extra) {
+    const v = G.VITRAUX[id];
+    return `<button class="shop-relic shop-vit ${extra || ''}" data-id="${id}"><img alt="" src="${G.Art.vitrail(id)}"><div class="t">${v.name}${lvl ? ' ✦' : ''}</div><div class="d">${v.lv[lvl ? 1 : 0].desc}</div></button>`;
+  }
+  /** La jauge Lumière / Ombre. */
+  function repHTML() {
+    const r = R.run.rep || 0;
+    let cells = '';
+    for (let i = -R.REP_MAX; i <= R.REP_MAX; i++) cells += `<i class="${i === 0 ? 'mid' : ''}${r > 0 && i > 0 && i <= r ? ' on light' : ''}${r < 0 && i < 0 && i >= r ? ' on dark' : ''}"></i>`;
+    const fx = r >= 4 ? 'Autels : +6 PV · marchand : −10 %' : r >= 2 ? 'Autels : +6 PV' : r <= -4 ? 'Or : +20 % · 1 Force au début des combats' : r <= -2 ? 'Or : +20 %' : 'Aucun effet pour l’instant';
+    return `<div class="rep-bar"><span>Ombre</span><div class="cells">${cells}</div><span>Lumière</span></div><div class="rep-desc"><b>${R.repName(r)}</b> · ${fx}</div>`;
+  }
+
+  /** Choisir un vitrail parmi une liste [{id, lvl}] ; renvoie une promesse (indice choisi, ou null si annulé). */
+  UI.pickVitrail = function (title, entries, cancelable, verb) {
+    return new Promise((resolve) => {
+      const ov = $('#pick');
+      ov.innerHTML =
+        `<div class="inner"><div class="panel-head"><h2>${title}</h2><p>${entries.length ? 'Touche un vitrail, puis confirme.' : 'Rien à choisir.'}</p></div>` +
+        `<div class="scroll"><div class="shop-relics v-pick">${entries.map((e, k) => vitrailTile(e.id, e.lvl).replace('data-id', `data-k="${k}" data-id`)).join('')}</div></div>` +
+        `<div class="actions">${cancelable ? '<button class="btn ghost" id="b-vp-cancel">Annuler</button>' : ''}<button class="btn gold" id="b-vp-ok" ${entries.length ? 'disabled' : ''}>${entries.length ? verb || 'Confirmer' : 'Continuer'}</button></div></div>`;
+      let sel = -1;
+      $$('.shop-vit', ov).forEach((b) => {
+        b.onclick = () => {
+          sel = Number(b.dataset.k);
+          $$('.shop-vit', ov).forEach((x) => x.classList.toggle('picked', x === b));
+          $('#b-vp-ok').disabled = false;
+        };
+      });
+      const done = (v) => {
+        ov.classList.remove('show');
+        resolve(v);
+      };
+      $('#b-vp-ok').onclick = () => done(entries.length && sel >= 0 ? sel : null);
+      const cancel = $('#b-vp-cancel');
+      if (cancel) cancel.onclick = () => done(null);
+      ov.classList.add('show');
+    });
+  };
+  function vitrailGainText(id) {
+    const where = R.gainVitrail(id);
+    return `${G.VITRAUX[id].name} ${where === 'on' ? 'est serti dans ta rosace.' : 'rejoint ton coffre : toutes tes alvéoles sont pleines.'}`;
+  }
+  /** Gagner un vitrail parmi n propositions (événements). Renvoie un message. */
+  R.chooseVitrail = async function (n, title) {
+    const ids = R.vitrailChoices(n);
+    if (!ids.length) return 'Plus aucun vitrail à trouver.';
+    if (G.Meta) G.Meta.seeAll('v', ids);
+    const k = await UI.pickVitrail(title || 'Choisis un vitrail', ids.map((id) => ({ id, lvl: 0 })), false);
+    return vitrailGainText(ids[k === null ? 0 : k]);
+  };
+  R.gainRandomVitrail = function () {
+    const pool = R.vitrailPool();
+    if (!pool.length) return 'Aucun vitrail ne répond.';
+    return vitrailGainText(G.pick(pool));
+  };
+  /** Raviver un vitrail (niveau 2). Renvoie un message, ou null si annulé. */
+  R.chooseRevive = async function (cancelable) {
+    const list = R.run.vitraux.map((v, i) => ({ id: v.id, lvl: v.lvl, i })).filter((e) => !e.lvl);
+    if (!list.length) return 'Tous tes vitraux sont déjà ravivés.';
+    const k = await UI.pickVitrail('Raviver un vitrail', list.map((e) => ({ id: e.id, lvl: 0 })), cancelable, 'Raviver');
+    if (k === null) return cancelable ? null : 'Tu renonces.';
+    R.reviveVitrail(list[k].i);
+    return `${G.VITRAUX[list[k].id].name} brille plus fort : ${G.VITRAUX[list[k].id].lv[1].desc}`;
+  };
+
+  /** La rosace : les alvéoles ouvertes, et le coffre à vitraux. */
+  function openGlass() {
+    const ov = $('#glass');
+    const run = R.run;
+    const draw = () => {
+      const slots = R.slotCount();
+      const eq = R.equippedVitraux();
+      const inCombat = S.current === 'combat';
+      let rose = '';
+      for (let i = 0; i < 3; i++) {
+        const v = eq[i];
+        const open = i < slots;
+        rose +=
+          `<div class="gslot s${i} ${open ? 'open' : 'locked'} ${v ? 'full' : ''}">` +
+          (v ? `<img alt="" src="${G.Art.vitrail(v.id)}"><span class="gname">${G.VITRAUX[v.id].name}</span>` : open ? `<span class="gempty">vide</span>` : `<span class="glock">Acte ${ROMAN[i + 1]}</span>`) +
+          `</div>`;
+      }
+      ov.innerHTML =
+        `<div class="inner"><div class="panel-head"><h2>La Rosace</h2><p>${slots} alvéole${slots > 1 ? 's' : ''} ouverte${slots > 1 ? 's' : ''} : une de plus à chaque acte.</p></div>` +
+        `<div class="scroll"><div class="rosace-board">${rose}</div>` +
+        `<div class="shop-sec">Ton coffre à vitraux</div>` +
+        (run.vitraux.length
+          ? `<div class="v-list">${run.vitraux
+              .map((v, i) => {
+                const d = G.VITRAUX[v.id];
+                return `<button class="v-item ${v.on ? 'on' : ''}" data-i="${i}"><img alt="" src="${G.Art.vitrail(v.id)}"><div class="vt"><div class="t">${d.name}${v.lvl ? ' ✦' : ''}</div><div class="d">${d.lv[v.lvl ? 1 : 0].desc}</div>${v.lvl ? '' : `<div class="d lv1">Ravivé : ${d.lv[1].desc}</div>`}</div><span class="v-act">${v.on ? 'Retirer' : 'Sertir'}</span></button>`;
+              })
+              .join('')}</div>`
+          : `<p class="foot">Aucun vitrail pour l’instant. Les élites, les gardiens et le premier combat en offrent ; le marchand en vend.</p>`) +
+        (inCombat ? `<p class="foot">On ne change pas de vitrail en plein combat.</p>` : `<p class="foot">Les vitraux sertis agissent gratuitement au début de chaque combat. L’autel peut les raviver.</p>`) +
+        `<div class="shop-sec">Réputation</div><div class="rep-box">${repHTML()}</div></div>` +
+        `<div class="actions"><button class="btn gold" id="b-glass-close">Fermer</button></div></div>`;
+      $$('.v-item', ov).forEach((b) => {
+        b.onclick = () => {
+          if (inCombat) return UI.toast('Pas en plein combat.');
+          if (!R.toggleVitrail(Number(b.dataset.i))) return UI.toast('Toutes tes alvéoles sont pleines : retire d’abord un vitrail.');
+          draw();
+          if (S.current) refreshTopbar($('#' + S.current));
+        };
+      });
+      $('#b-glass-close').onclick = () => ov.classList.remove('show');
+    };
+    draw();
+    ov.classList.add('show');
+  }
+  UI.openGlass = openGlass;
+
+  // ------------------------------------------------------------------ carrefour : choisir sa porte
+  const NODE_NAME = { combat: 'Combat', elite: 'Élite', merchant: 'Marchand', altar: 'Autel', event: 'Mystère', boss: 'Gardien', treasure: 'Trésor' };
+  function doorInfo(d) {
+    const run = R.run;
+    if (d.type === 'combat' || d.type === 'elite' || d.type === 'boss') {
+      const e = G.ENEMIES[d.enemy];
+      const mod = d.mod ? G.MODS[d.mod] : null;
+      const reward = d.type === 'boss' ? 'Relique de gardien · carte rare · PV restaurés' : d.type === 'elite' ? 'Relique · beaucoup d’or · carte' : 'Or · carte · peut-être une fiole';
+      const others = (d.group || []).slice(1).map((id) => G.ENEMIES[id].name);
+      const groupTxt = !d.group ? '' : d.minion === 'escort' ? `Escorté par : ${others.join(', ')}. ` : `Une meute : ${d.group.map((id) => G.ENEMIES[id].name).join(', ')}. Chacun est plus faible, mais ils frappent ensemble. `;
+      return {
+        kicker: d.type === 'boss' ? 'Gardien de l’acte' : d.type === 'elite' ? (d.group ? 'Élite escortée' : 'Élite') : d.group ? `Meute ×${d.group.length}` : 'Combat',
+        group: d.group ? d.group.length : 0,
+        title: d.group && d.minion !== 'escort' ? 'Meute' : e.name,
+        art: G.Art.enemy(d.enemy),
+        portrait: true,
+        desc: (mod ? `<b class="mod">${mod.name}</b> ${mod.desc} ` : '') + (groupTxt || `${e.hp[0]} PV.`),
+        reward: (mod ? `${reward} · <b>${mod.reward}</b>` : reward) + (d.group ? ' · <b>butin plus riche</b>' : ''),
+      };
+    }
+    const T = {
+      event: ['Mystère', 'Une rencontre inattendue : un choix, un risque, une chance.', 'Imprévisible'],
+      merchant: ['Le Marchand', `Cartes, reliques et fioles. Ta bourse : ${run.gold} or.`, 'Achats · effacer une carte'],
+      altar: ['L’Autel', 'Repose-toi ou grave une rune sur une carte.', R.altarHeal() > 0 ? `Soin de ${R.altarHeal()} PV, amélioration ou bénédiction` : 'Amélioration ou bénédiction (pas de soin)'],
+      treasure: ['Le Trésor', 'Un reliquaire oublié, sans gardien.', 'Une relique au choix parmi deux'],
+    }[d.type];
+    return { kicker: NODE_NAME[d.type], title: T[0], art: G.Art.node(d.type), desc: T[1], reward: T[2] };
+  }
+
+  /**
+   * La carte de l'acte : on la lit de bas en haut. Chaque salle est reliée à celles de l'étage suivant ;
+   * on ne peut aller que là où le chemin mène. Le gardien attend tout en haut.
+   */
+  function renderMap() {
+    const run = R.run;
+    const el = $('#map');
+    const rows = run.route.rows;
+    const boss = run.step >= R.FLOORS;
+    const reach = run.doors;
+    // position d'une salle, en pourcentage de la carte (le gardien en haut, l'étage 1 en bas)
+    const X = (col) => ((col + 0.5) / R.COLS) * 100;
+    const Y = (row) => ((R.FLOORS - row + 0.5) / (R.FLOORS + 1)) * 100;
+    const visited = (r, i) => r < run.step && (run.path || [])[r] === i;
+    const isReach = (r, i) => (boss ? r === R.FLOORS : r === run.step && reach.some((d) => d.idx === i));
+    let lines = '';
+    rows.forEach((row, r) => {
+      row.forEach((n) => {
+        const targets = r === R.FLOORS - 1 ? [{ col: 2, y: Y(R.FLOORS), boss: true, idx: 0 }] : n.next.map((k) => ({ col: rows[r + 1][k].col, y: Y(r + 1), idx: k }));
+        targets.forEach((t) => {
+          const done = t.boss ? visited(r, n.idx) : visited(r, n.idx) && visited(r + 1, t.idx);
+          const live = r === run.step - 1 && run.at === n.idx;
+          const open = !boss && !live && r === run.step - 1 && run.at === null;
+          lines += `<line class="${done ? 'done' : live ? 'live' : open ? 'open' : ''}" x1="${X(n.col)}" y1="${Y(r)}" x2="${X(t.col)}" y2="${t.y}"/>`;
+        });
+      });
+    });
+    let nodes = '';
+    const node = (n, r) => {
+      const can = isReach(r, n.idx);
+      const done = visited(r, n.idx);
+      const cls = ['mn', `t-${n.type}`, can ? 'reach' : '', done ? 'done' : '', r < run.step && !done ? 'past' : '', !can && r >= run.step ? 'far' : ''].filter(Boolean).join(' ');
+      const badge = n.group ? `<span class="mn-count">×${n.group.length}</span>` : '';
+      const mod = n.mod ? `<span class="mn-mod" title="${G.MODS[n.mod].name}"></span>` : '';
+      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}</button>`;
+    };
+    rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
+    nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);
+    el.innerHTML =
+      topbar(whereText()) +
+      `<div class="act-title"><div class="n">Acte ${ROMAN[run.act]} · ${boss ? 'Le gardien' : `Étage ${run.step + 1} sur ${R.FLOORS}`}</div><h2>${G.ACT_POOLS[run.act].name}</h2></div>` +
+      `<div class="map-board"><svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}</div>` +
+      `<p class="cross-hint">${boss ? 'Le gardien t’attend en haut de la nef.' : run.at === null && run.step > 0 ? 'Choisis ta prochaine salle.' : run.step === 0 ? 'Choisis où entrer : la carte montre où chaque chemin mène.' : 'Suis un des chemins lumineux.'}</p>` +
+      `<div class="door-detail"></div>`;
+    bindTopbar(el);
+    const detail = $('.door-detail', el);
+    const select = (r, idx) => {
+      const n = r === R.FLOORS ? { type: 'boss', enemy: R.bossOf(run.act) } : rows[r][idx];
+      const door = reach.findIndex((d) => (boss ? d.type === 'boss' : r === run.step && d.idx === idx));
+      $$('.mn', el).forEach((x) => x.classList.toggle('sel', Number(x.dataset.r) === r && Number(x.dataset.i) === idx));
+      const info = doorInfo(n);
+      detail.innerHTML =
+        `<img class="dd-art" alt="" src="${info.art}">` +
+        `<div class="dd-text"><div class="dd-kicker">${info.kicker}</div><div class="dd-title">${info.title}</div><div class="dd-desc">${info.desc}</div><div class="dd-reward">${icon('coin')}${info.reward}</div></div>` +
+        (door >= 0 ? `<button class="btn gold" id="b-door">Franchir</button>` : `<span class="dd-far">${r < run.step ? 'Déjà derrière toi' : 'Hors de portée'}</span>`);
+      detail.classList.add('show');
+      if (door >= 0) $('#b-door').onclick = () => enterDoor(door);
+    };
+    $$('.mn', el).forEach((b) => {
+      const r = Number(b.dataset.r);
+      const i = Number(b.dataset.i);
+      b.onclick = () => {
+        const door = reach.findIndex((d) => (boss ? d.type === 'boss' : r === run.step && d.idx === i));
+        if (b.classList.contains('sel') && door >= 0) return enterDoor(door);
+        select(r, i);
+      };
+    });
+    if (reach.length === 1) select(boss ? R.FLOORS : run.step, reach[0].idx);
+    R.save();
+    tutorial('doors');
+  }
+
+  let entering = false;
+  function enterDoor(i) {
+    if (entering) return;
+    entering = true;
+    setTimeout(() => (entering = false), 1500);
+    const d = R.chooseDoor(i);
+    if (d.type === 'combat' || d.type === 'elite' || d.type === 'boss') go('combat', () => S.startCombat(S.doorSpec(d), d.type, d.mod));
+    else if (d.type === 'event') go('event', () => S.renderEvent(R.nextEvent()));
+    else if (d.type === 'merchant') go('shop', () => S.renderShop(true));
+    else if (d.type === 'altar') go('altar', S.renderAltar);
+    else if (d.type === 'treasure') go('reward', renderTreasure);
+  }
+
+  function completeNode() {
+    if (!R.finishStep()) return; // déjà terminé (double appui pendant la transition)
+    go('map', renderMap);
+  }
+
+  function renderTreasure(savedPool) {
+    const el = $('#reward');
+    const pool = savedPool || G.shuffle(R.relicPool(['c', 'u', 'r'])).slice(0, 2);
+    // plus aucune relique à offrir : une bourse à la place, donnée une seule fois (pas à chaque reprise)
+    if (!savedPool && !pool.length) R.gainGold(60);
+    R.saveResume({ screen: 'treasure', pool });
+    el.innerHTML =
+      topbar(whereText()) +
+      `<div class="panel-head"><h2>Le Trésor</h2><p>Deux reliques dorment sous la poussière. Tu ne pourras en emporter qu’une.</p></div>` +
+      `<div class="scroll"><div class="shop-relics treasure">${pool
+        .map((id) => `<button class="shop-relic big" data-id="${id}"><img alt="" src="${G.Art.relic(id)}"><div class="t">${G.RELICS[id].name}</div><div class="d">${G.RELICS[id].desc}</div></button>`)
+        .join('')}</div></div>` +
+      `<div class="actions"><button class="btn ghost" id="b-skip">Partir les mains vides</button></div>`;
+    bindTopbar(el);
+    $$('.shop-relic', el).forEach((b) => {
+      b.onclick = () => {
+        R.gainRelic(b.dataset.id);
+        UI.toast(G.RELICS[b.dataset.id].name + ' acquise');
+        completeNode();
+      };
+    });
+    $('#b-skip').onclick = () => completeNode();
+  }
+
+  Object.assign(S, { completeNode, copyText, dayLabel, openGlass, openHome, renderMap, renderTitle, repHTML, shareLine, vitrailTile });
+})(window.G = window.G || {});
