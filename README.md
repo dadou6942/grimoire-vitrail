@@ -114,11 +114,16 @@ disparaît pour laisser toute la place au jeu.
 - **Collection** : cartes, reliques, ennemis et fioles rencontrés ; ce qui reste à découvrir apparaît en silhouette.
 - **Statistiques** : générales, par héros, cartes les plus jouées, ennemis les plus vaincus et les plus meurtriers, et les 20 dernières parties.
 
+## Apparence
+
+Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
+
 ## Structure
 
 ```
-index.html, style.css   écrans et style
-fonts/                  polices (EB Garamond, Grenze, Grenze Gotisch), hébergées ici
+index.html, style.css   écrans et style (thème Nuit = style.css seul)
+theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
+fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
 js/data.js              cartes, héros, ennemis, reliques, vitraux, événements
 js/engine.js            partie en cours, carte, vitraux, réputation, règles de combat, sauvegardes et migrations
 js/meta.js              expérience, compétences, pactes, succès, collection, statistiques

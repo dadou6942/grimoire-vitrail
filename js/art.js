@@ -37,6 +37,7 @@
     braise: ['#ffcf6b', '#ffe39a', '#fff2c8', '#ffb347'],
     sang: ['#ff4a4a', '#ff7a5a', '#ffb08a', '#ff3030'],
     ciel: ['#9fd8ff', '#c9ecff', '#e9f8ff', '#7cc4ff'],
+    ombre: ['#0c0709', '#150b0e', '#1d1015', '#28141c'],
   };
   const PALRGB = {};
   for (const k in PAL) PALRGB[k] = PAL[k].map(hex);
@@ -571,398 +572,8 @@
   }
 
   const F = {};
-  F.ghoul = {
-    draw: (x) => {
-      robe(x, 50, 52, 112, 18, 26, A);
-      ell(x, 50, 48, 22, 14, A);
-      circ(x, 56, 34, 15, B);
-      eyes(x, 56, 32, 6, 3.4, C);
-      poly(x, [26, 56, 12, 92, 18, 94, 32, 64], B);
-      poly(x, [74, 56, 92, 88, 86, 92, 70, 66], B);
-      for (let i = 0; i < 3; i++) {
-        poly(x, [12 + i * 3, 92, 8 + i * 4, 104, 16 + i * 3, 94], C);
-        poly(x, [86 + i * 2, 90, 90 + i * 3, 102, 84 + i * 2, 92], C);
-      }
-    },
-    paint: (x) => {
-      line(x, [50, 42, 54, 44, 58, 42, 62, 44]);
-      line(x, [44, 64, 46, 80]);
-      line(x, [56, 64, 54, 84]);
-    },
-  };
-  F.hooded = {
-    draw: (x) => {
-      robe(x, 50, 44, 116, 16, 34, A);
-      hood(x, 50, 36, 17, B);
-      ell(x, 50, 38, 10, 12, '#000000');
-      eyes(x, 50, 37, 4.5, 2.3, C);
-      x.fillStyle = B;
-      x.beginPath();
-      x.roundRect(36, 66, 28, 9, 4);
-      x.fill();
-      circ(x, 50, 86, 6, C);
-    },
-    paint: (x) => {
-      line(x, [42, 80, 38, 112]);
-      line(x, [58, 80, 62, 112]);
-    },
-  };
-  F.swarm = {
-    draw: (x) => {
-      const r = G.rng(42);
-      for (let i = 0; i < 26; i++) {
-        const a = r() * Math.PI * 2;
-        const d = 8 + r() * 40;
-        const cx = 50 + Math.cos(a) * d;
-        const cy = 60 + Math.sin(a) * d * 1.05;
-        const s = 3 + r() * 5;
-        poly(x, [cx, cy - s, cx + s * 0.7, cy, cx, cy + s, cx - s * 0.7, cy], i % 3 ? A : B);
-      }
-      circ(x, 50, 58, 15, A);
-      eyes(x, 50, 56, 6, 3, C);
-      circ(x, 50, 66, 3, C);
-    },
-  };
-  F.gargoyle = {
-    draw: (x) => {
-      wings(x, 50, 52, 44, 5, B, A, true);
-      ell(x, 50, 78, 22, 26, A);
-      circ(x, 50, 44, 15, A);
-      poly(x, [38, 36, 30, 16, 42, 32], B);
-      poly(x, [62, 36, 70, 16, 58, 32], B);
-      eyes(x, 50, 44, 6, 3, C);
-      poly(x, [42, 52, 58, 52, 50, 60], B);
-      rect(x, 26, 102, 48, 12, B);
-    },
-  };
-  F.knightFoe = {
-    draw: (x) => {
-      robe(x, 50, 52, 116, 22, 26, A);
-      x.fillStyle = B;
-      x.beginPath();
-      x.roundRect(36, 20, 28, 34, 10);
-      x.fill();
-      rect(x, 40, 34, 20, 4, '#000000');
-      rect(x, 48, 30, 4, 18, '#000000');
-      eyes(x, 50, 36, 5, 1.8, C);
-      x.save();
-      x.translate(30, 76);
-      x.scale(0.45, 0.45);
-      x.translate(-50, -50);
-      shieldShape(x, 0, B);
-      shieldShape(x, 7, A);
-      x.restore();
-      rect(x, 72, 8, 4, 108, B);
-      poly(x, [74, 0, 80, 12, 74, 16, 68, 12], C);
-    },
-  };
-  F.boneMother = {
-    draw: (x) => {
-      ring(x, 50, 34, 26, 32, C);
-      robe(x, 50, 50, 118, 20, 40, A);
-      circ(x, 50, 32, 14, B);
-      ell(x, 45, 32, 4, 5, '#000000');
-      ell(x, 55, 32, 4, 5, '#000000');
-      for (let i = 0; i < 5; i++) rect(x, 38, 56 + i * 8, 24, 4, B);
-      rect(x, 48, 54, 4, 42, B);
-      poly(x, [30, 54, 8, 40, 10, 46, 28, 62], B);
-      poly(x, [70, 54, 92, 40, 90, 46, 72, 62], B);
-      circ(x, 45, 32, 1.8, C);
-      circ(x, 55, 32, 1.8, C);
-    },
-  };
-  F.penitent = {
-    draw: (x) => {
-      robe(x, 50, 42, 116, 14, 30, A);
-      hood(x, 50, 26, 14, A);
-      poly(x, [50, 2, 60, 26, 40, 26], B);
-      eyes(x, 50, 30, 4, 2, C);
-      rect(x, 68, 40, 4, 30, B);
-      for (let i = 0; i < 4; i++) poly(x, [70, 70, 78 + i * 4, 98, 74 + i * 4, 100], C);
-    },
-    paint: (x) => line(x, [40, 60, 60, 70, 42, 84, 58, 94]),
-  };
-  F.mask = {
-    draw: (x) => {
-      x.fillStyle = A;
-      x.beginPath();
-      x.moveTo(50, 12);
-      x.bezierCurveTo(84, 14, 86, 60, 74, 84);
-      x.quadraticCurveTo(62, 110, 50, 112);
-      x.quadraticCurveTo(38, 110, 26, 84);
-      x.bezierCurveTo(14, 60, 16, 14, 50, 12);
-      x.fill();
-      ell(x, 38, 52, 9, 6, C);
-      ell(x, 62, 52, 9, 6, C);
-      poly(x, [50, 58, 54, 76, 46, 76], B);
-      ell(x, 50, 90, 10, 4, B);
-      poly(x, [22, 26, 4, 12, 18, 40], B);
-      poly(x, [78, 26, 96, 12, 82, 40], B);
-    },
-    paint: (x) => {
-      line(x, [50, 14, 46, 30, 54, 40, 48, 52]);
-      line(x, [70, 30, 62, 40]);
-    },
-  };
-  F.nun = {
-    draw: (x) => {
-      robe(x, 50, 40, 118, 26, 34, A);
-      hood(x, 50, 34, 20, A);
-      ell(x, 50, 40, 12, 15, B);
-      rect(x, 38, 54, 24, 8, B);
-      x.fillStyle = C;
-      x.beginPath();
-      x.roundRect(46, 64, 8, 30, 2);
-      x.fill();
-    },
-    paint: (x) => {
-      line(x, [42, 40, 58, 40]);
-      line(x, [44, 46, 56, 46]);
-    },
-  };
-  F.hound = {
-    draw: (x) => {
-      ell(x, 50, 84, 30, 24, A);
-      poly(x, [30, 40, 50, 26, 70, 40, 76, 70, 24, 70], A);
-      poly(x, [32, 40, 26, 14, 42, 32], B);
-      poly(x, [68, 40, 74, 14, 58, 32], B);
-      poly(x, [36, 60, 64, 60, 58, 80, 42, 80], B);
-      eyes(x, 50, 48, 10, 3.6, C);
-      for (let i = 0; i < 4; i++) poly(x, [41 + i * 5, 72, 43 + i * 5, 80, 45 + i * 5, 72], C);
-    },
-  };
-  F.inquisitor = {
-    draw: (x) => {
-      robe(x, 50, 46, 118, 18, 32, A);
-      poly(x, [38, 30, 50, -4, 62, 30], A);
-      rect(x, 34, 28, 32, 6, B);
-      circ(x, 50, 40, 9, B);
-      eyes(x, 50, 40, 3.5, 1.6, C);
-      rect(x, 18, 60, 3, 30, B);
-      x.fillStyle = B;
-      x.beginPath();
-      x.roundRect(12, 88, 16, 20, 3);
-      x.fill();
-      flameShape(x, 20, 106, 4, 14, C);
-    },
-  };
-  F.choir = {
-    draw: (x) => {
-      for (let i = -1; i <= 1; i++) {
-        const cx = 50 + i * 26;
-        const cy = 56 - (i === 0 ? 12 : 0);
-        robe(x, cx, cy + 10, 118, 9, 16, i === 0 ? A : B);
-        ell(x, cx, cy, 11, 14, i === 0 ? B : A);
-        ell(x, cx, cy + 6, 4, 6, '#000000');
-        eyes(x, cx, cy - 3, 4, 1.7, C);
-        ring(x, cx, cy - 4, 14, 17, C);
-      }
-    },
-  };
-  F.angel = {
-    draw: (x) => {
-      wings(x, 50, 54, 48, 6, B, A, false);
-      ring(x, 50, 24, 12, 16, C);
-      robe(x, 50, 44, 118, 12, 26, A);
-      circ(x, 50, 34, 10, B);
-      eyes(x, 50, 34, 4, 1.8, '#000000');
-    },
-    paint: (x) => line(x, [46, 40, 50, 42, 54, 40]),
-  };
-  F.bellFoe = {
-    draw: (x) => {
-      x.save();
-      x.translate(0, 8);
-      M.bell.draw(x);
-      x.restore();
-      ell(x, 50, 50, 14, 8, '#000000');
-      ell(x, 50, 50, 8, 7, C);
-    },
-  };
-  F.scribe = {
-    draw: (x) => {
-      robe(x, 50, 44, 118, 18, 32, A);
-      hood(x, 50, 34, 16, A);
-      ell(x, 50, 38, 10, 12, B);
-      eyes(x, 50, 36, 4, 1.8, C);
-      poly(x, [20, 70, 50, 64, 80, 70, 80, 96, 50, 90, 20, 96], B);
-      rot(x, 78, 50, 0.5, () => poly(x, [78, 26, 86, 40, 80, 70, 74, 40], C));
-    },
-    paint: (x) => {
-      for (let i = 0; i < 3; i++) {
-        line(x, [26, 76 + i * 6, 46, 73 + i * 6]);
-        line(x, [54, 73 + i * 6, 74, 76 + i * 6]);
-      }
-    },
-  };
-  F.effigy = {
-    draw: (x) => {
-      rect(x, 6, 86, 88, 28, B);
-      x.fillStyle = A;
-      x.beginPath();
-      x.roundRect(14, 64, 72, 24, 12);
-      x.fill();
-      circ(x, 20, 64, 12, A);
-      poly(x, [40, 56, 52, 44, 56, 48, 46, 62], C);
-      sword(x, 60, 72, 0.42, Math.PI / 2);
-      eyes(x, 20, 62, 4, 1.6, C);
-    },
-  };
-  F.seraph = {
-    draw: (x) => {
-      wings(x, 50, 60, 48, 7, A, B, true);
-      wings(x, 50, 66, 40, 5, B, A, false);
-      circ(x, 50, 60, 22, A);
-      ell(x, 50, 60, 16, 10, B);
-      circ(x, 50, 60, 8, C);
-      ring(x, 50, 60, 26, 29, C);
-    },
-    paint: (x) => {
-      x.beginPath();
-      x.arc(50, 60, 3.5, 0, Math.PI * 2);
-      x.fill();
-    },
-  };
-  F.bishop = {
-    draw: (x) => {
-      ring(x, 50, 36, 30, 36, C);
-      robe(x, 50, 46, 118, 20, 38, A);
-      poly(x, [36, 30, 40, 2, 50, 12, 60, 2, 64, 30], B);
-      rect(x, 48, 4, 4, 24, C);
-      circ(x, 50, 38, 11, B);
-      eyes(x, 50, 37, 4, 2, C);
-      rect(x, 46, 50, 8, 66, B);
-      rect(x, 80, 20, 4, 96, B);
-      ring(x, 78, 18, 5, 9, B);
-    },
-    paint: (x) => line(x, [45, 44, 50, 46, 55, 44]),
-  };
   // Le Fossoyeur : silhouette encapuchonnée, pelle plantée dans un tertre
-  F.gravedigger = {
-    draw: (x) => {
-      ell(x, 30, 114, 34, 9, B);
-      robe(x, 44, 46, 114, 16, 32, A);
-      hood(x, 44, 36, 17, B);
-      ell(x, 44, 38, 10, 12, '#000000');
-      eyes(x, 44, 37, 4.5, 2.3, C);
-      rect(x, 74, 18, 5, 90, B);
-      rect(x, 70, 16, 13, 5, B);
-      poly(x, [66, 104, 87, 104, 84, 120, 69, 120], C);
-      poly(x, [52, 62, 70, 70, 66, 76, 50, 68], A);
-    },
-    paint: (x) => {
-      line(x, [74, 24, 75, 100]);
-      line(x, [38, 62, 36, 100]);
-      line(x, [50, 64, 52, 100]);
-    },
-  };
   // La Rosace noire : un vitrail rond qui regarde, entouré de pétales
-  F.blackRose = {
-    draw: (x) => {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        ell(x, 50 + Math.cos(a) * 30, 56 + Math.sin(a) * 30, 9, 15, i % 2 ? B : C, a + Math.PI / 2);
-      }
-      ring(x, 50, 56, 22, 34, A);
-      circ(x, 50, 56, 22, B);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        poly(x, [50, 56, 50 + Math.cos(a - 0.2) * 22, 56 + Math.sin(a - 0.2) * 22, 50 + Math.cos(a + 0.2) * 22, 56 + Math.sin(a + 0.2) * 22], A);
-      }
-      ell(x, 50, 56, 11, 7, '#000000');
-      circ(x, 50, 56, 4, C);
-      poly(x, [40, 92, 60, 92, 66, 118, 34, 118], A);
-    },
-    paint: (x) => {
-      line(x, [39, 56, 45, 51, 55, 51, 61, 56]);
-      line(x, [39, 56, 45, 61, 55, 61, 61, 56]);
-    },
-  };
-  F.rat = {
-    draw: (x) => {
-      robe(x, 50, 56, 116, 16, 30, A);
-      hood(x, 50, 48, 15, A);
-      ell(x, 50, 54, 11, 9, B);
-      poly(x, [44, 58, 56, 58, 50, 74], B);
-      circ(x, 50, 74, 2.6, '#000000');
-      ell(x, 34, 36, 7, 10, B, -0.4);
-      ell(x, 66, 36, 7, 10, B, 0.4);
-      eyes(x, 50, 52, 5, 2.2, C);
-      x.fillStyle = B;
-      x.beginPath();
-      x.moveTo(72, 108);
-      x.quadraticCurveTo(96, 96, 90, 70);
-      x.lineTo(93, 70);
-      x.quadraticCurveTo(100, 100, 74, 112);
-      x.fill();
-      circ(x, 30, 90, 7, C);
-    },
-    paint: (x) => {
-      line(x, [44, 64, 34, 62]);
-      line(x, [56, 64, 66, 62]);
-    },
-  };
-  F.skeleton = {
-    draw: (x) => {
-      circ(x, 50, 26, 13, A);
-      rect(x, 43, 36, 14, 8, A);
-      for (let i = 0; i < 4; i++) rect(x, 36, 48 + i * 7, 28, 4, A);
-      rect(x, 48, 44, 4, 44, A);
-      poly(x, [36, 88, 64, 88, 60, 96, 40, 96], A);
-      rect(x, 40, 96, 5, 22, A);
-      rect(x, 55, 96, 5, 22, A);
-      poly(x, [34, 50, 20, 76, 24, 78, 38, 56], A);
-      rect(x, 72, 6, 3, 110, B);
-      poly(x, [73.5, 0, 79, 12, 73.5, 18, 68, 12], C);
-      poly(x, [66, 52, 76, 50, 78, 56, 68, 58], A);
-      ell(x, 45, 26, 3.6, 4.6, C);
-      ell(x, 55, 26, 3.6, 4.6, C);
-    },
-  };
-  F.candleFoe = {
-    draw: (x) => {
-      rect(x, 32, 40, 36, 66, A);
-      ell(x, 50, 40, 18, 6, A);
-      for (let i = 0; i < 4; i++) ell(x, 36 + i * 9, 46 + (i % 2) * 8, 3, 9, A);
-      poly(x, [20, 106, 80, 106, 72, 118, 28, 118], B);
-      flameShape(x, 50, 34, 13, 34, C);
-      ell(x, 43, 64, 4, 5, C);
-      ell(x, 57, 64, 4, 5, C);
-      ell(x, 50, 80, 6, 4, '#000000');
-    },
-  };
-  F.executioner = {
-    draw: (x) => {
-      robe(x, 50, 46, 118, 22, 30, A);
-      hood(x, 50, 32, 17, A);
-      eyes(x, 50, 34, 5, 2.4, C);
-      rot(x, 74, 60, 0.3, () => {
-        rect(x, 72, 14, 5, 96, B);
-        x.fillStyle = C;
-        x.beginPath();
-        x.moveTo(76, 18);
-        x.quadraticCurveTo(102, 22, 98, 50);
-        x.quadraticCurveTo(88, 40, 76, 44);
-        x.fill();
-      });
-      poly(x, [30, 60, 18, 88, 24, 90, 36, 66], B);
-    },
-    paint: (x) => line(x, [40, 70, 50, 74, 60, 70]),
-  };
-  F.herald = {
-    draw: (x) => {
-      robe(x, 50, 46, 118, 16, 32, A);
-      hood(x, 50, 34, 16, A);
-      ell(x, 50, 38, 9, 11, '#000000');
-      eyes(x, 50, 37, 4, 2, C);
-      poly(x, [58, 46, 92, 22, 96, 32, 62, 52], B);
-      ell(x, 94, 27, 4, 9, C, 0.6);
-      poly(x, [28, 70, 72, 70, 66, 96, 34, 96], B);
-    },
-    paint: (x) => {
-      for (let i = 0; i < 3; i++) line(x, [38, 78 + i * 6, 62, 78 + i * 6]);
-    },
-  };
   // héros
   F.knight = {
     draw: (x) => {
@@ -1024,122 +635,633 @@
     x.closePath();
     x.fill();
   };
+  // ---- monstres (v2.1) : silhouettes sombres (encre D = ombre), éclats lumineux (C), crocs et griffes (B)
+  const D = '#ff00ff';
+  const fangsDown = (x, x0, x1, y, n, h, col) => {
+    const w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) poly(x, [x0 + i * w, y, x0 + (i + 1) * w, y, x0 + (i + 0.5) * w, y + h * (i % 2 ? 0.65 : 1)], col);
+  };
+  const fangsUp = (x, x0, x1, y, n, h, col) => {
+    const w = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) poly(x, [x0 + i * w, y, x0 + (i + 1) * w, y, x0 + (i + 0.5) * w, y - h * (i % 2 ? 1 : 0.65)], col);
+  };
+  const talons = (x, cx, cy, dir, n, len, col) => {
+    for (let i = 0; i < n; i++) {
+      const a = dir + (i - (n - 1) / 2) * 0.34;
+      const ex = cx + Math.cos(a) * len - Math.sin(a) * 2.5;
+      const ey = cy + Math.sin(a) * len + Math.cos(a) * 2.5;
+      poly(x, [cx - Math.sin(a) * 2.6, cy + Math.cos(a) * 2.6, ex, ey, cx + Math.sin(a) * 2.6, cy - Math.cos(a) * 2.6], col);
+    }
+  };
+  const horn = (x, bx, by, tx, ty, w, col, bend) => {
+    const dx = tx - bx;
+    const dy = ty - by;
+    const l = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / l) * (bend || 1);
+    const ny = (dx / l) * (bend || 1);
+    const mx = bx + dx * 0.5 + nx * 6;
+    const my = by + dy * 0.5 + ny * 6;
+    poly(x, [bx - nx * w, by - ny * w, mx - nx * w * 0.6, my - ny * w * 0.6, tx, ty, mx + nx * w * 0.5, my + ny * w * 0.5, bx + nx * w, by + ny * w], col);
+  };
+  const slits = (x, cx, cy, gap, r, col) => {
+    poly(x, [cx - gap - r, cy - r * 0.7, cx - gap + r, cy + r * 0.2, cx - gap - r * 0.2, cy + r * 0.6], col);
+    poly(x, [cx + gap + r, cy - r * 0.7, cx + gap - r, cy + r * 0.2, cx + gap + r * 0.2, cy + r * 0.6], col);
+  };
+  const maw = (x, cx, cy, w, h, teeth, col) => {
+    ell(x, cx, cy, w / 2, h / 2, D);
+    fangsDown(x, cx - w / 2 + 1.5, cx + w / 2 - 1.5, cy - h / 2 + 1, teeth, h * 0.5, col);
+    fangsUp(x, cx - w / 2 + 3, cx + w / 2 - 3, cy + h / 2 - 1, Math.max(2, teeth - 1), h * 0.4, col);
+  };
+
+  F.ghoul = {
+    draw: (x) => {
+      poly(x, [26, 60, 62, 38, 82, 64, 72, 118, 34, 118, 28, 88], D);
+      poly(x, [34, 64, 60, 48, 74, 68, 66, 108, 42, 108], A);
+      for (let i = 0; i < 4; i++) poly(x, [42 + i, 68 + i * 9, 66, 62 + i * 9, 66, 66 + i * 9, 43 + i, 72 + i * 9], B);
+      poly(x, [28, 58, 6, 98, 2, 118, 16, 116, 20, 100, 40, 72], A);
+      poly(x, [78, 60, 94, 94, 98, 118, 84, 114, 80, 98, 66, 72], A);
+      talons(x, 9, 116, Math.PI / 2, 4, 13, B);
+      talons(x, 91, 116, Math.PI / 2, 4, 13, B);
+      ell(x, 52, 34, 20, 17, A);
+      maw(x, 52, 44, 24, 17, 5, B);
+      slits(x, 52, 28, 8, 4.6, C);
+    },
+    paint: (x) => { line(x, [46, 80, 56, 76]); line(x, [44, 92, 58, 88]); line(x, [30, 24, 38, 18]); },
+  };
+  F.hooded = {
+    draw: (x) => {
+      robe(x, 50, 40, 118, 22, 42, D);
+      robe(x, 50, 48, 116, 14, 30, A);
+      hood(x, 50, 33, 21, A);
+      ell(x, 50, 38, 11.5, 14, D);
+      slits(x, 50, 37, 4.5, 3, C);
+      poly(x, [28, 60, 6, 88, 18, 92, 40, 72], A);
+      poly(x, [72, 60, 94, 88, 82, 92, 60, 72], A);
+      talons(x, 12, 90, Math.PI * 0.75, 4, 11, B);
+      talons(x, 88, 90, Math.PI * 0.25, 4, 11, B);
+      rect(x, 49, 66, 2, 20, B);
+      circ(x, 50, 94, 8, B);
+      circ(x, 50, 94, 4, C);
+    },
+    paint: (x) => { line(x, [38, 100, 34, 116]); line(x, [62, 100, 66, 116]); },
+  };
+  F.swarm = {
+    draw: (x) => {
+      const r = G.rng(42);
+      for (let i = 0; i < 46; i++) {
+        const a = r() * Math.PI * 2;
+        const d = 10 + r() * 44;
+        const cx = 50 + Math.cos(a) * d;
+        const cy = 62 + Math.sin(a) * d * 1.02;
+        const s = 3.5 + r() * 6;
+        poly(x, [cx, cy - s, cx + s * 0.8, cy, cx, cy + s * 1.2, cx - s * 0.8, cy], i % 3 ? D : i % 2 ? A : C);
+      }
+      ell(x, 50, 56, 20, 24, D);
+      ell(x, 50, 52, 15, 17, B);
+      ell(x, 50, 66, 10, 8, B);
+      ell(x, 43, 52, 5, 6, D);
+      ell(x, 57, 52, 5, 6, D);
+      circ(x, 43, 53, 2.4, C);
+      circ(x, 57, 53, 2.4, C);
+      poly(x, [50, 58, 47, 64, 53, 64], D);
+      fangsDown(x, 41, 59, 68, 6, 6, D);
+    },
+    paint: (x) => { line(x, [38, 40, 46, 36]); line(x, [62, 40, 54, 36]); },
+  };
+  F.gargoyle = {
+    draw: (x) => {
+      poly(x, [46, 60, 0, 18, 8, 44, 0, 60, 18, 66, 10, 90, 40, 82], D);
+      poly(x, [54, 60, 100, 18, 92, 44, 100, 60, 82, 66, 90, 90, 60, 82], D);
+      poly(x, [46, 62, 10, 28, 14, 48, 8, 62, 24, 68, 40, 80], A);
+      poly(x, [54, 62, 90, 28, 86, 48, 92, 62, 76, 68, 60, 80], A);
+      ell(x, 50, 84, 24, 28, D);
+      ell(x, 50, 80, 17, 20, A);
+      ell(x, 50, 44, 19, 16, D);
+      ell(x, 50, 42, 15, 12.5, A);
+      horn(x, 38, 34, 22, 4, 4.5, B, -1);
+      horn(x, 62, 34, 78, 4, 4.5, B, 1);
+      slits(x, 50, 40, 7, 4.4, C);
+      maw(x, 50, 51, 19, 9, 5, B);
+      talons(x, 30, 108, Math.PI / 2, 3, 10, B);
+      talons(x, 70, 108, Math.PI / 2, 3, 10, B);
+      rect(x, 20, 108, 60, 10, A);
+    },
+    paint: (x) => { line(x, [50, 70, 50, 96]); line(x, [14, 40, 30, 62]); line(x, [86, 40, 70, 62]); },
+  };
+  F.rat = {
+    draw: (x) => {
+      poly(x, [14, 40, 4, 8, 28, 22], D);
+      poly(x, [86, 40, 96, 8, 72, 22], D);
+      ell(x, 17, 24, 8, 10, A);
+      ell(x, 83, 24, 8, 10, A);
+      robe(x, 50, 62, 118, 22, 40, D);
+      robe(x, 50, 70, 116, 14, 28, A);
+      ell(x, 50, 40, 25, 24, D);
+      ell(x, 50, 40, 21, 20, A);
+      poly(x, [38, 48, 62, 48, 50, 76], A);
+      circ(x, 50, 74, 4.5, D);
+      slits(x, 50, 34, 11, 5, C);
+      rect(x, 44, 62, 5, 14, B);
+      rect(x, 51, 62, 5, 14, B);
+      poly(x, [14, 56, 0, 54, 8, 60], B);
+      poly(x, [86, 56, 100, 54, 92, 60], B);
+      poly(x, [60, 108, 92, 96, 98, 78, 92, 92, 66, 100], A);
+    },
+    paint: (x) => { line(x, [32, 52, 16, 50]); line(x, [68, 52, 84, 50]); line(x, [32, 58, 18, 62]); line(x, [68, 58, 82, 62]); },
+  };
   F.reader = {
     draw: (x) => {
-      path(x, A, () => { x.moveTo(38, 46); x.lineTo(62, 46); x.quadraticCurveTo(74, 80, 82, 116); x.lineTo(18, 116); x.quadraticCurveTo(26, 80, 38, 46); });
-      path(x, B, () => { x.moveTo(50, 12); x.quadraticCurveTo(71, 20, 69, 54); x.lineTo(31, 54); x.quadraticCurveTo(29, 20, 50, 12); });
-      ell(x, 50, 38, 9.5, 12, '#000000');
-      rr(x, 39, 33, 22, 5, 2, C);
-      poly(x, [24, 66, 50, 73, 50, 94, 24, 87], B);
-      poly(x, [50, 73, 76, 66, 76, 87, 50, 94], B);
-      poly(x, [28, 69.5, 48, 75, 48, 90, 28, 84.5], C);
-      poly(x, [52, 75, 72, 69.5, 72, 84.5, 52, 90], C);
+      robe(x, 50, 36, 118, 22, 40, D);
+      robe(x, 50, 44, 116, 15, 31, A);
+      hood(x, 50, 32, 20, A);
+      ell(x, 50, 36, 12, 15, D);
+      rect(x, 37, 30, 26, 5, B);
+      ell(x, 44, 32.5, 2.4, 1.2, C);
+      ell(x, 56, 32.5, 2.4, 1.2, C);
+      maw(x, 50, 46, 12, 5, 4, B);
+      poly(x, [20, 66, 50, 58, 80, 66, 80, 106, 50, 98, 20, 106], B);
+      poly(x, [24, 70, 48, 64, 48, 94, 24, 100], A);
+      poly(x, [76, 70, 52, 64, 52, 94, 76, 100], A);
+      maw(x, 50, 80, 20, 14, 5, C);
+      talons(x, 18, 108, Math.PI * 0.6, 4, 10, B);
+      talons(x, 82, 108, Math.PI * 0.4, 4, 10, B);
     },
-    paint: (x) => {
-      line(x, [31, 74, 45, 77.5]); line(x, [31, 78, 45, 81.5]); line(x, [31, 82, 41, 84.5]);
-      line(x, [55, 77.5, 69, 74]); line(x, [55, 81.5, 69, 78]); line(x, [55, 85.5, 64, 83]);
-      line(x, [42, 98, 40, 114]); line(x, [58, 98, 60, 114]); line(x, [50, 46, 50, 22]);
-    },
+    paint: (x) => { line(x, [28, 76, 44, 74]); line(x, [28, 84, 44, 82]); line(x, [56, 74, 72, 76]); },
   };
   F.candles = {
     draw: (x) => {
-      const candle = (cx, top, w, h, s) => {
-        rr(x, cx - w / 2, top, w, h, 3, A);
-        const d = [];
-        for (let i = 0; i <= 6; i++) d.push(cx - w / 2 + (w * i) / 6, top + (i % 2 ? 8 * s + (i % 3) * 3 * s : 3 * s));
-        poly(x, [cx - w / 2, top - 1, cx + w / 2, top - 1].concat(d.reverse()), B);
-        path(x, C, () => { x.moveTo(cx, top - 26 * s); x.quadraticCurveTo(cx + 9 * s, top - 10 * s, cx, top - 4 * s); x.quadraticCurveTo(cx - 9 * s, top - 10 * s, cx, top - 26 * s); });
-        rr(x, cx - 1, top - 5 * s, 2, 5 * s, 0.5, '#000000');
-      };
-      candle(18, 76, 14, 36, 0.6);
-      candle(82, 72, 14, 40, 0.6);
-      candle(50, 44, 28, 68, 1);
-      ell(x, 44, 70, 3, 4.2, '#000000');
-      ell(x, 56, 70, 3, 4.2, '#000000');
-      ell(x, 50, 86, 4.5, 3.2, '#000000');
-      rr(x, 6, 108, 88, 8, 3, B);
+      path(x, D, () => { x.moveTo(24, 118); x.lineTo(20, 60); x.quadraticCurveTo(50, 40, 80, 60); x.lineTo(76, 118); });
+      path(x, A, () => { x.moveTo(32, 118); x.lineTo(30, 68); x.quadraticCurveTo(50, 54, 70, 68); x.lineTo(68, 118); });
+      for (let i = 0; i < 4; i++) poly(x, [32 + i * 10, 66, 38 + i * 10, 66, 35 + i * 10, 88 + (i % 2) * 14], B);
+      rect(x, 40, 22, 20, 36, B);
+      flameShape(x, 50, 22, 12, 22, C);
+      ell(x, 50, 44, 11, 14, D);
+      slits(x, 50, 41, 4, 2.6, C);
+      maw(x, 50, 52, 10, 5, 3, B);
+      poly(x, [24, 66, 6, 78, 8, 100, 16, 82, 28, 76], A);
+      poly(x, [76, 66, 94, 78, 92, 100, 84, 82, 72, 76], A);
+      rect(x, 3, 56, 7, 26, B);
+      flameShape(x, 6.5, 56, 6, 12, C);
+      rect(x, 90, 56, 7, 26, B);
+      flameShape(x, 93.5, 56, 6, 12, C);
     },
-    paint: (x) => { line(x, [40, 64, 47, 66]); line(x, [60, 64, 53, 66]); },
+    paint: (x) => { line(x, [34, 100, 36, 114]); line(x, [66, 96, 64, 114]); },
+  };
+  F.skeleton = {
+    draw: (x) => {
+      ell(x, 50, 24, 17, 18, B);
+      poly(x, [38, 36, 62, 36, 58, 46, 42, 46], B);
+      ell(x, 43, 24, 5.5, 6.5, D);
+      ell(x, 57, 24, 5.5, 6.5, D);
+      circ(x, 43, 25, 2.6, C);
+      circ(x, 57, 25, 2.6, C);
+      poly(x, [50, 30, 47, 37, 53, 37], D);
+      fangsDown(x, 42, 58, 42, 6, 5, D);
+      path(x, D, () => { x.moveTo(26, 54); x.lineTo(74, 54); x.lineTo(70, 96); x.lineTo(30, 96); });
+      for (let i = 0; i < 4; i++) {
+        poly(x, [30, 58 + i * 9, 70, 58 + i * 9, 70, 62 + i * 9, 30, 62 + i * 9], B);
+      }
+      rect(x, 48, 54, 4, 40, B);
+      poly(x, [30, 96, 70, 96, 62, 110, 38, 110], B);
+      poly(x, [26, 54, 8, 84, 14, 88, 34, 62], B);
+      poly(x, [74, 54, 86, 80, 80, 84, 66, 62], B);
+      poly(x, [90, 4, 96, 14, 90, 24, 92, 118, 88, 118, 86, 24, 84, 14], A);
+      talons(x, 11, 88, Math.PI / 2, 4, 9, A);
+      poly(x, [34, 110, 44, 110, 40, 118, 30, 118], A);
+      poly(x, [56, 110, 66, 110, 70, 118, 60, 118], A);
+    },
+  };
+  F.knightFoe = {
+    draw: (x) => {
+      poly(x, [24, 52, 76, 52, 84, 118, 16, 118], D);
+      poly(x, [30, 58, 70, 58, 74, 112, 26, 112], A);
+      ell(x, 22, 54, 14, 9, A);
+      ell(x, 78, 54, 14, 9, A);
+      poly(x, [12, 52, 18, 36, 24, 52], B);
+      poly(x, [88, 52, 82, 36, 76, 52], B);
+      ell(x, 50, 32, 18, 22, D);
+      ell(x, 50, 32, 14.5, 19, A);
+      rect(x, 38, 28, 24, 5, D);
+      slits(x, 50, 31, 5, 3, C);
+      poly(x, [44, 8, 56, 8, 50, -4], B);
+      poly(x, [38, 40, 62, 40, 62, 52, 38, 52], D);
+      for (let i = 0; i < 4; i++) rect(x, 40 + i * 6, 42, 3, 8, B);
+      path(x, B, () => { x.moveTo(6, 66); x.lineTo(30, 66); x.lineTo(30, 92); x.lineTo(18, 108); x.lineTo(6, 92); });
+      circ(x, 18, 82, 6, C);
+      poly(x, [88, 0, 96, 12, 92, 112, 84, 112, 80, 12], B);
+      rect(x, 76, 100, 24, 6, A);
+    },
+    paint: (x) => { line(x, [50, 60, 50, 108]); line(x, [34, 70, 44, 86]); line(x, [66, 70, 56, 86]); },
+  };
+  F.boneMother = {
+    draw: (x) => {
+      ring(x, 50, 24, 20, 24, C);
+      for (let i = -3; i <= 3; i++) poly(x, [50 + i * 7 - 2, 6, 50 + i * 7 + 2, 6, 50 + i * 8, -6], B);
+      path(x, D, () => { x.moveTo(30, 44); x.lineTo(70, 44); x.lineTo(84, 118); x.lineTo(16, 118); });
+      for (let i = 0; i < 5; i++) {
+        poly(x, [32 - i * 2, 52 + i * 10, 68 + i * 2, 52 + i * 10, 68 + i * 2, 57 + i * 10, 32 - i * 2, 57 + i * 10], B);
+      }
+      rect(x, 48, 48, 4, 66, B);
+      ell(x, 50, 28, 14, 16, B);
+      ell(x, 44, 27, 4.5, 5.5, D);
+      ell(x, 56, 27, 4.5, 5.5, D);
+      circ(x, 44, 28, 2.2, C);
+      circ(x, 56, 28, 2.2, C);
+      fangsDown(x, 42, 58, 38, 7, 5, D);
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 18, 58, 50 + s * 46, 36, 50 + s * 48, 44, 50 + s * 26, 68], A);
+        poly(x, [50 + s * 20, 76, 50 + s * 48, 70, 50 + s * 46, 78, 50 + s * 24, 88], A);
+        talons(x, 50 + s * 47, 38, s > 0 ? -0.6 : Math.PI + 0.6, 4, 12, B);
+        talons(x, 50 + s * 47, 74, s > 0 ? 0.1 : Math.PI - 0.1, 4, 12, B);
+      }
+    },
+    paint: (x) => { line(x, [50, 62, 50, 112]); },
+  };
+  F.gravedigger = {
+    draw: (x) => {
+      poly(x, [20, 14, 80, 14, 70, 26, 30, 26], D);
+      rect(x, 30, 8, 40, 8, A);
+      robe(x, 50, 36, 118, 22, 40, D);
+      robe(x, 50, 46, 116, 14, 30, A);
+      ell(x, 50, 36, 13, 14, D);
+      slits(x, 50, 35, 5, 3.4, C);
+      maw(x, 50, 44, 12, 5, 4, B);
+      poly(x, [28, 56, 8, 86, 18, 92, 38, 66], A);
+      poly(x, [72, 56, 88, 84, 78, 90, 62, 66], A);
+      talons(x, 14, 90, Math.PI * 0.7, 4, 10, B);
+      poly(x, [88, 6, 92, 6, 92, 100, 88, 100], B);
+      path(x, B, () => { x.moveTo(78, 96); x.lineTo(102, 96); x.lineTo(100, 118); x.lineTo(80, 118); });
+      ell(x, 50, 108, 14, 6, D);
+    },
+    paint: (x) => { line(x, [40, 60, 36, 100]); line(x, [60, 60, 64, 100]); },
+  };
+  F.penitent = {
+    draw: (x) => {
+      robe(x, 50, 44, 118, 20, 36, D);
+      robe(x, 50, 52, 116, 13, 26, A);
+      ell(x, 48, 32, 16, 18, D);
+      ell(x, 48, 32, 12, 15, B);
+      slits(x, 48, 30, 5, 3.2, C);
+      maw(x, 48, 40, 10, 5, 3, D);
+      poly(x, [34, 14, 62, 14, 58, 22, 38, 22], A);
+      poly(x, [66, 56, 98, 24, 100, 32, 72, 66], A);
+      poly(x, [98, 24, 90, 12, 96, 10], C);
+      poly(x, [34, 56, 6, 28, 4, 38, 28, 66], A);
+      poly(x, [6, 28, 12, 14, 14, 26], C);
+      for (let i = 0; i < 5; i++) {
+        poly(x, [28 + i * 9, 72 + (i % 2) * 6, 30 + i * 9, 90 + (i % 3) * 5, 32 + i * 9, 72], C);
+      }
+    },
+    paint: (x) => { line(x, [40, 70, 36, 112]); line(x, [58, 70, 62, 112]); },
+  };
+  F.mask = {
+    draw: (x) => {
+      ell(x, 50, 60, 42, 52, D);
+      ell(x, 50, 60, 36, 46, A);
+      horn(x, 24, 28, 2, -6, 6, B, -1);
+      horn(x, 76, 28, 98, -6, 6, B, 1);
+      poly(x, [20, 46, 44, 52, 38, 62, 18, 56], D);
+      poly(x, [80, 46, 56, 52, 62, 62, 82, 56], D);
+      slits(x, 50, 54, 15, 8, C);
+      poly(x, [50, 56, 40, 80, 60, 80], D);
+      maw(x, 50, 94, 40, 20, 8, B);
+      poly(x, [14, 70, 4, 96, 22, 84], B);
+      poly(x, [86, 70, 96, 96, 78, 84], B);
+    },
+    paint: (x) => { line(x, [30, 38, 40, 40]); line(x, [70, 38, 60, 40]); line(x, [50, 34, 50, 46]); },
+  };
+  F.nun = {
+    draw: (x) => {
+      robe(x, 50, 40, 118, 20, 42, D);
+      robe(x, 50, 50, 116, 12, 28, A);
+      path(x, B, () => { x.moveTo(50, 6); x.quadraticCurveTo(78, 14, 72, 52); x.lineTo(28, 52); x.quadraticCurveTo(22, 14, 50, 6); });
+      ell(x, 50, 32, 13, 18, D);
+      poly(x, [38, 40, 44, 52, 50, 42, 56, 52, 62, 40, 50, 30], D);
+      circ(x, 44, 30, 2, C);
+      circ(x, 56, 30, 2, C);
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 14, 56, 50 + s * 42, 70, 50 + s * 46, 92, 50 + s * 38, 90, 50 + s * 30, 76, 50 + s * 10, 66], A);
+        talons(x, 50 + s * 42, 92, Math.PI / 2, 5, 15, B);
+      }
+    },
+    paint: (x) => { line(x, [50, 60, 50, 112]); },
+  };
+  F.hound = {
+    draw: (x) => {
+      poly(x, [20, 40, 8, 6, 38, 26], D);
+      poly(x, [80, 40, 92, 6, 62, 26], D);
+      ell(x, 50, 60, 36, 36, D);
+      ell(x, 50, 56, 31, 31, A);
+      poly(x, [34, 56, 66, 56, 62, 90, 38, 90], D);
+      slits(x, 50, 46, 13, 5.5, C);
+      poly(x, [50, 52, 44, 62, 56, 62], D);
+      maw(x, 50, 78, 34, 22, 7, B);
+      poly(x, [14, 56, 22, 78, 28, 60], B);
+      poly(x, [86, 56, 78, 78, 72, 60], B);
+    },
+    paint: (x) => { line(x, [34, 38, 44, 42]); line(x, [66, 38, 56, 42]); },
+  };
+  F.candleFoe = {
+    draw: (x) => {
+      rect(x, 30, 30, 40, 80, D);
+      rect(x, 34, 34, 32, 76, B);
+      flameShape(x, 50, 30, 18, 30, C);
+      flameShape(x, 50, 28, 9, 16, B);
+      for (let i = 0; i < 4; i++) poly(x, [34 + i * 9, 62, 41 + i * 9, 62, 37 + i * 9, 88 + (i % 2) * 14], A);
+      ell(x, 50, 52, 13, 14, D);
+      slits(x, 50, 49, 5.5, 3.4, C);
+      maw(x, 50, 62, 14, 8, 4, B);
+      poly(x, [30, 66, 8, 78, 10, 104, 20, 86, 32, 80], A);
+      poly(x, [70, 66, 92, 78, 90, 104, 80, 86, 68, 80], A);
+      ell(x, 50, 112, 34, 7, A);
+    },
+    paint: (x) => { line(x, [40, 90, 42, 106]); line(x, [60, 90, 58, 106]); },
   };
   F.weepingBell = {
     draw: (x) => {
-      rr(x, 32, 4, 36, 8, 3, B);
-      rr(x, 46, 10, 8, 8, 1, B);
-      path(x, A, () => { x.moveTo(40, 16); x.quadraticCurveTo(27, 18, 27, 46); x.quadraticCurveTo(27, 78, 12, 94); x.lineTo(88, 94); x.quadraticCurveTo(73, 78, 73, 46); x.quadraticCurveTo(73, 18, 60, 16); });
-      rr(x, 29, 30, 42, 6, 2, B);
-      rr(x, 8, 91, 84, 9, 4, B);
-      ell(x, 41, 52, 5, 2.6, C, 0.25);
-      ell(x, 59, 52, 5, 2.6, C, -0.25);
-      ell(x, 50, 72, 6, 8, '#000000');
-      rr(x, 48, 99, 4, 6, 1, B);
-      circ(x, 50, 110, 7, C);
-      ell(x, 39, 64, 2, 3.6, C);
-      ell(x, 61, 67, 2, 3.6, C);
-      ell(x, 37, 82, 2, 3.6, C);
-      ell(x, 64, 84, 2, 3.6, C);
+      rect(x, 44, 0, 12, 14, D);
+      path(x, D, () => { x.moveTo(30, 12); x.lineTo(70, 12); x.quadraticCurveTo(90, 60, 98, 106); x.lineTo(2, 106); x.quadraticCurveTo(10, 60, 30, 12); });
+      path(x, A, () => { x.moveTo(34, 20); x.lineTo(66, 20); x.quadraticCurveTo(82, 62, 88, 98); x.lineTo(12, 98); x.quadraticCurveTo(18, 62, 34, 20); });
+      slits(x, 50, 54, 14, 7, C);
+      path(x, D, () => { x.moveTo(30, 78); x.lineTo(70, 78); x.lineTo(76, 104); x.lineTo(24, 104); });
+      fangsDown(x, 30, 70, 78, 7, 9, B);
+      poly(x, [38, 98, 62, 98, 56, 118, 44, 118], C);
+      for (let i = 0; i < 3; i++) poly(x, [24 + i * 22, 62, 28 + i * 22, 62, 26 + i * 22, 84], B);
     },
-    paint: (x) => { line(x, [36, 47, 46, 49]); line(x, [64, 47, 54, 49]); line(x, [33, 42, 31, 76]); line(x, [67, 42, 69, 76]); },
+    paint: (x) => { line(x, [20, 50, 30, 36]); line(x, [80, 50, 70, 36]); },
   };
   F.reliquary = {
     draw: (x) => {
-      poly(x, [28, 84, 18, 116, 23, 116, 35, 84], B);
-      poly(x, [72, 84, 82, 116, 77, 116, 65, 84], B);
-      poly(x, [42, 86, 38, 116, 43, 116, 47, 86], B);
-      poly(x, [58, 86, 62, 116, 57, 116, 53, 86], B);
-      rr(x, 18, 48, 64, 40, 4, A);
-      path(x, B, () => { x.moveTo(16, 51); x.quadraticCurveTo(50, 14, 84, 51); });
-      poly(x, [50, 18, 46, 30, 54, 30], C);
-      poly(x, [30, 26, 31, 38, 38, 33], C);
-      poly(x, [70, 26, 69, 38, 62, 33], C);
-      rr(x, 18, 58, 64, 4, 1, B);
-      circ(x, 22, 52, 3, C); circ(x, 78, 52, 3, C); circ(x, 22, 84, 3, C); circ(x, 78, 84, 3, C);
-      ell(x, 50, 73, 10, 7.5, C);
-      ell(x, 50, 73, 3, 6.5, '#000000');
-      circ(x, 30, 100, 3.2, C); circ(x, 66, 104, 3.2, C); circ(x, 50, 110, 2.6, C);
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 22, 74, 50 + s * 48, 80, 50 + s * 44, 118, 50 + s * 40, 118, 50 + s * 40, 88, 50 + s * 20, 84], D);
+        poly(x, [50 + s * 40, 112, 50 + s * 48, 118, 50 + s * 34, 118], B);
+      }
+      rect(x, 20, 40, 60, 42, D);
+      rect(x, 25, 45, 50, 32, A);
+      path(x, D, () => { x.moveTo(16, 42); x.lineTo(84, 42); x.lineTo(70, 20); x.lineTo(30, 20); });
+      ell(x, 50, 62, 15, 12, D);
+      ell(x, 50, 62, 7, 7, C);
+      ell(x, 50, 62, 2.6, 6, D);
+      fangsDown(x, 26, 74, 42, 8, 9, B);
+      fangsUp(x, 28, 72, 82, 7, 8, B);
+      poly(x, [50, 4, 56, 20, 44, 20], C);
+      rect(x, 48, 0, 4, 12, B);
     },
-    paint: (x) => { line(x, [24, 44, 76, 44]); line(x, [40, 66, 40, 86]); line(x, [60, 66, 60, 86]); },
+    paint: (x) => { line(x, [30, 54, 70, 54]); },
   };
-  F.leadAngel = {
+  F.executioner = {
     draw: (x) => {
-      wings(x, 50, 54, 46, 5, B, A, true);
-      path(x, A, () => { x.moveTo(41, 48); x.lineTo(59, 48); x.lineTo(72, 116); x.lineTo(28, 116); });
-      path(x, C, () => { x.arc(50, 28, 17, 0, Math.PI * 2); x.arc(50, 28, 13.5, 0, Math.PI * 2, true); });
-      circ(x, 50, 32, 10, B);
-      rr(x, 43.5, 31, 5, 1.8, 1, '#000000');
-      rr(x, 51.5, 31, 5, 1.8, 1, '#000000');
-      rr(x, 48, 62, 4, 50, 1, C);
-      rr(x, 39, 58, 22, 4.5, 2, B);
-      circ(x, 50, 54, 3.2, B);
+      robe(x, 50, 40, 118, 28, 40, D);
+      robe(x, 50, 50, 116, 20, 30, A);
+      hood(x, 50, 32, 21, D);
+      ell(x, 50, 36, 15, 12, A);
+      rect(x, 36, 31, 28, 6, D);
+      slits(x, 50, 34, 5, 3, C);
+      ell(x, 24, 56, 15, 10, D);
+      ell(x, 76, 56, 15, 10, D);
+      poly(x, [78, 0, 98, 14, 98, 44, 84, 54, 84, 100, 78, 100], B);
+      poly(x, [98, 14, 84, 22, 86, 40, 98, 44], C);
+      rect(x, 82, 52, 5, 60, A);
     },
-    paint: (x) => { line(x, [40, 70, 36, 112]); line(x, [60, 70, 64, 112]); line(x, [46, 38, 50, 40, 54, 38]); },
+    paint: (x) => { line(x, [42, 66, 38, 112]); line(x, [58, 66, 62, 112]); },
+  };
+  F.inquisitor = {
+    draw: (x) => {
+      poly(x, [50, -6, 66, 38, 34, 38], D);
+      poly(x, [50, 2, 60, 36, 40, 36], A);
+      robe(x, 50, 44, 118, 20, 38, D);
+      robe(x, 50, 52, 116, 14, 28, A);
+      ell(x, 50, 44, 13, 14, B);
+      rect(x, 37, 38, 26, 8, D);
+      slits(x, 50, 41, 5.4, 3.2, C);
+      poly(x, [40, 52, 60, 52, 50, 66], D);
+      poly(x, [28, 62, 10, 84, 22, 88, 40, 74], A);
+      poly(x, [72, 62, 90, 84, 78, 88, 60, 74], A);
+      circ(x, 50, 80, 7, C);
+      circ(x, 50, 80, 3, D);
+      for (let i = 0; i < 6; i++) poly(x, [34 + i * 6, 96, 38 + i * 6, 96, 36 + i * 6, 112], B);
+    },
+    paint: (x) => { line(x, [30, 20, 70, 20]); },
+  };
+  F.choir = {
+    draw: (x) => {
+      robe(x, 50, 50, 118, 34, 46, D);
+      robe(x, 50, 58, 116, 26, 36, A);
+      for (const [cx, cy] of [[22, 40], [50, 28], [78, 40]]) {
+        ring(x, cx, cy - 20, 12, 15, C);
+        ell(x, cx, cy, 14, 16, B);
+        ell(x, cx - 5, cy - 2, 2.4, 3, D);
+        ell(x, cx + 5, cy - 2, 2.4, 3, D);
+        maw(x, cx, cy + 9, 11, 10, 3, B);
+      }
+      for (const s of [-1, 1]) talons(x, 50 + s * 42, 100, Math.PI / 2, 4, 12, B);
+    },
+    paint: (x) => { line(x, [30, 66, 30, 112]); line(x, [70, 66, 70, 112]); },
   };
   F.glassMother = {
     draw: (x) => {
-      path(x, A, () => { x.moveTo(42, 48); x.lineTo(58, 48); x.lineTo(80, 116); x.lineTo(20, 116); });
-      poly(x, [50, 52, 30, 116, 42, 116], B);
-      poly(x, [50, 52, 58, 116, 70, 116], B);
-      poly(x, [46, 70, 38, 96, 50, 92], C);
-      poly(x, [42, 52, 14, 34, 18, 30, 44, 46], A);
-      poly(x, [58, 52, 86, 34, 82, 30, 56, 46], A);
-      poly(x, [8, 16, 18, 34, 6, 32], C);
-      poly(x, [92, 16, 82, 34, 94, 32], C);
-      ell(x, 50, 36, 9, 11.5, B);
-      ell(x, 46, 36, 2.2, 1.5, C);
-      ell(x, 54, 36, 2.2, 1.5, C);
-      poly(x, [37, 27, 41, 9, 45, 23, 50, 4, 55, 23, 59, 9, 63, 27], C);
+      path(x, D, () => { x.moveTo(40, 46); x.lineTo(60, 46); x.lineTo(88, 118); x.lineTo(12, 118); });
+      path(x, A, () => { x.moveTo(44, 52); x.lineTo(56, 52); x.lineTo(78, 116); x.lineTo(22, 116); });
+      poly(x, [50, 54, 32, 116, 44, 116], B);
+      poly(x, [50, 54, 56, 116, 68, 116], B);
+      poly(x, [46, 72, 38, 98, 50, 94], C);
+      poly(x, [40, 52, 2, 28, 8, 22, 44, 44], D);
+      poly(x, [60, 52, 98, 28, 92, 22, 56, 44], D);
+      for (let i = 0; i < 5; i++) {
+        poly(x, [6 + i * 4, 24 - i * 3, 12 + i * 4, 30 - i * 3, 4 + i * 5, 8], C);
+        poly(x, [94 - i * 4, 24 - i * 3, 88 - i * 4, 30 - i * 3, 96 - i * 5, 8], C);
+      }
+      ell(x, 50, 36, 11, 14, B);
+      slits(x, 50, 34, 4.2, 3, C);
+      maw(x, 50, 44, 8, 5, 3, D);
+      poly(x, [36, 28, 38, 6, 44, 20, 50, -2, 56, 20, 62, 6, 64, 28], C);
     },
-    paint: (x) => { line(x, [50, 58, 46, 72, 53, 84, 48, 100, 52, 112]); line(x, [47, 42, 50, 44, 53, 42]); line(x, [62, 60, 66, 74]); },
+    paint: (x) => { line(x, [50, 60, 48, 76, 53, 88, 49, 104]); },
   };
   F.shard = {
     draw: (x) => {
-      poly(x, [50, 8, 78, 60, 62, 112, 30, 104, 22, 50], A);
-      poly(x, [50, 8, 62, 112, 46, 70], B);
-      poly(x, [22, 50, 46, 70, 30, 104], B);
-      ell(x, 42, 52, 3, 2, C);
-      ell(x, 56, 50, 3, 2, C);
-      poly(x, [54, 24, 60, 36, 52, 34], C);
+      poly(x, [50, 0, 82, 56, 66, 116, 30, 108, 18, 48], D);
+      poly(x, [50, 8, 74, 56, 62, 108, 34, 102, 26, 50], A);
+      poly(x, [50, 8, 62, 108, 46, 70], B);
+      poly(x, [26, 50, 46, 70, 34, 102], B);
+      poly(x, [6, 70, 20, 56, 18, 80], A);
+      poly(x, [94, 80, 80, 60, 82, 86], A);
+      slits(x, 50, 50, 8, 4.6, C);
+      maw(x, 50, 66, 18, 12, 4, B);
     },
-    paint: (x) => { line(x, [36, 30, 44, 46]); line(x, [60, 70, 66, 92]); },
+    paint: (x) => { line(x, [38, 24, 44, 40]); line(x, [62, 74, 68, 94]); },
+  };
+  F.angel = {
+    draw: (x) => {
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 6, 56, 50 + s * 52, 6, 50 + s * 46, 38, 50 + s * 56, 52, 50 + s * 42, 66, 50 + s * 50, 84, 50 + s * 20, 78], D);
+        poly(x, [50 + s * 10, 58, 50 + s * 44, 20, 50 + s * 40, 42, 50 + s * 24, 70], A);
+      }
+      path(x, D, () => { x.moveTo(40, 46); x.lineTo(60, 46); x.lineTo(70, 118); x.lineTo(30, 118); });
+      path(x, B, () => { x.moveTo(44, 52); x.lineTo(56, 52); x.lineTo(62, 112); x.lineTo(38, 112); });
+      ring(x, 54, 14, 12, 15, C);
+      ell(x, 50, 32, 12, 14, B);
+      slits(x, 50, 31, 4.6, 3, C);
+      maw(x, 50, 40, 8, 5, 3, D);
+      poly(x, [38, 20, 32, 4, 42, 16], D);
+      poly(x, [62, 20, 68, 4, 58, 16], D);
+      talons(x, 42, 114, Math.PI / 2, 3, 6, A);
+      talons(x, 58, 114, Math.PI / 2, 3, 6, A);
+    },
+    paint: (x) => { line(x, [50, 56, 50, 108]); },
+  };
+  F.bellFoe = {
+    draw: (x) => {
+      circ(x, 50, 10, 7, B);
+      path(x, D, () => { x.moveTo(28, 14); x.lineTo(72, 14); x.quadraticCurveTo(88, 60, 98, 108); x.lineTo(2, 108); x.quadraticCurveTo(12, 60, 28, 14); });
+      path(x, A, () => { x.moveTo(34, 24); x.lineTo(66, 24); x.quadraticCurveTo(80, 62, 86, 100); x.lineTo(14, 100); x.quadraticCurveTo(20, 62, 34, 24); });
+      ell(x, 50, 54, 14, 12, D);
+      ell(x, 50, 54, 7, 7, C);
+      ell(x, 50, 54, 2.6, 6.5, D);
+      maw(x, 50, 86, 44, 22, 8, B);
+      poly(x, [30, 100, 20, 118, 36, 106], B);
+      poly(x, [70, 100, 80, 118, 64, 106], B);
+      for (let i = 0; i < 3; i++) poly(x, [26 + i * 24, 34, 30 + i * 24, 34, 28 + i * 24, 50], C);
+    },
+    paint: (x) => { line(x, [24, 74, 18, 90]); line(x, [76, 74, 82, 90]); },
+  };
+  F.scribe = {
+    draw: (x) => {
+      robe(x, 50, 36, 118, 22, 40, D);
+      robe(x, 50, 46, 116, 15, 30, A);
+      hood(x, 50, 32, 20, A);
+      ell(x, 50, 36, 12, 14, D);
+      slits(x, 50, 35, 4.6, 3.2, C);
+      maw(x, 50, 44, 10, 5, 3, B);
+      path(x, B, () => { x.moveTo(24, 78); x.lineTo(76, 78); x.lineTo(80, 112); x.lineTo(20, 112); });
+      rect(x, 28, 82, 44, 3, D);
+      rect(x, 28, 90, 44, 3, D);
+      rect(x, 28, 98, 30, 3, D);
+      for (const [px, py, ang] of [[14, 62, 0.8], [86, 60, -0.8], [8, 84, 1.2], [92, 82, -1.2]]) {
+        rot(x, px, py, ang, () => { poly(x, [px - 3, py, px + 3, py, px, py + 24], A); talons(x, px, py + 22, Math.PI / 2, 3, 8, B); });
+      }
+      poly(x, [88, 20, 100, 8, 94, 36], C);
+      rect(x, 90, 24, 3, 40, B);
+    },
+    paint: (x) => { line(x, [32, 84, 62, 84]); line(x, [32, 92, 62, 92]); },
+  };
+  F.effigy = {
+    draw: (x) => {
+      rect(x, 6, 92, 88, 22, D);
+      rect(x, 10, 96, 80, 14, B);
+      path(x, D, () => { x.moveTo(14, 94); x.lineTo(86, 94); x.lineTo(78, 62); x.lineTo(22, 62); });
+      path(x, A, () => { x.moveTo(22, 90); x.lineTo(78, 90); x.lineTo(72, 68); x.lineTo(28, 68); });
+      ell(x, 24, 66, 16, 14, D);
+      ell(x, 24, 64, 12, 11, A);
+      slits(x, 24, 62, 4.6, 3, C);
+      poly(x, [8, 70, 0, 54, 12, 64], B);
+      poly(x, [40, 74, 56, 40, 68, 46, 54, 78], A);
+      talons(x, 64, 42, -0.8, 4, 12, B);
+      poly(x, [70, 80, 90, 56, 96, 62, 78, 88], A);
+      talons(x, 94, 58, -0.6, 4, 12, B);
+      poly(x, [40, 86, 60, 86, 56, 100, 44, 100], D);
+    },
+    paint: (x) => { line(x, [32, 80, 70, 80]); },
+  };
+  F.herald = {
+    draw: (x) => {
+      robe(x, 50, 44, 118, 20, 40, D);
+      robe(x, 50, 52, 116, 14, 28, A);
+      ell(x, 50, 30, 15, 17, B);
+      ell(x, 43, 28, 4.5, 5.5, D);
+      ell(x, 57, 28, 4.5, 5.5, D);
+      circ(x, 43, 29, 2.2, C);
+      circ(x, 57, 29, 2.2, C);
+      fangsDown(x, 43, 57, 38, 6, 5, D);
+      poly(x, [34, 18, 66, 18, 60, 8, 40, 8], D);
+      poly(x, [66, 58, 94, 34, 98, 42, 74, 70], A);
+      poly(x, [90, 24, 100, 24, 100, 44, 90, 36], B);
+      poly(x, [96, 28, 112, 14, 112, 48, 96, 40], C);
+      poly(x, [34, 58, 12, 78, 20, 84, 40, 68], A);
+      talons(x, 16, 82, Math.PI * 0.7, 4, 9, B);
+    },
+    paint: (x) => { line(x, [40, 66, 36, 112]); line(x, [60, 66, 64, 112]); },
+  };
+  F.leadAngel = {
+    draw: (x) => {
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 6, 52, 50 + s * 50, 14, 50 + s * 52, 50, 50 + s * 44, 80, 50 + s * 18, 76], D);
+        poly(x, [50 + s * 10, 56, 50 + s * 42, 26, 50 + s * 42, 52, 50 + s * 24, 70], A);
+      }
+      path(x, D, () => { x.moveTo(36, 46); x.lineTo(64, 46); x.lineTo(76, 118); x.lineTo(24, 118); });
+      path(x, A, () => { x.moveTo(42, 52); x.lineTo(58, 52); x.lineTo(66, 112); x.lineTo(34, 112); });
+      ring(x, 50, 24, 17, 21, C);
+      ell(x, 50, 32, 12, 14, B);
+      rect(x, 38, 28, 24, 5, D);
+      slits(x, 50, 31, 4.6, 3, C);
+      rr(x, 47, 62, 6, 52, 1, B);
+      rr(x, 36, 58, 28, 6, 2, B);
+      circ(x, 50, 70, 4, C);
+    },
+    paint: (x) => { line(x, [40, 76, 36, 112]); line(x, [60, 76, 64, 112]); },
+  };
+  F.seraph = {
+    draw: (x) => {
+      for (let i = 0; i < 3; i++) {
+        for (const s of [-1, 1]) {
+          const a = -0.9 + i * 0.7;
+          poly(x, [50, 60, 50 + s * Math.cos(a) * 52, 60 + Math.sin(a) * 52, 50 + s * Math.cos(a + 0.28) * 48, 60 + Math.sin(a + 0.28) * 48], i % 2 ? A : D);
+        }
+      }
+      ell(x, 50, 60, 24, 30, D);
+      ell(x, 50, 60, 20, 26, B);
+      ell(x, 50, 60, 12, 12, C);
+      ell(x, 50, 60, 5, 10, D);
+      for (const [ex, ey] of [[30, 32], [70, 32], [26, 86], [74, 86], [50, 100]]) {
+        ell(x, ex, ey, 5, 3.4, B);
+        circ(x, ex, ey, 1.8, C);
+      }
+      ring(x, 50, 12, 9, 12, C);
+    },
+    paint: (x) => { line(x, [30, 56, 40, 60]); line(x, [70, 56, 60, 60]); },
+  };
+  F.blackRose = {
+    draw: (x) => {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        poly(x, [50 + Math.cos(a - 0.14) * 22, 56 + Math.sin(a - 0.14) * 22, 50 + Math.cos(a) * 50, 56 + Math.sin(a) * 50, 50 + Math.cos(a + 0.14) * 22, 56 + Math.sin(a + 0.14) * 22], i % 2 ? D : A);
+      }
+      ring(x, 50, 56, 22, 30, D);
+      ring(x, 50, 56, 30, 34, C);
+      ell(x, 50, 56, 18, 18, A);
+      ell(x, 50, 56, 11, 11, B);
+      circ(x, 50, 56, 6, C);
+      ell(x, 50, 56, 2.4, 6, D);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.3;
+        poly(x, [50 + Math.cos(a - 0.1) * 28, 56 + Math.sin(a - 0.1) * 28, 50 + Math.cos(a) * 40, 56 + Math.sin(a) * 40, 50 + Math.cos(a + 0.1) * 28, 56 + Math.sin(a + 0.1) * 28], B);
+      }
+      poly(x, [46, 90, 54, 90, 56, 118, 44, 118], D);
+    },
+    paint: (x) => { line(x, [34, 56, 40, 56]); line(x, [60, 56, 66, 56]); },
+  };
+  F.bishop = {
+    draw: (x) => {
+      for (let i = 0; i < 7; i++) {
+        const a = -2.6 + i * 0.37;
+        poly(x, [50, 64, 50 + Math.cos(a) * 54, 64 + Math.sin(a) * 54, 50 + Math.cos(a + 0.16) * 50, 64 + Math.sin(a + 0.16) * 50], i % 2 ? C : B);
+      }
+      path(x, D, () => { x.moveTo(36, 46); x.lineTo(64, 46); x.lineTo(80, 118); x.lineTo(20, 118); });
+      path(x, A, () => { x.moveTo(42, 52); x.lineTo(58, 52); x.lineTo(70, 114); x.lineTo(30, 114); });
+      rect(x, 47, 52, 6, 62, B);
+      poly(x, [50, 4, 68, 26, 66, 38, 34, 38, 32, 26], D);
+      poly(x, [50, 10, 62, 26, 38, 26], B);
+      rect(x, 48, 12, 4, 18, C);
+      rect(x, 43, 18, 14, 4, C);
+      ell(x, 50, 44, 12, 12, D);
+      slits(x, 50, 42, 4.6, 3.2, C);
+      maw(x, 50, 51, 10, 6, 3, B);
+      poly(x, [36, 56, 8, 70, 12, 76, 40, 66], A);
+      poly(x, [64, 56, 92, 70, 88, 76, 60, 66], A);
+      talons(x, 10, 74, Math.PI * 0.75, 4, 10, B);
+      talons(x, 90, 74, Math.PI * 0.25, 4, 10, B);
+    },
+    paint: (x) => { line(x, [50, 60, 50, 110]); },
   };
 
   // ------------------------------------------------------------------ rendu
@@ -1265,12 +1387,13 @@
         const rr = md[i * 4];
         const gg = md[i * 4 + 1];
         const bb = md[i * 4 + 2];
-        region[i] = rr > 128 ? 1 : gg > 128 ? 2 : bb > 128 ? 3 : 0;
+        region[i] = rr > 128 && bb > 128 && gg < 128 ? 4 : rr > 128 ? 1 : gg > 128 ? 2 : bb > 128 ? 3 : 0;
       }
     }
 
     // ---- couleurs par (cellule, région)
-    const pals = [PALRGB[o.pal || 'nuit'], PALRGB[o.a || 'os'], PALRGB[o.b || 'or'], PALRGB[o.c || 'braise']];
+    const pals = [PALRGB[o.pal || 'nuit'], PALRGB[o.a || 'os'], PALRGB[o.b || 'or'], PALRGB[o.c || 'braise'], PALRGB.ombre];
+    const glowPal = o.glow ? PALRGB[o.glow] : null;
     const light = o.light || [0.5, 0.15];
     const lx = light[0] * W;
     const ly = light[1] * H;
@@ -1282,8 +1405,17 @@
       const s = seeds[ci];
       const h1 = hash(ci, rg, o.seed);
       const p = pals[rg];
-      const base = p[Math.floor(h1 * p.length)];
+      let base = p[Math.floor(h1 * p.length)];
       let k = 0.85 + hash(ci, rg + 7, o.seed) * 0.3;
+      if (rg === 0 && glowPal) {
+        // lueur lumineuse derrière la figure : la silhouette se détache en sombre sur le verre clair
+        const dg = Math.hypot((s[0] - W / 2) / (W * 0.62), (s[1] - H * 0.5) / (H * 0.62));
+        const t = Math.max(0, Math.min(1, 1.15 - dg * 1.35));
+        const g = glowPal[Math.floor(hash(ci, 31, o.seed) * glowPal.length)];
+        base = [base[0] + (g[0] - base[0]) * t, base[1] + (g[1] - base[1]) * t, base[2] + (g[2] - base[2]) * t];
+        k *= 1 + 0.55 * t;
+      }
+      if (rg === 4) k = 0.7 + hash(ci, 17, o.seed) * 0.5;
       if (rg === 0) {
         // la lumière traverse le vitrail depuis un point
         const d = Math.hypot(s[0] - lx, s[1] - ly) / Math.hypot(W, H);
@@ -1440,11 +1572,14 @@
     },
     enemy(id) {
       const def = G.ENEMIES[id];
-      const actPal = { 1: 'emeraude', 2: 'rubis', 3: 'saphir' }[def.act];
+      // lueur derrière la figure : une teinte claire qui ne se confond pas avec celle du monstre
+      const glows = { 1: ['or', 'ciel', 'ambre'], 2: ['ciel', 'ambre', 'or'], 3: ['ciel', 'or', 'ambre'] }[def.act] || ['ambre'];
+      const bPal = def.palB || (def.pal === 'os' ? 'or' : 'os');
+      const glow = glows.find((g) => g !== def.pal && g !== bPal) || glows[0];
       return url('enemy:' + id, {
         w: Math.round(200 * DPR), h: Math.round(250 * DPR), seed: seedOf(id), motif: def.art, figure: true,
-        pal: 'nuit', a: def.pal, b: def.palB || (def.pal === 'os' ? 'or' : 'os'), c: def.boss ? 'braise' : 'sang', cell: 30,
-        layout: 'radial', center: [0.5, 0.42], shape: 'arch', light: [0.5, 0.35], halo: true, bgAlt: actPal,
+        pal: 'nuit', glow, a: def.pal, b: bPal, c: def.boss ? 'braise' : 'sang', cell: 26,
+        layout: 'radial', center: [0.5, 0.45], shape: 'arch', light: [0.5, 0.35], halo: true,
       });
     },
     hero(id) {

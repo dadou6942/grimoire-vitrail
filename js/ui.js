@@ -250,7 +250,7 @@
       `<div class="topbar">` +
       `<div class="stat hp">${icon('heart')}<span class="v-hp">${run.hp}/${run.maxHp}</span></div>` +
       `<div class="stat gold">${icon('coin')}<span class="v-gold">${run.gold}</span></div>` +
-      `<div class="where">${where || ''}</div>` +
+      `<div class="where">${(where || '').replace(/^(Acte \S+)( · .*)$/, '$1<span class="w-n">$2</span>')}</div>` +
       `<button class="icon-btn b-glass" aria-label="Voir la rosace">${icon('rose')}<span class="badge">${R.equippedVitraux().length}/${R.slotCount()}</span></button>` +
       `<button class="icon-btn b-deck" aria-label="Voir le paquet">${icon('deck')}<span class="badge">${run.deck.length}</span></button>` +
       `<button class="icon-btn b-menu" aria-label="Menu">${icon('menu')}</button>` +
@@ -336,6 +336,50 @@
     };
   }
 
+  // ---- réglages d'apparence
+  function openLook(back) {
+    const ov = $('#menu');
+    const st = UI.settings;
+    const nuit = st.theme === 'nuit';
+    const seg = (key, items) =>
+      `<div class="seg" data-key="${key}">` +
+      items.map(([v, label, sub]) => `<button data-v="${v}" class="${(st[key] || items[0][0]) === v ? 'on' : ''}">${label}${sub ? `<small>${sub}</small>` : ''}</button>`).join('') +
+      `</div>`;
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="Apparence"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>Apparence</h2><span>Réglages enregistrés sur cet appareil</span></div>` +
+      `<div class="look-sheet">` +
+      `<div class="look-row"><div class="lab">Ambiance</div>${seg('theme', [['jour', 'Verrière de jour', 'claire, lumineuse'], ['nuit', 'Nef de nuit', 'sombre, à la bougie']])}</div>` +
+      (nuit
+        ? ''
+        : `<div class="look-row"><div class="lab">Couleur d’accent</div><div class="swatches" data-key="accent">` +
+          ACCENTS.map(([n, c]) => `<button data-v="${c}" aria-label="${n}" title="${n}" class="${(st.accent || ACCENTS[0][1]) === c ? 'on' : ''}" style="background:${c}"></button>`).join('') +
+          `</div></div>`) +
+      `<div class="look-row"><div class="lab">Police des titres</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">Grimoire de Vitrail</div></div>` +
+      `</div>` +
+      `<button class="btn gold" id="lk-ok">Terminé</button></div>`;
+    ov.classList.add('show');
+    const done = () => {
+      ov.classList.remove('show');
+      if (back) back();
+    };
+    $('#lk-ok').onclick = done;
+    ov.onclick = (e) => {
+      if (e.target === ov) done();
+    };
+    ov.querySelectorAll('[data-key]').forEach((grp) => {
+      grp.querySelectorAll('button').forEach((b) => {
+        b.onclick = () => {
+          st[grp.dataset.key] = b.dataset.v;
+          saveSettings();
+          applyLook();
+          openLook(back);
+        };
+      });
+    });
+  }
+
   // ---- menu de pause
   function openMenu() {
     const ov = $('#menu');
@@ -349,6 +393,7 @@
       (R.run ? tile('m-deck', 'deck', 'Mon paquet', `${R.run.deck.length} cartes`) : '') +
       (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
       tile('m-speed', 'speed', 'Animations', UI.settings.fast ? 'rapides' : 'normales') +
+      tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
       tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
       tile('m-account', 'user', 'Compte', 'et sauvegarde') +
       `</div>` +
@@ -380,6 +425,7 @@
       saveSettings();
       openMenu();
     };
+    $('#m-look').onclick = () => openLook(() => openMenu());
     $('#m-account').onclick = () => {
       close();
       openAccount();
@@ -547,7 +593,34 @@
   }
   UI.openAccount = openAccount;
 
-  UI.settings = { fast: false, tuto: {} };
+  UI.settings = { fast: false, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
+  const ACCENTS = [
+    ['Rubis', '#a3202f'],
+    ['Cobalt', '#2a56b8'],
+    ['Émeraude', '#1f7a4d'],
+    ['Améthyste', '#7a3fb0'],
+    ['Ambre', '#b8731a'],
+  ];
+  const TITLE_FONTS = {
+    dm: ['DM Serif', "'DM Serif Display', Georgia, serif"],
+    fraunces: ['Fraunces', "'Fraunces', Georgia, serif"],
+    gothic: ['Gothique', "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif"],
+  };
+  /** Applique thème, couleur d’accent et police de titre (réglages « Apparence »). */
+  function applyLook() {
+    const st = UI.settings;
+    const root = document.documentElement;
+    const nuit = st.theme === 'nuit';
+    root.setAttribute('data-theme', nuit ? 'nuit' : 'jour');
+    if (!nuit && st.accent) root.style.setProperty('--accent', st.accent);
+    else root.style.removeProperty('--accent');
+    const f = TITLE_FONTS[st.titleFont];
+    if (f && st.titleFont !== 'dm') root.style.setProperty('--display', f[1]);
+    else root.style.removeProperty('--display');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', nuit ? '#0b0710' : '#efe6d4');
+  }
+  UI.applyLook = applyLook;
   function loadSettings() {
     try {
       Object.assign(UI.settings, JSON.parse(localStorage.getItem('grimoire-vitrail.settings') || '{}'));
@@ -758,6 +831,7 @@
       `<div class="profile-top">` +
       `<button class="tile" id="pf-account">${icon('user')}<span class="t">Compte</span><span class="s">${G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn() ? 'connecté' : 'et sauvegarde'}</span></button>` +
       `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${UI.settings.fast ? 'rapides' : 'normales'}</span></button>` +
+      `<button class="tile" id="pf-look">${icon('rose')}<span class="t">Apparence</span><span class="s">${UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour'}</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
       `</div>` +
       (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${esc(cloudLine())}</div>` : '') +
@@ -769,6 +843,7 @@
       saveSettings();
       renderTitle();
     };
+    $('#pf-look').onclick = () => openLook(() => renderTitle());
     $('#pf-tuto').onclick = () => {
       UI.settings.tuto = {};
       saveSettings();
@@ -2915,6 +2990,7 @@
     R.loadMeta();
     R.askPersistence();
     loadSettings();
+    applyLook();
     if (G.Cloud) G.Cloud.init();
     fitStage();
     setCardWidth();

@@ -1,0 +1,352 @@
+/* Grimoire de Vitrail — thème « Verrière de jour »
+   Une nef éclairée de jour : ivoire, encre sombre, un accent profond (modifiable dans les réglages),
+   verre et or en détail. Activé par <html data-theme="jour">. Le thème « nuit » est la feuille style.css seule. */
+
+html[data-theme='jour'] {
+  color-scheme: light;
+  --void: #efe6d4;
+  --nave: #f6efe0;
+  --lead: #fffaf0;
+  --gold: #b07d1e;
+  --gold-lo: rgba(35, 29, 43, 0.3);
+  --gold-hi: var(--accent);
+  --parch: #231d2b;
+  --parch-dim: #675f72;
+  --ruby: #b3202f;
+  --ruby-hi: #b3202f;
+  --sapphire: #2f66d0;
+  --sapphire-hi: #2a5bc0;
+  --amethyst: #7a3fb8;
+  --emerald: #1f8a5a;
+  --accent: #a3202f;
+  --accent-ink: #fffaf0;
+  --ink: #231d2b;
+  --paper: #fffaf0;
+  --panel: rgba(255, 252, 244, 0.72);
+  --line: rgba(35, 29, 43, 0.16);
+  --soft: 0 4px 14px rgba(70, 45, 10, 0.18);
+  --display: 'DM Serif Display', 'Fraunces', Georgia, serif;
+  --label: 'DM Sans', system-ui, sans-serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+html[data-theme='jour'] body { font-size: 16px; font-weight: 450; }
+
+/* ------------------------------------------------------------ fond : nef de jour */
+html[data-theme='jour'] #backdrop {
+  background:
+    radial-gradient(70% 44% at 50% 16%, #fff9e8, transparent 72%),
+    radial-gradient(90% 50% at 50% 110%, rgba(176, 125, 30, 0.2), transparent 65%),
+    linear-gradient(#f2e9d7, #e3d4b6);
+}
+html[data-theme='jour'] #backdrop .rose { opacity: 0.1; mix-blend-mode: multiply; filter: saturate(0.8); }
+html[data-theme='jour'] #backdrop .beam { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)); }
+html[data-theme='jour'] #backdrop .beam.b2 { background: linear-gradient(180deg, rgba(255, 236, 190, 0.5), transparent); }
+html[data-theme='jour'] #motes { mix-blend-mode: multiply; opacity: 0.35; }
+html[data-theme='jour'] #iris .veil { background: #f2e9d7; }
+
+/* ------------------------------------------------------------ typographie */
+html[data-theme='jour'] h1, html[data-theme='jour'] h2, html[data-theme='jour'] h3 { letter-spacing: 0; }
+html[data-theme='jour'] #title h1,
+html[data-theme='jour'] .play-title h1 { color: var(--ink); text-shadow: none; letter-spacing: -0.01em; }
+html[data-theme='jour'] #title h1 small, html[data-theme='jour'] .play-title h1 small { color: var(--accent); }
+html[data-theme='jour'] .e-name { color: var(--ink); text-shadow: none; }
+html[data-theme='jour'] .move-banner { color: var(--accent); text-shadow: 0 1px 0 #fff; }
+html[data-theme='jour'] .panel-head h2, html[data-theme='jour'] .act-title h2, html[data-theme='jour'] #heroes h2,
+html[data-theme='jour'] #end h2, html[data-theme='jour'] .sheet-head h2, html[data-theme='jour'] .boot-error h2 { color: var(--ink); }
+html[data-theme='jour'] .hero-info h3, html[data-theme='jour'] .play-name { color: var(--ink); }
+html[data-theme='jour'] .kicker { color: var(--accent); }
+html[data-theme='jour'] .event-text.result { color: var(--accent); }
+
+/* ------------------------------------------------------------ boutons : pilules d'encre */
+html[data-theme='jour'] .btn {
+  --c: 0px;
+  --fill: var(--ink);
+  --orn: none;
+  --shadow: drop-shadow(0 5px 8px rgba(60, 38, 8, 0.28));
+  min-height: 48px;
+  border-radius: 999px;
+  color: #fffaf0;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+html[data-theme='jour'] .btn::before { display: none; }
+html[data-theme='jour'] .btn::after { inset: 0; clip-path: none; border-radius: 999px; background: var(--fill); }
+html[data-theme='jour'] .btn.gold { --fill: var(--accent); color: var(--accent-ink); }
+html[data-theme='jour'] .btn.blue { --fill: #274e9c; color: #fff; }
+html[data-theme='jour'] .btn.ghost { --fill: rgba(255, 252, 244, 0.7); color: var(--ink); --shadow: drop-shadow(0 2px 4px rgba(60, 38, 8, 0.12)); }
+html[data-theme='jour'] .btn.ghost::before { display: block; inset: 0; clip-path: none; border-radius: 999px; background: rgba(35, 29, 43, 0.28); z-index: -2; }
+html[data-theme='jour'] .btn.ghost::after { inset: 1.5px; }
+html[data-theme='jour'] .btn.waiting { --fill: #6b6475; color: #fff; }
+html[data-theme='jour'] .btn.chosen { --shadow: drop-shadow(0 0 0 transparent); box-shadow: 0 0 0 3px var(--accent); }
+html[data-theme='jour'] .btn:disabled { filter: var(--shadow) grayscale(0.9) opacity(0.5); }
+html[data-theme='jour'] .btn:focus-visible, html[data-theme='jour'] .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+html[data-theme='jour'] .btn.sm { min-height: 40px; }
+html[data-theme='jour'] .icon-btn { width: 44px; height: 44px; --c: 0px; filter: drop-shadow(0 3px 6px rgba(60, 38, 8, 0.2)); }
+html[data-theme='jour'] .icon-btn::before, html[data-theme='jour'] .icon-btn::after { clip-path: none; border-radius: 14px; }
+html[data-theme='jour'] .icon-btn::before { background: rgba(35, 29, 43, 0.2); }
+html[data-theme='jour'] .icon-btn::after { inset: 1.5px; background: #fffaf0; }
+html[data-theme='jour'] .icon-btn svg { fill: var(--ink); }
+html[data-theme='jour'] .icon-btn .badge { background: var(--accent); color: #fffaf0; border-color: #fffaf0; }
+html[data-theme='jour'] .link-btn { color: var(--parch-dim); }
+html[data-theme='jour'] .link-btn.armed, html[data-theme='jour'] .sheet .quit.armed { color: #fff; background: var(--ruby); }
+html[data-theme='jour'] .sheet .quit { color: var(--ruby); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme='jour'] .icon-btn:hover::before { background: var(--accent); }
+}
+
+/* ------------------------------------------------------------ barre du haut */
+html[data-theme='jour'] .stat.hp svg { fill: var(--ruby); filter: none; }
+html[data-theme='jour'] .stat.gold svg { fill: var(--gold); }
+html[data-theme='jour'] .topbar .where { color: var(--parch-dim); letter-spacing: 0.1em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
+html[data-theme='jour'] .relic { filter: drop-shadow(0 2px 3px rgba(60, 38, 8, 0.3)); }
+html[data-theme='jour'] .relic.vit { filter: drop-shadow(0 0 5px rgba(176, 125, 30, 0.6)); }
+html[data-theme='jour'] .potion { filter: drop-shadow(0 2px 3px rgba(60, 38, 8, 0.3)); }
+html[data-theme='jour'] .potion.empty { box-shadow: inset 0 0 0 1.5px var(--line); background: rgba(255, 255, 255, 0.4); }
+html[data-theme='jour'] .tk { color: var(--parch-dim); background: var(--panel); box-shadow: 0 0 0 1.5px var(--line); }
+html[data-theme='jour'] .tk.now { color: #fffaf0; background: var(--accent); box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px var(--accent); }
+html[data-theme='jour'] .tk-line { background: var(--line); }
+html[data-theme='jour'] .tk-line.done { background: var(--accent); }
+
+/* ------------------------------------------------------------ cartes : papier ivoire, arche de verre */
+html[data-theme='jour'] .card {
+  --tint1: #fde6e1;
+  --tint2: #fffaf0;
+  background: linear-gradient(170deg, var(--tint1), var(--tint2) 62%);
+  box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.22), 0 0 0 3px #fffaf0, 0 8px 16px rgba(70, 45, 10, 0.28);
+  color: var(--ink);
+}
+html[data-theme='jour'] .card.t-skl { --tint1: #dce7fb; --tint2: #fffaf0; }
+html[data-theme='jour'] .card.t-pow { --tint1: #eadcf7; --tint2: #fffaf0; }
+html[data-theme='jour'] .card.t-curse { --tint1: #dcd4e0; --tint2: #f4eef6; }
+html[data-theme='jour'] .card .c-art { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3px var(--gold); background: #f2e9d7; }
+html[data-theme='jour'] .card .c-cost { background: radial-gradient(circle at 35% 30%, #5b8be6, #233f86 70%); box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.35); font-weight: 600; text-shadow: none; }
+html[data-theme='jour'] .card .c-cost.dim { background: radial-gradient(circle at 35% 30%, #b6b0bd, #6c6574 70%); color: #fff; }
+html[data-theme='jour'] .card .c-name { color: var(--ink); text-shadow: none; font-weight: 400; font-size: 1.14em; white-space: nowrap; left: 2%; right: 2%; top: 54%; }
+html[data-theme='jour'] .card.up .c-name { color: #0f7a3e; }
+html[data-theme='jour'] .card .c-type { color: var(--parch-dim); font-weight: 600; }
+html[data-theme='jour'] .card .c-text { font-weight: 500; color: var(--ink); }
+html[data-theme='jour'] .card .c-text b { color: var(--ink); font-weight: 700; }
+html[data-theme='jour'] .card .c-text b.kw { color: var(--accent); }
+html[data-theme='jour'] .card .c-text .buffed { color: #0f7a3e; }
+html[data-theme='jour'] .card .c-text .nerfed { color: #b3202f; }
+html[data-theme='jour'] .card .c-light, html[data-theme='jour'] .door .c-light { opacity: 0.55; }
+html[data-theme='jour'] .hand .card.unplayable { filter: saturate(0.35) opacity(0.65); }
+html[data-theme='jour'] .hand .card.selected,
+html[data-theme='jour'] .hand .card.ready { box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.22), 0 0 0 3px var(--accent), 0 0 26px rgba(163, 32, 47, 0.35), 0 10px 18px rgba(70, 45, 10, 0.3); }
+html[data-theme='jour'] .card-row .card.chosen { box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.22), 0 0 0 3px var(--accent), 0 0 24px rgba(163, 32, 47, 0.3); }
+html[data-theme='jour'] .card.ench-bless { box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.22), 0 0 0 3px #d9ad52, 0 0 18px rgba(217, 173, 82, 0.5); }
+html[data-theme='jour'] .card.ench-curse { box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.22), 0 0 0 3px #8a4cc4, 0 0 18px rgba(140, 70, 200, 0.35); }
+html[data-theme='jour'] .unknown-card { background: linear-gradient(170deg, #e6dcc6, #d8caae); }
+html[data-theme='jour'] .u-q { color: rgba(35, 29, 43, 0.25); }
+html[data-theme='jour'] .u-h { color: var(--accent); }
+
+/* ------------------------------------------------------------ combat */
+html[data-theme='jour'] .intent { background: #fffaf0; box-shadow: 0 0 0 1px var(--line), var(--soft); font-weight: 600; }
+html[data-theme='jour'] .intent.atk { box-shadow: 0 0 0 1.5px #d94a5a, var(--soft); }
+html[data-theme='jour'] .intent .nm { color: var(--parch-dim); }
+html[data-theme='jour'] .intent .i-atk { fill: #c92a3d; }
+html[data-theme='jour'] .intent .i-def { fill: #2a5bc0; }
+html[data-theme='jour'] .intent .i-buff { fill: #b07d1e; }
+html[data-theme='jour'] .intent .i-debuff { fill: #7a3fb8; }
+html[data-theme='jour'] .intent .i-curse { fill: #6c4a8c; }
+html[data-theme='jour'] .window img.portrait {
+  filter: drop-shadow(0 0 1px #b07d1e) drop-shadow(0 0 1px #b07d1e) drop-shadow(0 12px 16px rgba(60, 38, 8, 0.42));
+}
+html[data-theme='jour'] .window::after { background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.85), transparent 70%); }
+html[data-theme='jour'] .bar { background: #dccfb4; box-shadow: 0 0 0 1.5px #fffaf0, 0 0 0 2.5px rgba(35, 29, 43, 0.22); }
+html[data-theme='jour'] .bar .fill { background: linear-gradient(180deg, #e2505f, #b3202f); }
+html[data-theme='jour'] .bar .lag { background: rgba(255, 255, 255, 0.7); }
+html[data-theme='jour'] .bar .txt { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65); }
+html[data-theme='jour'] .bar.has-block { box-shadow: 0 0 0 1.5px #fffaf0, 0 0 0 2.5px #2a5bc0, 0 0 10px rgba(42, 91, 192, 0.4); }
+html[data-theme='jour'] .player-zone .bar .fill { background: linear-gradient(180deg, #e2505f, #b3202f); }
+html[data-theme='jour'] .e-bar.lethal .bar { box-shadow: 0 0 0 1.5px #fffaf0, 0 0 0 2.5px var(--accent), 0 0 14px rgba(163, 32, 47, 0.5); }
+html[data-theme='jour'] .p-head > svg { fill: var(--ruby); filter: none; }
+html[data-theme='jour'] .st { background: #fffaf0; box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+html[data-theme='jour'] .st svg { fill: #8a5f12; }
+html[data-theme='jour'] .st.bad { box-shadow: 0 0 0 1px rgba(122, 63, 184, 0.5); }
+html[data-theme='jour'] .st.bad svg { fill: #7a3fb8; }
+html[data-theme='jour'] .controls { border-top-color: var(--line); }
+html[data-theme='jour'] .ink {
+  background: #fffaf0;
+  color: var(--ink);
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px #fffaf0, 0 6px 14px rgba(60, 38, 8, 0.3);
+}
+html[data-theme='jour'] .ink.empty { filter: none; opacity: 0.6; box-shadow: 0 0 0 2px var(--line), 0 0 0 5px #fffaf0; }
+html[data-theme='jour'] .pile b { color: var(--ink); }
+html[data-theme='jour'] .pile svg { fill: var(--parch-dim); }
+html[data-theme='jour'] .drop-hint { color: var(--accent); }
+html[data-theme='jour'] .end-turn.glow { animation: endGlowDay 1.6s ease-in-out infinite; }
+@keyframes endGlowDay { 50% { filter: drop-shadow(0 0 10px rgba(163, 32, 47, 0.55)) brightness(1.1); } }
+html[data-theme='jour'] .aim-ring { }
+html[data-theme='jour'] .foe.target .aim-ring { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(163, 32, 47, 0.35); }
+html[data-theme='jour'] .foe.target::after { border-top-color: var(--accent); }
+html[data-theme='jour'] .foe.aim .aim-ring { box-shadow: 0 0 0 3px var(--accent), 0 0 30px rgba(163, 32, 47, 0.5); }
+html[data-theme='jour'] .e-mod, html[data-theme='jour'] .door-mod { background: var(--ruby); }
+html[data-theme='jour'] .float { color: #fff; }
+html[data-theme='jour'] .float.label { color: #fff7da; }
+html[data-theme='jour'] .float.label.bad { color: #ead7ff; }
+html[data-theme='jour'] .float.blocked { color: #dbe8ff; }
+
+/* ------------------------------------------------------------ panneaux et listes */
+html[data-theme='jour'] .loot,
+html[data-theme='jour'] .shop-relic,
+html[data-theme='jour'] .door-detail,
+html[data-theme='jour'] .run-card,
+html[data-theme='jour'] .xp-gain,
+html[data-theme='jour'] .node-detail,
+html[data-theme='jour'] .col-item,
+html[data-theme='jour'] .hist,
+html[data-theme='jour'] .ach,
+html[data-theme='jour'] .tile,
+html[data-theme='jour'] .v-item,
+html[data-theme='jour'] .chips > * { box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(70, 45, 10, 0.08); }
+html[data-theme='jour'] .choice {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line), 0 3px 10px rgba(70, 45, 10, 0.1);
+}
+html[data-theme='jour'] .choice:active { filter: none; background: rgba(255, 255, 255, 0.95); }
+html[data-theme='jour'] .choice:disabled { filter: grayscale(1) opacity(0.5); }
+html[data-theme='jour'] .choice .t { color: var(--accent); font-weight: 700; }
+html[data-theme='jour'] .choice .d { color: var(--ink); }
+html[data-theme='jour'] .choice.pact.on { background: #efe2fa; box-shadow: 0 0 0 2px #8a4cc4; }
+html[data-theme='jour'] .choice.pact em, html[data-theme='jour'] .pact-sum b, html[data-theme='jour'] .h-pacts, html[data-theme='jour'] .ach .u, html[data-theme='jour'] .xp-line small { color: #6b3aa0; }
+html[data-theme='jour'] .event-art { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px var(--gold), var(--soft); }
+html[data-theme='jour'] .price { color: #8a5f12; font-weight: 600; }
+html[data-theme='jour'] .price svg { fill: var(--gold); }
+html[data-theme='jour'] .price.no { color: #a89d8a; }
+html[data-theme='jour'] .loot-ico { color: var(--accent); }
+html[data-theme='jour'] .shop-sec { color: var(--parch-dim); font-weight: 600; }
+html[data-theme='jour'] .boss-relics .shop-relic.picked, html[data-theme='jour'] .shop-vit.picked, html[data-theme='jour'] .shop-relic.picked { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(163, 32, 47, 0.25); }
+html[data-theme='jour'] .door {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 18px rgba(70, 45, 10, 0.2);
+}
+html[data-theme='jour'] .door.t-elite { box-shadow: 0 0 0 2px #8a4cc4, 0 8px 18px rgba(70, 45, 10, 0.2); }
+html[data-theme='jour'] .door.t-boss { box-shadow: 0 0 0 2px var(--ruby), 0 8px 22px rgba(179, 32, 47, 0.3); }
+html[data-theme='jour'] .door.sel { box-shadow: 0 0 0 3px var(--accent), 0 10px 24px rgba(163, 32, 47, 0.3); }
+html[data-theme='jour'] .door:not(.portrait) .door-glass { background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.8), transparent 70%); }
+html[data-theme='jour'] .door-count, html[data-theme='jour'] .mn-count { background: #fffaf0; color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+html[data-theme='jour'] .dd-reward svg { fill: var(--gold); }
+html[data-theme='jour'] .dd-desc .mod { color: var(--ruby); }
+
+/* ------------------------------------------------------------ carte, rosace, réputation */
+html[data-theme='jour'] .map-board { background: radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.7), transparent 62%), rgba(255, 252, 244, 0.35); box-shadow: inset 0 0 0 1px var(--line); }
+html[data-theme='jour'] .map-lines line { stroke: rgba(35, 29, 43, 0.18); }
+html[data-theme='jour'] .map-lines line.open { stroke: rgba(35, 29, 43, 0.35); stroke-dasharray: 2 5; }
+html[data-theme='jour'] .map-lines line.live { stroke: var(--accent); filter: none; }
+html[data-theme='jour'] .map-lines line.done { stroke: var(--gold); }
+html[data-theme='jour'] .mn { background: #fffaf0; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3px rgba(35, 29, 43, 0.2), 0 3px 8px rgba(70, 45, 10, 0.2); opacity: 0.7; }
+html[data-theme='jour'] .mn.t-elite { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px #8a4cc4, 0 3px 8px rgba(70, 45, 10, 0.2); }
+html[data-theme='jour'] .mn.t-boss { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px var(--ruby), 0 0 22px rgba(179, 32, 47, 0.3); }
+html[data-theme='jour'] .mn.reach { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px var(--accent), 0 0 18px rgba(163, 32, 47, 0.4); animation: nodePulseDay 1.8s ease-in-out infinite; }
+html[data-theme='jour'] .mn.reach.t-boss { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px var(--accent), 0 0 26px rgba(163, 32, 47, 0.5); }
+html[data-theme='jour'] .mn.done { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px var(--gold); }
+html[data-theme='jour'] .mn.sel { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4.5px var(--accent), 0 0 24px rgba(163, 32, 47, 0.5); }
+@keyframes nodePulseDay { 50% { transform: scale(1.09); filter: drop-shadow(0 0 10px rgba(163, 32, 47, 0.45)); } }
+html[data-theme='jour'] .mn-mod { box-shadow: 0 0 0 1.5px #fffaf0; }
+html[data-theme='jour'] .rosace-board::before { background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(240, 228, 205, 0.4) 70%); box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px #fffaf0, 0 0 0 7px var(--line), 0 6px 24px rgba(70, 45, 10, 0.2); }
+html[data-theme='jour'] .gslot { background: #fffaf0; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px var(--line); }
+html[data-theme='jour'] .gslot.open { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px var(--accent), 0 0 14px rgba(163, 32, 47, 0.25); }
+html[data-theme='jour'] .gslot.full { background: none; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px var(--gold), 0 0 22px rgba(176, 125, 30, 0.5); }
+html[data-theme='jour'] .gslot .gname { color: var(--ink); text-shadow: 0 1px 0 #fffaf0; font-weight: 600; }
+html[data-theme='jour'] .v-item.on { box-shadow: 0 0 0 2px var(--accent); }
+html[data-theme='jour'] .v-item { color: var(--ink); }
+html[data-theme='jour'] .v-act { color: var(--accent); border-color: var(--accent); }
+html[data-theme='jour'] .v-item .d.lv1, html[data-theme='jour'] .col-item .d.lv1 { color: #8a5f12; }
+html[data-theme='jour'] .rep-bar i { background: rgba(35, 29, 43, 0.12); }
+html[data-theme='jour'] .rep-bar i.mid { background: rgba(35, 29, 43, 0.3); }
+html[data-theme='jour'] .rep-bar i.light.on { background: #d9a32a; box-shadow: 0 0 6px rgba(217, 163, 42, 0.7); }
+html[data-theme='jour'] .rep-desc b { color: var(--ink); }
+html[data-theme='jour'] em.rep.light { background: #f3d581; color: #3a2608; }
+
+/* ------------------------------------------------------------ superpositions, feuille, onglets */
+html[data-theme='jour'] .overlay { background: rgba(239, 230, 212, 0.97); }
+html[data-theme='jour'] #menu.sheet-ov { background: rgba(35, 29, 43, 0.35); }
+html[data-theme='jour'] #hub { background: var(--void); }
+html[data-theme='jour'] .sheet { background: #fbf5e8; box-shadow: 0 -1px 0 var(--line), 0 -18px 40px rgba(60, 38, 8, 0.3); }
+html[data-theme='jour'] .sheet .handle { background: rgba(35, 29, 43, 0.25); }
+html[data-theme='jour'] .sheet .tile, html[data-theme='jour'] .profile-top .tile { background: #fffdf6; box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(70, 45, 10, 0.08); color: var(--ink); }
+html[data-theme='jour'] .sheet .tile:active, html[data-theme='jour'] .profile-top .tile:active { background: #f4ead4; }
+html[data-theme='jour'] .sheet .tile svg, html[data-theme='jour'] .profile-top .tile svg { fill: var(--accent); }
+html[data-theme='jour'] .tabbar, html[data-theme='jour'] .hub-dock { background: #fbf5e8; box-shadow: 0 -1px 0 var(--line), 0 -10px 26px rgba(60, 38, 8, 0.12); }
+html[data-theme='jour'] .tabbar button, html[data-theme='jour'] .hub-dock button { color: var(--parch-dim); font-weight: 600; }
+html[data-theme='jour'] .tabbar button.on, html[data-theme='jour'] .hub-dock button.on { color: var(--accent); }
+html[data-theme='jour'] .tabbar .disc, html[data-theme='jour'] .hub-dock .disc { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3px var(--line); filter: saturate(0.5) brightness(0.9); }
+html[data-theme='jour'] .tabbar button.on .disc, html[data-theme='jour'] .hub-dock button.on .disc { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px var(--accent), 0 4px 14px rgba(163, 32, 47, 0.35); }
+html[data-theme='jour'] .tabbar button.play .disc { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 5px var(--gold), 0 6px 18px rgba(70, 45, 10, 0.3); }
+html[data-theme='jour'] .tabbar button.play.on .disc { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 5px var(--accent), 0 6px 22px rgba(163, 32, 47, 0.4); }
+html[data-theme='jour'] .lv-badge { color: #fffaf0; background: linear-gradient(180deg, var(--accent), #6b1220); }
+html[data-theme='jour'] .lv-xp i, html[data-theme='jour'] .xp-bar { background: #dccfb4; box-shadow: 0 0 0 1px var(--line); }
+html[data-theme='jour'] .lv-xp i b, html[data-theme='jour'] .xp-fill { background: linear-gradient(90deg, #b07d1e, #e0b64f); }
+html[data-theme='jour'] .pts-chip { background: #fffaf0; color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+html[data-theme='jour'] .acc-tabs button, html[data-theme='jour'] .hub-tabs button, html[data-theme='jour'] .hub-heroes button { background: var(--panel); color: var(--parch-dim); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+html[data-theme='jour'] .acc-tabs button.on, html[data-theme='jour'] .hub-tabs button.on, html[data-theme='jour'] .hub-heroes button.on { color: #fffaf0; background: var(--ink); box-shadow: none; }
+html[data-theme='jour'] .acc-form input, html[data-theme='jour'] #account textarea { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.25); }
+html[data-theme='jour'] .acc-msg { color: var(--ruby); }
+html[data-theme='jour'] .node { background: var(--panel); box-shadow: 0 0 0 1px var(--line); color: var(--parch-dim); }
+html[data-theme='jour'] .node.can { color: var(--accent); box-shadow: 0 0 0 2px var(--accent); animation: none; }
+html[data-theme='jour'] .node.have { color: #fffaf0; background: linear-gradient(180deg, var(--accent), #6b1220); box-shadow: none; }
+html[data-theme='jour'] .br-link { background: var(--line); }
+html[data-theme='jour'] .br-link.on { background: var(--accent); }
+html[data-theme='jour'] .ach.ok { background: #fff6d8; box-shadow: 0 0 0 1px var(--gold); }
+html[data-theme='jour'] .ach-ico { color: var(--accent); }
+html[data-theme='jour'] .hist.won { box-shadow: 0 0 0 1.5px var(--gold); }
+html[data-theme='jour'] .h-mid .win { color: #8a5f12; }
+html[data-theme='jour'] .hero-tab th, html[data-theme='jour'] .hero-tab td { border-bottom-color: var(--line); }
+html[data-theme='jour'] .col-foe .unknown { background: #e6dcc6; box-shadow: 0 0 0 1px var(--line); }
+html[data-theme='jour'] .play-hero img { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 4.5px var(--gold), 0 14px 30px rgba(70, 45, 10, 0.3); }
+html[data-theme='jour'] .hero-pick img { filter: drop-shadow(0 2px 4px rgba(60, 38, 8, 0.3)); }
+html[data-theme='jour'] .hero-pick.sel img { filter: drop-shadow(0 0 12px rgba(163, 32, 47, 0.45)); }
+html[data-theme='jour'] .hero-pick.locked { filter: grayscale(0.9) opacity(0.5); }
+html[data-theme='jour'] .hero-pick .lock { color: var(--ink); font-weight: 600; }
+html[data-theme='jour'] .hero-info .sub, html[data-theme='jour'] .play-sub { color: #2a5bc0; font-weight: 600; }
+html[data-theme='jour'] .unlock { color: var(--accent) !important; }
+html[data-theme='jour'] i.dot { background: var(--accent); box-shadow: 0 0 8px rgba(163, 32, 47, 0.6); }
+html[data-theme='jour'] .version { color: rgba(35, 29, 43, 0.45); }
+html[data-theme='jour'] .kbd { box-shadow: 0 0 0 1px var(--line); }
+html[data-theme='jour'] .title-rose img { filter: drop-shadow(0 8px 24px rgba(70, 45, 10, 0.3)); }
+html[data-theme='jour'] .title-rose::after { background: radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.4), transparent 45%); }
+html[data-theme='jour'] .run-card .steps i { box-shadow: 0 0 0 2px rgba(35, 29, 43, 0.25); }
+html[data-theme='jour'] .run-card .steps i.boss { box-shadow: 0 0 0 2px var(--ruby); }
+html[data-theme='jour'] .run-card .steps i.d { background: var(--gold); }
+html[data-theme='jour'] .run-card .steps i.c { background: var(--accent); box-shadow: 0 0 10px rgba(163, 32, 47, 0.5); }
+html[data-theme='jour'] .run-card .t { color: var(--ink); }
+html[data-theme='jour'] .rank b, html[data-theme='jour'] .tile b, html[data-theme='jour'] .lvl-top b, html[data-theme='jour'] .col-pct b, html[data-theme='jour'] .p-txt b,
+html[data-theme='jour'] .nd-name, html[data-theme='jour'] .col-item .t, html[data-theme='jour'] .col-foe .t, html[data-theme='jour'] .ach .t,
+html[data-theme='jour'] .chips b, html[data-theme='jour'] .lvl-pts b, html[data-theme='jour'] .xp-line b, html[data-theme='jour'] .xp-lv b,
+html[data-theme='jour'] .dd-title, html[data-theme='jour'] .dd-reward b, html[data-theme='jour'] .door-title, html[data-theme='jour'] .ap-t,
+html[data-theme='jour'] .hero-tab th:first-child, html[data-theme='jour'] #cardview .kws b, html[data-theme='jour'] .ench-desc b,
+html[data-theme='jour'] .acc-status, html[data-theme='jour'] .acc-line, html[data-theme='jour'] .acc-line { color: var(--accent); }
+
+/* ------------------------------------------------------------ info-bulles, toasts, guide */
+html[data-theme='jour'] #tip { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 10px 26px rgba(60, 38, 8, 0.3); }
+html[data-theme='jour'] #tip b { color: var(--accent); font-weight: 700; }
+html[data-theme='jour'] #toast { background: var(--ink); color: #fffaf0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+html[data-theme='jour'] #ach-pop { background: #fffdf6; box-shadow: 0 0 0 1.5px var(--gold), 0 10px 26px rgba(60, 38, 8, 0.3); }
+html[data-theme='jour'] .ap-k { color: var(--parch-dim); }
+html[data-theme='jour'] .ap-u { color: var(--ink); }
+html[data-theme='jour'] .coach-ring { box-shadow: 0 0 0 2px var(--accent), 0 0 0 9999px rgba(35, 29, 43, 0.55); }
+html[data-theme='jour'] .coach-bubble { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 1.5px var(--accent), 0 10px 30px rgba(0, 0, 0, 0.35); }
+html[data-theme='jour'] .coach-bubble b { color: var(--accent); }
+html[data-theme='jour'] .boot-error .err { background: #f6e3e0; color: #8a1d28; }
+html[data-theme='jour'] #vignette.hurt { box-shadow: inset 0 0 120px rgba(220, 30, 40, 0.5); }
+
+/* ------------------------------------------------------------ choix de l'apparence (réglages) */
+.look-sheet { display: grid; gap: 14px; }
+.look-row { display: grid; gap: 8px; }
+.look-row > .lab { font-family: var(--label); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--parch-dim); font-weight: 600; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { flex: 1 1 0; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); color: var(--parch); font-family: var(--label); font-size: 15px; cursor: pointer; }
+.seg button.on { box-shadow: 0 0 0 2px var(--gold-hi); }
+.seg button small { display: block; font-size: 11px; color: var(--parch-dim); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatches button { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: 0 0 0 2px var(--lead), 0 0 0 3px var(--line); }
+.swatches button.on { box-shadow: 0 0 0 2px var(--lead), 0 0 0 4.5px var(--parch); }
+.font-demo { font-family: var(--display); font-size: 26px; line-height: 1.05; color: var(--gold-hi); }
+
+/* en-tête : le nom de l'acte passe après le numéro seulement s'il y a la place */
+@media (max-width: 520px) { .topbar .where .w-n { display: none; } }

@@ -841,7 +841,7 @@
       ai: (e, t) => (t % 3 === 2 ? 'tourbillon' : 'nuee'),
     },
     gargouille: {
-      name: 'Gargouille du porche', act: 1, hp: [46, 50], art: 'gargoyle', pal: 'nuit',
+      name: 'Gargouille du porche', act: 1, hp: [46, 50], art: 'gargoyle', pal: 'amethyste',
       moves: { petrifier: { name: 'Se pétrifier', block: 12 }, ecraser: { name: 'Écrasement', dmg: 15 } },
       ai: (e, t) => (t % 2 === 0 ? 'petrifier' : 'ecraser'),
     },
