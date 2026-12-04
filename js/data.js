@@ -1564,6 +1564,16 @@
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
   G.NEWS = [
     {
+      v: '2.7.0',
+      title: 'Plus de lumière',
+      items: [
+        'Un vitrail serti dans la rosace s’allume : éclat, halo et petite vibration.',
+        'Les cartes deviennent holographiques : un reflet irisé et une légère inclinaison suivent ton doigt ou ta souris.',
+        'Chacun des 25 événements a maintenant sa propre verrière illustrée (orgue, confessionnal, fontaine, banquet…).',
+        'Une courte introduction au premier lancement, à revoir depuis le menu.',
+      ],
+    },
+    {
       v: '2.6.0',
       title: 'Plus de profondeur',
       items: [

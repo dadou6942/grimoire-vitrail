@@ -342,7 +342,32 @@
     const k = 1.3;
     const lim = Math.max(0, stageW() / 2 - (cw * k) / 2 - 6);
     const x = Math.max(-lim, Math.min(lim, parseBaseX(el)));
-    return `translateX(calc(-50% + ${x}px)) translateY(-26px) scale(${k})`;
+    return `translateX(calc(-50% + ${x}px)) translateY(-26px) scale(${k})${el.dataset.tilt || ''}`;
+  }
+
+  /** Effet holographique : reflet irisé et légère inclinaison qui suivent le doigt (ou la souris) sur la carte. */
+  function holoAt(el, e, tilt) {
+    if (UI.settings.reduce) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    if (!el.querySelector('.c-holo')) {
+      const h = document.createElement('div');
+      h.className = 'c-holo';
+      el.appendChild(h);
+    }
+    el.style.setProperty('--hx', (fx * 100).toFixed(1) + '%');
+    el.style.setProperty('--hy', (fy * 100).toFixed(1) + '%');
+    el.classList.add('holo');
+    if (tilt) {
+      el.dataset.tilt = ` perspective(520px) rotateX(${((0.5 - fy) * 16).toFixed(1)}deg) rotateY(${((fx - 0.5) * 18).toFixed(1)}deg)`;
+      el.style.transform = raisedPose(el);
+    }
+  }
+  function holoOff(el) {
+    el.classList.remove('holo');
+    delete el.dataset.tilt;
   }
 
   function layoutHand() {
@@ -369,6 +394,7 @@
       if (!el || el.classList.contains('dragging') || el.classList.contains('fly')) return;
       const x = S.handMax > 0 ? -width / 2 + cw / 2 + 8 + i * step - S.handScroll : -total / 2 + cw / 2 + i * step;
       el.dataset.base = `translateX(calc(-50% + ${x}px))`;
+      if (card.uid !== S.selectedUid && !(el.matches(':hover') && !S.selectedUid && el.classList.contains('holo'))) holoOff(el);
       el.style.transform = card.uid === S.selectedUid ? raisedPose(el) : el.dataset.base;
       if (card.uid === S.selectedUid) {
         el.style.zIndex = 60;
@@ -393,8 +419,14 @@
       el.style.transform = raisedPose(el);
       el.style.zIndex = 60;
     });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || drag || C.busy || C.combat.over || el.classList.contains('fly')) return;
+      if (S.selectedUid && S.selectedUid !== card.uid) return;
+      holoAt(el, e, true);
+    });
     el.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse' || drag || S.selectedUid === card.uid || el.classList.contains('dragging') || el.classList.contains('fly')) return;
+      holoOff(el);
       if (el.dataset.base) el.style.transform = el.dataset.base;
       const i = C.combat.hand.findIndex((k) => k.uid === card.uid);
       el.style.zIndex = 10 + Math.max(0, i);
@@ -449,6 +481,7 @@
       }
       drag.moved = true;
     }
+    holoAt(el, e, !drag.moved);
     if (!drag.moved) return;
     const playable = C.combat.canPlay(card);
     // visée : la carte glissée au-dessus d'un ennemi le prend pour cible

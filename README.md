@@ -146,6 +146,13 @@ disparaît pour laisser toute la place au jeu.
 - **Contenu** : le Sanctuaire gagne le Chantre sans voix, l'Ostensoir vivant, le Confessionnal hanté et l'Orgue des damnés (élite) ; quatre fioles (Brume d'argent, Soufre pur, Sang de martyr, Sablier fêlé).
 - `PALIER=7 node tools/balance.js 300 chevalier` mesure le bot à un palier donné.
 
+## Lumière (v2.7)
+
+- **Sertissage** : le vitrail qu'on glisse dans la rosace s'allume (éclat, halo, anneau, vibration) ; retirer ne joue rien.
+- **Carte holographique** : au survol (souris) ou au toucher, un reflet irisé et une légère inclinaison suivent le pointeur sur la carte levée. Désactivé par « Animations réduites ».
+- **Verrières d'événements** : `SCENES` dans `art.js` associe à chaque événement une composition de motifs et de figures (`[nom, x, y, taille]`, préfixe `F:` pour une figure). `render` accepte `o.scene`.
+- **Introduction** : trois écrans au tout premier lancement (`UI.maybeNews` → `openIntro`), drapeau `settings.intro` ; revoir via Menu → Introduction.
+
 ## Animations et retours
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.

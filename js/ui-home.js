@@ -387,6 +387,7 @@
   function openGlass() {
     const ov = $('#glass');
     const run = R.run;
+    let lit = null; // vitrail qu'on vient de sertir : il s'allume
     const draw = () => {
       const slots = R.slotCount();
       const eq = R.equippedVitraux();
@@ -396,7 +397,7 @@
         const v = eq[i];
         const open = i < slots;
         rose +=
-          `<div class="gslot s${i} ${open ? 'open' : 'locked'} ${v ? 'full' : ''}">` +
+          `<div class="gslot s${i} ${open ? 'open' : 'locked'} ${v ? 'full' : ''} ${v && v === lit ? 'lighting' : ''}">` +
           (v ? `<img alt="" src="${G.Art.vitrail(v.id)}"><span class="gname">${G.VITRAUX[v.id].name}</span>` : open ? `<span class="gempty">vide</span>` : `<span class="glock">Acte ${ROMAN[i + 1]}</span>`) +
           `</div>`;
       }
@@ -418,8 +419,11 @@
       $$('.v-item', ov).forEach((b) => {
         b.onclick = () => {
           if (inCombat) return UI.toast('Pas en plein combat.');
+          const entry = run.vitraux[Number(b.dataset.i)];
           if (!R.toggleVitrail(Number(b.dataset.i))) return UI.toast('Toutes tes alvéoles sont pleines : retire d’abord un vitrail.');
+          lit = entry && entry.on ? entry : null;
           draw();
+          if (lit) S.haptic(0);
           if (S.current) refreshTopbar($('#' + S.current));
         };
       });

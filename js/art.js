@@ -1360,17 +1360,33 @@
     const mx = mc.getContext('2d');
     mx.fillStyle = '#000';
     mx.fillRect(0, 0, W, H);
-    const lib = o.figure ? F : M;
-    const motif = lib[o.motif] || M.rose;
-    const box = o.figure ? 120 : 100;
-    const scale = ((o.figure ? H * 0.92 : Math.min(W, H) * 0.86) / box) * (o.scale || 1);
-    const tx = W / 2 - 50 * scale;
-    const ty = o.figure ? H - box * scale - H * 0.02 + (o.offsetY || 0) * H : H / 2 - 50 * scale + (o.offsetY || 0) * H;
-    mx.save();
-    mx.translate(tx, ty);
-    mx.scale(scale, scale);
-    motif.draw(mx);
-    mx.restore();
+    // calques : une scène (plusieurs motifs / figures) ou un motif seul
+    const layers = [];
+    if (o.scene) {
+      // [nom, x, y, taille] en fractions de la verrière ; préfixe « F: » = figure
+      for (const [name, fx, fy, fs] of o.scene) {
+        const fig = name.startsWith('F:');
+        const mo = (fig ? F : M)[fig ? name.slice(2) : name] || M.rose;
+        const k = (fs * H) / (fig ? 120 : 100);
+        layers.push({ mo, k, tx: fx * W - 50 * k, ty: fy * H - (fig ? 60 : 50) * k });
+      }
+    } else {
+      const lib = o.figure ? F : M;
+      const mo = lib[o.motif] || M.rose;
+      const box = o.figure ? 120 : 100;
+      const k = ((o.figure ? H * 0.92 : Math.min(W, H) * 0.86) / box) * (o.scale || 1);
+      layers.push({
+        mo, k, tx: W / 2 - 50 * k,
+        ty: o.figure ? H - box * k - H * 0.02 + (o.offsetY || 0) * H : H / 2 - 50 * k + (o.offsetY || 0) * H,
+      });
+    }
+    for (const L of layers) {
+      mx.save();
+      mx.translate(L.tx, L.ty);
+      mx.scale(L.k, L.k);
+      L.mo.draw(mx);
+      mx.restore();
+    }
     const md = mx.getImageData(0, 0, W, H).data;
 
     // forme extérieure (ogive, cercle)
@@ -1586,16 +1602,17 @@
     ox.putImageData(img, 0, 0);
 
     // ---- grisaille (traits peints)
-    if (motif.paint) {
+    for (const L of layers) {
+      if (!L.mo.paint) continue;
       ox.save();
-      ox.translate(tx, ty);
-      ox.scale(scale, scale);
+      ox.translate(L.tx, L.ty);
+      ox.scale(L.k, L.k);
       ox.strokeStyle = 'rgba(18,10,6,0.7)';
       ox.fillStyle = 'rgba(18,10,6,0.75)';
       ox.lineWidth = 1.6;
       ox.lineCap = 'round';
       ox.lineJoin = 'round';
-      motif.paint(ox);
+      L.mo.paint(ox);
       ox.restore();
     }
     // ---- patine : vignettage et reflet
@@ -1610,6 +1627,36 @@
     }
     return out;
   }
+
+  // ------------------------------------------------------------------ scènes des événements (v2.7)
+  // Une verrière propre à chaque événement : [motif, x, y, taille] (fractions de la verrière), « F: » = figure.
+  const SCENES = {
+    reliquaireVerre: [['chalice', 0.5, 0.54, 0.84], ['star', 0.2, 0.3, 0.3], ['star', 0.8, 0.3, 0.3]],
+    forgeNoire: [['flame', 0.32, 0.52, 0.8], ['sword', 0.72, 0.5, 0.86]],
+    confessionnal: [['F:booth', 0.5, 0.52, 0.98]],
+    fontaine: [['chalice', 0.5, 0.6, 0.76], ['drop', 0.5, 0.2, 0.36], ['drop', 0.3, 0.32, 0.24], ['drop', 0.7, 0.32, 0.24]],
+    orgue: [['F:organ', 0.5, 0.52, 0.98]],
+    gisant: [['F:effigy', 0.5, 0.52, 0.98]],
+    vitrailPleure: [['eye', 0.5, 0.42, 0.78], ['drop', 0.5, 0.88, 0.3], ['drop', 0.3, 0.8, 0.22]],
+    pelerin: [['feather', 0.4, 0.5, 0.9], ['moon', 0.8, 0.3, 0.4]],
+    cloches: [['bell', 0.3, 0.5, 0.82], ['bell', 0.72, 0.52, 0.62]],
+    bibliotheque: [['book', 0.26, 0.56, 0.62], ['book', 0.74, 0.56, 0.62], ['candle', 0.5, 0.42, 0.62]],
+    pacte: [['skull', 0.34, 0.5, 0.8], ['hand', 0.74, 0.54, 0.72]],
+    forge: [['flame', 0.28, 0.54, 0.7], ['axe', 0.7, 0.5, 0.84]],
+    miroir: [['eye', 0.28, 0.5, 0.62], ['eye', 0.72, 0.5, 0.62], ['moon', 0.5, 0.5, 0.34]],
+    apothicaire: [['flask', 0.28, 0.54, 0.76], ['flask', 0.72, 0.58, 0.58], ['star', 0.5, 0.28, 0.3]],
+    scriptorium: [['book', 0.46, 0.58, 0.76], ['feather', 0.8, 0.36, 0.56]],
+    puits: [['drop', 0.5, 0.44, 0.78], ['coin', 0.22, 0.72, 0.28], ['coin', 0.8, 0.76, 0.24]],
+    reclus: [['F:hooded', 0.5, 0.52, 0.98]],
+    banquet: [['skull', 0.5, 0.5, 0.66], ['chalice', 0.2, 0.6, 0.5], ['candle', 0.82, 0.54, 0.62]],
+    atelier: [['flask', 0.3, 0.54, 0.7], ['hourglass', 0.72, 0.5, 0.74]],
+    rosaceBrisee: [['rose', 0.5, 0.5, 0.9], ['shard', 0.5, 0.5, 0.42]],
+    mendiant: [['hand', 0.46, 0.52, 0.84], ['coin', 0.82, 0.3, 0.28]],
+    pelerinGratitude: [['feather', 0.32, 0.5, 0.8], ['sun', 0.74, 0.42, 0.62]],
+    pelerinTraque: [['feather', 0.32, 0.5, 0.8], ['skull', 0.74, 0.5, 0.6]],
+    creancier: [['coin', 0.28, 0.5, 0.6], ['hand', 0.72, 0.52, 0.78]],
+    reclusLibere: [['F:hooded', 0.32, 0.52, 0.94], ['sun', 0.76, 0.4, 0.62], ['key', 0.9, 0.78, 0.26]],
+  };
 
   /** Renvoie une URL d'image mise en cache. */
   function url(key, opts) {
@@ -1780,7 +1827,7 @@
     },
     event(ev) {
       return url('event:' + ev.id, {
-        w: Math.round(300 * DPR), h: Math.round(150 * DPR), seed: seedOf(ev.id), motif: ev.art,
+        w: Math.round(300 * DPR), h: Math.round(150 * DPR), seed: seedOf(ev.id), motif: ev.art, scene: SCENES[ev.id],
         pal: ev.pal, a: 'os', b: 'or', c: 'braise', cell: 30, layout: 'radial', center: [0.5, 0.5], light: [0.5, 0.2], scale: 0.9,
       });
     },

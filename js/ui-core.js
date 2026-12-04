@@ -396,12 +396,58 @@
       if (e.target === ov) done();
     };
   }
-  /** À l'écran titre, après une mise à jour : on montre ce qui a changé (jamais au tout premier lancement). */
+  /** Courte introduction (trois écrans, qu'on peut passer) : histoire, geste de jeu, but de la partie. */
+  function openIntro(back) {
+    const ov = $('#menu');
+    const vit = Object.keys(G.VITRAUX || {})[0];
+    const pages = [
+      { t: 'Le Grimoire de Vitrail', img: vit && G.Art.vitrail(vit), d: 'Les cathédrales ont oublié la lumière. Tu es le dernier peintre-verrier : chaque carte de ton grimoire est un éclat de vitrail, et chaque combat en rallume un peu.' },
+      { t: 'Touche, puis rejoue', img: G.Art.cardArt('taille'), d: 'Touche une carte pour la lire, touche-la encore pour la jouer (ou glisse-la vers l’ennemi). L’Encre limite ce que tu peux jouer chaque tour. Appui long : lire en grand.' },
+      { t: 'Monte vers la lumière', img: G.Art.cardArt('egide'), d: 'Franchis les portes, gagne des cartes, sertis des vitraux dans ta rosace et brise le gardien de chaque acte. Trois actes t’attendent. La lumière te guide.' },
+    ];
+    let i = 0;
+    ov.classList.add('sheet-ov', 'intro-ov');
+    const finish = () => {
+      UI.settings.intro = true;
+      saveSettings();
+      ov.classList.toggle('show', false);
+      ov.classList.remove('intro-ov');
+      ov.onclick = null;
+      if (back) back();
+    };
+    const draw = () => {
+      const pg = pages[i];
+      const last = i === pages.length - 1;
+      ov.innerHTML =
+        `<div class="sheet intro" role="dialog" aria-label="Introduction"><div class="handle"></div>` +
+        `<div class="intro-art"><img alt="" src="${pg.img}"></div>` +
+        `<div class="sheet-head"><h2>${esc(pg.t)}</h2><span>${i + 1} / ${pages.length}</span></div>` +
+        `<p class="intro-text">${esc(pg.d)}</p>` +
+        `<div class="intro-dots">${pages.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` +
+        `<button class="btn gold" id="in-next">${last ? 'Commencer' : 'Suivant'}</button>` +
+        (last ? '' : `<button class="btn ghost sm" id="in-skip">Passer</button>`) +
+        `</div>`;
+      $('#in-next').onclick = () => (last ? finish() : (i++, draw()));
+      const skip = $('#in-skip');
+      if (skip) skip.onclick = finish;
+    };
+    draw();
+    ov.classList.add('show');
+  }
+  /** À l'écran titre, après une mise à jour : on montre ce qui a changé ; au tout premier lancement : l'introduction. */
   UI.maybeNews = function () {
     const ver = window.GRIMOIRE_VERSION;
+    const returning = UI.settings.seen || (R.meta && R.meta.stats && R.meta.stats.runs > 0);
+    if (!returning && !UI.settings.intro) {
+      UI.settings.seen = ver;
+      saveSettings();
+      setTimeout(() => {
+        if (S.current === 'title' && !$('#menu').classList.contains('show')) openIntro();
+      }, 700);
+      return;
+    }
     if (!ver || UI.settings.seen === ver) return;
     const since = UI.settings.seen;
-    const returning = since || (R.meta && R.meta.stats && R.meta.stats.runs > 0);
     UI.settings.seen = ver;
     saveSettings();
     if (!returning) return;
@@ -474,6 +520,7 @@
       tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
       tile('m-news', 'bulb', 'Nouveautés', 'version ' + (window.GRIMOIRE_VERSION || '')) +
       tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
+      tile('m-intro', 'bulb', 'Introduction', 'l’histoire en bref') +
       tile('m-account', 'user', 'Compte', 'et sauvegarde') +
       `</div>` +
       `<button class="btn gold" id="m-resume">Reprendre</button>` +
@@ -506,6 +553,7 @@
     $('#m-look').onclick = () => openLook(() => openMenu());
     $('#m-gloss').onclick = () => openGlossary(() => openMenu());
     $('#m-news').onclick = () => openNews(() => openMenu());
+    $('#m-intro').onclick = () => openIntro(() => openMenu());
     $('#m-account').onclick = () => {
       close();
       openAccount();
@@ -674,7 +722,7 @@
   }
   UI.openAccount = openAccount;
 
-  UI.settings = { fast: false, reduce: false, vibrate: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
   const ACCENTS = [
     ['Rubis', '#a3202f'],
     ['Cobalt', '#2a56b8'],
@@ -740,5 +788,5 @@
   const ROMAN = ['', 'I', 'II', 'III'];
   const whereText = () => `Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openLook, openMenu, refreshTopbar, saveSettings, show, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, refreshTopbar, saveSettings, show, topbar, tutorial, whereText });
 })(window.G = window.G || {});

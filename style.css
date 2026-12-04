@@ -1217,6 +1217,16 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .gslot img { width: 100%; height: 100%; border-radius: 50%; }
 .gslot .gname { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; white-space: nowrap; color: var(--parch); font-size: 12px; text-shadow: 0 1px 4px #000; }
 .gslot .gempty, .gslot .glock { font-style: italic; }
+/* sertissage : le vitrail s'allume (v2.7) */
+.gslot.lighting img { animation: glassLight 1.5s ease-out both; }
+.gslot.lighting::before, .gslot.lighting::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.gslot.lighting::before { inset: -4px; border: 2px solid var(--gold-hi); animation: glassRing 1.1s ease-out both; }
+.gslot.lighting::after { inset: -22px; background: radial-gradient(circle, rgba(255, 238, 190, 0.9), rgba(255, 200, 110, 0) 68%); animation: glassBloom 1.4s ease-out both; }
+@keyframes glassLight { 0% { filter: brightness(0.15) saturate(0.2); transform: scale(0.82); } 35% { filter: brightness(1.9) saturate(1.5); transform: scale(1.1); } 100% { filter: none; transform: scale(1); } }
+@keyframes glassRing { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes glassBloom { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
+.rosace-board:has(.lighting)::before { animation: roseGlow 1.5s ease-out; }
+@keyframes roseGlow { 0% { filter: brightness(1); } 30% { filter: brightness(1.6) saturate(1.4); } 100% { filter: none; } }
 .v-list { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
 .v-item { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 0; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); color: var(--parch); }
 .v-item.on { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 14px rgba(245, 220, 150, 0.35); }
@@ -1280,6 +1290,21 @@ em.rep.dark { color: #fff; background: #6b3aa0; }
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 html.reduce-motion .shake, html.reduce-motion .shake-s, html.reduce-motion .window.hit { animation: none !important; }
 html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
+
+/* carte holographique : reflet irisé qui suit le doigt ou la souris (v2.7) */
+.card .c-holo {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(#000 0 50%, rgba(0, 0, 0, 0.12) 62%);
+  mask-image: linear-gradient(#000 0 50%, rgba(0, 0, 0, 0.12) 62%);
+  background:
+    radial-gradient(circle at var(--hx, 50%) var(--hy, 30%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(115deg, rgba(255, 60, 150, 0.55), rgba(255, 210, 60, 0.55) 25%, rgba(60, 255, 190, 0.55) 50%, rgba(60, 170, 255, 0.55) 75%, rgba(190, 70, 255, 0.55));
+  background-size: 100% 100%, 260% 260%;
+  background-position: 0 0, var(--hx, 50%) var(--hy, 50%);
+}
+.card.holo .c-holo { opacity: 0.9; }
+html.reduce-motion .card .c-holo { display: none; }
 
 /* la carte carte choisie : reflet qui la balaie */
 .hand .card.selected .c-glint, .hand .card.ready .c-glint { animation: glintSweep 1.6s ease-in-out infinite; }
@@ -1355,3 +1380,15 @@ html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
 .eclat-pick .ep-row { display: flex; gap: 8px; }
 .eclat-pick .ep-row .btn { flex: 1; min-height: 46px; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: 16px; }
 @keyframes epIn { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* introduction du premier lancement (v2.7) */
+.sheet.intro { text-align: center; }
+.sheet.intro .sheet-head { justify-content: center; flex-direction: column; align-items: center; gap: 2px; }
+.intro-art { justify-self: center; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--lead), 0 0 0 5px var(--gold-hi), 0 0 36px rgba(245, 220, 150, 0.5); animation: introGlow 3s ease-in-out infinite alternate; }
+.intro-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes introGlow { from { filter: brightness(0.95); } to { filter: brightness(1.18) saturate(1.15); } }
+.intro-text { font-size: 17px; line-height: 1.4; color: var(--parch); margin: 0; }
+.intro-dots { display: flex; justify-content: center; gap: 8px; }
+.intro-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.intro-dots i.on { background: var(--gold-hi); box-shadow: 0 0 8px var(--gold-hi); }
+#menu.intro-ov { align-items: flex-end; }
