@@ -359,6 +359,5 @@ html[data-theme='jour'] #variant { background: #efe6d4; }
 
 /* v2.5 : lisibilité — petits textes à 12 px minimum, compteur de l'onglet actif lisible sur fond sombre */
 html[data-theme='jour'] .seg button.on small { color: inherit; opacity: 0.85; }
-html[data-theme='jour'] .hand.scrolls::before, html[data-theme='jour'] .hand.scrolls::after { background: rgba(255, 253, 246, 0.9); color: var(--accent); box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(70, 45, 10, 0.25); }
 html[data-theme='jour'] .eclat-pick { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 2px var(--accent), 0 14px 40px rgba(70, 45, 10, 0.35); }
 html[data-theme='jour'] .eclat-pick .ep-t { color: var(--accent); }

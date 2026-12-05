@@ -133,7 +133,7 @@ disparaît pour laisser toute la place au jeu.
 - **Vitraux en cache** : les images générées sont gardées dans IndexedDB (une copie par version du jeu et par densité d'écran). Au lancement suivant, rien n'est redessiné ; les anciennes copies sont effacées d'elles-mêmes.
 - **Interface en six fichiers** : les fichiers `js/ui-*.js` partagent leurs fonctions et leur état par `G.UI.shared`. Un fichier lit en tête ce qu'il emprunte aux fichiers chargés avant lui ; ce qui vient d'un fichier chargé après passe par `S.nom` au moment de l'appel.
 - **Vérification automatique** : `.github/workflows/check.yml` lance la syntaxe de tous les scripts, `tools/check-version.js`, `tools/test-saves.js` et un bot d'équilibrage rapide à chaque envoi.
-- **Main** : une rangée de cartes en pleine taille ; si elle déborde, glisser le doigt dessus (ou la molette) la fait défiler, et toucher une carte la révèle. Un glissement vers le haut joue toujours la carte.
+- **Main** : disposition en éventail, toutes les cartes tiennent sur l'écran (elles se chevauchent si la main est grande) ; toucher une carte la lève et l'agrandit. Un glissement vers le haut joue la carte.
 - **Annulation** : refusée quand la pioche vient d'être mélangée (ou qu'un monstre surgit), car le hasard ne se rejouerait pas pareil.
 - **Nouveautés** : fenêtre affichée à l'écran titre après une mise à jour (jamais au tout premier lancement) ; texte dans `G.NEWS` de `js/data.js`, à compléter à chaque version.
 
@@ -176,7 +176,7 @@ js/art.js               générateur de vitraux (Voronoï, plomb, grisaille, mot
 js/fx.js                éclats de verre (pré-découpés), étincelles, poussières, transition en rosace
 js/ui-core.js           interface : icônes, écrans, infobulles, cartes, barre du haut, menus et réglages (crée `UI.shared`)
 js/ui-home.js           accueil et onglets, vitraux, carte des portes
-js/ui-combat.js         combat : main en rangée défilante, gestes, tour des ennemis
+js/ui-combat.js         combat : main en éventail, gestes, tour des ennemis
 js/ui-shop.js           récompenses, autel, marchand, événements
 js/ui-deck.js           paquet, choix de carte, forge
 js/ui-end.js            fin de partie, clavier, démarrage

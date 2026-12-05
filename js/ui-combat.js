@@ -376,24 +376,18 @@
     if (!hand) return;
     const n = c.hand.length;
     const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
-    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 16;
-    // rangée de cartes en pleine taille ; si elle déborde, on la fait glisser du doigt (ou à la molette)
-    const step = cw + 8;
-    const total = n * step - 8;
-    S.handMax = Math.max(0, total - width);
-    if (S.handTurn !== c.turn) {
-      S.handTurn = c.turn;
-      S.handScroll = 0;
-    }
-    S.handScroll = Math.max(0, Math.min(S.handMax, S.handScroll || 0));
-    hand.classList.toggle('scrolls', S.handMax > 0);
-    hand.classList.toggle('at-start', S.handScroll < 4);
-    hand.classList.toggle('at-end', S.handScroll > S.handMax - 4);
+    // les cartes des bouts sont inclinées : on garde une marge qui grandit avec la main
+    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 16 - Math.max(0, n - 5) * 6;
+    // éventail : toutes les cartes tiennent sur l'écran, elles se chevauchent si la main est grande
+    const spacing = n > 1 ? Math.min(cw * 0.82, (width - cw) / (n - 1)) : 0;
     c.hand.forEach((card, i) => {
       const el = handEls.get(card.uid);
       if (!el || el.classList.contains('dragging') || el.classList.contains('fly')) return;
-      const x = S.handMax > 0 ? -width / 2 + cw / 2 + 8 + i * step - S.handScroll : -total / 2 + cw / 2 + i * step;
-      el.dataset.base = `translateX(calc(-50% + ${x}px))`;
+      const off = i - (n - 1) / 2;
+      const x = off * spacing;
+      const rot = n > 1 ? off * Math.min(5, 22 / n) : 0;
+      const y = Math.abs(off) ** 1.8 * 2.2;
+      el.dataset.base = `translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rot}deg)`;
       if (card.uid !== S.selectedUid && !(el.matches(':hover') && !S.selectedUid && el.classList.contains('holo'))) holoOff(el);
       el.style.transform = card.uid === S.selectedUid ? raisedPose(el) : el.dataset.base;
       if (card.uid === S.selectedUid) {
@@ -463,22 +457,7 @@
     const { el, card } = drag;
     const dx = e.clientX - drag.x0;
     const dy = e.clientY - drag.y0;
-    if (drag.scrolling) {
-      S.handScroll = Math.max(0, Math.min(S.handMax, drag.scroll0 - sx(dx)));
-      layoutHand();
-      return;
-    }
     if (Math.hypot(dx, dy) > 10 && !drag.moved) {
-      // geste surtout horizontal sur une rangée qui déborde : on fait défiler au lieu de jouer
-      if (S.handMax > 0 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        clearTimeout(drag.timer);
-        drag.scrolling = true;
-        drag.scroll0 = S.handScroll || 0;
-        drag.el.classList.toggle('dragging', false);
-        $('#combat .hand').classList.add('scrolling');
-        clearPlayPreview();
-        return;
-      }
       drag.moved = true;
     }
     holoAt(el, e, !drag.moved);
@@ -522,12 +501,6 @@
     drag = null;
     d.el.classList.toggle('dragging', false);
     d.el.classList.toggle('ready', false);
-    if (d.scrolling) {
-      const h = $('#combat .hand');
-      if (h) h.classList.toggle('scrolling', false);
-      layoutHand();
-      return;
-    }
     $$('#combat .foe.aim').forEach((f) => f.classList.toggle('aim', false));
     const hint = $('#combat .drop-hint');
     if (hint) hint.classList.toggle('show', false);
@@ -560,21 +533,8 @@
     deselect();
   }
 
-  /** Fait défiler la rangée pour que la carte soit entièrement visible. */
-  function revealCard(card) {
-    const hand = $('#combat .hand');
-    if (!hand || !S.handMax) return;
-    const i = C.combat.hand.findIndex((k) => k.uid === card.uid);
-    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
-    const width = hand.clientWidth - 16;
-    const left = 8 + i * (cw + 8);
-    if (left < S.handScroll + 8) S.handScroll = Math.max(0, left - 8);
-    else if (left + cw > S.handScroll + width) S.handScroll = Math.min(S.handMax, left + cw - width + 8);
-  }
-
   function select(card, el) {
     S.selectedUid = card.uid;
-    revealCard(card);
     handEls.forEach((x) => x.classList.toggle('selected', x === el));
     layoutHand(); // replace toutes les cartes : seule celle-ci reste levée
     showPlayPreview(card);
@@ -618,17 +578,6 @@
     }
   }
 
-  // molette (ordinateur) : fait défiler la rangée de cartes quand elle déborde
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (S.current !== 'combat' || !S.handMax || !e.target.closest || !e.target.closest('.hand') || drag) return;
-      e.preventDefault();
-      S.handScroll = Math.max(0, Math.min(S.handMax, (S.handScroll || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)));
-      layoutHand();
-    },
-    { passive: false }
-  );
   window.addEventListener('pointermove', onDragMove, { passive: true });
   window.addEventListener('pointerup', onDragEnd);
   window.addEventListener('pointercancel', onDragEnd);

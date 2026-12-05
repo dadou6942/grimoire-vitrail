@@ -519,7 +519,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 .ink.empty { filter: grayscale(0.7) brightness(0.6); box-shadow: 0 0 0 2.5px var(--lead), 0 0 0 4px var(--gold-lo); }
 .ink.flash { animation: inkFlash 0.5s; }
 @keyframes inkFlash { 40% { transform: scale(1.18); filter: brightness(1.5); } }
-.piles { display: flex; gap: 8px; }
+.piles { display: flex; gap: 8px; position: relative; z-index: 80; pointer-events: none; }
+.piles .pile { pointer-events: auto; }
 .pile { display: flex; align-items: center; gap: 3px; font-family: var(--label); color: var(--parch-dim); background: none; border: 0; padding: 2px 0; min-height: 44px; min-width: 44px; padding: 2px 4px; }
 .pile b { font-size: 15px; color: var(--parch); font-weight: 400; }
 .pile svg { width: 18px; height: 18px; fill: var(--parch-dim); }
@@ -1367,11 +1368,6 @@ html.reduce-motion .card .c-holo { display: none; }
 @media (max-width: 380px) { .player-zone .piles { gap: 0; } .pile { min-width: 38px; } .pile.b-undo { min-width: 34px; } }
 
 /* v2.5 : main en rangée défilante (cartes en pleine taille) */
-.hand.scrolling .card { transition: none; }
-.hand.scrolls::before, .hand.scrolls::after { position: absolute; top: 38%; z-index: 80; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 18px/1 var(--label, sans-serif); color: var(--gold-hi); background: rgba(20, 14, 30, 0.72); box-shadow: 0 0 0 1px var(--gold); pointer-events: none; transition: opacity 0.2s; }
-.hand.scrolls::before { content: '‹'; left: 6px; }
-.hand.scrolls::after { content: '›'; right: 6px; }
-.hand.scrolls.at-start::before, .hand.scrolls.at-end::after { opacity: 0; }
 
 /* v2.6 : choix de l'Éclat */
 .eclat-pick { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 120; width: min(320px, 88%); padding: 16px 16px 14px; border-radius: 18px; background: var(--panel, #1a1322); box-shadow: 0 0 0 2px var(--gold-hi), 0 14px 40px rgba(0, 0, 0, 0.45); text-align: center; animation: epIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }

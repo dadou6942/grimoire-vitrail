@@ -1564,6 +1564,11 @@
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
   G.NEWS = [
     {
+      v: '2.7.1',
+      title: 'L’éventail revient',
+      items: ['La main se dispose de nouveau en éventail : toutes les cartes tiennent sur un seul écran, sans défilement.'],
+    },
+    {
       v: '2.7.0',
       title: 'Plus de lumière',
       items: [
