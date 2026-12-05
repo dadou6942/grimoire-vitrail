@@ -1564,6 +1564,11 @@
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
   G.NEWS = [
     {
+      v: '2.7.2',
+      title: 'Une carte plus lisible',
+      items: ['Sur la carte, les salles où tu peux aller sont plus grandes, plus vives et entourées d’un halo qui pulse ; les autres s’estompent.'],
+    },
+    {
       v: '2.7.1',
       title: 'L’éventail revient',
       items: ['La main se dispose de nouveau en éventail : toutes les cartes tiennent sur un seul écran, sans défilement.'],

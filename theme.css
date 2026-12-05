@@ -361,3 +361,12 @@ html[data-theme='jour'] #variant { background: #efe6d4; }
 html[data-theme='jour'] .seg button.on small { color: inherit; opacity: 0.85; }
 html[data-theme='jour'] .eclat-pick { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 2px var(--accent), 0 14px 40px rgba(70, 45, 10, 0.35); }
 html[data-theme='jour'] .eclat-pick .ep-t { color: var(--accent); }
+
+/* carte : ce qu'on peut choisir ressort nettement (v2.7.2) */
+html[data-theme='jour'] .mn.far { opacity: 0.46; filter: saturate(0.38); }
+html[data-theme='jour'] .mn.past { opacity: 0.24; filter: grayscale(0.8); }
+html[data-theme='jour'] .mn.done { opacity: 0.85; }
+html[data-theme='jour'] .mn.reach { opacity: 1; filter: none; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 5px var(--accent), 0 0 22px rgba(163, 32, 47, 0.55); }
+html[data-theme='jour'] .mn.reach::before { border-color: var(--accent); }
+html[data-theme='jour'] .mn.reach.t-boss { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 5px var(--accent), 0 0 30px rgba(163, 32, 47, 0.6); }
+html[data-theme='jour'] .map-lines line.live { stroke-width: 4; }

@@ -1388,3 +1388,13 @@ html.reduce-motion .card .c-holo { display: none; }
 .intro-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .intro-dots i.on { background: var(--gold-hi); box-shadow: 0 0 8px var(--gold-hi); }
 #menu.intro-ov { align-items: flex-end; }
+
+/* carte : ce qu'on peut choisir ressort nettement (v2.7.2) */
+.mn.reach { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+.mn.reach.t-boss { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+.mn.reach::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--gold-hi); pointer-events: none; animation: reachRing 1.5s ease-out infinite; }
+@keyframes reachRing { 0% { transform: scale(0.95); opacity: 0.95; } 100% { transform: scale(1.65); opacity: 0; } }
+.mn.far { opacity: 0.48; filter: saturate(0.4); }
+.mn.past { opacity: 0.25; filter: grayscale(0.8); }
+.mn.sel::before { animation: none; opacity: 0; }
+.map-lines line.live { stroke-width: 4; }
