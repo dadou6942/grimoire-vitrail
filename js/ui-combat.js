@@ -90,6 +90,7 @@
     if (!(resume && resume.undone)) {
       C.undo = null;
       C.undoneTurn = -1;
+      C.log = [];
     }
     const el = $('#combat');
     // les éléments de cartes du combat précédent ne doivent pas être réutilisés
@@ -284,6 +285,7 @@
     run.stats.cards = u.cards;
     C.undo = null;
     C.undoneTurn = c.turn;
+    if (C.log) C.log.length = Math.min(C.log.length, u.logLen || 0);
     run.hp = u.snap.p.hp;
     startCombat(null, C.type, C.mod, { snap: u.snap, phase: 'player', undone: true });
   }
@@ -376,8 +378,13 @@
     if (!hand) return;
     const n = c.hand.length;
     const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
-    // les cartes des bouts sont inclinées : on garde une marge qui grandit avec la main
-    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 16 - Math.max(0, n - 5) * 6;
+    // les cartes des bouts sont inclinées autour de leur bas : leur sommet déborde vers l'extérieur,
+    // on réserve de chaque côté la place de ce débord pour que tout reste dans l'écran
+    const step = n > 1 ? Math.min(5, 22 / n) : 0;
+    const first = handEls.get(c.hand[0] && c.hand[0].uid);
+    const ch = (first && first.offsetHeight) || cw * 1.5;
+    const lean = Math.sin((((n - 1) / 2) * step * Math.PI) / 180) * ch;
+    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 2 * (lean + 6);
     // éventail : toutes les cartes tiennent sur l'écran, elles se chevauchent si la main est grande
     const spacing = n > 1 ? Math.min(cw * 0.82, (width - cw) / (n - 1)) : 0;
     c.hand.forEach((card, i) => {
@@ -385,7 +392,7 @@
       if (!el || el.classList.contains('dragging') || el.classList.contains('fly')) return;
       const off = i - (n - 1) / 2;
       const x = off * spacing;
-      const rot = n > 1 ? off * Math.min(5, 22 / n) : 0;
+      const rot = off * step;
       const y = Math.abs(off) ** 1.8 * 2.2;
       el.dataset.base = `translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rot}deg)`;
       if (card.uid !== S.selectedUid && !(el.matches(':hover') && !S.selectedUid && el.classList.contains('holo'))) holoOff(el);
@@ -669,7 +676,8 @@
     $$('.dmg-chip').forEach((x) => x.parentNode.removeChild(x));
     C.fxDelay = 0;
     // photo juste avant la carte : permet de l’annuler (une seule fois par tour, pas après une fiole)
-    C.undo = C.undoneTurn === c.turn ? null : { snap: c.snapshot(), turn: c.turn, gold: R.run.gold, cards: R.run.stats.cards };
+    C.undo = C.undoneTurn === c.turn ? null : { snap: c.snapshot(), turn: c.turn, gold: R.run.gold, cards: R.run.stats.cards, logLen: (C.log || []).length };
+    logPush(`Tu joues ${G.cardName(card)}`, 'play');
     c.rolled = false;
     c.play(card);
     // la pioche a été mélangée (ou un monstre a surgi) : on ne propose pas d'annuler, le hasard serait retiré
@@ -835,7 +843,108 @@
     void b.offsetWidth;
     b.classList.add('show');
   }
+  // ---- journal du combat : une ligne par fait marquant, regroupées par tour
+  const LOG_MAX = 400;
+  function logPush(text, kind) {
+    if (!C.log) C.log = [];
+    C.log.push({ turn: Math.max(1, C.combat ? C.combat.turn : 1), text, kind: kind || '' });
+    if (C.log.length > LOG_MAX) C.log.splice(0, C.log.length - LOG_MAX);
+  }
+  function logEvent(ev) {
+    const c = C.combat;
+    const foe = (uid) => {
+      const e = c && c.enemies.find((x) => x.uid === uid);
+      return e ? e.name : 'L’ennemi';
+    };
+    switch (ev.t) {
+      case 'enemyMove': {
+        const m = ev.move || {};
+        const dmg = m.dmg ? ` (${m.dmg}${m.hits > 1 ? ' × ' + m.hits : ''})` : '';
+        logPush(`${foe(ev.uid)} : ${m.name || 'agit'}${dmg}`, 'foe');
+        break;
+      }
+      case 'hit':
+        if (ev.who === 'p') {
+          if (ev.dmg > 0) logPush(`Tu perds ${ev.dmg} PV${ev.kind === 'burn' ? ' (brûlure)' : ''}`, 'bad');
+          else if (ev.blocked > 0) logPush('Ton armure bloque le coup', 'good');
+        } else if (ev.dmg > 0) logPush(`${foe(ev.uid)} perd ${ev.dmg} PV${ev.kind === 'burn' ? ' (brûlure)' : ''}`, 'good');
+        else if (ev.blocked > 0) logPush(`${foe(ev.uid)} bloque le coup`, '');
+        break;
+      case 'block':
+        if (ev.n > 0) logPush(ev.who === 'p' ? `Tu gagnes ${ev.n} Armure` : `${foe(ev.uid)} gagne ${ev.n} Armure`, '');
+        break;
+      case 'status': {
+        const s = G.STATUS[ev.st];
+        if (!s || !ev.n) break;
+        const amount = ev.st === 'rempart' ? '' : ` ${ev.n > 0 ? '+' : ''}${ev.n}`;
+        logPush(`${s.name}${amount} ${ev.who === 'p' ? 'sur toi' : 'sur ' + foe(ev.uid)}`, s.good === (ev.who === 'p') ? 'good' : 'bad');
+        break;
+      }
+      case 'heal':
+        if (ev.n > 0) logPush(`Tu soignes ${ev.n} PV`, 'good');
+        break;
+      case 'curse':
+        logPush(`Une malédiction glisse dans ${ev.to === 'hand' ? 'ta main' : ev.to === 'draw' ? 'ta pioche' : 'ta défausse'}`, 'bad');
+        break;
+      case 'steal':
+        logPush(`${ev.n} or volé`, 'bad');
+        break;
+      case 'phase':
+        logPush(`${foe(ev.uid)} change de forme`, 'foe');
+        break;
+      case 'enemyDeath':
+        logPush(`${foe(ev.uid)} est brisé`, 'good');
+        break;
+      case 'potion':
+        if (G.POTIONS[ev.id]) logPush(`Tu bois : ${G.POTIONS[ev.id].name}`, '');
+        break;
+      case 'relic':
+        if (G.RELICS[ev.id]) logPush(`${G.RELICS[ev.id].name} agit`, '');
+        break;
+      case 'reshuffle':
+        logPush('Ta défausse est mélangée dans la pioche', '');
+        break;
+      case 'eclat':
+        logPush('Éclat : trois couleurs réunies', 'good');
+        break;
+    }
+  }
+  /** Fenêtre du journal : les derniers tours, le plus récent en premier. */
+  function openLog(back) {
+    const ov = $('#menu');
+    const rows = C.log || [];
+    const turns = [...new Set(rows.map((r) => r.turn))].reverse().slice(0, 6);
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="Journal du combat"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>Journal</h2><span>derniers tours</span></div>` +
+      `<div class="gl-scroll">` +
+      (turns.length
+        ? turns
+            .map(
+              (t) =>
+                `<div class="look-row"><div class="lab">Tour ${t}</div>${rows
+                  .filter((r) => r.turn === t)
+                  .map((r) => `<div class="gl-row news-row log-${r.kind}"><span>${esc(r.text)}</span></div>`)
+                  .join('')}</div>`
+            )
+            .join('')
+        : `<p class="foot">Rien à signaler pour l’instant.</p>`) +
+      `</div>` +
+      `<button class="btn gold" id="lg-ok">Fermer</button></div>`;
+    ov.classList.add('show');
+    const done = () => {
+      ov.classList.toggle('show', false);
+      if (back) back();
+    };
+    $('#lg-ok').onclick = done;
+    ov.onclick = (e) => {
+      if (e.target === ov) done();
+    };
+  }
+
   function onEvent(ev) {
+    logEvent(ev);
     const d = (C.fxDelay = (C.fxDelay || 0) + (ev.t === 'hit' ? 130 : 40));
     const delay = d - 130;
     // position de l'ennemi concerné (ou de la cible)
@@ -988,5 +1097,5 @@
     S.openDeck(title, list, shuffled ? 'Ordre de pioche caché' : '');
   }
 
-  Object.assign(S, { C, deselect, doorSpec, endTurn, fitStage, handEls, handleOver, layoutHand, renderCombat, saveCombat, select, setCardWidth, showPlayPreview, stageH, stageW, startCombat, sx, tryPlay });
+  Object.assign(S, { C, openLog, deselect, doorSpec, endTurn, fitStage, handEls, handleOver, layoutHand, renderCombat, saveCombat, select, setCardWidth, showPlayPreview, stageH, stageW, startCombat, sx, tryPlay });
 })(window.G = window.G || {});

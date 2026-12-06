@@ -72,8 +72,8 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
   - **la Sorcière** (31 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
   - **le Saigneur** (32 cartes) : il **paie en PV** des coups dévastateurs et vole la vie.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
-  Chaque victoire débloque le **palier** suivant (5 paliers de difficulté cumulables) pour le héros qui l'a remportée.
-- **33 ennemis** : 18 ennemis, 8 élites, 6 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
+  Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
+- **37 ennemis** : 21 ennemis, 9 élites, 6 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
   - **le Lecteur sans yeux** recopie ta dernière attaque ; **l'Essaim de cierges** vient toujours à trois et te brûle ;
   - **la Cloche-qui-pleure** glisse des « Échos » injouables dans ta pioche ;
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
@@ -87,7 +87,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - **Réputation** : tes gestes de **Lumière** (aider, avouer, prier) et d'**Ombre** (voler, piller, mentir) remplissent une jauge de -6 à +6 qui change ce que le monde t'offre
   (Lumière : autels plus généreux, marchand moins cher ; Ombre : plus d'or, une Force de départ).
 - **Événements** : plus aucun choix « sans conséquence » ; certains **se répondent** quelques étages plus tard (le pèlerin que tu as aidé ou volé, le pacte signé, le reclus libéré).
-- **30 reliques** (dont 7 réservées aux gardiens), **15 vitraux**, **8 fioles** et **25 événements**.
+- **30 reliques** (dont 7 réservées aux gardiens), **15 vitraux**, **12 fioles** et **25 événements**.
 
 ## Progression (Grimoire)
 
@@ -123,7 +123,7 @@ disparaît pour laisser toute la place au jeu.
 ## Profondeur (v2.4)
 
 - **Fléaux de palier** : chaque palier a un nom (Chair épaisse, Élites enragées, Doute tenace, Autels éteints, Gardiens cuirassés). Ils s'additionnent et sont rappelés dans le menu pause.
-- **Améliorations à choix** : à la forge, certaines cartes (17 pour l'instant) offrent deux chemins : renforcée (A) ou variante (B), par exemple Taille+ (10 dégâts) ou Taille vive (8 dégâts, pioche 1). Une variante se déclare dans `js/data.js` par `upB: { name, v, cost?, hp?, text? }` ; les clés `Q A E F W B H` de `v` ajoutent pioche, armure, épines, fêlure, faiblesse, brûlure et soin.
+- **Améliorations à choix** : à la forge, certaines cartes (17 pour l'instant) offrent deux chemins : renforcée (A) ou variante (B), par exemple Taille+ (10 dégâts) ou Taille vive (8 dégâts, pioche 1). Une variante se déclare dans `js/data-cards.js` par `upB: { name, v, cost?, hp?, text? }` ; les clés `Q A E F W B H` de `v` ajoutent pioche, armure, épines, fêlure, faiblesse, brûlure et soin.
 - **Rosace du tour** : trois pastilles (attaque, technique, pouvoir). Les trois jouées dans le même tour : Éclat, +1 Encre.
 - **Verrière du jour** : un défi par jour (héros et palier imposés, même carte et mêmes événements pour tous), une seule tentative, série de jours consécutifs. Elle ne débloque pas de palier.
 - **Bilan** : à la fin d'une partie, une affiche à partager (image) et un résumé à copier.
@@ -132,15 +132,17 @@ disparaît pour laisser toute la place au jeu.
 
 - **Vitraux en cache** : les images générées sont gardées dans IndexedDB (une copie par version du jeu et par densité d'écran). Au lancement suivant, rien n'est redessiné ; les anciennes copies sont effacées d'elles-mêmes.
 - **Interface en six fichiers** : les fichiers `js/ui-*.js` partagent leurs fonctions et leur état par `G.UI.shared`. Un fichier lit en tête ce qu'il emprunte aux fichiers chargés avant lui ; ce qui vient d'un fichier chargé après passe par `S.nom` au moment de l'appel.
-- **Vérification automatique** : `.github/workflows/check.yml` lance la syntaxe de tous les scripts, `tools/check-version.js`, `tools/test-saves.js` et un bot d'équilibrage rapide à chaque envoi.
-- **Main** : disposition en éventail, toutes les cartes tiennent sur l'écran (elles se chevauchent si la main est grande) ; toucher une carte la lève et l'agrandit. Un glissement vers le haut joue la carte.
+- **Vérification automatique** : `.github/workflows/check.yml` lance la syntaxe de tous les scripts, `tools/check-version.js`, `tools/test-saves.js`, un bot d'équilibrage rapide et `tools/e2e.js` (parcours d'interface dans Chromium : combat, annulation, journal, statistiques) à chaque envoi.
+- **Main** : disposition en éventail plafonnée à 8 cartes, toutes tiennent sur l'écran (elles se chevauchent si la main est grande) ; toucher une carte la lève et l'agrandit. Un glissement vers le haut joue la carte.
+- **Journal du combat** : menu pause → « Journal du combat » (ou touche J) : les derniers tours, ce que chaque coup a fait ; l'annulation retire aussi les lignes annulées.
+- **Copier mes statistiques** : en bas de l'onglet Profil, un résumé court et anonyme à coller dans une conversation.
 - **Annulation** : refusée quand la pioche vient d'être mélangée (ou qu'un monstre surgit), car le hasard ne se rejouerait pas pareil.
-- **Nouveautés** : fenêtre affichée à l'écran titre après une mise à jour (jamais au tout premier lancement) ; texte dans `G.NEWS` de `js/data.js`, à compléter à chaque version.
+- **Nouveautés** : fenêtre affichée à l'écran titre après une mise à jour (jamais au tout premier lancement) ; texte dans `G.NEWS` de `js/data-events.js`, à compléter à chaque version.
 
 ## Profondeur (v2.6)
 
 - **Paliers 6 à 10** : Cœurs de plomb (4 Armure aux ennemis ordinaires), Marchands avides (+20 % de prix), Plaies mal fermées (départ à 85 % des PV), Gardiens furieux (+2 Force à mi-vie), Dernier verre (second Doute, +10 % de PV aux ennemis). `R.FLEAUX` dans `js/engine.js` : un fléau de plus = un palier de plus.
-- **Gardiens à deux phases** : à mi-vie, un gardien passe à `phase2` (nouveaux coups et nouvel enchaînement, déclaré dans `js/data.js` par `phase2: { cry, buff, moves, ai }`). La Mère-Verrière garde son éclatement.
+- **Gardiens à deux phases** : à mi-vie, un gardien passe à `phase2` (nouveaux coups et nouvel enchaînement, déclaré dans `js/data-enemies.js` par `phase2: { cry, buff, moves, ai }`). La Mère-Verrière garde son éclatement.
 - **Éclat au choix** : +1 Encre ou +4 Armure (le moteur attend le choix quand `askEclat` est activé ; sans interface, +1 Encre).
 - **Variantes pour toutes les cartes** : chaque carte non maudite a un `upB`. Un test de `tools/test-saves.js` refuse toute carte sans variante ou dont le texte cite une valeur absente.
 - **Contenu** : le Sanctuaire gagne le Chantre sans voix, l'Ostensoir vivant, le Confessionnal hanté et l'Orgue des damnés (élite) ; quatre fioles (Brume d'argent, Soufre pur, Sang de martyr, Sablier fêlé).
@@ -167,7 +169,11 @@ Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière d
 index.html, style.css   écrans et style (thème Nuit = style.css seul)
 theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
 fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
-js/data.js              cartes, héros, ennemis, reliques, vitraux, événements
+js/data.js              cœur : héros, états, enchantements, calcul du coût et du texte des cartes
+js/data-cards.js        les cartes (102)
+js/data-enemies.js      ennemis et listes par acte
+js/data-world.js        reliques, fioles, vitraux
+js/data-events.js       événements et Nouveautés (`G.NEWS`)
 js/engine.js            partie en cours, carte, vitraux, réputation, règles de combat, sauvegardes et migrations
 js/meta.js              expérience, compétences, pactes, succès, collection, statistiques
 js/cloud.js             comptes en ligne (Supabase) et synchronisation
@@ -186,8 +192,9 @@ tools/make-icons.js     icônes de l’application
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
 tools/bump.js           numéro de version (à lancer avant chaque publication : node tools/bump.js X.Y.Z)
+tools/e2e.js            parcours d’interface dans Chromium (Playwright) : node tools/e2e.js
 tools/check-version.js  vérifie que le numéro de version est le même partout et que chaque script est précaché
-.github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot)
+.github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 
 Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 25 à 32 % de ses parties sans passer par le marchand ni boire de fiole.

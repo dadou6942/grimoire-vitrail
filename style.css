@@ -354,7 +354,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
   text-shadow: 0 1px 2px #000;
 }
 .card.up .c-name { color: #a9f0b8; }
-.card .c-type { position: absolute; left: 0; right: 0; top: 63.5%; text-align: center; font-size: 0.78em; letter-spacing: 0.18em; text-transform: uppercase; color: var(--parch-dim); font-family: var(--label); }
+.card .c-type { position: absolute; left: 0; right: 0; top: 63.5%; text-align: center; font-size: 1em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--parch-dim); font-family: var(--label); }
 .card .c-text span { display: block; }
 .card.long .c-text { font-size: 0.96em; line-height: 1.08; }
 .card.xlong .c-text { font-size: 0.86em; line-height: 1.05; top: 69%; }
@@ -1194,7 +1194,7 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .mn.far { opacity: 0.5; }
 .mn.sel { transform: scale(1.18); opacity: 1; z-index: 3; box-shadow: 0 0 0 2px var(--lead), 0 0 0 4px var(--gold-hi), 0 0 24px rgba(245, 220, 150, 0.7); animation: none; }
 .mn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
-.mn-count { position: absolute; right: -6px; top: -6px; font-family: var(--label); font-size: 12px; padding: 0 5px; border-radius: 8px; background: var(--lead); box-shadow: 0 0 0 1px var(--gold); color: var(--gold-hi); }
+.mn-count { position: absolute; right: -6px; top: -6px; font-family: var(--label); font-size: 13px; padding: 0 5px; border-radius: 8px; background: var(--lead); box-shadow: 0 0 0 1px var(--gold); color: var(--gold-hi); }
 .mn-mod { position: absolute; left: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 0 1.5px var(--lead), 0 0 6px var(--ruby-hi); }
 .door-detail .dd-art { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; }
 .dd-far { flex: none; font-style: italic; color: var(--parch-dim); font-size: 14px; text-align: center; max-width: 80px; }
@@ -1398,3 +1398,11 @@ html.reduce-motion .card .c-holo { display: none; }
 .mn.past { opacity: 0.25; filter: grayscale(0.8); }
 .mn.sel::before { animation: none; opacity: 0; }
 .map-lines line.live { stroke-width: 4; }
+
+/* Journal du combat */
+.gl-scroll .look-row .gl-row { padding: 6px 2px; min-height: 0; font-size: 15px; }
+.gl-row.log-play { font-weight: 600; }
+.gl-row.log-bad { color: var(--bad, #a31d2c); }
+.gl-row.log-good { color: var(--good, #2c6e49); }
+.gl-row.log-foe { font-style: italic; }
+#st-copy { margin: 12px 0 8px; width: 100%; }

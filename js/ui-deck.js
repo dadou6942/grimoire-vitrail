@@ -416,6 +416,28 @@
   }
 
   // ---- statistiques
+  /** Résumé court et anonyme des statistiques, à coller dans une conversation. */
+  function statsText() {
+    const s = G.Meta.stats();
+    const top = (obj, n) => Object.keys(obj).sort((a, b) => obj[b] - obj[a]).slice(0, n);
+    const nm = (tab, id) => (tab[id] ? tab[id].name : id);
+    const hrs = Math.floor(s.time / 3600);
+    const mins = Math.floor((s.time % 3600) / 60);
+    const lines = [`Grimoire de Vitrail — ${s.runs} parties, ${s.wins} victoires (${s.runs ? Math.round((s.wins / s.runs) * 100) : 0} %), ${hrs ? hrs + ' h ' : ''}${mins} min de jeu`];
+    const heroes = Object.keys(G.HEROES)
+      .filter((h) => s.heroes[h] && s.heroes[h].runs)
+      .map((h) => `${G.HEROES[h].name.replace(/^L[ea] /, '')} niv. ${G.Meta.levelOf(G.Meta.hero(h).xp).level} (${s.heroes[h].wins}/${s.heroes[h].runs})`);
+    if (heroes.length) lines.push('Héros : ' + heroes.join(', '));
+    lines.push(`Meilleure série ${s.bestStreak}${s.bestPalier >= 0 ? ` · plus haut palier gagné ${s.bestPalier}` : ''} · ${s.kills} ennemis, ${s.guardians} gardiens vaincus`);
+    const cards = top(s.cards, 3).map((id) => `${nm(G.CARDS, id)} ×${s.cards[id]}`);
+    if (cards.length) lines.push('Cartes favorites : ' + cards.join(', '));
+    const killers = top(s.killers, 3).map((id) => `${nm(G.ENEMIES, id)} ×${s.killers[id]}`);
+    if (killers.length) lines.push('Les plus meurtriers : ' + killers.join(', '));
+    const last = s.history.slice(0, 10);
+    if (last.length) lines.push(`10 dernières : ${last.map((r) => (r.won ? 'V' : 'D' + ROMAN[r.act])).join(' ')}`);
+    return lines.join('\n');
+  }
+
   function hubStats(body) {
     const s = G.Meta.stats();
     const rate = s.runs ? Math.round((s.wins / s.runs) * 100) : 0;
@@ -449,7 +471,9 @@
       `<div class="shop-sec">Cartes les plus jouées</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : esc(id)))}` +
       `<div class="shop-sec">Ennemis les plus vaincus</div>${list(top(s.enemies, 5), s.enemies, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
       `<div class="shop-sec">Les plus meurtriers</div>${list(top(s.killers, 3), s.killers, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
-      `<div class="shop-sec">Dernières parties</div><div class="hist-list">${hist}</div>`;
+      `<div class="shop-sec">Dernières parties</div><div class="hist-list">${hist}</div>` +
+      `<button class="btn" id="st-copy">Copier mes statistiques</button>`;
+    $('#st-copy', body).onclick = () => S.copyText(statsText());
   }
 
   // ---- succès obtenus : annonce, l'un après l'autre

@@ -32,6 +32,7 @@
     candle: 'M10 9h4v13h-4zM12 1c1.5 2 2.5 3.5 2.5 5a2.5 2.5 0 01-5 0C9.5 4.5 10.5 3 12 1z',
     broken: 'M4 20l7-7-2-2 4-4 2 2 5-5v4l-3 3 2 2-6 6-2-2-5 5z',
     menu: 'M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z',
+    log: 'M5 3h14v18H5V3zm2 3v2h10V6H7zm0 4v2h10v-2H7zm0 4v2h6v-2H7z',
     bulb: 'M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2zM9 19h6v2H9z',
     speed: 'M3 5l8 7-8 7zm9 0l8 7-8 7z',
     user: 'M12 3a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z',
@@ -515,6 +516,7 @@
       `<div class="tiles">` +
       (R.run ? tile('m-deck', 'deck', 'Mon paquet', `${R.run.deck.length} cartes`) : '') +
       (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
+      (S.current === 'combat' && S.openLog ? tile('m-log', 'log', 'Journal du combat', 'les derniers tours') : '') +
       tile('m-speed', 'speed', 'Animations', motionLabel()) +
       tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
       tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
@@ -553,6 +555,7 @@
     $('#m-look').onclick = () => openLook(() => openMenu());
     $('#m-gloss').onclick = () => openGlossary(() => openMenu());
     $('#m-news').onclick = () => openNews(() => openMenu());
+    if ($('#m-log')) $('#m-log').onclick = () => S.openLog(() => openMenu());
     $('#m-intro').onclick = () => openIntro(() => openMenu());
     $('#m-account').onclick = () => {
       close();

@@ -336,8 +336,8 @@
   // chaque palier ajoute un « fléau » nommé, visible au départ et pendant la partie
   R.FLEAUX = [
     { name: 'Ascension ordinaire', desc: 'Ascension ordinaire.' },
-    { name: 'Chair épaisse', desc: 'Les ennemis ont 10 % de PV en plus.' },
-    { name: 'Élites enragées', desc: 'Les élites commencent enragées (+2 Force).' },
+    { name: 'Chair épaisse', desc: 'Les ennemis ont 5 % de PV en plus.' },
+    { name: 'Élites enragées', desc: 'Les élites commencent enragées (+1 Force).' },
     { name: 'Doute tenace', desc: 'Tu commences avec un Doute dans ton paquet.' },
     { name: 'Autels éteints', desc: 'Les autels soignent moitié moins, et tu pars sans fiole.' },
     { name: 'Gardiens cuirassés', desc: 'Les gardiens ont 20 % de PV en plus et 1 Force.' },
@@ -935,7 +935,7 @@
     if (mod === 'cuirasse') hp = Math.round(hp * 1.15);
     hp = Math.round(hp * (G.HP_MUL || 1));
     const pal = run.palier || 0;
-    if (pal >= 1) hp = Math.round(hp * 1.1);
+    if (pal >= 1) hp = Math.round(hp * 1.05);
     if (pal >= 10) hp = Math.round(hp * 1.1);
     if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
     const e = {
@@ -944,7 +944,7 @@
       minion: !!scale, dmgMul: scale ? scale.dmg : 1,
     };
     if (mod === 'fervent') e.st.force = (e.st.force || 0) + (scale ? 1 : 2);
-    if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 2;
+    if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 1;
     if (pal >= 5 && def.boss) e.st.force = (e.st.force || 0) + 1;
     if (mod === 'cuirasse') e.block = scale ? 5 : 10;
     if (pal >= 6 && !def.boss && !def.elite) e.block += scale ? 2 : 4;
@@ -1060,7 +1060,7 @@
     }
     addToHand(id, n) {
       for (let i = 0; i < (n || 1); i++) {
-        if (this.hand.length >= 10) break;
+        if (this.hand.length >= 8) break;
         const c = newCard(id);
         c.temp = true;
         this.hand.push(c);
@@ -1092,7 +1092,7 @@
     }
     draw(n) {
       for (let i = 0; i < n; i++) {
-        if (this.hand.length >= 10) break;
+        if (this.hand.length >= 8) break;
         if (!this.pile.length) {
           if (!this.discard.length) break;
           this.pile = shuffle(this.discard);

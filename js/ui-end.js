@@ -256,6 +256,11 @@
       else if (!C.busy) openMenu();
       return;
     }
+    if (e.key === 'j' || e.key === 'J') {
+      e.preventDefault();
+      if (!C.busy) S.openLog(null);
+      return;
+    }
     if (c.eclatPending && $('.eclat-pick') && S.eclatPick) {
       // Éclat : 1 = +1 Encre, 2 = +4 Armure
       if (['1', 'Enter', ' '].includes(e.key)) S.eclatPick('ink');

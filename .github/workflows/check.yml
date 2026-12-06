@@ -19,3 +19,8 @@ jobs:
         run: node tools/test-saves.js
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
+      - name: Parcours d'interface (Chromium)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          node tools/e2e.js

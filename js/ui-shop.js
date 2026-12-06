@@ -269,7 +269,7 @@
   // ------------------------------------------------------------------ marchand
   S.stock = null;
   function makeStock() {
-    const disc = (R.has('cle') ? 0.75 : 1) * ((R.run.rep || 0) >= 4 ? 0.9 : 1);
+    const disc = (R.has('cle') ? 0.75 : 1) * ((R.run.rep || 0) >= 4 ? 0.9 : 1) * ((R.run.palier || 0) >= 7 ? 1.2 : 1); // palier 7 : Marchands avides
     const price = (base) => Math.round(base * (0.9 + Math.random() * 0.2) * disc);
     const cards = [];
     const want = ['c', 'c', 'c', 'u', Math.random() < 0.6 ? 'u' : 'r'];

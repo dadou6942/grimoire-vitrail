@@ -16,7 +16,7 @@ function load() {
     localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] },
   };
   vm.createContext(ctx);
-  for (const f of ['data.js', 'engine.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx);
+  for (const f of ['data.js', 'data-cards.js', 'data-enemies.js', 'data-world.js', 'data-events.js', 'engine.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx);
   const G = window.G;
   G.UI = { toast() {} };
   if (process.env.HPMUL) G.HP_MUL = Number(process.env.HPMUL);

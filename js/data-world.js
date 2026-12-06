@@ -1,0 +1,105 @@
+/* Grimoire de Vitrail — données : les reliques, les fioles et les vitraux sertis */
+(function (G) {
+  'use strict';
+
+  const CARDS = G.CARDS;
+  const SO = 'sorciere';
+  const SA = 'saigneur';
+
+  // ------------------------------------------------------------------ reliques
+  // hooks : combatStart(c), turnStart(c), combatEnd(run), cardPlayed(c, card), hpLow(c)
+  const RELICS = {
+    cendrier: { name: 'Cendrier ardent', rarity: 'start', art: 'flame', pal: 'amethyste', desc: 'Au début de chaque combat, applique 3 Brûlure à tous les ennemis.', combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 3, e)) },
+    calice: { name: 'Calice de sang', rarity: 'start', art: 'chalice', pal: 'rubis', desc: 'Après chaque combat, soigne 9 PV.', combatEnd: () => G.Run.heal(9) },
+    vitrailSaint: { name: 'Vitrail saint', rarity: 'c', lock: 'gardien', art: 'sun', pal: 'saphir', desc: 'Au début de chaque combat, soigne 3 PV.', combatStart: (c) => c.heal(3) },
+    aureole: { name: 'Auréole ternie', rarity: 'u', lock: 'intouchable', art: 'crown', pal: 'or', desc: 'Élites et gardiens commencent chaque combat avec 1 Faiblesse.', combatStart: (c) => c.enemies.forEach((e) => (e.def.elite || e.def.boss) && c.apply('faib', 1, e)) },
+    trinite: { name: 'Trinité', rarity: 'r', lock: 'trio', art: 'rose', pal: 'amethyste', desc: '+1 Encre par tour.', energy: 1 },
+    ecuSaphir: { name: 'Écu de saphir', rarity: 'start', art: 'shield', pal: 'saphir', desc: 'Au début de chaque combat, gagne 6 Armure.', combatStart: (c) => c.block(6) },
+    chapelet: { name: 'Chapelet d’ambre', rarity: 'c', art: 'rose', pal: 'ambre', desc: 'Après chaque combat, soigne 6 PV.', combatEnd: (run) => G.Run.heal(6) },
+    encrier: { name: 'Encrier sans fond', rarity: 'c', art: 'chalice', pal: 'nuit', desc: '+1 Encre au premier tour de chaque combat.', turnStart: (c) => c.turn === 1 && c.gainInk(1) },
+    plume: { name: 'Plume de corbeau', rarity: 'c', art: 'feather', pal: 'nuit', desc: 'Pioche 2 cartes de plus au premier tour.', turnStart: (c) => c.turn === 1 && c.draw(2) },
+    cierge: { name: 'Cierge éternel', rarity: 'c', art: 'candle', pal: 'or', desc: 'Au début de chaque combat, gagne 1 Force.', combatStart: (c) => c.self('force', 1) },
+    sablier: { name: 'Sablier fêlé', rarity: 'c', art: 'hourglass', pal: 'ambre', desc: 'Les ennemis commencent chaque combat avec 2 Fêlure.', combatStart: (c) => c.enemies.forEach((e) => c.apply('fel', 2, e)) },
+    cendre: { name: 'Cendre bénite', rarity: 'c', art: 'flame', pal: 'os', desc: 'Les ennemis commencent chaque combat avec 1 Faiblesse.', combatStart: (c) => c.enemies.forEach((e) => c.apply('faib', 1, e)) },
+    couronne: { name: 'Couronne d’épines', rarity: 'c', art: 'crown', pal: 'rubis', desc: 'Au début de chaque combat, gagne 3 Épines permanentes.', combatStart: (c) => c.self('epinesP', 3) },
+    bourse: { name: 'Bourse du passeur', rarity: 'c', art: 'coin', pal: 'or', desc: 'Gagne 50 % d’or en plus.' },
+    lanterne: { name: 'Lanterne sourde', rarity: 'u', art: 'candle', pal: 'ambre', desc: 'Au début de ton tour, si tu n’as pas d’Armure, gagne 4 Armure.', turnStart: (c) => c.p.block === 0 && c.block(4) },
+    ampoule: { name: 'Ampoule sacrée', rarity: 'u', art: 'drop', pal: 'rubis', desc: 'La première fois par combat que tes PV passent sous la moitié, gagne 12 Armure.', hpLow: (c) => c.block(12) },
+    reliquaire: { name: 'Reliquaire', rarity: 'u', art: 'book', pal: 'or', desc: 'Les récompenses proposent 4 cartes au lieu de 3.' },
+    cle: { name: 'Clé de la crypte', rarity: 'u', art: 'key', pal: 'os', desc: 'Le marchand fait 25 % de remise.' },
+    sceau: { name: 'Sceau de l’abbé', rarity: 'u', art: 'sun', pal: 'or', desc: 'Les autels soignent 15 PV de plus.' },
+    clocheBronze: { name: 'Cloche de bronze', rarity: 'u', art: 'bell', pal: 'ambre', desc: 'Toutes les 6 cartes jouées, pioche 1 carte.', cardPlayed: (c) => c.stats.played % 6 === 0 && c.draw(1) },
+    gantFer: { name: 'Gantelet de fer', rarity: 'r', art: 'fist', pal: 'nuit', desc: 'Les cartes à 0 Encre infligent 3 dégâts à l’ennemi.', cardPlayed: (c, card) => G.cardCost(card) === 0 && c.pierce(3) },
+    eclatRosace: { name: 'Éclat de rosace', rarity: 'r', art: 'rose', pal: 'saphir', desc: 'Tous les 3 tours, gagne 1 Encre.', turnStart: (c) => c.turn % 3 === 0 && c.gainInk(1) },
+    coeurVerre: { name: 'Cœur de verre', rarity: 'r', art: 'heart', pal: 'rubis', desc: '+10 PV maximum.', onGain: () => G.Run.addMaxHp(10) },
+    // reliques de boss
+    ostensoir: { name: 'Ostensoir', rarity: 'boss', art: 'sun', pal: 'or', desc: '+1 Encre par tour. Les autels ne soignent plus.', energy: 1 },
+    rosaceOr: { name: 'Rosace d’or', rarity: 'boss', art: 'rose', pal: 'or', desc: '+1 Encre par tour. Pioche 1 carte de moins.', energy: 1, drawMod: -1 },
+    sceptrePlomb: { name: 'Sceptre de plomb', rarity: 'boss', art: 'crown', pal: 'nuit', desc: '+1 Encre par tour. Les ennemis commencent chaque combat avec 1 Force.', energy: 1, combatStart: (c) => c.enemies.forEach((e) => c.apply('force', 1, e)) },
+    armureVerre: { name: 'Armure de verre', rarity: 'boss', art: 'shield', pal: 'saphir', desc: 'Gagne 4 Armure au début de chaque tour. Pioche 1 carte de moins.', drawMod: -1, turnStart: (c) => c.block(4) },
+    reliquaireCendre: { name: 'Reliquaire de cendre', rarity: 'boss', art: 'hourglass', pal: 'os', desc: 'Pioche 1 carte de plus à chaque tour. Les récompenses proposent 1 carte de moins.', drawMod: 1, rewardChoices: -1 },
+    coeurCathedrale: { name: 'Cœur de cathédrale', rarity: 'boss', art: 'heart', pal: 'rubis', desc: '+15 PV maximum. Tu gagnes moitié moins d’or.', goldMul: -0.5, onGain: () => G.Run.addMaxHp(15) },
+    grimoireScelle: { name: 'Grimoire scellé', rarity: 'boss', art: 'book', pal: 'rubis', desc: '+1 Encre par tour. Ajoute 2 Doutes à ton paquet.', energy: 1, onGain: () => G.Run.addCard('doute', false, 2) },
+  };
+
+
+  // ------------------------------------------------------------------ fioles (usage unique)
+  const POTIONS = {
+    larme: { name: 'Larme de sainte', pal: 'ciel', desc: 'Soigne 18 PV. Utilisable partout.', anywhere: true, use: (c) => (c ? c.heal(18) : G.Run.heal(18)) },
+    feu: { name: 'Feu grégeois', pal: 'ambre', desc: 'Inflige 20 dégâts à l’ennemi.', use: (c) => c.pierce(20) },
+    verre: { name: 'Verre fondu', pal: 'saphir', desc: 'Gagne 14 Armure.', use: (c) => c.block(14) },
+    encre: { name: 'Encre de seiche', pal: 'nuit', desc: 'Gagne 2 Encre.', use: (c) => c.gainInk(2) },
+    acide: { name: 'Acide de verrier', pal: 'emeraude', desc: 'Applique 3 Fêlure.', use: (c) => c.apply('fel', 3) },
+    elixir: { name: 'Élixir du templier', pal: 'rubis', desc: 'Gagne 3 Force pour ce combat.', use: (c) => c.self('force', 3) },
+    corbeau: { name: 'Encre de corbeau', pal: 'amethyste', desc: 'Pioche 3 cartes.', use: (c) => c.draw(3) },
+    cendre: { name: 'Cendre grise', pal: 'os', desc: 'Applique 2 Faiblesse.', use: (c) => c.apply('faib', 2) },
+    brume: { name: 'Brume d’argent', pal: 'ciel', desc: 'Gagne 8 Armure et pioche 1 carte.', use: (c) => { c.block(8); c.draw(1); } },
+    soufre: { name: 'Soufre pur', pal: 'ambre', desc: 'Applique 6 Brûlure à l’ennemi.', use: (c) => c.apply('brulure', 6) },
+    martyr: { name: 'Sang de martyr', pal: 'rubis', desc: 'Gagne 2 Force pour ce combat et 4 Épines ce tour.', use: (c) => { c.self('force', 2); c.self('epines', 4); } },
+    sablier: { name: 'Sablier fêlé', pal: 'or', desc: 'Gagne 1 Encre et pioche 2 cartes.', use: (c) => { c.gainInk(1); c.draw(2); } },
+  };
+
+  G.POTIONS = POTIONS;
+
+  // ------------------------------------------------------------------ vitraux sertis
+  // Les pouvoirs ne sont plus des cartes : ce sont des vitraux que l'on sertit dans la rosace.
+  // Chaque vitrail posé agit gratuitement au début de chaque combat. Deux niveaux : l'autel peut raviver le premier.
+  // `st` : états gagnés au début du combat ; `fx` : effet additionnel du niveau (facultatif).
+  const VIT = {};
+  const addV = (id, o) => { o.id = id; VIT[id] = o; };
+  addV('serment', { hero: 'chevalier', name: 'Serment de fer', rarity: 'u', art: 'hand', pal: 'saphir', quote: 'Les mots gravés ne s’effacent pas.',
+    lv: [{ desc: 'Au début du combat, gagne 1 Force.', st: { force: 1 } }, { desc: 'Au début du combat, gagne 2 Force.', st: { force: 2 } }] });
+  addV('couronneFer', { hero: 'chevalier', name: 'Couronne de fer', rarity: 'u', art: 'crown', pal: 'nuit', quote: 'Qui te touche se blesse.',
+    lv: [{ desc: 'Au début du combat, gagne 1 Épine permanente.', st: { epinesP: 1 } }, { desc: 'Au début du combat, gagne 3 Épines permanentes.', st: { epinesP: 3 } }] });
+  addV('rempart', { hero: 'chevalier', name: 'Rempart', rarity: 'r', art: 'tower', pal: 'saphir', quote: 'Pierre sur pierre, jusqu’au ciel.',
+    lv: [{ desc: 'À la fin du tour, garde jusqu’à 3 Armure.', st: { remparts: 3 } }, { desc: 'À la fin du tour, garde jusqu’à 6 Armure. Commence le combat avec 4 Armure.', st: { remparts: 6 }, fx: (c) => c.block(4) }] });
+  addV('martyre', { hero: 'chevalier', name: 'Martyre', rarity: 'r', art: 'heart', pal: 'rubis', quote: 'Chaque blessure devient un vitrail.',
+    lv: [{ desc: 'Au début de chaque tour, gagne 1 Armure.', st: { martyre: 1 } }, { desc: 'Au début de chaque tour, gagne 2 Armure.', st: { martyre: 2 } }] });
+  addV('banniere', { hero: 'chevalier', name: 'Bannière de la nef', rarity: 'r', art: 'lance', pal: 'or', quote: 'Tant que flotte la bannière, la nef tient.',
+    lv: [{ desc: 'Chaque fois que tu gagnes de l’Armure, inflige 1 dégât.', st: { banniere: 1 } }, { desc: 'Chaque fois que tu gagnes de l’Armure, inflige 2 dégâts.', st: { banniere: 2 } }] });
+  addV('vigilance', { hero: 'chevalier', name: 'Vigilance', rarity: 'r', art: 'eye', pal: 'ciel', quote: 'Le sommeil est pour les gisants.',
+    lv: [{ desc: 'Au début du combat, pioche 2 cartes de plus.', st: {}, fx: (c) => c.draw(2) }, { desc: 'Pioche 1 carte de plus au début de chaque tour.', st: { vigilance: 1 } }] });
+  addV('pageArdente', { hero: SO, name: 'Page ardente', rarity: 'u', art: 'book', pal: 'amethyste', quote: 'Le grimoire s’enflamme sans se consumer.',
+    lv: [{ desc: 'La première Technique de chaque tour applique 1 Brûlure.', st: { braise: 1, braiseCap: 1 } }, { desc: 'Les deux premières Techniques de chaque tour appliquent 1 Brûlure.', st: { braise: 1, braiseCap: 2 } }] });
+  addV('brasier', { hero: SO, name: 'Brasier', rarity: 'r', art: 'flame', pal: 'rubis', quote: 'La nef entière devient fournaise.',
+    lv: [{ desc: 'Tous les deux tours, applique 1 Brûlure à l’ennemi visé.', st: { brasier: 1, brasierEvery: 2 } }, { desc: 'Au début de chaque tour, applique 1 Brûlure.', st: { brasier: 1 } }] });
+  addV('echoInterdit', { hero: SO, name: 'Écho interdit', rarity: 'r', art: 'bell', pal: 'amethyste', quote: 'Ce que je dis, la voûte le redit.',
+    lv: [{ desc: 'La première carte du deuxième tour est jouée deux fois.', st: { echoSecond: 1 } }, { desc: 'À chaque tour pair, la première carte jouée l’est deux fois.', st: { echoEven: 1 } }] });
+  addV('eclipse', { hero: SO, name: 'Éclipse', rarity: 'r', art: 'moon', pal: 'nuit', quote: 'Quand la lune cache le soleil, les braises s’attardent.',
+    lv: [{ desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur deux.', st: { eclipse: 1 } }, { desc: 'La Brûlure des ennemis ne baisse plus qu’un tour sur trois.', st: { eclipse: 2 } }] });
+  addV('soif', { hero: SA, name: 'Soif', rarity: 'u', art: 'chalice', pal: 'rubis', quote: 'Chaque goutte versée m’en réclame une autre.',
+    lv: [{ desc: 'Une fois par combat, quand tu paies des PV, gagne 1 Force.', st: { soif: 1, soifOnce: 1 } }, { desc: 'Une fois par tour, quand tu paies des PV, gagne 1 Force.', st: { soif: 1, soifCap: 1 } }] });
+  addV('pacteSang', { hero: SA, name: 'Pacte de sang', rarity: 'r', art: 'book', pal: 'rubis', quote: 'Signé, scellé, saigné.',
+    lv: [{ desc: 'Au début de chaque tour, paie 2 PV et gagne 1 Encre.', st: { pacte: 2 } }, { desc: 'Au début de chaque tour, paie 1 PV et gagne 1 Encre.', st: { pacte: 1 } }] });
+  addV('grandCalice', { hero: SA, name: 'Grand calice', rarity: 'r', art: 'chalice', pal: 'or', quote: 'La coupe ne désemplit jamais.',
+    lv: [{ desc: 'Ton premier coup de chaque tour te soigne de 1 PV.', st: { calice: 1, caliceCap: 1 } }, { desc: 'Tes deux premiers coups de chaque tour te soignent de 1 PV.', st: { calice: 1, caliceCap: 2 } }] });
+  addV('furie', { hero: SA, name: 'Furie', rarity: 'u', art: 'flame', pal: 'rubis', quote: 'La douleur n’est plus un prix : c’est un carburant.',
+    lv: [{ desc: 'Au début de ton tour, si tes PV sont sous la moitié, gagne 1 Force.', st: { furie: 1 } }, { desc: 'Au début de ton tour, si tes PV sont sous la moitié, gagne 2 Force.', st: { furie: 2 } }] });
+  addV('transe', { hero: SA, name: 'Transe', rarity: 'r', art: 'eye', pal: 'amethyste', quote: 'Le sang tourne, et les pages avec lui.',
+    lv: [{ desc: 'Une fois par tour, quand tu paies des PV, pioche 1 carte.', st: { transe: 1, transeCap: 1 } }, { desc: 'Deux fois par tour, quand tu paies des PV, pioche 1 carte.', st: { transe: 1, transeCap: 2 } }] });
+  G.VITRAUX = VIT;
+  // les anciennes cartes-pouvoirs restent connues (anciennes sauvegardes) mais ne sont plus proposées
+  for (const id in VIT) if (CARDS[id]) CARDS[id].legacy = true;
+
+  G.RELICS = RELICS;
+})(typeof window !== 'undefined' ? (window.G = window.G || {}) : module.exports);
