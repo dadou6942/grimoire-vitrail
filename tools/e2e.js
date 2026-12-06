@@ -101,6 +101,26 @@ const check = (ok, label, extra) => {
     const sizes = await page.evaluate(() => [...document.querySelectorAll('#combat .hand .card .c-type')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
     check(sizes.length && sizes.every((s) => s >= 11), 'le type des cartes reste lisible', sizes);
 
+    // les gardiens ajoutés en 2.9 : combat, seconde phase, un tour
+    for (const [id, act] of [['veuveCire', 1], ['verrierFou', 2], ['jugePlomb', 3]]) {
+      await page.evaluate(([bid, a]) => {
+        G.Run.run.act = a;
+        G.UI.shared.startCombat(bid, 'boss');
+      }, [id, act]);
+      await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+      await page.waitForTimeout(1800);
+      const name = await page.evaluate(() => G.UI.C.combat.enemies[0].name);
+      await page.evaluate(() => {
+        const c = G.UI.C.combat;
+        c.hit(c.enemies[0], Math.ceil(c.enemies[0].maxHp / 2), true);
+      });
+      await page.waitForTimeout(1200);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(3500);
+      const st = await page.evaluate(() => ({ p2: G.UI.C.combat.enemies[0].phase2, hp: G.Run.run.hp }));
+      check(st.p2 === true && st.hp > 0, `gardien ${name} : seconde phase et tour ennemi`, st);
+    }
+
     await page.evaluate(() => G.UI.shared.openHome && G.UI.shared.openHome('stats'));
     await page.waitForSelector('#st-copy', { timeout: 5000 });
     await page.click('#st-copy');

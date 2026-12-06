@@ -182,6 +182,107 @@
         { label: 'Le fouiller', detail: 'Gagne 25 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(25), R.hurt(4), 'Il ne se défend pas. Ses yeux, eux, te suivent longtemps.') },
       ],
     },
+    // ---- événements ajoutés en 2.9
+    {
+      id: 'sacristie', title: 'La Sacristie', art: 'door', pal: 'ambre',
+      text: 'Des armoires de chêne ciré, remplies d’étoles et de flacons. Personne n’est venu les vider depuis la dernière messe.',
+      choices: [
+        { label: 'Prendre une fiole', detail: 'Gagne une Brume d’argent (ou 20 or si ta ceinture est pleine).', act: (R) => (R.addPotion('brume') ? 'Le flacon est tiède, comme tenu longtemps dans une main.' : (R.gainGold(20), 'Ta ceinture est pleine : tu emportes plutôt quelques pièces oubliées.')) },
+        { label: 'Prendre l’argenterie', detail: 'Gagne 45 or. Perds 5 PV : l’alarme sonne.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(5), 'Une cloche s’éveille derrière le mur. Tu cours, les poches lourdes.') },
+      ],
+    },
+    {
+      id: 'hospice', title: 'L’Hospice des verriers', art: 'heart', pal: 'saphir',
+      text: 'Des lits alignés sous une verrière en lambeaux. Les verriers y soignent ceux que le plomb et le feu ont mordus.',
+      choices: [
+        { label: 'Se faire soigner', detail: 'Paie 30 or. Soigne 25 PV.', cond: (R) => R.run.gold >= 30, act: (R) => (R.gainGold(-30), R.heal(25), 'Une main rugueuse et sûre referme tes plaies.') },
+        { label: 'Veiller les malades', detail: 'Perds 5 PV. Gagne 6 PV maximum.', rep: 1, act: (R) => (R.hurt(5), R.addMaxHp(6), 'Au matin, l’un d’eux te serre la main. Tu te sens plus solide qu’avant.') },
+      ],
+    },
+    {
+      id: 'chandelier', title: 'Le Chandelier géant', art: 'candle', pal: 'or',
+      text: 'Un chandelier de bronze, haut comme un arbre, pend de la voûte. Mille bougies, dont certaines brûlent encore.',
+      choices: [
+        { label: 'Allumer toutes les bougies', detail: 'Gagne 20 or (les fidèles laissent des offrandes) et soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(20), R.heal(6), 'La nef entière s’éclaire. Des pièces tintent dans le tronc.') },
+        { label: 'Souffler la plus vive', detail: 'Perds 4 PV. Améliore 1 carte au hasard.', act: (R) => (R.hurt(4), R.upgradeRandom(1)) },
+      ],
+    },
+    {
+      id: 'echo', title: 'La Voûte aux échos', art: 'bell', pal: 'ciel',
+      text: 'Sous la voûte, chaque mot revient décuplé. Un enfant, jadis, y a crié son nom ; on l’entend encore.',
+      choices: [
+        { label: 'Crier ton nom', detail: 'Perds 6 PV. Choisis 1 carte parmi 3.', act: (R) => (R.hurt(6), R.chooseCard(3)) },
+        { label: 'Murmurer une prière', detail: 'Soigne 9 PV.', rep: 1, act: (R) => R.heal(9) && 'La voûte te la rend, mille fois plus douce.' },
+      ],
+    },
+    {
+      id: 'ossuaire', title: 'L’Ossuaire', art: 'skull', pal: 'os',
+      text: 'Des crânes rangés par centaines, front contre front, dans une crypte tapissée d’ossements. Certains portent encore leur couronne de plomb.',
+      choices: [
+        { label: 'Emporter un crâne couronné', detail: 'Gagne une relique. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainRandomRelic(), R.addCard('doute'), 'Les orbites te suivent jusqu’à la porte.') },
+        { label: 'Déposer un fardeau', detail: 'Gagne 15 or. Retire une carte de ton paquet.', act: (R) => (R.gainGold(15), R.chooseRemove()) },
+        { label: 'Prier pour les morts', detail: 'Soigne 10 PV.', rep: 1, act: (R) => R.heal(10) && 'Un souffle froid t’effleure, puis s’éloigne, apaisé.' },
+      ],
+    },
+    {
+      id: 'serre', title: 'La Serre de verre', art: 'rose', pal: 'emeraude',
+      text: 'Sous un dôme de verre fêlé, des plantes pâles ont poussé à travers le dallage. Un fruit rouge pend au bout d’une tige.',
+      choices: [
+        { label: 'Cueillir le fruit', detail: 'Soigne 16 PV. Ajoute un Doute à ton paquet (le goût t’obsède).', act: (R) => (R.heal(16), R.addCard('doute'), 'Il est sucré, et laisse un arrière-goût de fer.') },
+        { label: 'Arroser les racines', detail: 'Paie 15 or. Gagne 5 PV maximum.', cond: (R) => R.run.gold >= 15, rep: 1, act: (R) => (R.gainGold(-15), R.addMaxHp(5), 'La serre soupire. Une tige se redresse, et te frôle la main.') },
+      ],
+    },
+    {
+      id: 'colporteur', title: 'Le Colporteur de reliques', art: 'coin', pal: 'or',
+      text: 'Un homme voûté marche sous un étal de bois accroché à son dos. « De vrais morceaux de saints, voyageur, rien que du vrai ! »',
+      choices: [
+        { label: 'Marchander', detail: 'Paie 60 or. Gagne une relique.', cond: (R) => R.run.gold >= 60, act: (R) => (R.gainGold(-60), R.gainRandomRelic(), 'Il crache dans sa paume et scelle l’affaire.') },
+        { label: 'Acheter une fiole', detail: 'Paie 25 or. Gagne un Soufre pur.', cond: (R) => R.run.gold >= 25 && R.run.potions.length < 3, act: (R) => (R.gainGold(-25), R.addPotion('soufre'), 'Il l’enveloppe dans un chiffon. « Ne la secoue pas. »') },
+        { label: 'Voler un colis', detail: 'Gagne une relique. Perds 12 PV.', rep: -1, act: (R) => (R.hurt(12), R.gainRandomRelic(), 'Il hurle au voleur, et ses deux cannes ne sont pas que des cannes.') },
+      ],
+    },
+    {
+      id: 'cartographe', title: 'Le Cartographe aveugle', art: 'eye', pal: 'ciel',
+      text: 'Un vieillard dessine, du bout des doigts, des cartes d’une cathédrale qu’il n’a jamais vue. Elles sont exactes, pourtant.',
+      choices: [
+        { label: 'Étudier ses cartes', detail: 'Perds 6 PV. Améliore 1 carte de ton choix.', act: (R) => (R.hurt(6), R.chooseUpgrade()) },
+        { label: 'Dessiner à ses côtés', detail: 'Soigne 8 PV. Gagne 20 or.', rep: 1, act: (R) => (R.heal(8), R.gainGold(20), 'Il corrige ton trait sans te voir. Il vend le dessin, et partage.') },
+      ],
+    },
+    {
+      id: 'cenotaphe', title: 'Le Cénotaphe', art: 'sword', pal: 'os',
+      text: 'Un tombeau vide, sans nom. On a gravé sur la pierre : « Ici repose celui qui reviendra. » Une offrande y brille déjà.',
+      choices: [
+        { label: 'Graver ton nom', detail: 'Perds 6 PV. Bénis une carte de ton choix.', rep: 1, act: (R) => (R.hurt(6), R.chooseEnchant('bless')) },
+        { label: 'Piller l’offrande', detail: 'Gagne 50 or. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(50), R.addCard('doute'), 'L’or est lourd, et froid, et il pèse plus à chaque pas.') },
+      ],
+    },
+    {
+      id: 'fonts', title: 'Les Fonts baptismaux', art: 'drop', pal: 'saphir',
+      text: 'Une cuve de pierre emplie d’une eau trop claire. Elle ne reflète ni la voûte ni ton visage, seulement une lumière lointaine.',
+      choices: [
+        { label: 'S’y plonger entièrement', detail: 'Perds 7 PV. Retire une carte de ton paquet.', act: (R) => (R.hurt(7), R.chooseRemove()) },
+        { label: 'Boire', detail: 'Soigne 14 PV.', act: (R) => R.heal(14) && 'L’eau a le goût de la première pluie.' },
+        { label: 'Remplir une fiole', detail: 'Gagne une Larme de sainte (ou 25 or si ta ceinture est pleine).', rep: 1, act: (R) => (R.addPotion('larme') ? 'Tu la scelles à la cire, avec précaution.' : (R.gainGold(25), 'Ta ceinture est pleine : une pèlerine te rachète l’eau pour 25 or.')) },
+      ],
+    },
+    {
+      id: 'fondeur', title: 'Le Fondeur de cloches', art: 'bell', pal: 'ambre',
+      text: 'Une fosse emplie de bronze liquide, et un moule fendu en deux. Le fondeur, couvert de suie, te regarde sans cesser de touiller.',
+      choices: [
+        { label: 'Commander une cloche', detail: 'Paie 70 or. Gagne la Cloche de bronze.', cond: (R) => R.run.gold >= 70 && !R.has('clocheBronze'), act: (R) => (R.gainGold(-70), R.gainRelic('clocheBronze'), 'Elle sonne faux, et pourtant tu ne voudrais pas la voir sonner juste.') },
+        { label: 'Écouter le glas', detail: 'Soigne 7 PV.', act: (R) => R.heal(7) && 'Le bronze chante une note que tu connais depuis toujours.' },
+        { label: 'Se réchauffer au four', detail: 'Soigne 5 PV. Gagne 15 or (il paie qui l’aide à tourner).', act: (R) => (R.heal(5), R.gainGold(15), 'Tu tournes la manivelle jusqu’à l’aube.') },
+      ],
+    },
+    {
+      id: 'mosaiste', title: 'La Mosaïste', art: 'shard', pal: 'amethyste',
+      text: 'Une jeune femme recolle des éclats sur un panneau de plâtre. Il lui manque un morceau pour que le visage prenne vie.',
+      choices: [
+        { label: 'Offrir un éclat de toi', detail: 'Perds 12 PV. Choisis 1 vitrail parmi 2.', cond: (R) => R.vitrailPool().length > 0, act: (R) => (R.hurt(12), R.chooseVitrail(2, 'Le don de la mosaïste')) },
+        { label: 'L’aider à recoller', detail: 'Gagne 30 or. Soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(30), R.heal(6), 'Le visage s’éclaire. Elle te sourit, et c’est le premier sourire de la journée.') },
+      ],
+    },
     // ---- suites : elles répondent à un choix passé
     {
       id: 'pelerinGratitude', title: 'Le Pèlerin revient', art: 'feather', pal: 'or',
@@ -225,6 +326,15 @@
 
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
   G.NEWS = [
+    {
+      v: '2.9.0',
+      title: 'Beaucoup de contenu',
+      items: [
+        '14 nouvelles reliques (dont 3 de gardien), 6 vitraux sertis, 12 événements et 12 cartes incolores proposées aux trois héros.',
+        'Un troisième gardien par acte : la Veuve de cire, le Verrier fou et le Juge de plomb.',
+        'Chaque carte a désormais sa propre composition de vitrail.',
+      ],
+    },
     {
       v: '2.8.0',
       title: 'Fiabilité et confort',

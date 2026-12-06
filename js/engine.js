@@ -532,8 +532,9 @@
     return id;
   };
 
+  // les cartes incolores entrent dans la réserve une fois sur deux : elles complètent les cartes du héros sans les noyer
   R.cardPool = function (rarity) {
-    return Object.keys(G.CARDS).filter((id) => G.CARDS[id].hero === R.run.hero && G.CARDS[id].rarity === rarity && !G.CARDS[id].legacy && !(G.Meta && G.Meta.locked(G.CARDS[id].lock)));
+    return Object.keys(G.CARDS).filter((id) => (G.CARDS[id].hero === R.run.hero || (G.CARDS[id].hero === 'neutre' && rand() < 0.5)) && G.CARDS[id].rarity === rarity && !G.CARDS[id].legacy && !(G.Meta && G.Meta.locked(G.CARDS[id].lock)));
   };
   R.rollRarity = function (boost) {
     const r = rand();
@@ -1057,6 +1058,7 @@
       this.checkLow();
       this.checkEnd();
       if (this.p.st.transe && !this.over && this.capOk('transe')) this.draw(this.p.st.transe);
+      if (this.p.st.hemorragie && !this.over) this.pierce(Math.floor(n / this.p.st.hemorragie));
     }
     addToHand(id, n) {
       for (let i = 0; i < (n || 1); i++) {
@@ -1085,6 +1087,12 @@
       if (e.hp <= 0) return;
       e.st[st] = (e.st[st] || 0) + n;
       this.emit({ t: 'status', who: 'e', uid: e.uid, st, n });
+      // Lentille d'ambre : la première Brûlure de chaque tour (ou les deux premières) en applique davantage
+      if (st === 'brulure' && n > 0 && this.p.st.lentille && !this.inLens && this.capOk('lentille')) {
+        this.inLens = true;
+        this.apply('brulure', this.p.st.lentille, e);
+        this.inLens = false;
+      }
     }
     self(st, n) {
       this.p.st[st] = (this.p.st[st] || 0) + n;
@@ -1113,7 +1121,9 @@
     heal(n) {
       const before = this.p.hp;
       this.p.hp = Math.min(this.p.maxHp, this.p.hp + n);
-      this.emit({ t: 'heal', who: 'p', n: this.p.hp - before });
+      const gained = this.p.hp - before;
+      this.emit({ t: 'heal', who: 'p', n: gained });
+      if (this.p.st.transfusion && gained > 0) this.block(gained * this.p.st.transfusion);
     }
     enemyAttacks() {
       return !!(this.e.intent && this.e.intent.dmg);
@@ -1260,6 +1270,7 @@
           this.emit({ t: 'status', who: 'e', uid: o.uid, st: 'force', n: o.st.veillee });
         }
       }
+      if (this.p.st.cendres) for (const o of this.alive()) this.apply('brulure', this.p.st.cendres, o);
       this.effectHook('enemyKilled', e);
     }
     checkEnd() {
@@ -1387,6 +1398,7 @@
         this.emit({ t: 'echo', card });
         run();
       }
+      if (def.type === 'atk' && this.stats.atkTurn === 1 && this.p.st.etendard && !this.over) this.pierce(this.p.st.etendard);
       this.stats.playedTurn++;
       // rosace du tour : une Attaque, une Technique et un Pouvoir joués dans le même tour = Éclat (+1 Encre)
       if ((def.type === 'atk' || def.type === 'skl' || def.type === 'pow') && !this.prism.includes(def.type)) {
@@ -1417,6 +1429,7 @@
       for (const c of this.hand) {
         if (c.id === 'blessure') this.hit(this.p, 2, false, 'curse');
       }
+      if (this.p.st.croisade && this.p.block > 0 && !this.over) this.pierce(Math.floor(this.p.block / this.p.st.croisade));
       // les cartes « Tenaces » restent en main
       const keep = this.hand.filter((c) => c.ench === 'tenace');
       this.discard.push(...this.hand.filter((c) => c.ench !== 'tenace'));

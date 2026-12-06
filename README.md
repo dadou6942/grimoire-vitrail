@@ -68,18 +68,20 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 ## Contenu
 
 - **Trois héros**, chacun avec ses cartes et sa relique :
-  - **le Chevalier** (36 cartes) : armure, épines, contre-attaques ;
-  - **la Sorcière** (31 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
-  - **le Saigneur** (32 cartes) : il **paie en PV** des coups dévastateurs et vole la vie.
+  - **le Chevalier** (30 cartes) : armure, épines, contre-attaques ;
+  - **la Sorcière** (27 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
+  - **le Saigneur** (25 cartes) : il **paie en PV** des coups dévastateurs et vole la vie ;
+  - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail : motif principal et, selon ce qu'elle fait, un second motif.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
-- **37 ennemis** : 21 ennemis, 9 élites, 6 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
+- **40 ennemis** : 21 ennemis, 9 élites, 9 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
   - **le Lecteur sans yeux** recopie ta dernière attaque ; **l'Essaim de cierges** vient toujours à trois et te brûle ;
   - **la Cloche-qui-pleure** glisse des « Échos » injouables dans ta pioche ;
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
   - **l'Ange de plomb** se cuirasse à chaque coup reçu ;
-  - **la Mère-Verrière**, gardienne de l'acte II une partie sur deux, se brise en deux éclats qui se ressoudent s'ils survivent trois tours ;
-  - **le Fossoyeur** (acte I) glisse des « Échos » injouables dans ta pioche, et **la Rosace noire** (acte III) te brûle et t'enveloppe de ténèbres : chacun est le gardien de son acte une partie sur deux.
+  - **la Mère-Verrière**, l'un des trois gardiens possibles de l'acte II, se brise en deux éclats qui se ressoudent s'ils survivent trois tours ;
+  - **le Fossoyeur** (acte I) glisse des « Échos » injouables dans ta pioche, et **la Rosace noire** (acte III) te brûle et t'enveloppe de ténèbres ;
+  - trois gardiens nouveaux : **la Veuve de cire** (acte I, brûlures et cire qui isole), **le Verrier fou** (acte II, épines de verre et fêlures) et **le Juge de plomb** (acte III, corps de plomb, sentences et malédictions). Chaque acte tire son gardien au sort parmi trois.
 - **Vitraux sertis** : les pouvoirs ne sont plus des cartes. Ce sont des vitraux que tu sertis dans ta **rosace** (bouton ✶ en haut de l'écran) :
   **1 alvéole dans l'acte I, 2 dans l'acte II, 3 dans l'acte III**. Un vitrail serti agit **gratuitement au début de chaque combat**.
   On en gagne après le premier combat, contre les élites et les gardiens, parfois après un combat, chez le marchand et dans certains événements.
@@ -87,7 +89,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - **Réputation** : tes gestes de **Lumière** (aider, avouer, prier) et d'**Ombre** (voler, piller, mentir) remplissent une jauge de -6 à +6 qui change ce que le monde t'offre
   (Lumière : autels plus généreux, marchand moins cher ; Ombre : plus d'or, une Force de départ).
 - **Événements** : plus aucun choix « sans conséquence » ; certains **se répondent** quelques étages plus tard (le pèlerin que tu as aidé ou volé, le pacte signé, le reclus libéré).
-- **30 reliques** (dont 7 réservées aux gardiens), **15 vitraux**, **12 fioles** et **25 événements**.
+- **44 reliques** (dont 10 réservées aux gardiens), **21 vitraux**, **12 fioles** et **37 événements**.
 
 ## Progression (Grimoire)
 
@@ -170,7 +172,7 @@ index.html, style.css   écrans et style (thème Nuit = style.css seul)
 theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
 fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
 js/data.js              cœur : héros, états, enchantements, calcul du coût et du texte des cartes
-js/data-cards.js        les cartes (102)
+js/data-cards.js        les cartes (111 dont 12 incolores)
 js/data-enemies.js      ennemis et listes par acte
 js/data-world.js        reliques, fioles, vitraux
 js/data-events.js       événements et Nouveautés (`G.NEWS`)
@@ -192,6 +194,7 @@ tools/make-icons.js     icônes de l’application
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
 tools/bump.js           numéro de version (à lancer avant chaque publication : node tools/bump.js X.Y.Z)
+tools/test-content.js    vérifie que chaque carte, relique, vitrail, ennemi et événement est complet (motifs, états, coups) et que chaque choix d’événement s’exécute
 tools/e2e.js            parcours d’interface dans Chromium (Playwright) : node tools/e2e.js
 tools/check-version.js  vérifie que le numéro de version est le même partout et que chaque script est précaché
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)

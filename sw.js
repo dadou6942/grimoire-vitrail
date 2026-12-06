@@ -2,7 +2,7 @@
  * Stratégie « réseau d'abord, sans cache HTTP » : à chaque lancement avec du réseau,
  * on revalide les fichiers auprès du serveur, ce qui garantit les mises à jour.
  * La version est remplacée par tools/bump.js à chaque publication. */
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 const CACHE = 'grimoire-vitrail-' + VERSION;
 // tout le nécessaire est mis en cache dès l'installation : le jeu s'ouvre hors ligne dès le premier lancement.
 // Les fichiers versionnés (?v=…) correspondent exactement aux adresses demandées par index.html.

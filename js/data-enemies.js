@@ -110,6 +110,27 @@
       },
     },
 
+    veuveCire: {
+      name: 'La Veuve de cire', act: 1, boss: true, hp: [96, 96], art: 'waxWidow', pal: 'ambre', palB: 'os',
+      quote: 'Elle pleure des cierges. Chacun porte un nom.',
+      moves: {
+        gouttes: { name: 'Gouttes brûlantes', dmg: 6, hits: 2, debuff: { brulure: 1 } },
+        voile: { name: 'Voile de cire', block: 12, buff: { force: 1 } },
+        etreinte: { name: 'Étreinte tiède', dmg: 12, debuff: { faib: 1 } },
+        fonte: { name: 'Fonte lente', dmg: 4, hits: 3, debuff: { fel: 1 } },
+      },
+      ai: (e, t) => ['gouttes', 'voile', 'etreinte', 'fonte'][t % 4],
+      phase2: {
+        cry: 'La cire se met à couler',
+        buff: {},
+        moves: {
+          bucher: { name: 'Bûcher de cierges', dmg: 8, hits: 2, debuff: { brulure: 2 } },
+          suaire: { name: 'Suaire', block: 14, curse: 'doute', n: 1 },
+        },
+        ai: (e, t) => ['bucher', 'suaire', 'etreinte', 'gouttes'][t % 4],
+      },
+    },
+
     // Acte II — la nef
     penitent: {
       name: 'Pénitent flagellant', act: 2, hp: [56, 60], art: 'penitent', pal: 'rubis',
@@ -323,6 +344,26 @@
       },
       ai: (e, t) => ['ailes', 'gloire', 'jugement'][t % 3],
     },
+    verrierFou: {
+      name: 'Le Verrier fou', act: 2, boss: true, hp: [160, 160], art: 'glassblower', pal: 'rubis', palB: 'or',
+      quote: 'Il souffle dans la braise depuis si longtemps qu’il ne sait plus ce qu’il façonne.',
+      moves: {
+        souffle: { name: 'Souffle de four', dmg: 10, debuff: { brulure: 1 } },
+        trempe: { name: 'Trempe', block: 14, buff: { epinesP: 1 } },
+        eclats: { name: 'Gerbe d’éclats', dmg: 4, hits: 4 },
+        fendre: { name: 'Fendre', debuff: { fel: 2, faib: 1 } },
+      },
+      ai: (e, t) => ['souffle', 'trempe', 'eclats', 'fendre', 'eclats'][t % 5],
+      phase2: {
+        cry: 'Le four s’emballe',
+        buff: {},
+        moves: {
+          cassure: { name: 'Cassure', dmg: 6, hits: 3, debuff: { fel: 1 } },
+          verreFondu: { name: 'Verre fondu', dmg: 17, curse: 'blessure', n: 1 },
+        },
+        ai: (e, t) => ['cassure', 'verreFondu', 'trempe', 'souffle'][t % 4],
+      },
+    },
     rosaceNoire: {
       name: 'La Rosace noire', act: 3, boss: true, hp: [195, 195], art: 'blackRose', pal: 'amethyste', palB: 'rubis',
       quote: 'Elle regarde la nef depuis l’envers du jour.',
@@ -341,6 +382,27 @@
           eclipseTotale: { name: 'Éclipse totale', block: 14, debuff: { fel: 2 } },
         },
         ai: (e, t) => ['croises', 'eclipseTotale', 'inverse', 'tenebres'][t % 4],
+      },
+    },
+    jugePlomb: {
+      name: 'Le Juge de plomb', act: 3, boss: true, hp: [225, 225], art: 'leadJudge', pal: 'nuit', palB: 'or',
+      quote: 'La balance penche toujours du côté de la cendre.',
+      start: { plomb: 2 },
+      moves: {
+        sentence: { name: 'Sentence', dmg: 10, hits: 2 },
+        balance: { name: 'Balance faussée', block: 16, buff: { force: 1 } },
+        verdict: { name: 'Verdict', dmg: 24 },
+        chaines: { name: 'Chaînes de plomb', debuff: { fel: 1, faib: 2 }, curse: 'doute', n: 1 },
+      },
+      ai: (e, t) => ['sentence', 'chaines', 'balance', 'verdict', 'sentence'][t % 5],
+      phase2: {
+        cry: 'Le plomb fond et le juge se lève',
+        buff: {},
+        moves: {
+          requisitoire: { name: 'Réquisitoire', dmg: 8, hits: 3, debuff: { fel: 1 } },
+          execution: { name: 'Exécution', dmg: 30 },
+        },
+        ai: (e, t) => ['requisitoire', 'chaines', 'execution', 'balance'][t % 4],
       },
     },
     eveque: {
@@ -365,9 +427,9 @@
   };
 
   const ACT_POOLS = {
-    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges'], elite: ['chevalierCreux', 'sentinelle'], boss: 'mereOs', bosses: ['mereOs', 'fossoyeur'], name: 'Les Cryptes', pal: 'emeraude' },
-    2: { normal: ['penitent', 'vitrailPossede', 'soeur', 'chien', 'cierge', 'clochePleure'], elite: ['inquisiteur', 'bourreau', 'reliquaireAmb'], boss: 'choeur', bosses: ['choeur', 'mereVerriere'], name: 'La Nef', pal: 'rubis' },
-    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut', 'cantor', 'ostensoir', 'confessionnal'], elite: ['seraphin', 'reflet', 'angePlomb', 'orgue'], boss: 'eveque', bosses: ['eveque', 'rosaceNoire'], name: 'Le Sanctuaire', pal: 'saphir' },
+    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges'], elite: ['chevalierCreux', 'sentinelle'], boss: 'mereOs', bosses: ['mereOs', 'fossoyeur', 'veuveCire'], name: 'Les Cryptes', pal: 'emeraude' },
+    2: { normal: ['penitent', 'vitrailPossede', 'soeur', 'chien', 'cierge', 'clochePleure'], elite: ['inquisiteur', 'bourreau', 'reliquaireAmb'], boss: 'choeur', bosses: ['choeur', 'mereVerriere', 'verrierFou'], name: 'La Nef', pal: 'rubis' },
+    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut', 'cantor', 'ostensoir', 'confessionnal'], elite: ['seraphin', 'reflet', 'angePlomb', 'orgue'], boss: 'eveque', bosses: ['eveque', 'rosaceNoire', 'jugePlomb'], name: 'Le Sanctuaire', pal: 'saphir' },
   };
 
   G.ENEMIES = ENEMIES;

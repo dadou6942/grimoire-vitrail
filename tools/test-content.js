@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/**
+ * Contrôle du contenu : cartes, reliques, vitraux, fioles, ennemis et événements sont complets
+ * (motifs et palettes qui existent, états déclarés, coups référencés), et chaque choix de chaque
+ * événement s'exécute sans erreur. Usage : node tools/test-content.js
+ */
+'use strict';
+const path = require('path');
+const vm = require('vm');
+const fs = require('fs');
+
+const ROOT = path.join(__dirname, '..');
+const window = {};
+const store = {};
+const ctx = {
+  window, Math, JSON, console, Date, Object,
+  localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] },
+};
+vm.createContext(ctx);
+for (const f of ['data.js', 'data-cards.js', 'data-enemies.js', 'data-world.js', 'data-events.js', 'engine.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx);
+const G = window.G;
+
+let failed = 0;
+let checks = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    failed++;
+    console.log('ÉCHEC  ' + msg);
+  }
+};
+
+// motifs, figures et palettes déclarés dans art.js
+const art = fs.readFileSync(path.join(ROOT, 'js', 'art.js'), 'utf8');
+const MOTIFS = new Set([...art.matchAll(/^ {2}M\.(\w+) = /gm)].map((m) => m[1]));
+const FIGURES = new Set([...art.matchAll(/^ {2}F\.(\w+) = /gm)].map((m) => m[1]));
+const palBlock = art.slice(art.indexOf('const PAL = {'), art.indexOf('const PAL = {') + 3000);
+const PALS = new Set([...palBlock.matchAll(/^ {4}(\w+): \[/gm)].map((m) => m[1]));
+ok(MOTIFS.size > 20 && FIGURES.size > 30 && PALS.size >= 8, `art.js lu (${MOTIFS.size} motifs, ${FIGURES.size} figures, ${PALS.size} palettes)`);
+const sceneBlock = art.slice(art.indexOf('const SCENES = {'), art.indexOf('/** Renvoie une URL'));
+const SCENES = {};
+for (const m of sceneBlock.matchAll(/^ {4}(\w+): (\[\[.*\]\]),$/gm)) SCENES[m[1]] = eval(m[2]); // eslint-disable-line no-eval
+
+// ---- cartes
+const rarities = { c: 0, u: 0, r: 0 };
+for (const id in G.CARDS) {
+  const d = G.CARDS[id];
+  ok(d.name && d.type && d.rarity !== undefined && d.text !== undefined, `carte ${id} : champs de base`);
+  ok(MOTIFS.has(d.art), `carte ${id} : motif « ${d.art} » inconnu`);
+  if (d.type === 'curse') continue;
+  if (d.rarity in rarities && !d.legacy && d.hero) rarities[d.rarity]++;
+  ok(typeof d.play === 'function', `carte ${id} : play`);
+  ok(d.up && d.v, `carte ${id} : valeurs de base et améliorées`);
+  ok(d.upB && d.upB.name, `carte ${id} : variante B`);
+  for (const t of [d.text, d.textUp, d.upB && d.upB.text]) {
+    if (!t) continue;
+    const vals = Object.assign({}, d.v, d.up, d.upB && d.upB.v);
+    for (const m of t.matchAll(/\{(\w)\}/g)) ok(m[1] === 'D' || vals[m[1]] !== undefined, `carte ${id} : « {${m[1]}} » sans valeur dans « ${t} »`);
+  }
+}
+
+// ---- reliques, fioles, vitraux
+for (const id in G.RELICS) {
+  const r = G.RELICS[id];
+  ok(r.name && r.desc && r.rarity, `relique ${id} : champs de base`);
+  ok(MOTIFS.has(r.art), `relique ${id} : motif « ${r.art} » inconnu`);
+  ok(PALS.has(r.pal), `relique ${id} : palette « ${r.pal} » inconnue`);
+}
+for (const id in G.POTIONS) ok(PALS.has(G.POTIONS[id].pal) && typeof G.POTIONS[id].use === 'function', `fiole ${id}`);
+for (const id in G.VITRAUX) {
+  const v = G.VITRAUX[id];
+  ok(MOTIFS.has(v.art) && PALS.has(v.pal) && v.lv.length === 2 && v.quote, `vitrail ${id} : champs de base`);
+  for (const lv of v.lv) for (const k in lv.st) ok(G.STATUS[k] || k.endsWith('Cap') || k.endsWith('Every') || k.endsWith('Once') || k === 'remparts', `vitrail ${id} : état « ${k} » non déclaré`);
+}
+
+// ---- ennemis : chaque coup annoncé par l'IA existe
+for (const id in G.ENEMIES) {
+  const e = G.ENEMIES[id];
+  ok(FIGURES.has(e.art), `ennemi ${id} : figure « ${e.art} » inconnue`);
+  ok(PALS.has(e.pal), `ennemi ${id} : palette inconnue`);
+  const moves = Object.assign({}, e.moves, e.phase2 && e.phase2.moves);
+  for (const f of [e.ai, e.phase2 && e.phase2.ai]) {
+    if (!f) continue;
+    for (let t = 0; t < 12; t++) for (const r of [0.1, 0.5, 0.9]) ok(moves[f({ st: {}, hp: 10, maxHp: 20 }, t, () => r)], `ennemi ${id} : coup inconnu au tour ${t}`);
+  }
+}
+for (const act in G.ACT_POOLS) {
+  const p = G.ACT_POOLS[act];
+  for (const id of [].concat(p.normal, p.elite, p.bosses || p.boss)) ok(G.ENEMIES[id] && G.ENEMIES[id].act === Number(act), `acte ${act} : ennemi « ${id} » absent ou d'un autre acte`);
+}
+
+// ---- événements : motifs, scènes, et chaque choix s'exécute
+G.UI = { toast() {}, pickFromDeck: () => Promise.resolve('ok'), cardReward: () => Promise.resolve('ok'), pickEnchant: () => Promise.resolve('ok') };
+const R = G.Run;
+// les choix qui ouvrent une fenêtre (interface) sont remplacés par des doublures
+const wanted = new Set([...fs.readFileSync(path.join(ROOT, 'js', 'data-events.js'), 'utf8').matchAll(/R\.(choose\w+|gainRandomVitrail)/g)].map((m) => m[1]));
+for (const k of wanted) if (!R[k]) R[k] = () => 'ok';
+ok(G.EVENTS.length >= 37, `${G.EVENTS.length} événements`);
+for (const ev of G.EVENTS) {
+  ok(MOTIFS.has(ev.art) && PALS.has(ev.pal), `événement ${ev.id} : motif ou palette`);
+  ok(SCENES[ev.id], `événement ${ev.id} : pas de scène de vitrail`);
+  for (const [name] of SCENES[ev.id] || []) ok(name.startsWith('F:') ? FIGURES.has(name.slice(2)) : MOTIFS.has(name), `événement ${ev.id} : scène « ${name} » inconnue`);
+  ok(ev.choices.length >= 2 && ev.text && ev.title, `événement ${ev.id} : texte et choix`);
+  ev.choices.forEach((ch, i) => {
+    for (const hero of ['chevalier', 'sorciere', 'saigneur']) {
+      R.newRun(hero, 0);
+      R.run.gold = 200;
+      R.run.hp = Math.floor(R.run.maxHp * 0.6);
+      R.run.flags = { pelerin: { v: 'aide', at: 0 }, pacte: { v: 'signe', at: 0 }, reclus: { v: 'don', at: 0 } };
+      R.run.floor = 9;
+      try {
+        if (ch.cond) ch.cond(R);
+        ch.act(R);
+        ok(R.run.hp > 0 && R.run.gold >= 0 && Number.isFinite(R.run.maxHp), `événement ${ev.id}, choix ${i + 1} (${hero}) : état de partie incohérent`);
+      } catch (e) {
+        ok(false, `événement ${ev.id}, choix ${i + 1} (${hero}) : ${e.message}`);
+      }
+    }
+  });
+}
+
+console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
+process.exit(failed ? 1 : 0);

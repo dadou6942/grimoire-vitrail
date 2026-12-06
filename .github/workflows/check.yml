@@ -17,6 +17,8 @@ jobs:
         run: node tools/check-version.js
       - name: Sauvegardes et règles
         run: node tools/test-saves.js
+      - name: Contenu (cartes, reliques, vitraux, ennemis, événements)
+        run: node tools/test-content.js
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
       - name: Parcours d'interface (Chromium)

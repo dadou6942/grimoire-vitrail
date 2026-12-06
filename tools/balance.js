@@ -79,7 +79,8 @@ function reward(G, boost) {
   const R = G.Run;
   const ch = R.cardChoices(3, boost || 0);
   // préférence simple : rares, puis peu communes, puis attaques fortes
-  const rank = (id) => ({ r: 3, u: 2, c: 1 }[G.CARDS[id].rarity] || 0);
+  // à rareté égale, une carte du héros vaut mieux qu'une carte incolore (synergie)
+  const rank = (id) => ({ r: 3, u: 2, c: 1 }[G.CARDS[id].rarity] || 0) - (G.CARDS[id].hero === 'neutre' ? 0.5 : 0);
   ch.sort((a, b) => rank(b) - rank(a));
   if (Math.random() < 0.85) R.addCard(ch[0]);
 }
@@ -96,6 +97,7 @@ function vitrailOffer(G, ch) {
 function runOnce(G) {
   const R = G.Run;
   R.newRun(HERO, Number(process.env.PALIER) || 0);
+  if (process.env.FORCER) process.env.FORCER.split(',').forEach((id) => R.gainRelic(id)); // FORCER=id,id : relique(s) dès le départ
   if (process.env.FORCEV) {
     R.gainVitrail(process.env.FORCEV);
     if (process.env.LVL) R.run.vitraux[0].lvl = 1;

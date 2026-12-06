@@ -850,6 +850,110 @@
     art: 'chalice', quote: 'Rien ne se perd.',
   });
 
+  // ---------- cartes incolores (proposées aux trois héros)
+  card('sonde', {
+    upB: { name: 'Sonde fêlante', v: { d: 6, q: 1, F: 1 }, text: 'Inflige {D} dégâts. Pioche {q} carte. Applique {F} Fêlure.' },
+    hero: 'neutre', name: 'Coup de sonde', type: 'atk', rarity: 'c', cost: 1,
+    v: { d: 6, q: 1 }, up: { d: 8, q: 1 }, text: 'Inflige {D} dégâts. Pioche {q} carte.',
+    play: (c, v) => {
+      c.attack(v.d);
+      c.draw(v.q);
+    },
+    art: 'sword', quote: 'Frapper pour voir comment ça répond.',
+  });
+  card('eclatVerre', {
+    upB: { name: 'Éclat ardent', v: { d: 4, B: 2 }, text: 'Inflige {D} dégâts. Applique {B} Brûlure.' },
+    hero: 'neutre', name: 'Éclat de verre', type: 'atk', rarity: 'c', cost: 0,
+    v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts.',
+    play: (c, v) => c.attack(v.d),
+    art: 'shard', quote: 'Un éclat suffit à ouvrir une main.',
+  });
+  card('secondSouffle', {
+    upB: { name: 'Souffle large', v: { q: 2, h: 2 }, text: 'Pioche {q} cartes. Soigne {h} PV.' },
+    hero: 'neutre', name: 'Second souffle', type: 'skl', rarity: 'c', cost: 0,
+    v: { q: 1, h: 2 }, up: { q: 1, h: 4 }, text: 'Pioche {q} carte. Soigne {h} PV.',
+    play: (c, v) => {
+      c.draw(v.q);
+      c.heal(v.h);
+    },
+    art: 'feather', quote: 'Respirer, c’est déjà résister.',
+  });
+  card('priereMuette', {
+    upB: { name: 'Prière ferme', v: { h: 4, b: 3, E: 2 }, text: 'Soigne {h} PV. Gagne {b} Armure et {E} Épines ce tour.' },
+    hero: 'neutre', name: 'Prière muette', type: 'skl', rarity: 'c', cost: 1,
+    v: { h: 4, b: 3 }, up: { h: 6, b: 4 }, text: 'Soigne {h} PV. Gagne {b} Armure.',
+    play: (c, v) => {
+      c.heal(v.h);
+      c.block(v.b);
+    },
+    art: 'hand', quote: 'Aucun mot, et pourtant la nef t’entend.',
+  });
+  card('pasDeCote', {
+    upB: { name: 'Pas vif', v: { b: 4, q: 1, W: 1 }, text: 'Gagne {b} Armure. Pioche {q} carte. Applique {W} Faiblesse.' },
+    hero: 'neutre', name: 'Pas de côté', type: 'skl', rarity: 'c', cost: 1,
+    v: { b: 4, q: 1 }, up: { b: 6, q: 1 }, text: 'Gagne {b} Armure. Pioche {q} carte.',
+    play: (c, v) => {
+      c.block(v.b);
+      c.draw(v.q);
+    },
+    art: 'door', quote: 'Le coup passe, la porte reste.',
+  });
+  card('balayage', {
+    upB: { name: 'Balayage brûlant', v: { d: 6, B: 2 }, text: 'Inflige {D} dégâts à tous. Applique {B} Brûlure à la cible.' },
+    hero: 'neutre', name: 'Balayage', type: 'atk', rarity: 'u', cost: 2,
+    v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts à tous les ennemis.',
+    play: (c, v) => c.attackAll(v.d),
+    art: 'axe', quote: 'On ne choisit pas qui se trouve sur le passage.',
+  });
+  card('encreNoire', {
+    upB: { name: 'Encre épaisse', v: { i: 2 }, cost: 1, text: 'Gagne {i} Encre. Épuise.' },
+    hero: 'neutre', name: 'Encre noire', type: 'skl', rarity: 'u', cost: 0, exhaust: true,
+    v: { i: 1, q: 0 }, up: { i: 1, q: 2 }, text: 'Gagne {i} Encre. Épuise.', textUp: 'Gagne {i} Encre. Pioche {q} cartes. Épuise.',
+    play: (c, v) => {
+      c.gainInk(v.i);
+      if (v.q) c.draw(v.q);
+    },
+    art: 'flask', quote: 'Elle tache ce qu’elle touche, et le rend lisible.',
+  });
+  card('miroirBrise', {
+    upB: { name: 'Miroir ardent', v: { f: 2, w: 1, B: 3 }, text: 'Applique {f} Fêlure, {w} Faiblesse et {B} Brûlure.' },
+    hero: 'neutre', name: 'Miroir brisé', type: 'skl', rarity: 'u', cost: 1,
+    v: { f: 2, w: 1 }, up: { f: 3, w: 2 }, text: 'Applique {f} Fêlure et {w} Faiblesse.',
+    play: (c, v) => {
+      c.apply('fel', v.f);
+      c.apply('faib', v.w);
+    },
+    art: 'moon', quote: 'Chaque morceau montre un défaut différent.',
+  });
+  card('veilleeMuette', {
+    upB: { name: 'Veillée armée', v: { s: 1, A: 5 }, text: 'Gagne {s} Armure au début de chaque tour. Gagne {A} Armure.' },
+    hero: 'neutre', name: 'Veillée muette', type: 'pow', rarity: 'u', cost: 1,
+    v: { s: 1 }, up: { s: 2 }, text: 'Gagne {s} Armure au début de chaque tour.',
+    play: (c, v) => c.self('martyre', v.s),
+    art: 'candle', quote: 'Une flamme petite, mais qui ne s’éteint pas.',
+  });
+  card('sentinelleMuette', {
+    upB: { name: 'Sentinelle éveillée', v: { t: 2, Q: 1 }, text: 'Gagne {t} Épines permanentes. Pioche {Q} carte.' },
+    hero: 'neutre', name: 'Sentinelle muette', type: 'pow', rarity: 'u', cost: 1,
+    v: { t: 2 }, up: { t: 3 }, text: 'Gagne {t} Épines permanentes.',
+    play: (c, v) => c.self('epinesP', v.t),
+    art: 'tower', quote: 'Elle ne dit rien, elle voit tout.',
+  });
+  card('eclatTriple', {
+    upB: { name: 'Gerbe d’éclats', v: { d: 5, x: 4 }, cost: 3, text: 'Inflige {D} dégâts {x} fois.' },
+    hero: 'neutre', name: 'Triple éclat', type: 'atk', rarity: 'r', cost: 2,
+    v: { d: 5, x: 3 }, up: { d: 6, x: 3 }, text: 'Inflige {D} dégâts {x} fois.',
+    play: (c, v) => c.attack(v.d, v.x),
+    art: 'swords', quote: 'Trois reflets, un seul tranchant.',
+  });
+  card('rosaceSecrete', {
+    upB: { name: 'Rosace généreuse', v: { v: 1, H: 6 }, text: 'Pioche 1 carte de plus à chaque tour. Soigne {H} PV.' },
+    hero: 'neutre', name: 'Rosace secrète', type: 'pow', rarity: 'r', cost: 2, upCost: 1,
+    v: { v: 1 }, up: { v: 1 }, text: 'Pioche 1 carte de plus à chaque tour.',
+    play: (c, v) => c.self('vigilance', v.v),
+    art: 'rose', quote: 'Il y a toujours une pièce de plus derrière la rosace.',
+  });
+
   // ---------- malédictions
   card('doute', {
     name: 'Doute', type: 'curse', rarity: 'curse', cost: -1, unplayable: true,

@@ -340,13 +340,14 @@
     const unknown = (label, hint) => `<div class="unknown"><div class="u-q">?</div><div class="u-l">${label}</div>${hint ? `<div class="u-h">${hint}</div>` : ''}</div>`;
     if (colTab === 'cards') {
       let html = '';
-      for (const h of Object.keys(G.HEROES)) {
+      const groups = [...Object.keys(G.HEROES), 'neutre'];
+      for (const h of groups) {
         const ids = col.cards.filter((id) => G.CARDS[id].hero === h);
-        html += `<div class="shop-sec">${G.HEROES[h].name}</div><div class="deck-grid col-grid" data-h="${h}"></div>`;
+        html += `<div class="shop-sec">${h === 'neutre' ? 'Incolores' : G.HEROES[h].name}</div><div class="deck-grid col-grid" data-h="${h}"></div>`;
         void ids;
       }
       cb.innerHTML = html;
-      for (const h of Object.keys(G.HEROES)) {
+      for (const h of groups) {
         const grid = $(`.col-grid[data-h="${h}"]`, cb);
         col.cards
           .filter((id) => G.CARDS[id].hero === h)

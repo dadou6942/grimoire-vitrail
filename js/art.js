@@ -1341,6 +1341,58 @@
     paint: (x) => { line(x, [50, 60, 50, 110]); },
   };
 
+  // ---- gardiens ajoutés en 2.9
+  F.waxWidow = {
+    draw: (x) => {
+      for (const dx of [-20, -7, 7, 20]) flameShape(x, 50 + dx, 22 + Math.abs(dx) * 0.35, 7, 18 - Math.abs(dx) * 0.2, C);
+      robe(x, 50, 34, 118, 17, 46, D);
+      robe(x, 50, 44, 116, 9, 32, A);
+      ell(x, 50, 34, 12, 14, B);
+      slits(x, 50, 33, 5, 3, C);
+      poly(x, [36, 46, 64, 46, 58, 62, 42, 62], D);
+      for (const s of [-1, 1]) {
+        poly(x, [50 + s * 12, 54, 50 + s * 40, 70, 50 + s * 44, 94, 50 + s * 36, 92, 50 + s * 28, 78, 50 + s * 8, 66], A);
+        talons(x, 50 + s * 42, 94, Math.PI / 2, 5, 14, B);
+      }
+      for (const px of [26, 38, 62, 74]) poly(x, [px - 3, 82, px + 3, 82, px, 112], B);
+    },
+    paint: (x) => { line(x, [50, 60, 50, 110]); line(x, [34, 20, 40, 14]); },
+  };
+  F.glassblower = {
+    draw: (x) => {
+      robe(x, 50, 40, 118, 22, 40, D);
+      robe(x, 50, 50, 116, 14, 30, A);
+      hood(x, 50, 32, 20, D);
+      ell(x, 50, 36, 12, 10, B);
+      slits(x, 50, 35, 5, 3, C);
+      poly(x, [34, 58, 16, 80, 26, 86, 44, 70], A);
+      poly(x, [64, 60, 94, 26, 98, 30, 70, 68], B);
+      circ(x, 92, 22, 15, C);
+      circ(x, 92, 22, 9, B);
+      circ(x, 92, 22, 4, A);
+      for (let i = 0; i < 5; i++) poly(x, [30 + i * 10, 96, 36 + i * 10, 96, 33 + i * 10, 112], B);
+    },
+    paint: (x) => { line(x, [50, 62, 50, 112]); line(x, [88, 18, 96, 26]); },
+  };
+  F.leadJudge = {
+    draw: (x) => {
+      poly(x, [24, 36, 50, 0, 76, 36, 68, 44, 32, 44], D);
+      poly(x, [34, 36, 50, 10, 66, 36], A);
+      robe(x, 50, 42, 118, 28, 46, D);
+      robe(x, 50, 52, 116, 20, 34, A);
+      ell(x, 50, 40, 13, 13, B);
+      rect(x, 37, 35, 26, 6, D);
+      slits(x, 50, 39, 5, 3, C);
+      rect(x, 48, 58, 4, 34, B);
+      rect(x, 22, 62, 56, 4, B);
+      poly(x, [14, 66, 36, 66, 25, 84], C);
+      poly(x, [64, 66, 86, 66, 75, 84], C);
+      rect(x, 40, 92, 20, 8, D);
+      for (let i = 0; i < 5; i++) poly(x, [28 + i * 10, 100, 34 + i * 10, 100, 31 + i * 10, 116], B);
+    },
+    paint: (x) => { line(x, [50, 66, 50, 112]); line(x, [20, 68, 80, 68]); },
+  };
+
   // ------------------------------------------------------------------ rendu
   const cache = {};
 
@@ -1656,6 +1708,18 @@
     pelerinTraque: [['feather', 0.32, 0.5, 0.8], ['skull', 0.74, 0.5, 0.6]],
     creancier: [['coin', 0.28, 0.5, 0.6], ['hand', 0.72, 0.52, 0.78]],
     reclusLibere: [['F:hooded', 0.32, 0.52, 0.94], ['sun', 0.76, 0.4, 0.62], ['key', 0.9, 0.78, 0.26]],
+    sacristie: [['door', 0.36, 0.5, 0.9], ['flask', 0.76, 0.58, 0.6]],
+    hospice: [['heart', 0.5, 0.5, 0.8], ['star', 0.22, 0.3, 0.28], ['star', 0.78, 0.3, 0.28]],
+    chandelier: [['candle', 0.5, 0.5, 0.9], ['candle', 0.22, 0.64, 0.54], ['candle', 0.78, 0.64, 0.54]],
+    echo: [['bell', 0.5, 0.5, 0.7], ['moon', 0.18, 0.28, 0.3], ['moon', 0.82, 0.28, 0.3]],
+    ossuaire: [['skull', 0.3, 0.58, 0.6], ['skull', 0.7, 0.58, 0.6], ['skull', 0.5, 0.34, 0.5]],
+    serre: [['rose', 0.5, 0.44, 0.7], ['drop', 0.2, 0.76, 0.3], ['drop', 0.8, 0.76, 0.3]],
+    colporteur: [['coin', 0.3, 0.54, 0.62], ['key', 0.72, 0.5, 0.7]],
+    cartographe: [['eye', 0.5, 0.36, 0.6], ['star', 0.24, 0.68, 0.34], ['moon', 0.76, 0.68, 0.34]],
+    cenotaphe: [['crown', 0.5, 0.26, 0.4], ['sword', 0.5, 0.6, 0.9]],
+    fonts: [['chalice', 0.5, 0.64, 0.7], ['drop', 0.5, 0.24, 0.4]],
+    fondeur: [['bell', 0.5, 0.5, 0.8], ['flame', 0.22, 0.72, 0.4], ['flame', 0.78, 0.72, 0.4]],
+    mosaiste: [['shard', 0.3, 0.5, 0.7], ['shard', 0.7, 0.5, 0.7], ['hand', 0.5, 0.64, 0.5]],
   };
 
   /** Renvoie une URL d'image mise en cache. */
@@ -1762,6 +1826,26 @@
   };
   const DPR = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
 
+  /**
+   * Chaque carte a sa composition : son motif principal et, selon ce qu'elle fait (brûler, soigner, piocher…),
+   * un second motif plus petit ; la disposition change d'une carte à l'autre. `def.scene` impose la sienne.
+   */
+  const ACCENTS = [
+    [/Brûlure/, 'flame'], [/Fêlure/, 'shard'], [/Faiblesse/, 'moon'], [/Épines/, 'lance'], [/Armure/, 'shield'], [/Soigne|PV/, 'heart'],
+    [/Pioche/, 'book'], [/Encre/, 'flask'], [/Force/, 'fist'], [/tous les ennemis|à tous/, 'axe'], [/Épuise/, 'hourglass'], [/Mort|tomb/, 'skull'],
+  ];
+  function cardScene(def, id) {
+    if (def.scene) return def.scene;
+    const text = (def.text || '') + ' ' + (def.textUp || '');
+    const acc = ACCENTS.find(([re, m]) => m !== def.art && re.test(text));
+    const layout = seedOf(id) % 3;
+    if (!acc) return layout === 0 ? [[def.art, 0.5, 0.52, 0.86]] : layout === 1 ? [[def.art, 0.5, 0.5, 0.8], ['star', 0.84, 0.2, 0.26]] : [[def.art, 0.5, 0.5, 0.8], ['star', 0.16, 0.22, 0.26]];
+    const m = acc[1];
+    if (layout === 0) return [[def.art, 0.4, 0.52, 0.76], [m, 0.82, 0.3, 0.42]];
+    if (layout === 1) return [[def.art, 0.6, 0.52, 0.76], [m, 0.2, 0.3, 0.42]];
+    return [[m, 0.22, 0.68, 0.38], [def.art, 0.56, 0.5, 0.8]];
+  }
+
   const Art = {
     PAL,
     render,
@@ -1770,9 +1854,10 @@
       let st = TYPE_STYLE[def.type];
       // chaque héros a sa lumière : améthyste et ambre pour la Sorcière, rubis et nuit pour le Saigneur
       if (def.hero === 'sorciere') st = Object.assign({}, st, { pal: { atk: 'ambre', skl: 'amethyste', pow: 'nuit' }[def.type] || st.pal, a: def.type === 'pow' ? 'or' : 'os' });
+      if (def.hero === 'neutre') st = Object.assign({}, st, { pal: { atk: 'os', skl: 'ciel', pow: 'or' }[def.type] || st.pal });
       if (def.hero === 'saigneur') st = Object.assign({}, st, { pal: { atk: 'rubis', skl: 'nuit', pow: 'rubis' }[def.type] || st.pal, c: 'sang' });
       return url('card:' + id, {
-        w: Math.round(150 * DPR), h: Math.round(104 * DPR), seed: seedOf(id), motif: def.art,
+        w: Math.round(150 * DPR), h: Math.round(104 * DPR), seed: seedOf(id), motif: def.art, scene: cardScene(def, id),
         pal: st.pal, a: st.a, b: st.b, c: st.c, cell: 34, layout: 'grid', light: [0.5, 0.0], scale: 1.04,
       });
     },

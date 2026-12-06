@@ -52,6 +52,12 @@
     furie: { name: 'Furie', icon: 'drop', good: true, desc: 'Au début de ton tour, sous la moitié de tes PV, gagne {n} Force.' },
     transe: { name: 'Transe', icon: 'eye', good: true, desc: 'Pioche {n} carte(s) chaque fois que tu paies des PV.' },
     remparts: { name: 'Rempart', icon: 'rempart', good: true, desc: 'Garde jusqu’à {n} Armure à la fin de chaque tour.' },
+    etendard: { name: 'Étendard fendu', icon: 'banniere', good: true, desc: 'Ta première Attaque de chaque tour inflige {n} dégâts directs de plus.' },
+    croisade: { name: 'Croisade', icon: 'rempart', good: true, desc: 'À la fin du tour, inflige 1 dégât direct par tranche de {n} Armure.' },
+    cendres: { name: 'Cendres vives', icon: 'flame', good: true, desc: 'Quand un ennemi tombe, applique {n} Brûlure aux autres.' },
+    lentille: { name: 'Lentille d’ambre', icon: 'flame', good: true, desc: 'Chaque tour, la première Brûlure que tu appliques en applique {n} de plus.' },
+    transfusion: { name: 'Transfusion', icon: 'heart', good: true, desc: 'Quand tu te soignes, gagne {n} fois ces PV en Armure.' },
+    hemorragie: { name: 'Hémorragie', icon: 'drop', good: true, desc: 'Quand tu paies des PV, inflige 1 dégât direct par tranche de {n} PV payés.' },
     echoSecond: { name: 'Écho', icon: 'bell', good: true, desc: 'La première carte du deuxième tour est jouée deux fois.' },
     echoEven: { name: 'Écho', icon: 'bell', good: true, desc: 'À chaque tour pair, la première carte est jouée deux fois.' },
   };
