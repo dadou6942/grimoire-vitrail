@@ -171,6 +171,8 @@ Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus
 
 Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
 
+**Fin de tour automatique** (réglage Apparence, activé par défaut) : après une carte jouée, s’il ne reste aucune carte jouable (plus d’Encre), le tour se termine seul après un court délai. Le bouton « Annuler » reste utilisable pendant ce délai ; la fin de tour n’est jamais automatique au début d’un tour ni pendant le premier combat guidé.
+
 ## Structure
 
 ```

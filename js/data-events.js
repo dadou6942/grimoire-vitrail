@@ -355,6 +355,14 @@
 
   G.NEWS = [
     {
+      v: '2.11.1',
+      title: 'Combat plus lisible',
+      items: [
+        'Ennemis doubles et triples : les vitraux gardent leurs proportions au lieu d’être écrasés, même sur les écrans courts.',
+        'Fin de tour automatique : quand tu n’as plus de carte jouable (plus d’Encre), le tour se termine tout seul après un instant, sauf si tu annules ta dernière carte. Réglable dans Apparence.',
+      ],
+    },
+    {
       v: '2.11.0',
       title: 'Récit et profondeur',
       items: [

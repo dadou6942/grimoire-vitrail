@@ -775,6 +775,23 @@
     renderCombat();
     saveCombat('player');
     if (c.eclatPending) setTimeout(eclatPrompt, 450);
+    else autoEndCheck();
+  }
+
+  /** Fin de tour automatique : après une carte jouée, s'il ne reste aucune carte jouable (plus d'encre), on termine le tour. */
+  function autoEndCheck() {
+    const c = C.combat;
+    if (!c || c.over || C.busy || c.eclatPending || guide.on || UI.settings.autoEnd === false) return;
+    if (c.hand.some((k) => c.canPlay(k))) return;
+    const turn = c.turn;
+    const tok = (C.autoTok = (C.autoTok || 0) + 1);
+    setTimeout(() => {
+      const d = C.combat;
+      if (tok !== C.autoTok || d !== c || d.turn !== turn || d.over || C.busy || d.eclatPending || guide.on || UI.settings.autoEnd === false) return;
+      if (!$('#combat') || d.hand.some((k) => d.canPlay(k))) return;
+      UI.toast('Plus de carte jouable : fin du tour');
+      endTurn();
+    }, T(900));
   }
 
   /** Éclat : le joueur choisit entre +1 Encre et +4 Armure (le jeu attend sa réponse). */
@@ -798,6 +815,7 @@
       C.busy = false;
       renderCombat();
       saveCombat('player');
+      autoEndCheck();
     };
     $$('button', box).forEach((b) => (b.onclick = () => pick(b.dataset.k)));
     S.eclatPick = pick;

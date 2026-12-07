@@ -206,6 +206,32 @@ const check = (ok, label, extra) => {
     check(g1.ring && g1.hand.includes('atk') && g1.hand.includes('skl'), 'premier combat : main utile et consigne sur une carte', g1);
     await page.click('#guide .guide-skip');
     check(!(await page.evaluate(() => document.querySelector('#guide').classList.contains('show'))), 'le guide se ferme sur « Passer »');
+    // fin de tour automatique : plus de carte jouable → le tour se termine seul ; réglage coupé → il reste ouvert
+    for (const auto of [true, false]) {
+      await page.evaluate((a) => {
+        G.UI.settings.autoEnd = a;
+        G.Run.newRun('chevalier', 0, []);
+        G.UI.shared.go('combat', () => G.UI.shared.startCombat('goule', 'combat'));
+      }, auto);
+      await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+      await page.waitForTimeout(1200);
+      const t0 = await page.evaluate(() => G.UI.C.combat.turn);
+      for (let i = 0; i < 12; i++) {
+        const more = await page.evaluate(() => {
+          const c = G.UI.C.combat;
+          const k = c.hand.find((x) => c.canPlay(x));
+          if (!k || G.UI.C.busy) return !!k;
+          G.UI.shared.tryPlay(k, G.UI.shared.handEls.get(k.uid));
+          return true;
+        });
+        if (!more) break;
+        await page.waitForTimeout(600);
+      }
+      await page.waitForTimeout(3500);
+      const t1 = await page.evaluate(() => G.UI.C.combat.turn);
+      check(auto ? t1 > t0 : t1 === t0, auto ? 'plus de carte jouable : le tour se termine seul' : 'fin de tour automatique coupée : le tour reste ouvert', { t0, t1 });
+    }
+    await page.evaluate(() => (G.UI.settings.autoEnd = true));
     // collection : verrière des gardiens et journal
     await page.evaluate(() => G.UI.shared.openHome('collection'));
     await page.waitForSelector('.hub-heroes button[data-c="journal"]', { timeout: 5000 });

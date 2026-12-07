@@ -478,6 +478,7 @@
           ACCENTS.map(([n, c]) => `<button data-v="${c}" aria-label="${n}" title="${n}" class="${(st.accent || ACCENTS[0][1]) === c ? 'on' : ''}" style="background:${c}"></button>`).join('') +
           `</div></div>`) +
       `<div class="look-row"><div class="lab">Police des titres</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">Grimoire de Vitrail</div></div>` +
+      `<div class="look-row"><div class="lab">Fin de tour automatique</div><div class="seg" data-key="autoEnd"><button data-v="1" class="${st.autoEnd !== false ? 'on' : ''}">Oui<small>plus de carte jouable</small></button><button data-v="0" class="${st.autoEnd === false ? 'on' : ''}">Non</button></div></div>` +
       (navigator.vibrate ? `<div class="look-row"><div class="lab">Vibrations</div><div class="seg" data-key="vibrate"><button data-v="1" class="${st.vibrate !== false ? 'on' : ''}">Oui<small>coups, dégâts</small></button><button data-v="0" class="${st.vibrate === false ? 'on' : ''}">Non</button></div></div>` : '') +
       `</div>` +
       `<button class="btn gold" id="lk-ok">Terminé</button></div>`;
@@ -493,7 +494,8 @@
     ov.querySelectorAll('[data-key]').forEach((grp) => {
       grp.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          st[grp.dataset.key] = grp.dataset.key === 'vibrate' ? b.dataset.v === '1' : b.dataset.v;
+          const flag = grp.dataset.key === 'vibrate' || grp.dataset.key === 'autoEnd';
+          st[grp.dataset.key] = flag ? b.dataset.v === '1' : b.dataset.v;
           if (grp.dataset.key === 'vibrate') haptic(1);
           saveSettings();
           applyLook();
@@ -725,7 +727,7 @@
   }
   UI.openAccount = openAccount;
 
-  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
   const ACCENTS = [
     ['Rubis', '#a3202f'],
     ['Cobalt', '#2a56b8'],

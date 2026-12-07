@@ -834,6 +834,12 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 .foes.n2 .foe { max-width: 50%; }
 .foes.n3 .foe { max-width: 34%; }
 .foes:not(.n1) .window { flex: 0 1 auto; width: 100%; height: auto; min-height: 0; max-height: 100%; }
+/* plusieurs ennemis : le vitrail garde ses proportions (largeur déduite de la hauteur) au lieu de s'écraser quand la place manque */
+@supports (height: 1cqh) {
+  .foes:not(.n1) { container-type: size; }
+  .foes:not(.n1) .window { flex: 0 0 auto; width: auto; max-width: 100%; min-height: 0; max-height: none; height: max(64px, min(calc(100cqh - 104px), calc((100cqw / 2 - 10px) * 1.25))); }
+  .foes.n3 .window { height: max(64px, min(calc(100cqh - 96px), calc((100cqw / 3 - 10px) * 1.25))); }
+}
 .foes:not(.n1) .e-name { font-size: 15px; line-height: 1.05; min-height: 2.1em; display: flex; align-items: center; }
 .foes:not(.n1) .bar { width: 94%; height: 12px; }
 .foes:not(.n1) .bar .txt { font-size: 11px; }
