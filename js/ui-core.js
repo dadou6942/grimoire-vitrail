@@ -789,7 +789,8 @@
   // durées raccourcies en mode rapide
   const T = (ms) => (UI.settings.fast ? Math.round(ms * 0.55) : ms);
   const ROMAN = ['', 'I', 'II', 'III'];
-  const whereText = () => `Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
+  const cycleTag = (run) => (run && run.cycle ? `Boucle ${run.cycle + 1} · ` : '');
+  const whereText = () => `${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, refreshTopbar, saveSettings, show, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, refreshTopbar, saveSettings, show, topbar, tutorial, whereText });
 })(window.G = window.G || {});

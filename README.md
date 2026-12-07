@@ -74,7 +74,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
   - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail : motif principal et, selon ce qu'elle fait, un second motif.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
-- **40 ennemis** : 21 ennemis, 9 élites, 9 gardiens et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
+- **41 ennemis** : 21 ennemis, 9 élites, 10 gardiens (dont un caché) et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
   - **le Lecteur sans yeux** recopie ta dernière attaque ; **l'Essaim de cierges** vient toujours à trois et te brûle ;
   - **la Cloche-qui-pleure** glisse des « Échos » injouables dans ta pioche ;
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
@@ -89,7 +89,7 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - **Réputation** : tes gestes de **Lumière** (aider, avouer, prier) et d'**Ombre** (voler, piller, mentir) remplissent une jauge de -6 à +6 qui change ce que le monde t'offre
   (Lumière : autels plus généreux, marchand moins cher ; Ombre : plus d'or, une Force de départ).
 - **Événements** : plus aucun choix « sans conséquence » ; certains **se répondent** quelques étages plus tard (le pèlerin que tu as aidé ou volé, le pacte signé, le reclus libéré).
-- **44 reliques** (dont 10 réservées aux gardiens), **21 vitraux**, **12 fioles** et **37 événements**.
+- **45 reliques** (dont 10 réservées aux gardiens), **21 vitraux**, **12 fioles** et **37 événements**.
 
 ## Progression (Grimoire)
 
@@ -107,12 +107,15 @@ disparaît pour laisser toute la place au jeu.
 
 - **Pactes** : avant de partir, signe jusqu'à 3 pactes (9 en tout). Chacun ajoute une contrainte
   (ennemis plus forts, moins d'or, pas de soin à l'autel…) et augmente l'expérience gagnée.
+- **Mutateurs** : un seul par ascension, 8 en tout (Verre fin, Main de maître, Banquier, Armée de verre, Paquet épuré, Veillée sanglante, Collectionneur, Sablier pressé). Une règle du jeu change, avec du bon et du moins bon ; chacun rapporte de l'expérience et sa première victoire est un défi coché dans la liste. Les mutateurs se débloquent par des succès.
+- **Ascension sans fin** : après le dernier gardien, on peut s'arrêter sur la victoire ou « descendre plus bas » : l'acte I se reforme (PV ×1,4 par boucle, +1 Force par boucle, trois alvéoles de vitraux d'emblée), avec ce qu'on a déjà. La partie ne s'arrête qu'à la défaite ; la victoire est acquise dès la première boucle, et chaque boucle ajoute 10 % d'expérience. Le profil retient la meilleure boucle.
+- **Le gardien caché** : rosace complète (trois vitraux sertis dont deux éveillés) au moment de vaincre le dernier gardien, et une fissure s'ouvre sur le **Verrier premier** (300 PV, deux phases). Le vaincre donne la **vraie fin** et débloque la Canne du verrier. Le perdre ne retire pas la victoire. Ni la Verrière du jour ni les boucles n'y mènent.
 - **Compétences** : chaque partie rapporte de l'expérience au héros joué (étages, ennemis, élites, gardiens, victoire).
   Chaque niveau (15 au plus) donne un point à placer dans son arbre : 3 branches de 4 compétences.
   On peut tout réinitialiser gratuitement.
 - **Cartes transformées** : une carte peut être **bénie** (moins chère, conservée en main, plus forte…)
   à l'autel ou chez le marchand, ou **maudite** (bien plus puissante, mais coûteuse en PV ou épuisée) lors d'événements.
-- **Succès** : 19 succès, dont beaucoup débloquent des cartes, des reliques ou des pactes.
+- **Succès** : 23 succès, dont beaucoup débloquent des cartes, des reliques ou des pactes.
 - **Collection** : cartes, reliques, ennemis et fioles rencontrés ; ce qui reste à découvrir apparaît en silhouette.
 - **Statistiques** : générales, par héros, cartes les plus jouées, ennemis les plus vaincus et les plus meurtriers, et les 20 dernières parties.
 

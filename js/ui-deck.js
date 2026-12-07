@@ -429,13 +429,13 @@
       .filter((h) => s.heroes[h] && s.heroes[h].runs)
       .map((h) => `${G.HEROES[h].name.replace(/^L[ea] /, '')} niv. ${G.Meta.levelOf(G.Meta.hero(h).xp).level} (${s.heroes[h].wins}/${s.heroes[h].runs})`);
     if (heroes.length) lines.push('Héros : ' + heroes.join(', '));
-    lines.push(`Meilleure série ${s.bestStreak}${s.bestPalier >= 0 ? ` · plus haut palier gagné ${s.bestPalier}` : ''} · ${s.kills} ennemis, ${s.guardians} gardiens vaincus`);
+    lines.push(`Meilleure série ${s.bestStreak}${s.bestPalier >= 0 ? ` · plus haut palier gagné ${s.bestPalier}` : ''}${s.bestCycle ? ` · sans fin : ${s.bestCycle} boucle${s.bestCycle > 1 ? 's' : ''}` : ''} · ${s.kills} ennemis, ${s.guardians} gardiens vaincus`);
     const cards = top(s.cards, 3).map((id) => `${nm(G.CARDS, id)} ×${s.cards[id]}`);
     if (cards.length) lines.push('Cartes favorites : ' + cards.join(', '));
     const killers = top(s.killers, 3).map((id) => `${nm(G.ENEMIES, id)} ×${s.killers[id]}`);
     if (killers.length) lines.push('Les plus meurtriers : ' + killers.join(', '));
     const last = s.history.slice(0, 10);
-    if (last.length) lines.push(`10 dernières : ${last.map((r) => (r.won ? 'V' : 'D' + ROMAN[r.act])).join(' ')}`);
+    if (last.length) lines.push(`10 dernières : ${last.map((r) => (r.cycle ? 'B' + r.cycle : r.won ? 'V' : 'D' + ROMAN[r.act])).join(' ')}`);
     return lines.join('\n');
   }
 
@@ -458,7 +458,7 @@
       ? s.history
           .map((r) => {
             const d = new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-            const end = r.won ? '<b class="win">Victoire</b>' : `Acte ${ROMAN[r.act]}${r.killer && G.ENEMIES[r.killer] ? ', ' + G.ENEMIES[r.killer].name : ''}`;
+            const end = r.cycle ? `<b class="win">${r.cycle} boucle${r.cycle > 1 ? 's' : ''}</b>, acte ${ROMAN[r.act]}` : r.won ? '<b class="win">Victoire</b>' : `Acte ${ROMAN[r.act]}${r.killer && G.ENEMIES[r.killer] ? ', ' + G.ENEMIES[r.killer].name : ''}`;
             return `<div class="hist ${r.won ? 'won' : ''}"><div class="h-top"><span>${G.HEROES[r.hero] ? G.HEROES[r.hero].name.replace(/^L[ea] /, '') : esc(r.hero)} · palier ${r.palier}</span><span>${d}</span></div><div class="h-mid">${end} · étage ${r.floor} · +${r.xp} exp.</div>${r.pacts && r.pacts.length ? `<div class="h-pacts">${r.pacts.map((p) => (G.PACTS[p] ? G.PACTS[p].name : esc(p))).join(', ')}</div>` : ''}</div>`;
           })
           .join('')
@@ -466,7 +466,7 @@
     body.innerHTML =
       `<div class="shop-sec">Générales</div><div class="tiles">` +
       tile(s.runs, 'Parties') + tile(s.wins, 'Victoires') + tile(rate + ' %', 'Réussite') + tile(hours ? `${hours} h ${mins}` : `${mins} min`, 'Temps de jeu') +
-      tile(s.bestStreak, 'Meilleure série') + tile(s.bestPalier >= 0 ? s.bestPalier : '—', 'Plus haut palier gagné') + tile(s.kills, 'Ennemis vaincus') + tile(s.guardians, 'Gardiens vaincus') +
+      tile(s.bestStreak, 'Meilleure série') + tile(s.bestPalier >= 0 ? s.bestPalier : '—', 'Plus haut palier gagné') + tile(s.bestCycle || '—', 'Meilleure boucle sans fin') + tile(s.kills, 'Ennemis vaincus') + tile(s.guardians, 'Gardiens vaincus') +
       `</div>` +
       `<div class="shop-sec">Par héros</div><table class="hero-tab"><thead><tr><th></th><th>Niv.</th><th>Parties</th><th>Victoires</th><th>Record</th></tr></thead><tbody>${heroRows}</tbody></table>` +
       `<div class="shop-sec">Cartes les plus jouées</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : esc(id)))}` +
@@ -505,13 +505,22 @@
 
   // ---- pactes : choisis sur l'écran des héros
   S.selPacts = [];
+  S.selMut = null;
+  /** Résumé des pactes et du mutateur choisis, pour les boutons de départ. */
+  S.pactLabel = () => {
+    const n = S.selPacts.length;
+    const parts = [];
+    if (n) parts.push(n + (n > 1 ? ' pactes' : ' pacte'));
+    if (S.selMut && G.MUTATORS[S.selMut]) parts.push(G.MUTATORS[S.selMut].name);
+    return parts.length ? parts.join(' · ') + ' · +' + Math.round((G.Meta.pactXp(S.selPacts) + G.Meta.mutXp(S.selMut)) * 100) + ' %' : 'aucun';
+  };
   function openPacts() {
     const ov = $('#pick');
     const avail = Object.keys(G.PACTS);
     const draw = () => {
-      const bonus = Math.round(G.Meta.pactXp(S.selPacts) * 100);
+      const bonus = Math.round((G.Meta.pactXp(S.selPacts) + G.Meta.mutXp(S.selMut)) * 100);
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>Pactes</h2><p>Jusqu’à trois pactes : chacun rend l’ascension plus dure, mais rapporte plus d’expérience.</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>Pactes et mutateurs</h2><p>Jusqu’à trois pactes : chacun rend l’ascension plus dure, mais rapporte plus d’expérience. Un mutateur change une règle du jeu.</p></div>` +
         `<div class="scroll"><div class="choice-list">${avail
           .map((id) => {
             const p = G.PACTS[id];
@@ -519,9 +528,23 @@
             const on = S.selPacts.includes(id);
             return `<button class="choice pact ${on ? 'on' : ''}" data-p="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? p.name : 'Pacte scellé'}<em>+${Math.round(p.xp * 100)} % exp.</em></span><span class="d">${open ? p.desc : 'Se débloque par le ' + lockHint(p.lock).toLowerCase() + '.'}</span></button>`;
           })
+          .join('')}</div>` +
+        `<div class="shop-sec">Mutateurs · un seul</div><div class="choice-list">${Object.keys(G.MUTATORS)
+          .map((id) => {
+            const m = G.MUTATORS[id];
+            const open = G.Meta.mutAvailable(id);
+            const won = (G.Meta.stats().mutWins || {})[id];
+            return `<button class="choice pact mut ${S.selMut === id ? 'on' : ''}" data-m="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? m.name : 'Mutateur scellé'}<em>${won ? '✓ défi réussi · ' : ''}+${Math.round(m.xp * 100)} % exp.</em></span><span class="d">${open ? m.desc : 'Se débloque par le ' + lockHint(m.lock).toLowerCase() + '.'}</span></button>`;
+          })
           .join('')}</div></div>` +
-        `<div class="actions"><div class="pact-sum">${S.selPacts.length}/3 · expérience <b>+${bonus} %</b></div><button class="btn gold" id="pact-ok">Valider</button></div></div>`;
-      $$('.pact', ov).forEach((b) => {
+        `<div class="actions"><div class="pact-sum">${S.selPacts.length}/3${S.selMut ? ' + mutateur' : ''} · expérience <b>+${bonus} %</b></div><button class="btn gold" id="pact-ok">Valider</button></div></div>`;
+      $$('.mut', ov).forEach((b) => {
+        b.onclick = () => {
+          S.selMut = S.selMut === b.dataset.m ? null : b.dataset.m;
+          draw();
+        };
+      });
+      $$('.pact:not(.mut)', ov).forEach((b) => {
         b.onclick = () => {
           const id = b.dataset.p;
           if (S.selPacts.includes(id)) S.selPacts = S.selPacts.filter((x) => x !== id);

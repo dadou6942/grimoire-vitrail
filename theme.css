@@ -178,7 +178,7 @@ html[data-theme='jour'] .ink {
 html[data-theme='jour'] .ink.empty { filter: none; opacity: 0.6; box-shadow: 0 0 0 2px var(--line), 0 0 0 5px #fffaf0; }
 html[data-theme='jour'] .pile b { color: var(--ink); }
 html[data-theme='jour'] .pile svg { fill: var(--parch-dim); }
-html[data-theme='jour'] .drop-hint { color: var(--accent); }
+html[data-theme='jour'] .drop-hint { color: var(--accent); background: rgba(255, 251, 243, 0.95); border-color: var(--accent); box-shadow: 0 4px 16px rgba(60, 40, 20, 0.22); }
 html[data-theme='jour'] .end-turn.glow { animation: endGlowDay 1.6s ease-in-out infinite; }
 @keyframes endGlowDay { 50% { filter: drop-shadow(0 0 10px rgba(163, 32, 47, 0.55)) brightness(1.1); } }
 html[data-theme='jour'] .aim-ring { }

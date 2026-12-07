@@ -217,8 +217,8 @@ const META = 'grimoire-vitrail.meta.v1';
   c.rolled = false;
   c.draw(1);
   ok('annulation : piocher sans mélange ne l’est pas', c.rolled === false);
-  const nums = (v) => v.split('.').map(Number);
-  ok('nouveautés : versions bien formées, la plus récente en premier', G.NEWS.length >= 2 && G.NEWS.every((n) => /^\d+\.\d+\.\d+$/.test(n.v) && n.items.length) && nums(G.NEWS[0].v).join('') >= nums(G.NEWS[1].v).join(''));
+  const nums = (v) => v.split('.').map(Number).reduce((t, x) => t * 1000 + x, 0);
+  ok('nouveautés : versions bien formées, la plus récente en premier', G.NEWS.length >= 2 && G.NEWS.every((n) => /^\d+\.\d+\.\d+$/.test(n.v) && n.items.length) && nums(G.NEWS[0].v) >= nums(G.NEWS[1].v));
 }
 
 // ---- v2.6 : variantes pour toutes les cartes, phases des gardiens, paliers 6 à 10
@@ -254,6 +254,58 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('phase 2 : déclenchée à mi-vie', boss.phase2 === true);
   const r2 = G.Combat.restore(c.snapshot(), () => {});
   ok('phase 2 : conservée par la sauvegarde', r2.enemies[0].phase2 === true && !!r2.enemies[0].intent);
+}
+
+// 2.10 : ascension sans fin, mutateurs, gardien caché
+{
+  const G = boot({});
+  G.Run.loadMeta();
+  G.Run.newRun('chevalier', 0, [], { mut: 'verreFin' });
+  const R = G.Run;
+  ok('mutateur : choisi au départ, effet appliqué (PV −25 %)', R.run.mut === 'verreFin' && R.run.maxHp === Math.round(G.HEROES.chevalier.hp * 0.75), R.run.maxHp + '');
+  G.Run.newRun('chevalier', 0, [], { mut: 'inconnu' });
+  ok('mutateur inconnu : ignoré', R.run.mut === undefined);
+  G.Run.newRun('chevalier', 0, [], { mut: 'epure' });
+  ok('Paquet épuré : 4 cartes de moins', R.run.deck.length === 6, R.run.deck.length + '');
+  G.Run.newRun('chevalier', 0, [], { mut: 'collectionneur' });
+  ok('Collectionneur : 2 reliques de plus, sans fiole', R.run.relics.length >= 3 && R.run.potions.length === 0, R.run.relics.length + '');
+  // boucle : l'acte I recommence, plus dur
+  G.Run.newRun('chevalier', 0, []);
+  R.run.act = 3;
+  const base = new G.Combat('goule');
+  R.startNextCycle();
+  ok('boucle : cycle 1, acte I, PV rendus', R.run.cycle === 1 && R.run.act === 1 && R.run.step === 0 && R.run.hp === R.run.maxHp);
+  ok('boucle : trois alvéoles dès l’acte I', R.slotCount() === 3);
+  R.run.act = 1;
+  const hard = new G.Combat('goule');
+  ok('boucle : ennemis plus gros et plus forts', hard.enemies[0].maxHp > base.enemies[0].maxHp * 1.2 && hard.enemies[0].st.force === 1, hard.enemies[0].maxHp + ' vs ' + base.enemies[0].maxHp);
+  R.save();
+  ok('boucle : conservée par la sauvegarde', R.load() && R.run.cycle === 1);
+  // une sauvegarde abîmée ne peut rien injecter
+  const evil = JSON.parse(JSON.stringify(R.run));
+  evil.cycle = '<img>'; evil.mut = '<img>'; evil.secret = '<img>'; evil.trueEnd = '<img>';
+  const fixed = R.migrateRun(evil);
+  ok('sauvegarde piégée : cycle borné, mutateur retiré', fixed.cycle === 0 && fixed.mut === undefined && fixed.secret === true && fixed.trueEnd === true);
+  const big = JSON.parse(JSON.stringify(R.run));
+  big.cycle = 99999;
+  ok('cycle excessif : borné à 99', R.migrateRun(big).cycle === 99);
+  // la verrière du jour ignore tout cela
+  const day = JSON.parse(JSON.stringify(R.run));
+  day.daily = '2026-01-02'; day.cycle = 4; day.mut = 'verreFin'; day.secret = true;
+  const d = R.migrateRun(day);
+  ok('verrière du jour : ni boucle, ni mutateur, ni gardien caché', d.cycle === 0 && d.mut === undefined && d.secret === false);
+  // gardien caché : rosace complète
+  G.Run.newRun('chevalier', 0, []);
+  const ids = Object.keys(G.VITRAUX).slice(0, 3);
+  R.run.vitraux = ids.map((id, i) => ({ id, lvl: i < 1 ? 1 : 0, on: true }));
+  ok('gardien caché : un seul vitrail éveillé ne suffit pas', !R.secretOpen());
+  R.run.vitraux[1].lvl = 1;
+  ok('gardien caché : trois sertis dont deux éveillés', R.secretOpen());
+  R.run.cycle = 1;
+  ok('gardien caché : pas en boucle', !R.secretOpen());
+  // statistiques importées : les nouveaux compteurs sont assainis
+  const evilMeta = G.Meta.sanitize({ stats: { bestCycle: '<img>', mutWins: { '<img>': 3, verreFin: 2 }, history: [{ date: 1, hero: 'chevalier', cycle: '<img>', mut: '<img>' }] } });
+  ok('import : meilleure boucle et défis assainis', evilMeta.stats.bestCycle === 0 && JSON.stringify(evilMeta.stats.mutWins) === '{"verreFin":2}' && evilMeta.stats.history[0].mut === null, JSON.stringify([evilMeta.stats.bestCycle, evilMeta.stats.mutWins]));
 }
 
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');

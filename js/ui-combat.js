@@ -341,10 +341,10 @@
   /** Carte choisie : redressée et agrandie (texte ≥ 13 px), sans sortir de l'écran. */
   function raisedPose(el) {
     const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
-    const k = 1.3;
+    const k = 1.15; // assez grande pour se lire, assez basse pour ne pas recouvrir la zone du joueur
     const lim = Math.max(0, stageW() / 2 - (cw * k) / 2 - 6);
     const x = Math.max(-lim, Math.min(lim, parseBaseX(el)));
-    return `translateX(calc(-50% + ${x}px)) translateY(-26px) scale(${k})${el.dataset.tilt || ''}`;
+    return `translateX(calc(-50% + ${x}px)) translateY(2px) scale(${k})${el.dataset.tilt || ''}`;
   }
 
   /** Effet holographique : reflet irisé et légère inclinaison qui suivent le doigt (ou la souris) sur la carte. */
@@ -790,7 +790,9 @@
       await wait(1400);
       document.body.classList.remove('shake');
       const killer = c.alive()[0];
-      S.endRun(false, killer ? killer.id : null);
+      // le gardien caché n'efface pas une victoire déjà acquise
+      if (R.run && R.run.secret) S.endRun(true, null);
+      else S.endRun(false, killer ? killer.id : null);
     }
   }
 

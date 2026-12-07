@@ -73,6 +73,23 @@ const check = (ok, label, extra) => {
     }
     check(handInfo.n >= 5 && handInfo.inside, 'la main tient entière à l’écran', handInfo);
 
+    // la carte levée ne recouvre pas la zone du joueur, et l'invite est dans un cadre lisible
+    await (await page.$$('#combat .hand .card'))[0].click();
+    await page.waitForTimeout(600);
+    const lift = await page.evaluate(() => {
+      const r = (e) => e.getBoundingClientRect();
+      const hs = getComputedStyle(document.querySelector('#combat .drop-hint'));
+      return {
+        gap: r(document.querySelector('#combat .hand .card.selected')).top - r(document.querySelector('#combat .player-zone')).bottom,
+        framed: hs.borderTopWidth !== '0px' && hs.backgroundColor !== 'rgba(0, 0, 0, 0)',
+        shown: hs.opacity === '1',
+      };
+    });
+    check(lift.gap >= -2, 'la carte levée ne recouvre pas la zone du joueur', lift);
+    check(lift.framed && lift.shown, 'l’invite « Touche encore pour jouer » est dans un cadre', lift);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+
     const hp = await page.evaluate(() => G.UI.shared.C.combat.enemies[0].hp);
     let cards = await page.$$('#combat .hand .card');
     await cards[0].click();
@@ -120,6 +137,62 @@ const check = (ok, label, extra) => {
       const st = await page.evaluate(() => ({ p2: G.UI.C.combat.enemies[0].phase2, hp: G.Run.run.hp }));
       check(st.p2 === true && st.hp > 0, `gardien ${name} : seconde phase et tour ennemi`, st);
     }
+
+    // mutateurs : la liste s'ouvre, un seul se choisit, et le résumé du départ le reflète
+    await page.evaluate(() => {
+      G.Run.meta.ach = Object.assign({}, G.Run.meta.ach, { victoire: 1 });
+      G.UI.shared.openPacts();
+    });
+    await page.waitForSelector('#pick .mut', { timeout: 5000 });
+    const muts = await page.evaluate(() => document.querySelectorAll('#pick .mut').length);
+    await page.click('#pick .mut:not([disabled])');
+    const picked = await page.evaluate(() => ({ mut: G.UI.shared.selMut, label: G.UI.shared.pactLabel() }));
+    check(muts === Object.keys(await page.evaluate(() => G.MUTATORS)).length && !!picked.mut && /%/.test(picked.label), 'le choix d’un mutateur s’affiche et se retient', picked);
+    await page.evaluate(() => { G.UI.shared.selMut = null; document.querySelector('#pick').classList.remove('show'); });
+
+    // dernier gardien : on peut poursuivre (boucle) ou, rosace complète, entrer dans la fissure
+    const killBoss = () => page.evaluate(() => {
+      const c = G.UI.C.combat;
+      c.enemies.forEach((e) => (e.hp = 1));
+      c.hit(c.enemies[0], 99999, true);
+      c.hit(c.enemies[0], 99999, true);
+      c.won = true;
+      G.UI.shared.onCombatWon();
+    });
+    await page.evaluate(() => {
+      G.Run.run.cycle = 0;
+      G.Run.run.act = 3;
+      G.Run.run.vitraux = [];
+      G.UI.shared.startCombat('eveque', 'boss');
+    });
+    await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+    await killBoss();
+    await page.waitForSelector('#en-go', { timeout: 8000 });
+    check((await page.$('#en-secret')) === null, 'le gardien caché reste invisible tant que la rosace est incomplète');
+    await page.click('#en-go');
+    await page.waitForSelector('#b-noboss', { timeout: 8000 });
+    await page.click('#b-noboss');
+    await page.waitForTimeout(600);
+    await page.evaluate(() => document.querySelector('#b-skip').click());
+    await page.waitForTimeout(1500);
+    const loop = await page.evaluate(() => ({ cycle: G.Run.run.cycle, act: G.Run.run.act, where: G.UI.shared.whereText() }));
+    check(loop.cycle === 1 && loop.act === 1 && /Boucle 2/.test(loop.where), 'après le dernier gardien, la boucle recommence à l’acte I', loop);
+    await page.evaluate(() => {
+      G.Run.run.cycle = 0;
+      G.Run.run.act = 3;
+      G.Run.run.vitraux = Object.keys(G.VITRAUX).slice(0, 3).map((id) => ({ id, lvl: 1, on: true }));
+      G.UI.shared.go('combat', () => G.UI.shared.startCombat('eveque', 'boss'));
+    });
+    await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+    await killBoss();
+    await page.waitForSelector('#en-secret', { timeout: 8000 });
+    await page.click('#en-secret');
+    await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    check((await page.evaluate(() => G.UI.C.combat.enemies[0].id)) === 'verrierPremier', 'la fissure mène au Verrier premier');
+    await killBoss();
+    await page.waitForSelector('#end h2', { timeout: 10000 });
+    check(/première rosace/.test(await page.textContent('#end h2')), 'le Verrier premier vaincu : la vraie fin');
 
     await page.evaluate(() => G.UI.shared.openHome && G.UI.shared.openHome('stats'));
     await page.waitForSelector('#st-copy', { timeout: 5000 });

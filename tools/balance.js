@@ -20,6 +20,8 @@ function load() {
   const G = window.G;
   G.UI = { toast() {} };
   if (process.env.HPMUL) G.HP_MUL = Number(process.env.HPMUL);
+  if (process.env.CYCHP) G.CYCLE_HP = Number(process.env.CYCHP);
+  if (process.env.CYCFORCE) G.CYCLE_FORCE = Number(process.env.CYCFORCE);
   return G;
 }
 
@@ -96,23 +98,26 @@ function vitrailOffer(G, ch) {
 
 function runOnce(G) {
   const R = G.Run;
-  R.newRun(HERO, Number(process.env.PALIER) || 0);
+  R.newRun(HERO, Number(process.env.PALIER) || 0, [], { mut: process.env.MUT }); // MUT=id : mutateur
   if (process.env.FORCER) process.env.FORCER.split(',').forEach((id) => R.gainRelic(id)); // FORCER=id,id : relique(s) dès le départ
   if (process.env.FORCEV) {
     R.gainVitrail(process.env.FORCEV);
     if (process.env.LVL) R.run.vitraux[0].lvl = 1;
   }
-  for (let act = 1; act <= 3; act++) {
-    R.run.act = act;
+  const cycles = Number(process.env.CYCLES) || 0; // CYCLES=n : poursuit n boucles de l'ascension sans fin
+  for (let act = 1; act <= 3 + cycles * 3; act++) {
+    R.run.cycle = Math.floor((act - 1) / 3);
+    const realAct = ((act - 1) % 3) + 1;
+    R.run.act = realAct;
     R.autoEquip();
-    const pool = G.ACT_POOLS[act];
+    const pool = G.ACT_POOLS[realAct];
     const plan = ['combat', 'combat', Math.random() < 0.5 ? 'event' : 'combat', 'elite', 'altar', 'boss'];
     for (const step of plan) {
       if (step === 'combat' || step === 'elite' || step === 'boss') {
         const only = process.env.ONLY; // ONLY=id : force cet ennemi (ou ce gardien) quand il appartient à l'acte
         const loners = pool.normal.filter((x) => !G.ENEMIES[x].pack);
-        let id = step === 'boss' ? R.bossOf(act) : step === 'elite' ? G.pick(pool.elite) : G.pick(pool.normal);
-        if (only && G.ENEMIES[only] && G.ENEMIES[only].act === act) {
+        let id = step === 'boss' ? R.bossOf(realAct) : step === 'elite' ? G.pick(pool.elite) : G.pick(pool.normal);
+        if (only && G.ENEMIES[only] && G.ENEMIES[only].act === realAct) {
           const d = G.ENEMIES[only];
           if ((step === 'boss' && d.boss) || (step === 'elite' && d.elite) || (step === 'combat' && !d.boss && !d.elite)) id = only;
         }
@@ -125,15 +130,16 @@ function runOnce(G) {
         } else if (step === 'elite' && Math.random() < GROUPS * 0.45) {
           id = [{ id }].concat(Array.from({ length: Math.random() < 0.8 ? 1 : 2 }, () => ({ id: G.pick(loners), minion: 'escort' })));
         }
-        if (!fight(G, id)) return { won: false, act, step };
+        if (!fight(G, id)) return { won: false, act: realAct, step, cycle: R.run.cycle };
         R.gainGold(step === 'elite' ? 30 : step === 'boss' ? 60 : 15);
         for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(R.run);
         reward(G, step === 'elite' ? 0.1 : step === 'boss' ? 1 : 0);
-        const offer = step === 'boss' && act === 3 ? null : R.vitrailOffer(step);
+        const offer = step === 'boss' && realAct === 3 && !cycles ? null : R.vitrailOffer(step);
         if (offer) vitrailOffer(G, offer);
         if (step === 'elite') R.gainRandomRelic();
         if (step === 'boss') {
-          R.gainRelic(G.pick(R.relicPool(['boss'])));
+          const bossRelics = R.relicPool(['boss']);
+          if (bossRelics.length) R.gainRelic(G.pick(bossRelics));
           R.heal(R.run.maxHp);
         }
       } else if (step === 'altar') {
@@ -163,7 +169,7 @@ for (let i = 0; i < N; i++) {
   const r = runOnce(G);
   if (r.won) wins++;
   else {
-    const k = `acte ${r.act} (${r.step})`;
+    const k = `${r.cycle ? 'boucle ' + r.cycle + ' ' : ''}acte ${r.act} (${r.step})`;
     deaths[k] = (deaths[k] || 0) + 1;
   }
 }

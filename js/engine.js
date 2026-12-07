@@ -135,6 +135,9 @@
       if (c.ench && !G.ENCH[c.ench]) delete c.ench;
     });
     run.pacts = (run.pacts || []).filter((id) => G.PACTS && G.PACTS[id]);
+    if (run.daily || !(G.MUTATORS && G.MUTATORS[run.mut])) delete run.mut;
+    run.secret = !!run.secret && !run.daily;
+    run.trueEnd = !!run.trueEnd;
     run.skills = (run.skills || []).filter((id) => G.SKILL_NODES && G.SKILL_NODES[id]);
     if (!run.deck.length) return null;
     run.relics = (run.relics || []).filter((id) => G.RELICS[id]);
@@ -149,10 +152,11 @@
       return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt;
     };
     run.act = int(run.act, 1, 3, 1);
+    run.cycle = run.daily ? 0 : int(run.cycle, 0, 99, 0);
     run.maxHp = int(run.maxHp, 1, 9999, G.HEROES[run.hero].hp);
     run.hp = int(run.hp, 1, run.maxHp, 1);
     run.gold = int(run.gold, 0, 99999, 0);
-    run.floor = int(run.floor, 0, 99, 0);
+    run.floor = int(run.floor, 0, 999, 0);
     run.palier = int(run.palier, 0, R.PALIERS.length - 1, 0);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(run.daily || ''))) delete run.daily;
     run.removeCost = int(run.removeCost, 0, 9999, 75);
@@ -180,7 +184,7 @@
       }
       if (!run.deck.length) return null;
     }
-    let free = Math.min(3, run.act);
+    let free = run.cycle ? 3 : Math.min(3, run.act);
     for (const v of run.vitraux) {
       if (v.on && free > 0) free--;
       else v.on = false;
@@ -424,6 +428,7 @@
       palier,
       daily: daily || undefined,
       pacts: (pacts || []).filter((id) => G.PACTS && G.PACTS[id]),
+      mut: !daily && opts && G.MUTATORS && G.MUTATORS[opts.mut] ? opts.mut : undefined,
       skills: G.Meta ? G.Meta.hero(heroId).alloc.slice() : [],
       hero: heroId,
       hp: h.hp,
@@ -432,6 +437,7 @@
       deck: h.deck.map((id) => newCard(id)),
       relics: [h.relic],
       act: 1,
+      cycle: 0,
       step: 0,
       doors: null,
       route: null,
@@ -683,7 +689,7 @@
     rows[rows.length - 1].forEach((n) => (n.next = [0]));
     return { rows };
   };
-  R.makeRoute = () => seeded('route' + R.run.act, makeRouteRaw);
+  R.makeRoute = () => seeded('route' + R.run.act + (R.run.cycle ? 'c' + R.run.cycle : ''), makeRouteRaw);
 
   /** Les salles que l'on peut franchir maintenant (copies : la carte garde l'original). */
   R.makeDoors = function () {
@@ -745,6 +751,22 @@
     R.autoEquip();
     R.save();
   };
+
+  /**
+   * Ascension sans fin : après le dernier gardien, le vitrail se reforme et l'acte I recommence,
+   * plus dur d'une boucle à l'autre. La partie ne s'arrête plus qu'à la défaite.
+   */
+  R.CYCLE_MAX = 99;
+  R.startNextCycle = function () {
+    const run = R.run;
+    run.cycle = Math.min(R.CYCLE_MAX, (run.cycle || 0) + 1);
+    run.act = 0;
+    run.bosses = {};
+    R.startNextAct();
+  };
+  /** Mise à l'échelle des ennemis à la boucle c : PV +25 % par boucle, Force +1 toutes les deux boucles. */
+  R.cycleHp = (c) => Math.pow(G.CYCLE_HP || 1.4, c || 0);
+  R.cycleForce = (c) => Math.floor((c || 0) * (G.CYCLE_FORCE || 1));
 
   // ---------------------------------------------------------------- fioles
   R.addPotion = function (id) {
@@ -828,6 +850,7 @@
     const out = [];
     for (const id of run.relics) out.push(Object.assign({ relic: id }, G.RELICS[id]));
     for (const id of run.pacts || []) if (G.PACTS && G.PACTS[id]) out.push(G.PACTS[id]);
+    if (run.mut && G.MUTATORS && G.MUTATORS[run.mut]) out.push(G.MUTATORS[run.mut]);
     for (const id of run.skills || []) if (G.SKILL_NODES && G.SKILL_NODES[id]) out.push(G.SKILL_NODES[id]);
     // vitraux sertis dans la rosace : agissent gratuitement au début de chaque combat
     for (const v of run.vitraux || []) {
@@ -852,7 +875,14 @@
 
   // ---------------------------------------------------------------- vitraux
   /** Nombre d'alvéoles ouvertes dans la rosace : une par acte. */
-  R.slotCount = () => Math.min(3, Math.max(1, R.run.act));
+  R.slotCount = () => (R.run.cycle ? 3 : Math.min(3, Math.max(1, R.run.act)));
+  /** La rosace est complète (trois alvéoles serties, dont deux éveillées) : le gardien caché se montre au dernier gardien. */
+  R.secretOpen = () => {
+    const run = R.run;
+    if (!run || run.daily || run.cycle) return false;
+    const on = (run.vitraux || []).filter((v) => v.on);
+    return on.length >= 3 && on.filter((v) => v.lvl).length >= 2;
+  };
   R.equippedVitraux = () => (R.run.vitraux || []).filter((v) => v.on);
   R.hasVitrail = (id) => (R.run.vitraux || []).some((v) => v.id === id);
   R.vitrailLv = (v) => G.VITRAUX[v.id].lv[v.lvl ? 1 : 0];
@@ -938,6 +968,8 @@
     const pal = run.palier || 0;
     if (pal >= 1) hp = Math.round(hp * 1.05);
     if (pal >= 10) hp = Math.round(hp * 1.1);
+    const cyc = run.cycle || 0;
+    if (cyc) hp = Math.round(hp * R.cycleHp(cyc));
     if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
     const e = {
       uid: 'e' + idx, id, def, name: def.name, hp, maxHp: hp, block: 0,
@@ -947,6 +979,7 @@
     if (mod === 'fervent') e.st.force = (e.st.force || 0) + (scale ? 1 : 2);
     if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 1;
     if (pal >= 5 && def.boss) e.st.force = (e.st.force || 0) + 1;
+    if (cyc) e.st.force = (e.st.force || 0) + R.cycleForce(cyc);
     if (mod === 'cuirasse') e.block = scale ? 5 : 10;
     if (pal >= 6 && !def.boss && !def.elite) e.block += scale ? 2 : 4;
     return e;

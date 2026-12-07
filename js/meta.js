@@ -25,6 +25,23 @@
   M.pactAvailable = (id) => !PACTS[id].lock || !!(R.meta.ach && R.meta.ach[PACTS[id].lock]);
   M.pactXp = (ids) => (ids || []).reduce((s, id) => s + (PACTS[id] ? PACTS[id].xp : 0), 0);
 
+  // ================================================================== mutateurs
+  // Une seule règle étrange par ascension, choisie avant la partie : ni purement bonus ni purement malus.
+  // Réussir une ascension avec un mutateur est un défi (coché dans la liste).
+  const MUTATORS = {
+    verreFin: { name: 'Verre fin', desc: 'PV maximum −25 %, mais tu commences chaque combat avec 2 Force.', xp: 0.25, lock: 'victoire', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; }, combatStart: (c) => c.self('force', 2) },
+    mainMaitre: { name: 'Main de maître', desc: '+1 Encre par tour, mais tu pioches 4 cartes au lieu de 5.', xp: 0.2, lock: 'victoire', energy: 1, drawMod: -1 },
+    banquier: { name: 'Banquier', desc: '+60 % d’or, mais une carte de moins à choisir après un combat.', xp: 0.1, lock: 'victoire', goldMul: 0.6, rewardChoices: -1 },
+    armeeVerre: { name: 'Armée de verre', desc: 'Les ennemis ont 20 % de PV en moins, mais commencent avec 2 Force.', xp: 0.2, lock: 'victoire', enemySpawn: (c, e) => { e.maxHp = Math.max(6, Math.round(e.maxHp * 0.8)); e.hp = e.maxHp; e.st.force = (e.st.force || 0) + 2; } },
+    epure: { name: 'Paquet épuré', desc: 'Tu commences avec 4 cartes de moins (2 attaques, 2 défenses) : un paquet plus vif, mais sans filet.', xp: 0.15, lock: 'palier3', runStart: (run) => { for (const c of run.deck.slice(0, 2).concat(run.deck.slice(5, 7))) R.removeCard(c.uid); } },
+    veillee: { name: 'Veillée sanglante', desc: 'Au début de ton tour, tu perds 2 PV (si tu en as plus de 4) et gagnes 1 Encre.', xp: 0.2, lock: 'palier3', turnStart: (c) => { if (c.p.hp > 4) { c.payHp(2); c.gainInk(1); } } },
+    collectionneur: { name: 'Collectionneur', desc: 'Tu commences avec 2 reliques de plus, mais sans fiole et avec 20 % de PV en moins.', xp: 0.2, lock: 'sansfin', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.8); run.hp = run.maxHp; run.potions = []; for (let i = 0; i < 2; i++) { const id = R.randomRelic(); if (id) R.gainRelic(id); } } },
+    sablier: { name: 'Sablier pressé', desc: 'À partir du 6e tour d’un combat, les ennemis gagnent 1 Force à chaque tour.', xp: 0.25, lock: 'sansfin', turnStart: (c) => { if (c.turn >= 6) for (const e of c.alive()) e.st.force = (e.st.force || 0) + 1; } },
+  };
+  G.MUTATORS = MUTATORS;
+  M.mutAvailable = (id) => !!MUTATORS[id] && (!MUTATORS[id].lock || !!(R.meta.ach && R.meta.ach[MUTATORS[id].lock]));
+  M.mutXp = (id) => (MUTATORS[id] ? MUTATORS[id].xp : 0);
+
   // ================================================================== arbres de compétences
   // 3 branches de 4 nœuds par héros ; on débloque les nœuds dans l'ordre de la branche.
   const N = {};
@@ -127,7 +144,7 @@
   M.runXp = function (run, won) {
     const s = run.stats;
     const base = (run.floor || 0) * 8 + (s.kills || 0) * 4 + (s.elites || 0) * 12 + (s.bosses || 0) * 35 + (won ? 80 : 0);
-    const mul = 1 + M.pactXp(run.pacts) + (run.palier || 0) * 0.1;
+    const mul = 1 + M.pactXp(run.pacts) + M.mutXp(run.mut) + (run.palier || 0) * 0.1 + (run.cycle || 0) * 0.1;
     return Math.round(base * mul);
   };
 
@@ -149,6 +166,10 @@
     { id: 'cent', name: 'Moissonneur', desc: 'Vaincre 100 ennemis au total.', check: () => (R.meta.stats.kills || 0) >= 100, unlock: { card: 'festin' } },
     { id: 'trio', name: 'Trinité', desc: 'Remporter une ascension avec chacun des trois héros.', check: () => ['chevalier', 'sorciere', 'saigneur'].every((h) => R.meta.stats.heroes[h] && R.meta.stats.heroes[h].wins > 0), unlock: { relic: 'trinite' } },
     { id: 'palier3', name: 'Ascension sévère', desc: 'Remporter une ascension au palier 3 ou plus.', check: (e) => e.k === 'run' && e.won && (e.run.palier || 0) >= 3 },
+    { id: 'sansfin', name: 'La boucle est bouclée', desc: 'Franchir le dernier gardien et poursuivre l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 1) },
+    { id: 'sansfin3', name: 'Marée de verre', desc: 'Atteindre la troisième boucle de l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 3) },
+    { id: 'vraiefin', name: 'Le Verrier premier', desc: 'Vaincre le gardien caché derrière la rosace complète.', check: (e) => e.k === 'run' && !!e.run.trueEnd, unlock: { relic: 'cannePremiere' } },
+    { id: 'mut3', name: 'Maître des règles', desc: 'Remporter une ascension avec trois mutateurs différents.', check: () => Object.keys(R.meta.stats.mutWins || {}).length >= 3 },
     { id: 'riche', name: 'Trésorier', desc: 'Posséder 300 or en même temps.', check: () => R.run && R.run.gold >= 300 },
     { id: 'alchimiste', name: 'Alchimiste', desc: 'Boire 10 fioles au total.', check: () => (R.meta.stats.potions || 0) >= 10 },
     { id: 'verrier', name: 'Maître verrier', desc: 'Transformer 5 cartes au total.', check: () => (R.meta.stats.ench || 0) >= 5 },
@@ -220,7 +241,7 @@
   // ================================================================== statistiques
   M.stats = function () {
     const s = (R.meta.stats = R.meta.stats || {});
-    const d = { runs: 0, wins: 0, time: 0, streak: 0, bestStreak: 0, bestPalier: -1, kills: 0, elites: 0, guardians: 0, potions: 0, ench: 0, cards: {}, enemies: {}, killers: {}, heroes: {}, history: [] };
+    const d = { runs: 0, wins: 0, time: 0, streak: 0, bestStreak: 0, bestPalier: -1, bestCycle: 0, mutWins: {}, kills: 0, elites: 0, guardians: 0, potions: 0, ench: 0, cards: {}, enemies: {}, killers: {}, heroes: {}, history: [] };
     for (const k in d) if (s[k] === undefined) s[k] = d[k];
     return s;
   };
@@ -247,6 +268,11 @@
       s.streak++;
       s.bestStreak = Math.max(s.bestStreak, s.streak);
       s.bestPalier = Math.max(s.bestPalier, run.palier || 0);
+      s.bestCycle = Math.max(s.bestCycle || 0, run.cycle || 0);
+      if (run.mut && MUTATORS[run.mut]) {
+        s.mutWins = s.mutWins || {};
+        s.mutWins[run.mut] = (s.mutWins[run.mut] || 0) + 1;
+      }
     } else s.streak = 0;
     if (killer) s.killers[killer] = (s.killers[killer] || 0) + 1;
     s.time += run.stats.time || 0;
@@ -261,7 +287,7 @@
     st.xp += xp;
     const after = M.levelOf(st.xp).level;
     s.history.unshift({
-      date: Date.now(), hero: run.hero, palier: run.palier || 0, pacts: run.pacts || [], act: run.act, floor: run.floor,
+      date: Date.now(), hero: run.hero, palier: run.palier || 0, pacts: run.pacts || [], mut: run.mut || null, act: run.act, cycle: run.cycle || 0, floor: run.floor,
       won, killer: killer || null, xp, kills: run.stats.kills || 0, time: run.stats.time || 0,
     });
     s.history = s.history.slice(0, 20);
@@ -291,9 +317,9 @@
     const sa = a.stats || {};
     const sb = b.stats || {};
     const st = Object.assign({}, sa);
-    for (const k of ['runs', 'wins', 'time', 'bestStreak', 'bestPalier', 'kills', 'elites', 'guardians', 'potions', 'ench']) st[k] = Math.max(sa[k] || 0, sb[k] || 0);
+    for (const k of ['runs', 'wins', 'time', 'bestStreak', 'bestPalier', 'kills', 'elites', 'guardians', 'potions', 'ench', 'bestCycle']) st[k] = Math.max(sa[k] || 0, sb[k] || 0);
     st.streak = newer ? sb.streak || 0 : sa.streak || 0;
-    for (const k of ['cards', 'enemies', 'killers']) {
+    for (const k of ['cards', 'enemies', 'killers', 'mutWins']) {
       st[k] = Object.assign({}, sa[k] || {});
       for (const id in sb[k] || {}) st[k][id] = Math.max(st[k][id] || 0, sb[k][id]);
     }
@@ -354,10 +380,12 @@
     const st = obj(m.stats);
     const out = {};
     for (const k of ['runs', 'wins', 'time', 'streak', 'bestStreak', 'kills', 'elites', 'guardians', 'potions', 'ench']) out[k] = num(st[k]);
+    out.bestCycle = num(st.bestCycle, 99);
     out.bestPalier = st.bestPalier === undefined ? -1 : Math.min(G.Run.PALIERS.length - 1, Math.max(-1, Math.floor(Number(st.bestPalier)) || 0));
     out.cards = counters(st.cards, G.CARDS);
     out.enemies = counters(st.enemies, G.ENEMIES);
     out.killers = counters(st.killers, G.ENEMIES);
+    out.mutWins = counters(st.mutWins, MUTATORS);
     out.heroes = {};
     for (const h of Object.keys(G.HEROES)) {
       const x = obj(obj(st.heroes)[h]);
@@ -367,8 +395,8 @@
       .filter((r) => r && typeof r === 'object' && G.HEROES[r.hero])
       .slice(0, 20)
       .map((r) => ({
-        date: num(r.date, 1e15), hero: r.hero, palier: num(r.palier, G.Run.PALIERS.length - 1), pacts: (Array.isArray(r.pacts) ? r.pacts : []).filter((p) => PACTS[p]),
-        act: Math.max(1, num(r.act, 3)), floor: num(r.floor, 99), won: !!r.won, killer: G.ENEMIES[r.killer] ? r.killer : null, xp: num(r.xp), kills: num(r.kills), time: num(r.time),
+        date: num(r.date, 1e15), hero: r.hero, palier: num(r.palier, G.Run.PALIERS.length - 1), pacts: (Array.isArray(r.pacts) ? r.pacts : []).filter((p) => PACTS[p]), mut: MUTATORS[r.mut] ? r.mut : null,
+        act: Math.max(1, num(r.act, 3)), cycle: num(r.cycle, 99), floor: num(r.floor, 999), won: !!r.won, killer: G.ENEMIES[r.killer] ? r.killer : null, xp: num(r.xp), kills: num(r.kills), time: num(r.time),
       }));
     m.stats = out;
     // Verrière du jour : dernier résultat et série de jours

@@ -327,6 +327,16 @@
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
   G.NEWS = [
     {
+      v: '2.10.0',
+      title: 'Rejouabilité',
+      items: [
+        'Ascension sans fin : après le dernier gardien, tu peux descendre plus bas. L’acte I se reforme, plus dur à chaque boucle.',
+        'Huit mutateurs (un par ascension) qui changent une règle du jeu, avec un défi à réussir pour chacun.',
+        'Un gardien se cache derrière la rosace complète… et une vraie fin t’attend.',
+        'Correctifs : la carte levée ne recouvre plus le texte, et « Touche encore pour jouer » est encadré pour rester lisible.',
+      ],
+    },
+    {
       v: '2.9.0',
       title: 'Beaucoup de contenu',
       items: [

@@ -405,6 +405,26 @@
         ai: (e, t) => ['requisitoire', 'chaines', 'execution', 'balance'][t % 4],
       },
     },
+    verrierPremier: {
+      name: 'Le Verrier premier', act: 3, boss: true, secret: true, hp: [300, 300], art: 'firstGlazier', pal: 'ambre', palB: 'ciel', start: { force: 1 },
+      quote: 'Il a soufflé la toute première rosace. Il n’a jamais fini de la regarder.',
+      moves: {
+        souffle: { name: 'Souffle premier', dmg: 9, hits: 3, debuff: { brulure: 1 } },
+        verreVivant: { name: 'Verre vivant', block: 18, buff: { force: 2 } },
+        fissure: { name: 'Fissure', dmg: 22, curse: 'blessure', n: 1 },
+        recuit: { name: 'Recuit', debuff: { fel: 1, faib: 2 }, curse: 'doute', n: 1 },
+      },
+      ai: (e, t) => ['souffle', 'recuit', 'verreVivant', 'fissure', 'souffle'][t % 5],
+      phase2: {
+        cry: 'La première rosace se rallume',
+        buff: {},
+        moves: {
+          refonte: { name: 'Refonte', dmg: 7, hits: 4, debuff: { fel: 1 } },
+          rosaceFinale: { name: 'Rosace finale', dmg: 30 },
+        },
+        ai: (e, t) => ['refonte', 'recuit', 'rosaceFinale', 'verreVivant'][t % 4],
+      },
+    },
     eveque: {
       name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [220, 220], art: 'bishop', pal: 'saphir',
       moves: {

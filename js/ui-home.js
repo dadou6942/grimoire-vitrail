@@ -114,7 +114,7 @@
   function shareLine(run, won) {
     const h = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
     const head = run.daily ? `Verrière du ${dayLabel(run.daily)}` : 'Grimoire de Vitrail';
-    return `${head} — ${h}, palier ${run.palier || 0} — ${won ? 'victoire' : `défaite à l’acte ${ROMAN[run.act]}`}, étage ${run.floor} · ${run.stats.kills} ennemis${run.stats.time ? ` · ${Math.max(1, Math.round(run.stats.time / 60))} min` : ''}`;
+    return `${head} — ${h}, palier ${run.palier || 0} — ${run.trueEnd ? 'vraie fin' : run.cycle ? `${run.cycle} boucle${run.cycle > 1 ? 's' : ''} sans fin, tombé à l’acte ${ROMAN[run.act]}` : won ? 'victoire' : `défaite à l’acte ${ROMAN[run.act]}`}, étage ${run.floor} · ${run.stats.kills} ennemis${run.stats.time ? ` · ${Math.max(1, Math.round(run.stats.time / 60))} min` : ''}`;
   }
   function copyText(txt) {
     const done = () => UI.toast('Copié : tu peux le coller où tu veux.');
@@ -147,12 +147,12 @@
       const boss = run.step >= R.FLOORS;
       const steps = Array.from({ length: R.FLOORS + 1 }, (_, i) => `<i class="${i < run.step ? 'd' : i === run.step ? 'c' : ''}${i === R.FLOORS ? ' boss' : ''}"></i>`).join('');
       body.innerHTML =
-        `<div class="run-card"><div class="k">Ascension en cours</div><div class="t">Acte ${ROMAN[run.act]} · ${G.ACT_POOLS[run.act].name}</div>` +
+        `<div class="run-card"><div class="k">Ascension en cours</div><div class="t">${S.cycleTag(run)}Acte ${ROMAN[run.act]} · ${G.ACT_POOLS[run.act].name}</div>` +
         `<div class="steps">${steps}<span>${boss ? 'le gardien' : `étage ${run.step + 1} sur ${R.FLOORS}`}</span></div>` +
         `<div class="row"><span class="hp">${icon('heart')} ${run.hp} / ${run.maxHp}</span><span class="gold">${icon('coin')} ${run.gold} or</span><span>${run.deck.length} cartes</span></div></div>` +
         `<div class="play-hero"><img alt="" src="${G.Art.hero(run.hero)}"></div>` +
         `<h2 class="play-name">${h.name}</h2>` +
-        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span><span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span><span>Reliques : <b>${run.relics.length}</b></span></div>` +
+        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span>${run.cycle ? `<span>Boucle <b>${run.cycle + 1}</b></span>` : ''}<span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span>${run.mut && G.MUTATORS[run.mut] ? `<span>Mutateur : <b>${G.MUTATORS[run.mut].name}</b></span>` : ''}<span>Reliques : <b>${run.relics.length}</b></span></div>` +
         `<button class="btn gold play-go" id="b-continue">Continuer</button>` +
         `<button class="link-btn" id="b-abandon">Abandonner et recommencer</button>`;
       $('#b-continue').onclick = () => continueRun();
@@ -178,7 +178,7 @@
       `<div class="play-title"><div class="kicker">Un jeu de cartes et de verre</div><h1>Grimoire<small>de Vitrail</small></h1></div>` +
       `<button class="play-hero" id="b-pick-hero" aria-label="Changer de porteur"><img alt="" src="${G.Art.hero(id)}"></button>` +
       `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
-      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.selPacts.length ? S.selPacts.length + ' · +' + Math.round(G.Meta.pactXp(S.selPacts) * 100) + ' %' : 'aucun'}</b></button></div>` +
+      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.pactLabel()}</b></button></div>` +
       `<button class="btn gold play-go" id="b-start">Nouvelle ascension</button>` +
       dailyCard() +
       `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : 'La rosace attend ton retour.'}</div>`;
@@ -196,7 +196,7 @@
     $('#b-palier').onclick = () => openHome('heroes');
     $('#b-pacts').onclick = () => S.openPacts();
     $('#b-start').onclick = () => {
-      R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)));
+      R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)), { mut: S.selMut && G.Meta.mutAvailable(S.selMut) ? S.selMut : undefined });
       go('map', renderMap).then(() => UI.toast('Acte I · ' + G.ACT_POOLS[1].name));
     };
   }
@@ -226,7 +226,7 @@
           `<div class="palier"><button class="icon-btn" id="p-minus" ${selPalier <= 0 ? 'disabled' : ''} aria-label="Palier inférieur">−</button>` +
           `<div class="p-txt"><b>Palier ${selPalier}${selPalier ? ' · ' + R.FLEAUX[selPalier].name : ''}</b><span>${R.PALIERS[selPalier]}</span>${maxP === 0 ? '<span class="p-hint">Gagne une partie pour débloquer le palier 1.</span>' : selPalier > 0 ? '<span class="p-hint">Les paliers s’additionnent.</span>' : ''}</div>` +
           `<button class="icon-btn" id="p-plus" ${selPalier >= maxP ? 'disabled' : ''} aria-label="Palier supérieur">+</button></div>` +
-          `<div class="hero-extra"><button class="btn sm" id="b-pacts">Pactes : ${S.selPacts.length ? S.selPacts.length + ' · +' + Math.round(G.Meta.pactXp(S.selPacts) * 100) + ' % exp.' : 'aucun'}</button>` +
+          `<div class="hero-extra"><button class="btn sm" id="b-pacts">Pactes : ${S.pactLabel()}</button>` +
           `<button class="btn gold sm" id="b-hero-play">Jouer ${h.name.replace(/^L[ea] /, 'avec le ').replace('avec le Sorcière', 'avec la Sorcière')}</button></div>`
         : `<div class="facts"><span>${lockText(h)} pour l’éveiller.</span></div>`) +
       `</div>` +
@@ -503,7 +503,7 @@
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);
     el.innerHTML =
       topbar(whereText()) +
-      `<div class="act-title"><div class="n">Acte ${ROMAN[run.act]} · ${boss ? 'Le gardien' : `Étage ${run.step + 1} sur ${R.FLOORS}`}</div><h2>${G.ACT_POOLS[run.act].name}</h2></div>` +
+      `<div class="act-title"><div class="n">${S.cycleTag(run)}Acte ${ROMAN[run.act]} · ${boss ? 'Le gardien' : `Étage ${run.step + 1} sur ${R.FLOORS}`}</div><h2>${G.ACT_POOLS[run.act].name}</h2></div>` +
       `<div class="map-board"><svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}</div>` +
       `<p class="cross-hint">${boss ? 'Le gardien t’attend en haut de la nef.' : run.at === null && run.step > 0 ? 'Choisis ta prochaine salle.' : run.step === 0 ? 'Choisis où entrer : la carte montre où chaque chemin mène.' : 'Suis un des chemins lumineux.'}</p>` +
       `<div class="door-detail"></div>`;

@@ -22,15 +22,76 @@
   } = S;
 
   // ------------------------------------------------------------------ fin de combat et récompenses
-  function onCombatWon() {
+  /** Dernier gardien vaincu : s'arrêter sur la victoire, ou poursuivre l'ascension sans fin (le gain est acquis dans les deux cas). */
+  function askEndless(onFinish, onGo, onSecret) {
+    const ov = $('#menu');
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="La rosace est sauve"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>La rosace est sauve</h2><span>dernier gardien vaincu</span></div>` +
+      (onSecret ? `<div class="secret-note"><b>La rosace est complète.</b> Derrière elle, une fissure s’ouvre dans le verre, et quelqu’un y souffle encore.</div>` : '') +
+      `<div class="gl-scroll"><div class="gl-row"><span>La victoire est acquise. Tu peux t’arrêter ici, ou <b>descendre plus bas</b> : l’acte I se reforme, avec ce que tu as. Chaque boucle rend les ennemis plus résistants (+40 % de PV par boucle) et plus forts à chaque boucle. La partie ne s’arrête qu’à ta chute : plus tu tiens, plus tu gagnes d’expérience.</span></div></div>` +
+      `<div class="menu">${onSecret ? `<button class="btn gold" id="en-secret">Entrer dans la fissure</button>` : ''}<button class="btn ${onSecret ? '' : 'gold'}" id="en-go">Descendre plus bas</button><button class="btn ghost" id="en-end">Achever l’ascension</button></div></div>`;
+    ov.classList.add('show');
+    const close = () => ov.classList.toggle('show', false);
+    $('#en-go').onclick = () => {
+      close();
+      onGo();
+    };
+    $('#en-end').onclick = () => {
+      close();
+      onFinish();
+    };
+    const sec = $('#en-secret');
+    if (sec) {
+      sec.onclick = () => {
+        close();
+        onSecret();
+      };
+    }
+  }
+
+  function onCombatWon(asked) {
     const c = C.combat;
-    c.finish();
     const run = R.run;
-    run.stats.kills += c.enemies.filter((e) => !(e.away && e.spawnedBy)).length;
-    for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(run);
     const type = C.type;
-    // statistiques et succès du combat
-    if (G.Meta) G.Meta.recordCombat(c, type);
+    if (!asked) {
+      c.finish();
+      run.stats.kills += c.enemies.filter((e) => !(e.away && e.spawnedBy)).length;
+      for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(run);
+      // statistiques et succès du combat
+      if (G.Meta) G.Meta.recordCombat(c, type);
+      // le gardien caché est vaincu : la vraie fin
+      if (run.secret && c.enemies.some((e) => e.id === 'verrierPremier')) {
+        run.trueEnd = true;
+        if (G.Meta) G.Meta.see('e', 'verrierPremier');
+        if (G.Meta) G.Meta.flush();
+        return S.endRun(true);
+      }
+      if (type === 'boss' && run.act >= 3 && !run.cycle && !run.daily) {
+        const bookkeeping = () => {
+          run.stats.bosses++;
+          R.recordGuardian();
+          if (G.Meta) G.Meta.flush();
+        };
+        return askEndless(
+          () => {
+            bookkeeping();
+            S.endRun(true);
+          },
+          () => onCombatWon(true),
+          R.secretOpen()
+            ? () => {
+                bookkeeping();
+                run.secret = true;
+                R.heal(run.maxHp); // la fissure t’enveloppe de lumière : tu entres en pleine forme
+                R.save();
+                go('combat', () => S.startCombat([{ id: 'verrierPremier' }], 'boss'));
+              }
+            : null
+        );
+      }
+    }
     const group = c.enemies.length > 1;
     const mod = C.mod ? G.MODS[C.mod] : null;
     const reward = { gold: 0, relic: null, bossRelics: null, cards: null, potion: null, stolen: c.stolen, bonusRelic: null };
@@ -50,8 +111,8 @@
         run.unlocks = (run.unlocks || []).concat(woke);
         setTimeout(() => UI.toast(`${G.HEROES[woke[0]].name} s’éveille : un nouveau porteur t’attend !`), 1600);
       }
-      // dernier gardien : la partie est gagnée, pas de récompense à choisir
-      if (run.act >= 3) {
+      // dernier gardien de la verrière du jour : la partie est gagnée, pas de récompense à choisir
+      if (run.act >= 3 && run.daily) {
         if (G.Meta) G.Meta.flush();
         return S.endRun(true);
       }
@@ -220,7 +281,8 @@
   function nextAct() {
     const run = R.run;
     if (run.act >= 3) {
-      S.endRun(true);
+      R.startNextCycle();
+      go('map', renderMap).then(() => UI.toast(`Boucle ${run.cycle + 1} · le vitrail se reforme — PV restaurés`));
       return;
     }
     R.startNextAct();

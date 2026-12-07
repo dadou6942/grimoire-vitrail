@@ -117,7 +117,7 @@
     x.fillText(hn, W / 2, 745);
     x.fillStyle = won ? accent : '#e0a040';
     x.font = `600 34px ${sans}`;
-    x.fillText(won ? 'LA ROSACE EST SAUVE' : `TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
+    x.fillText(run.trueEnd ? 'LA VRAIE FIN' : run.cycle ? `${run.cycle} BOUCLE${run.cycle > 1 ? 'S' : ''} SANS FIN` : won ? 'LA ROSACE EST SAUVE' : `TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
     x.fillStyle = soft;
     x.font = `500 28px ${sans}`;
     const fl = run.palier ? ` · ${R.FLEAUX[run.palier].name}` : '';
@@ -187,37 +187,42 @@
     const s = run.stats;
     if (won) R.meta.wins++;
     R.meta.best = Math.max(R.meta.best || 0, run.act);
-    const newPalier = won ? R.recordWin() : null;
+    // une ascension sans fin commencée a déjà vaincu le dernier gardien : c'est une victoire
+    const cycles = run.cycle || 0;
+    const victory = won || cycles > 0;
+    if (cycles && !won) R.meta.wins++;
+    const newPalier = victory ? R.recordWin() : null;
     R.dailyEnd(run, won);
     R.saveMeta();
     // expérience, niveaux, statistiques et succès
-    const xp = G.Meta ? G.Meta.recordRun(run, won, killer) : null;
+    const xp = G.Meta ? G.Meta.recordRun(run, victory, killer) : null;
     R.clear();
     const unlocks = run.unlocks || [];
     const el = $('#end');
     const lv = xp && G.Meta.levelOf(G.Meta.hero(run.hero).xp);
     const xpHTML = xp
       ? `<div class="xp-gain"><div class="xp-line"><b>+${xp.xp} expérience</b> pour ${G.HEROES[run.hero].name.toLowerCase()}` +
-        ((run.pacts || []).length ? ` <small>(pactes : +${Math.round(G.Meta.pactXp(run.pacts) * 100)} %)</small>` : '') +
+        ((run.pacts || []).length || run.mut || cycles ? ` <small>(${[(run.pacts || []).length ? 'pactes' : '', run.mut ? 'mutateur' : '', cycles ? 'boucles' : ''].filter(Boolean).join(', ')} : +${Math.round((G.Meta.pactXp(run.pacts) + G.Meta.mutXp(run.mut) + cycles * 0.1) * 100)} %)</small>` : '') +
         `</div><div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
         `<div class="xp-lv">Niveau ${lv.level}${xp.after > xp.before ? ` — <b>${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser</b>` : ''}</div></div>`
       : '';
     go('end', () => {
       el.innerHTML =
-        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(won ? 'win' : 'lose', won ? 'or' : 'nuit', 220)}"></div>` +
-        `<h2>${won ? 'La rosace est sauve' : 'Ton vitrail s’est brisé'}</h2>` +
-        `<p>${won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
-        `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div></div>` +
+        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(victory ? 'win' : 'lose', victory ? 'or' : 'nuit', 220)}"></div>` +
+        `<h2>${run.trueEnd ? 'La première rosace est achevée' : run.secret ? 'La fissure se referme' : cycles ? 'La verrière se brise, la rosace reste sauve' : won ? 'La rosace est sauve' : 'Ton vitrail s’est brisé'}</h2>` +
+        `<p>${run.trueEnd ? 'Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.' : run.secret ? 'La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.' : cycles ? `Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
+        `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div>${cycles ? `<div><b>${cycles}</b><small>Boucle${cycles > 1 ? 's' : ''}</small></div>` : ''}</div>` +
         xpHTML +
         (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}</p>` : '') +
+        (run.trueEnd ? `<p class="unlock">Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.</p>` : '') +
         unlocks.map((id) => `<p class="unlock">${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !</p>`).join('') +
         `<div class="menu"><button class="btn gold" id="b-again">Nouvelle ascension</button>` +
         `<div class="share-row"><button class="btn sm" id="b-share">Partager l’affiche</button><button class="btn sm ghost" id="b-copy">Copier le résumé</button></div>` +
         (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">Dépenser mes points</button>` : '') +
         `<button class="btn ghost" id="b-home">Accueil</button></div>`;
       $('#b-again').onclick = () => openHome('play', run.hero);
-      $('#b-share').onclick = () => sharePoster(run, won);
-      $('#b-copy').onclick = () => copyText(shareLine(run, won));
+      $('#b-share').onclick = () => sharePoster(run, victory);
+      $('#b-copy').onclick = () => copyText(shareLine(run, victory));
       const sk = $('#b-skills');
       if (sk) sk.onclick = () => openHome('heroes', run.hero);
       $('#b-home').onclick = () => openHome('play');
