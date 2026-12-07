@@ -98,7 +98,7 @@ function vitrailOffer(G, ch) {
 
 function runOnce(G) {
   const R = G.Run;
-  R.newRun(HERO, Number(process.env.PALIER) || 0, [], { mut: process.env.MUT }); // MUT=id : mutateur
+  R.newRun(HERO, Number(process.env.PALIER) || 0, [], { mut: process.env.MUT, build: process.env.BUILD }); // MUT=id : mutateur, BUILD=id : voie de départ
   if (process.env.FORCER) process.env.FORCER.split(',').forEach((id) => R.gainRelic(id)); // FORCER=id,id : relique(s) dès le départ
   if (process.env.FORCEV) {
     R.gainVitrail(process.env.FORCEV);

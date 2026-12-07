@@ -152,7 +152,7 @@
         `<div class="row"><span class="hp">${icon('heart')} ${run.hp} / ${run.maxHp}</span><span class="gold">${icon('coin')} ${run.gold} or</span><span>${run.deck.length} cartes</span></div></div>` +
         `<div class="play-hero"><img alt="" src="${G.Art.hero(run.hero)}"></div>` +
         `<h2 class="play-name">${h.name}</h2>` +
-        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span>${run.cycle ? `<span>Boucle <b>${run.cycle + 1}</b></span>` : ''}<span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span>${run.mut && G.MUTATORS[run.mut] ? `<span>Mutateur : <b>${G.MUTATORS[run.mut].name}</b></span>` : ''}<span>Reliques : <b>${run.relics.length}</b></span></div>` +
+        `<div class="chips">${run.daily ? `<span>Verrière du <b>${dayLabel(run.daily)}</b></span>` : ''}<span>Palier <b>${run.palier || 0}</b></span>${run.cycle ? `<span>Boucle <b>${run.cycle + 1}</b></span>` : ''}<span>Pactes : <b>${(run.pacts || []).length || 'aucun'}</b></span>${run.mut && G.MUTATORS[run.mut] ? `<span>Mutateur : <b>${G.MUTATORS[run.mut].name}</b></span>` : ''}${G.buildOf(run.hero, run.build) ? `<span><b>${G.buildOf(run.hero, run.build).name}</b></span>` : ''}<span>Reliques : <b>${run.relics.length}</b></span></div>` +
         `<button class="btn gold play-go" id="b-continue">Continuer</button>` +
         `<button class="link-btn" id="b-abandon">Abandonner et recommencer</button>`;
       $('#b-continue').onclick = () => continueRun();
@@ -178,7 +178,7 @@
       `<div class="play-title"><div class="kicker">Un jeu de cartes et de verre</div><h1>Grimoire<small>de Vitrail</small></h1></div>` +
       `<button class="play-hero" id="b-pick-hero" aria-label="Changer de porteur"><img alt="" src="${G.Art.hero(id)}"></button>` +
       `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
-      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.pactLabel()}</b></button></div>` +
+      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.pactLabel()}</b></button><button id="b-build">${S.buildLabel(id)}</button></div>` +
       `<button class="btn gold play-go" id="b-start">Nouvelle ascension</button>` +
       dailyCard() +
       `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : 'La rosace attend ton retour.'}</div>`;
@@ -195,8 +195,12 @@
     $('#b-pick-hero').onclick = () => openHome('heroes');
     $('#b-palier').onclick = () => openHome('heroes');
     $('#b-pacts').onclick = () => S.openPacts();
+    $('#b-build').onclick = () => {
+      S.cycleBuild(id);
+      renderTitle();
+    };
     $('#b-start').onclick = () => {
-      R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)), { mut: S.selMut && G.Meta.mutAvailable(S.selMut) ? S.selMut : undefined });
+      R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)), { mut: S.selMut && G.Meta.mutAvailable(S.selMut) ? S.selMut : undefined, build: (S.buildFor(id) || {}).id });
       go('map', renderMap).then(() => UI.toast('Acte I · ' + G.ACT_POOLS[1].name));
     };
   }

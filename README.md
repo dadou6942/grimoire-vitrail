@@ -115,8 +115,11 @@ disparaît pour laisser toute la place au jeu.
   On peut tout réinitialiser gratuitement.
 - **Cartes transformées** : une carte peut être **bénie** (moins chère, conservée en main, plus forte…)
   à l'autel ou chez le marchand, ou **maudite** (bien plus puissante, mais coûteuse en PV ou épuisée) lors d'événements.
-- **Succès** : 23 succès, dont beaucoup débloquent des cartes, des reliques ou des pactes.
+- **Succès** : 24 succès, dont beaucoup débloquent des cartes, des reliques ou des pactes.
 - **Collection** : cartes, reliques, ennemis et fioles rencontrés ; ce qui reste à découvrir apparaît en silhouette.
+- **Verrière des gardiens et Journal du verrier** : dans la Collection, dix vitraux (un par gardien) se brisent un à un à la première défaite de chaque gardien ; sous eux, 20 pages de récit se remplissent au fil des rencontres, des actes, des victoires et de la vraie fin.
+- **Voies de départ** : une fois une partie gagnée avec un héros, deux autres façons de commencer (Voie du rempart ou de la lame, de la braise ou du verbe, du sang vif ou du sacrifice) : deux ou trois cartes du paquet de départ sont remplacées, parfois contre des PV. Se choisissent sur l'écran Jouer.
+- **Premier combat guidé** : lors du tout premier combat, la main est choisie pour pouvoir attaquer puis se protéger, et des consignes attendent que tu fasses vraiment chaque geste (attaquer, te protéger, finir le tour). « Conseils » du Profil le rejoue.
 - **Statistiques** : générales, par héros, cartes les plus jouées, ennemis les plus vaincus et les plus meurtriers, et les 20 dernières parties.
 
 ## Aides en combat

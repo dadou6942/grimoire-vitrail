@@ -89,6 +89,37 @@ for (const act in G.ACT_POOLS) {
   for (const id of [].concat(p.normal, p.elite, p.bosses || p.boss)) ok(G.ENEMIES[id] && G.ENEMIES[id].act === Number(act), `acte ${act} : ennemi « ${id} » absent ou d'un autre acte`);
 }
 
+// ---- voies de départ : chaque carte existe et le paquet reste à dix cartes
+for (const h in G.BUILDS) {
+  for (const b of G.BUILDS[h]) {
+    const deck = G.HEROES[h].deck.slice();
+    let missing = 0;
+    for (const id of b.remove) {
+      const i = deck.indexOf(id);
+      if (i < 0) missing++;
+      else deck.splice(i, 1);
+    }
+    for (const id of b.add) ok(G.CARDS[id] && (G.CARDS[id].hero === h || G.CARDS[id].hero === 'neutre'), `voie ${b.id} : carte « ${id} » inconnue ou d'un autre héros`);
+    ok(missing === 0 && deck.length + b.add.length === 10 && b.name && b.desc, `voie ${b.id} : retire des cartes présentes et garde dix cartes`);
+  }
+}
+
+// ---- journal du verrier : conditions valides, pages uniques
+{
+  const ids = new Set();
+  const kinds = new Set(['start', 'hero', 'runs', 'act', 'foe', 'wins', 'cycle', 'ach']);
+  for (const e of G.JOURNAL) {
+    ok(!ids.has(e.id) && e.title && e.text && kinds.has(e.when.k), `journal ${e.id} : page complète et unique`);
+    ids.add(e.id);
+    if (e.when.k === 'foe') ok(G.ENEMIES[e.when.id], `journal ${e.id} : ennemi « ${e.when.id} » inconnu`);
+    if (e.when.k === 'hero') ok(G.HEROES[e.when.id], `journal ${e.id} : héros inconnu`);
+    if (e.when.k === 'ach') ok(G.ACH.some((a) => a.id === e.when.id), `journal ${e.id} : succès inconnu`);
+    if (e.when.k !== 'start') ok(e.hint, `journal ${e.id} : indice`);
+  }
+  const bosses = Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss);
+  ok(bosses.every((id) => G.JOURNAL.some((e) => e.when.k === 'foe' && e.when.id === id)), 'journal : une page par gardien');
+}
+
 // ---- événements : motifs, scènes, et chaque choix s'exécute
 G.UI = { toast() {}, pickFromDeck: () => Promise.resolve('ok'), cardReward: () => Promise.resolve('ok'), pickEnchant: () => Promise.resolve('ok') };
 const R = G.Run;

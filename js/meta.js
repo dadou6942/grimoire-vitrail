@@ -40,6 +40,27 @@
   };
   G.MUTATORS = MUTATORS;
   M.mutAvailable = (id) => !!MUTATORS[id] && (!MUTATORS[id].lock || !!(R.meta.ach && R.meta.ach[MUTATORS[id].lock]));
+  /** Une page du journal du verrier est-elle remplie ? */
+  M.journalOpen = function (e) {
+    const w = e.when;
+    const s = M.stats();
+    const seen = R.meta.seen || {};
+    switch (w.k) {
+      case 'start': return true;
+      case 'hero': return !!(s.heroes[w.id] && s.heroes[w.id].runs);
+      case 'runs': return (s.runs || 0) >= w.n;
+      case 'act': return (R.meta.best || 0) >= w.n;
+      case 'foe': return !!(seen.e && seen.e[w.id]);
+      case 'wins': return (R.meta.wins || 0) >= w.n;
+      case 'cycle': return (s.bestCycle || 0) >= w.n;
+      case 'ach': return M.hasAch(w.id);
+      default: return false;
+    }
+  };
+  /** Gardiens déjà vaincus (la Verrière des gardiens). */
+  M.guardiansBeaten = () => Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss && (M.stats().enemies[id] || 0) > 0);
+  /** Une voie alternative se débloque par une victoire avec le héros. */
+  M.buildAvailable = (hero) => !!(R.meta.winsBy && R.meta.winsBy[hero] > 0);
   M.mutXp = (id) => (MUTATORS[id] ? MUTATORS[id].xp : 0);
 
   // ================================================================== arbres de compétences
@@ -169,6 +190,7 @@
     { id: 'sansfin', name: 'La boucle est bouclée', desc: 'Franchir le dernier gardien et poursuivre l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 1) },
     { id: 'sansfin3', name: 'Marée de verre', desc: 'Atteindre la troisième boucle de l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 3) },
     { id: 'vraiefin', name: 'Le Verrier premier', desc: 'Vaincre le gardien caché derrière la rosace complète.', check: (e) => e.k === 'run' && !!e.run.trueEnd, unlock: { relic: 'cannePremiere' } },
+    { id: 'verriere', name: 'La Verrière complète', desc: 'Vaincre chacun des dix gardiens, le gardien caché compris.', check: () => Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).every((id) => (R.meta.stats.enemies[id] || 0) > 0) },
     { id: 'mut3', name: 'Maître des règles', desc: 'Remporter une ascension avec trois mutateurs différents.', check: () => Object.keys(R.meta.stats.mutWins || {}).length >= 3 },
     { id: 'riche', name: 'Trésorier', desc: 'Posséder 300 or en même temps.', check: () => R.run && R.run.gold >= 300 },
     { id: 'alchimiste', name: 'Alchimiste', desc: 'Boire 10 fioles au total.', check: () => (R.meta.stats.potions || 0) >= 10 },

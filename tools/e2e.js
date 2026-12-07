@@ -194,6 +194,25 @@ const check = (ok, label, extra) => {
     await page.waitForSelector('#end h2', { timeout: 10000 });
     check(/première rosace/.test(await page.textContent('#end h2')), 'le Verrier premier vaincu : la vraie fin');
 
+    // premier combat guidé : l'aide apparaît, attend le geste, et se retire
+    await page.evaluate(() => {
+      G.UI.settings.tuto = { doors: true, map: true };
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.go('combat', () => G.UI.shared.startCombat('goule', 'combat'));
+    });
+    await page.waitForSelector('#combat .hand .card', { timeout: 10000 });
+    await page.waitForSelector('#guide.show', { timeout: 6000 });
+    const g1 = await page.evaluate(() => ({ ring: !!document.querySelector('#guide .guide-ring'), hand: G.UI.C.combat.hand.map((k) => G.CARDS[k.id].type) }));
+    check(g1.ring && g1.hand.includes('atk') && g1.hand.includes('skl'), 'premier combat : main utile et consigne sur une carte', g1);
+    await page.click('#guide .guide-skip');
+    check(!(await page.evaluate(() => document.querySelector('#guide').classList.contains('show'))), 'le guide se ferme sur « Passer »');
+    // collection : verrière des gardiens et journal
+    await page.evaluate(() => G.UI.shared.openHome('collection'));
+    await page.waitForSelector('.hub-heroes button[data-c="journal"]', { timeout: 5000 });
+    await page.evaluate(() => document.querySelector('.hub-heroes button[data-c="journal"]').click());
+    await page.waitForSelector('.journal .jr', { timeout: 5000 });
+    check((await page.evaluate(() => [document.querySelectorAll('.glass-wall .gw').length, document.querySelectorAll('.journal .jr').length])).join() === '10,' + (await page.evaluate(() => G.JOURNAL.length)), 'le journal et la Verrière des gardiens s’affichent');
+
     await page.evaluate(() => G.UI.shared.openHome && G.UI.shared.openHome('stats'));
     await page.waitForSelector('#st-copy', { timeout: 5000 });
     await page.click('#st-copy');

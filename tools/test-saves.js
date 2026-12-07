@@ -308,5 +308,29 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('import : meilleure boucle et défis assainis', evilMeta.stats.bestCycle === 0 && JSON.stringify(evilMeta.stats.mutWins) === '{"verreFin":2}' && evilMeta.stats.history[0].mut === null, JSON.stringify([evilMeta.stats.bestCycle, evilMeta.stats.mutWins]));
 }
 
+// 2.11 : voies de départ, journal
+{
+  const G = boot({});
+  G.Run.loadMeta();
+  const R = G.Run;
+  R.newRun('chevalier', 0, [], { build: 'ch_lame' });
+  ok('voie : paquet à dix cartes, PV de départ ajustés', R.run.build === 'ch_lame' && R.run.deck.length === 10 && R.run.maxHp === G.HEROES.chevalier.hp - 4 && R.run.deck.some((c) => c.id === 'doubleTaille') && R.run.deck.filter((c) => c.id === 'egide').length === 2);
+  R.newRun('chevalier', 0, [], { build: 'so_braise' });
+  ok('voie d’un autre héros : ignorée', R.run.build === undefined && R.run.deck.length === 10);
+  R.newRun('sorciere', 0, [], { build: 'so_verbe' });
+  R.save();
+  ok('voie : conservée par la sauvegarde', R.load() && R.run.build === 'so_verbe');
+  const evil = JSON.parse(JSON.stringify(R.run));
+  evil.build = '<img>';
+  ok('sauvegarde piégée : voie retirée', R.migrateRun(evil).build === undefined);
+  const day = JSON.parse(JSON.stringify(R.run));
+  day.daily = '2026-01-02';
+  ok('verrière du jour : pas de voie', R.migrateRun(day).build === undefined);
+  ok('voie alternative : débloquée par une victoire avec le héros', !G.Meta.buildAvailable('sorciere') && (R.meta.winsBy.sorciere = 1, G.Meta.buildAvailable('sorciere')));
+  const open = (id) => G.Meta.journalOpen(G.JOURNAL.find((e) => e.id === id));
+  ok('journal : la première page est toujours ouverte', open('prologue'));
+  ok('journal : les pages de gardiens s’ouvrent à la rencontre', !open('g_eveque') && (R.meta.seen.e.eveque = 1, open('g_eveque')));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

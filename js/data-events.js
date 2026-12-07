@@ -325,7 +325,45 @@
 
 
   /** Fenêtre « Nouveautés » : la plus récente en premier. */
+
+  // ------------------------------------------------------------------ journal du verrier
+  // Pages du grimoire qui se remplissent au fil des ascensions. when : la condition qui débloque la page
+  // (start, hero, runs, act, foe, wins, cycle, ach) ; hint : l'indice affiché tant qu'elle est blanche.
+  const JOURNAL = [
+    { id: 'prologue', title: 'Page blanche', when: { k: 'start' }, text: 'On dit que la cathédrale fut bâtie pour garder une seule lumière, et que les verriers, l’un après l’autre, y ont enfermé leurs peurs. Le grimoire s’ouvre sur une page blanche. Tu as quelques cartes, une relique, et la nef devant toi.' },
+    { id: 'h_chevalier', title: 'Le Chevalier', when: { k: 'hero', id: 'chevalier' }, hint: 'Pars avec le Chevalier.', text: 'Il montait la garde avant que les vitraux ne se mettent à parler. Son pavois porte autant d’entailles que de prières : il ne les compte plus, il tient.' },
+    { id: 'h_sorciere', title: 'La Sorcière', when: { k: 'hero', id: 'sorciere' }, hint: 'Pars avec la Sorcière.', text: 'Elle lit l’avenir dans la cendre des cierges. On l’a chassée de la nef ; elle y revient, parce que les flammes sont les seules à lui répondre.' },
+    { id: 'h_saigneur', title: 'Le Saigneur', when: { k: 'hero', id: 'saigneur' }, hint: 'Pars avec le Saigneur.', text: 'Prêtre d’un culte que la cathédrale a oublié, il paie chaque miracle de sa propre chair. Il dit que le verre rouge n’est pas une couleur : c’est une dette.' },
+    { id: 'a1', title: 'Les Cryptes', when: { k: 'runs', n: 1 }, hint: 'Termine une ascension.', text: 'Sous la nef, la pierre est tiède et l’air sent la cire. Les morts y attendent d’être rappelés, et ceux qui les gardent ne dorment jamais.' },
+    { id: 'a2', title: 'La Nef', when: { k: 'act', n: 2 }, hint: 'Atteins l’acte II.', text: 'Les vitraux y racontent des histoires que personne n’a vécues. Les fidèles, eux, n’ont jamais quitté leurs bancs : ils prient encore, sans savoir à qui.' },
+    { id: 'a3', title: 'Le Sanctuaire', when: { k: 'act', n: 3 }, hint: 'Atteins l’acte III.', text: 'Plus on monte, plus la lumière est belle, et plus elle est froide. Au bout, la grande rosace, et quelqu’un qui la regarde depuis trop longtemps.' },
+    { id: 'g_mereOs', title: 'La Mère des Os', when: { k: 'foe', id: 'mereOs' }, hint: 'Rencontre la Mère des Os.', text: 'Elle recoud les squelettes avec des fils de prière. Quand l’un d’eux se brise, elle le remplace par un autre : la crypte ne se vide jamais.' },
+    { id: 'g_fossoyeur', title: 'Le Fossoyeur', when: { k: 'foe', id: 'fossoyeur' }, hint: 'Rencontre le Fossoyeur.', text: 'Il creuse depuis toujours. La fosse était prête avant ta naissance, et il l’a élargie à ta mesure sans jamais te l’avouer.' },
+    { id: 'g_veuveCire', title: 'La Veuve de cire', when: { k: 'foe', id: 'veuveCire' }, hint: 'Rencontre la Veuve de cire.', text: 'Elle pleure des cierges, et chacun porte un nom. Si tu en reconnais un, ne le lui dis pas : elle l’éteindrait.' },
+    { id: 'g_choeur', title: 'Le Chœur Brisé', when: { k: 'foe', id: 'choeur' }, hint: 'Rencontre le Chœur Brisé.', text: 'Douze voix, un seul souffle, et pas un mot juste. Ce qui sonnait comme une louange n’est plus qu’une plainte qui s’obstine.' },
+    { id: 'g_mereVerriere', title: 'La Mère-Verrière', when: { k: 'foe', id: 'mereVerriere' }, hint: 'Rencontre la Mère-Verrière.', text: 'Chaque vitrail de la cathédrale est sorti de ses mains. Elle les reprend un à un quand ils ne lui obéissent plus.' },
+    { id: 'g_verrierFou', title: 'Le Verrier fou', when: { k: 'foe', id: 'verrierFou' }, hint: 'Rencontre le Verrier fou.', text: 'Il souffle dans la braise depuis si longtemps qu’il ne sait plus ce qu’il façonne. Ses éclats coupent, mais ils sont beaux, et il le sait.' },
+    { id: 'g_rosaceNoire', title: 'La Rosace noire', when: { k: 'foe', id: 'rosaceNoire' }, hint: 'Rencontre la Rosace noire.', text: 'Elle regarde la nef depuis l’envers du jour. Ce qu’elle montre n’est pas un mensonge : c’est la même lumière, à l’envers.' },
+    { id: 'g_jugePlomb', title: 'Le Juge de plomb', when: { k: 'foe', id: 'jugePlomb' }, hint: 'Rencontre le Juge de plomb.', text: 'La balance penche toujours du côté de la cendre. Il n’a jamais été cruel, seulement exact, et c’est pire.' },
+    { id: 'g_eveque', title: 'Aldric, l’Évêque de verre', when: { k: 'foe', id: 'eveque' }, hint: 'Rencontre l’Évêque.', text: 'Il fut le premier à croire que la lumière pouvait se posséder. Sa mitre s’est faite verre pour que plus personne ne voie à travers lui.' },
+    { id: 'win', title: 'La rosace est sauve', when: { k: 'wins', n: 1 }, hint: 'Remporte une ascension.', text: 'Le dernier gardien tombe, et le jour revient dans la nef, couleur de rubis et de saphir. Personne ne t’applaudit. Les vitraux, eux, sont enfin silencieux.' },
+    { id: 'cycle', title: 'Plus bas', when: { k: 'cycle', n: 1 }, hint: 'Descends plus bas dans l’ascension sans fin.', text: 'La cathédrale ne s’arrête pas où l’on croit. Sous le sanctuaire, il y en a un autre, puis un autre, et chaque fois les gardiens te reconnaissent un peu mieux.' },
+    { id: 'g_verrierPremier', title: 'Le Verrier premier', when: { k: 'foe', id: 'verrierPremier' }, hint: 'Complète ta rosace avant le dernier gardien.', text: 'Il a soufflé la toute première rosace. Il n’a jamais fini de la regarder : à ses yeux, elle n’a jamais été assez claire pour mériter d’être achevée.' },
+    { id: 'vraiefin', title: 'La première rosace', when: { k: 'ach', id: 'vraiefin' }, hint: 'Vaincs le Verrier premier.', text: 'Il lâche sa canne et regarde enfin la rosace sans y chercher de défaut. Puis il s’efface dans la lumière, et les cloches sonnent un jour que personne n’avait vu.' },
+  ];
+  G.JOURNAL = JOURNAL;
+
   G.NEWS = [
+    {
+      v: '2.11.0',
+      title: 'Récit et profondeur',
+      items: [
+        'Voies de départ : après une victoire avec un héros, deux autres façons de commencer (écran Jouer, bouton « Voie »).',
+        'Journal du verrier et Verrière des gardiens (Collection) : un vitrail se brise à chaque nouveau gardien vaincu, et vingt pages de récit se remplissent.',
+        'Premier combat guidé : la première partie t’accompagne pas à pas, et attend que tu fasses vraiment chaque geste.',
+        'Nouveau succès : la Verrière complète (les dix gardiens vaincus).',
+      ],
+    },
     {
       v: '2.10.0',
       title: 'Rejouabilité',

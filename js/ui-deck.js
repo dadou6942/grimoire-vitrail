@@ -325,6 +325,7 @@
       ['enemies', 'Ennemis', col.enemies.length, col.enemies.filter((id) => col.seen.e[id]).length],
       ['pots', 'Fioles', col.pots.length, col.pots.filter((id) => col.seen.p[id]).length],
       ['vitraux', 'Vitraux', col.vitraux.length, col.vitraux.filter((id) => col.seen.v && col.seen.v[id]).length],
+      ['journal', 'Journal', G.JOURNAL.length, G.JOURNAL.filter((e) => G.Meta.journalOpen(e)).length],
     ];
     body.innerHTML =
       `<div class="col-pct"><b>${col.pct} %</b> de la collection découverte (${col.found} / ${col.total})</div>` +
@@ -378,6 +379,14 @@
           return `<div class="col-item"><img alt="" src="${G.Art.vitrail(id)}"><div><div class="t">${v.name} <small>· ${G.HEROES[v.hero].name}</small></div><div class="d">${v.lv[0].desc}</div><div class="d lv1">Raviver : ${v.lv[1].desc}</div></div></div>`;
         })
         .join('')}</div>`;
+    } else if (colTab === 'journal') {
+      const bosses = Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss);
+      const beaten = G.Meta.guardiansBeaten();
+      cb.innerHTML =
+        `<div class="shop-sec">Verrière des gardiens · ${beaten.length}/${bosses.length}</div>` +
+        `<div class="glass-wall">${bosses.map((id) => `<div class="gw ${beaten.includes(id) ? 'broken' : ''}" title="${beaten.includes(id) ? esc(G.ENEMIES[id].name) : 'Gardien non vaincu'}">${beaten.includes(id) ? `<img alt="${esc(G.ENEMIES[id].name)}" src="${G.Art.enemy(id)}">` : '<span>?</span>'}</div>`).join('')}</div>` +
+        `<div class="shop-sec">Journal du verrier</div>` +
+        `<div class="journal">${G.JOURNAL.map((e) => (G.Meta.journalOpen(e) ? `<div class="jr"><div class="t">${e.title}</div><div class="d">${e.text}</div></div>` : `<div class="jr blank"><div class="t">Page blanche</div><div class="d">${e.hint || ''}</div></div>`)).join('')}</div>`;
     } else if (colTab === 'enemies') {
       const s = G.Meta.stats();
       cb.innerHTML = `<div class="col-foes">${col.enemies
@@ -506,6 +515,27 @@
   // ---- pactes : choisis sur l'écran des héros
   S.selPacts = [];
   S.selMut = null;
+  S.selBuild = {}; // voie choisie, par héros
+  /** Voie courante d'un héros (identifiant) ou null, en tenant compte de ce qui est débloqué. */
+  S.buildFor = (hero) => {
+    const b = G.buildOf(hero, S.selBuild[hero]);
+    return b && G.Meta.buildAvailable(hero) ? b : null;
+  };
+  S.buildLabel = (hero) => {
+    if (!(G.BUILDS[hero] || []).length) return '';
+    if (!G.Meta.buildAvailable(hero)) return 'Voie : classique';
+    const b = S.buildFor(hero);
+    return 'Voie : ' + (b ? b.name.replace(/^Voie (du |de la |de l’|des )?/, '') : 'classique');
+  };
+  /** Passe à la voie suivante (classique, puis chacune des voies du héros). */
+  S.cycleBuild = (hero) => {
+    const list = G.BUILDS[hero] || [];
+    if (!G.Meta.buildAvailable(hero) || !list.length) return UI.toast('Gagne une partie avec ce héros pour ouvrir ses autres voies.');
+    const cur = list.findIndex((b) => b.id === S.selBuild[hero]);
+    const next = cur + 1 < list.length ? list[cur + 1] : null;
+    S.selBuild[hero] = next ? next.id : null;
+    UI.toast(next ? next.desc : 'Paquet de départ classique.');
+  };
   /** Résumé des pactes et du mutateur choisis, pour les boutons de départ. */
   S.pactLabel = () => {
     const n = S.selPacts.length;

@@ -59,8 +59,11 @@
       c.finish();
       run.stats.kills += c.enemies.filter((e) => !(e.away && e.spawnedBy)).length;
       for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(run);
+      // le premier gardien de chaque sorte qui tombe brise un vitrail de plus dans la Verrière des gardiens
+      const fresh = type === 'boss' && G.Meta ? c.enemies.filter((e) => e.def.boss && !(G.Meta.stats().enemies[e.id] > 0)).map((e) => e.name) : [];
       // statistiques et succès du combat
       if (G.Meta) G.Meta.recordCombat(c, type);
+      if (fresh.length) setTimeout(() => UI.toast(`Vitrail brisé : ${fresh[0]} (${G.Meta.guardiansBeaten().length}/${Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).length} dans la Verrière)`), 1500);
       // le gardien caché est vaincu : la vraie fin
       if (run.secret && c.enemies.some((e) => e.id === 'verrierPremier')) {
         run.trueEnd = true;

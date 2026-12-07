@@ -1410,3 +1410,26 @@ html.reduce-motion .card .c-holo { display: none; }
 /* gardien caché : la rosace complète laisse voir une fissure */
 .secret-note { margin: 4px 0 10px; padding: 10px 14px; border: 1.5px solid var(--gold-hi); border-radius: 14px; background: rgba(176, 125, 30, .14); font-size: 15px; line-height: 1.4; text-align: center; }
 .secret-note b { color: var(--gold-hi); display: block; font-family: var(--label); letter-spacing: .06em; }
+
+/* Verrière des gardiens et journal du verrier */
+.glass-wall { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 14px; }
+.gw { aspect-ratio: 200 / 250; border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.gw span { font-family: var(--label); font-size: 22px; color: var(--parch-dim); }
+.gw.broken { box-shadow: 0 0 0 1.5px var(--gold-hi); }
+.gw img { width: 100%; height: 100%; object-fit: contain; }
+.journal { display: flex; flex-direction: column; gap: 8px; }
+.jr { padding: 10px 14px; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.jr .t { font-family: var(--label); font-size: 16px; color: var(--gold-hi); margin-bottom: 2px; }
+.jr .d { font-size: 15px; color: var(--parch); line-height: 1.35; font-style: italic; }
+.jr.blank { opacity: .6; }
+.jr.blank .t { color: var(--parch-dim); }
+.jr.blank .d { font-style: normal; font-size: 14px; color: var(--parch-dim); }
+
+/* premier combat guidé : consignes qui ne bloquent pas le jeu */
+#guide { position: fixed; inset: 0; z-index: 84; display: none; pointer-events: none; }
+#guide.show { display: block; }
+.guide-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 2.5px var(--gold-hi), 0 0 22px rgba(245, 220, 150, 0.7); pointer-events: none; animation: guidePulse 1.4s ease-in-out infinite; }
+@keyframes guidePulse { 50% { box-shadow: 0 0 0 2.5px var(--gold-hi), 0 0 34px rgba(245, 220, 150, 1); } }
+.guide-bubble { pointer-events: auto; font-size: 16px; }
+.guide-row { margin-top: 8px; text-align: right; }
+.guide-skip { font-family: var(--label); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--parch-dim); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }

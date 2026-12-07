@@ -136,6 +136,7 @@
     });
     run.pacts = (run.pacts || []).filter((id) => G.PACTS && G.PACTS[id]);
     if (run.daily || !(G.MUTATORS && G.MUTATORS[run.mut])) delete run.mut;
+    if (run.daily || !G.buildOf(run.hero, run.build)) delete run.build;
     run.secret = !!run.secret && !run.daily;
     run.trueEnd = !!run.trueEnd;
     run.skills = (run.skills || []).filter((id) => G.SKILL_NODES && G.SKILL_NODES[id]);
@@ -429,6 +430,7 @@
       daily: daily || undefined,
       pacts: (pacts || []).filter((id) => G.PACTS && G.PACTS[id]),
       mut: !daily && opts && G.MUTATORS && G.MUTATORS[opts.mut] ? opts.mut : undefined,
+      build: !daily && opts && G.buildOf(heroId, opts.build) ? opts.build : undefined,
       skills: G.Meta ? G.Meta.hero(heroId).alloc.slice() : [],
       hero: heroId,
       hp: h.hp,
@@ -455,6 +457,15 @@
       seenEvents: [],
       seed: daily ? hashStr(daily) : Math.floor(Math.random() * 1e9),
     };
+    const bd = G.buildOf(heroId, R.run.build);
+    if (bd) {
+      for (const id of bd.remove) {
+        const i = R.run.deck.findIndex((c) => c.id === id);
+        if (i >= 0) R.run.deck.splice(i, 1);
+      }
+      for (const id of bd.add) R.run.deck.push(newCard(id));
+      if (bd.hp) R.run.hp = R.run.maxHp = Math.max(20, R.run.maxHp + bd.hp);
+    }
     if (palier >= 3) R.run.deck.push(newCard('doute'));
     if (palier >= 4) R.run.potions = [];
     if (palier >= 8) R.run.hp = Math.round(R.run.maxHp * 0.85);

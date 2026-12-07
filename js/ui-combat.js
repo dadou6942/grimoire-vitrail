@@ -15,6 +15,7 @@
     icon,
     openCardView,
     refreshTopbar,
+    saveSettings,
     topbar,
     tutorial,
     whereText,
@@ -141,6 +142,9 @@
       if (c.eclatPending) setTimeout(eclatPrompt, 800);
       return;
     }
+    // tout premier combat : une main qui permet d'attaquer puis de se protéger, et des consignes qui attendent ses gestes
+    const guided = n === 1 && type === 'combat' && !UI.settings.tuto.combat && !UI.settings.tuto.guided;
+    if (guided) guideRig(c);
     c.start();
     renderCombat(true);
     saveCombat('player');
@@ -148,8 +152,85 @@
     const boss = c.enemies.find((e) => e.def.boss);
     if (boss) setTimeout(() => banner(boss.name), 600);
     else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? 'Une élite et son escorte' : 'Une meute'), 500);
-    setTimeout(() => tutorial(n > 1 ? 'groups' : 'combat'), 900);
+    if (guided) setTimeout(guideStart, 1100);
+    else setTimeout(() => tutorial(n > 1 ? 'groups' : 'combat'), 900);
   }
+
+  // ---- premier combat guidé : des consignes qui attendent que le joueur fasse vraiment le geste
+  const guide = { on: false, shown: '' };
+  const GUIDE_TEXT = {
+    attack: 'Voici ta main. Commence par une <b>Attaque</b> (carte rouge) : <b>touche-la</b>, puis <b>touche-la encore</b> pour frapper. Tu peux aussi la glisser vers le haut.',
+    block: 'Bien ! Au-dessus de l’ennemi, l’épée annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) : elle absorbera les coups.',
+    end: 'Tu n’as plus d’Encre, ou tu as fini ? <b>Termine ton tour</b> : l’ennemi agit, puis tu pioches de nouvelles cartes.',
+    done: 'Bien joué ! Tu sais l’essentiel : <b>choisir, jouer, terminer le tour</b>. Les Attaques frappent, les Techniques protègent. Le reste, tu le découvres en jouant.',
+  };
+  /** Place au bout de la pioche deux Attaques et deux cartes d'Armure : elles seront tirées en premier. */
+  function guideRig(c) {
+    const take = (f, n) => {
+      const got = [];
+      for (let i = c.pile.length - 1; i >= 0 && got.length < n; i--) if (f(c.pile[i])) got.push(c.pile.splice(i, 1)[0]);
+      return got;
+    };
+    const atk = take((k) => G.CARDS[k.id].type === 'atk', 2);
+    const blk = take((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0, 2);
+    c.pile.push(...atk, ...blk);
+  }
+  function guideStop(done) {
+    guide.on = false;
+    guide.shown = '';
+    const g = $('#guide');
+    if (g) {
+      g.className = '';
+      g.innerHTML = '';
+    }
+    if (done) {
+      UI.settings.tuto.guided = true;
+      saveSettings();
+    }
+  }
+  function guideStart() {
+    const c = C.combat;
+    if (!c || c.over || S.current !== 'combat') return;
+    UI.settings.tuto.combat = true; // le conseil classique n'a plus lieu d'être
+    saveSettings();
+    guide.on = true;
+    guide.shown = '';
+    guideTick();
+  }
+  function guideTick() {
+    if (!guide.on) return;
+    const c = C.combat;
+    if (!c || c.over || S.current !== 'combat') return guideStop(true);
+    const hasBlock = c.hand.some((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0 && c.canPlay(k));
+    let step;
+    if (c.stats.played < 1) step = 'attack';
+    else if (c.stats.played < 2 && hasBlock && c.turn < 2) step = 'block';
+    else if (c.turn < 2) step = 'end';
+    else step = 'done';
+    const find = (f) => {
+      const k = c.hand.find(f);
+      return k ? handEls.get(k.uid) || $(`#combat .hand .card[data-uid="${k.uid}"]`) : null;
+    };
+    const target = step === 'attack' ? find((k) => G.CARDS[k.id].type === 'atk') : step === 'block' ? find((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0) : step === 'end' ? $('#combat .end-turn') : null;
+    const g = $('#guide');
+    if (!g) return;
+    const key = step + (target ? target.dataset.uid || '' : '');
+    if (key === guide.shown && g.classList.contains('show')) return;
+    guide.shown = key;
+    let ring = '';
+    let pos = `bottom:${stageH() * 0.5}px`;
+    if (target) {
+      const b = target.getBoundingClientRect();
+      const r = { left: sx(b.left), top: sx(b.top), width: sx(b.width), height: sx(b.height), bottom: sx(b.bottom) };
+      ring = `<div class="guide-ring" style="left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px"></div>`;
+      pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
+    }
+    g.className = 'show';
+    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}">${GUIDE_TEXT[step]}<div class="guide-row"><button class="guide-skip">${step === 'done' ? 'Compris' : 'Passer le guide'}</button></div></div>`;
+    $('.guide-skip', g).onclick = () => guideStop(true);
+    if (step === 'done') setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
+  }
+
 
   /** Aperçu de dégâts sur une barre : `amount` PV en surbrillance au bout de la jauge. */
   function barPreview(wrap, hp, max, block, amount) {
@@ -228,6 +309,7 @@
   }
 
   function renderCombat(fresh) {
+    if (guide.on) setTimeout(guideTick, 650);
     const c = C.combat;
     const el = $('#combat');
     R.run.hp = c.p.hp;

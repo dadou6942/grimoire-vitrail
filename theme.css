@@ -332,6 +332,7 @@ html[data-theme='jour'] .ap-u { color: var(--ink); }
 html[data-theme='jour'] .coach-ring { box-shadow: 0 0 0 2px var(--accent), 0 0 0 9999px rgba(35, 29, 43, 0.55); }
 html[data-theme='jour'] .coach-bubble { background: #fffdf6; color: var(--ink); box-shadow: 0 0 0 1.5px var(--accent), 0 10px 30px rgba(0, 0, 0, 0.35); }
 html[data-theme='jour'] .coach-bubble b { color: var(--accent); }
+html[data-theme='jour'] .guide-ring { box-shadow: 0 0 0 2.5px var(--accent), 0 0 22px rgba(168, 31, 47, 0.45); animation: none; }
 html[data-theme='jour'] .boot-error .err { background: #f6e3e0; color: #8a1d28; }
 html[data-theme='jour'] #vignette.hurt { box-shadow: inset 0 0 120px rgba(220, 30, 40, 0.5); }
 

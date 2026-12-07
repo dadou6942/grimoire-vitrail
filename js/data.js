@@ -126,5 +126,26 @@
   };
 
   G.HEROES = HEROES;
+
+  // ------------------------------------------------------------------ voies : une autre façon de commencer
+  // Chaque voie remplace deux ou trois cartes du paquet de départ par d'autres (le paquet reste à dix cartes), parfois contre des PV.
+  // Elles se débloquent par une victoire avec le héros.
+  const BUILDS = {
+    chevalier: [
+      { id: 'ch_rempart', name: 'Voie du rempart', desc: 'Bastion et Riposte remplacent une Taille et une Égide : plus de pioche et d’Épines, un peu moins de coups. PV de départ −10.', remove: ['taille', 'egide'], add: ['bastion', 'riposte'], hp: -10 },
+      { id: 'ch_lame', name: 'Voie de la lame', desc: 'Double taille et Lame de vitrail remplacent deux Égides : tu frappes bien plus, mais tu es moins protégé. PV de départ −4.', remove: ['egide', 'egide'], add: ['doubleTaille', 'lameVitrail'], hp: -4 },
+    ],
+    sorciere: [
+      { id: 'so_braise', name: 'Voie de la braise', desc: 'Étincelle et Cendres vives remplacent un Trait et un Voile : la Brûlure s’allume plus vite. PV de départ −6.', remove: ['trait', 'voile'], add: ['etincelle', 'cendresVives'], hp: -6 },
+      { id: 'so_verbe', name: 'Voie du verbe', desc: 'Litanie, Plume de feu et Murmure remplacent un Trait et deux Voiles : un paquet vif, à enchaîner.', remove: ['trait', 'voile', 'voile'], add: ['litanie', 'plumeFeu', 'murmure'] },
+    ],
+    saigneur: [
+      { id: 'sa_vif', name: 'Voie du sang vif', desc: 'Morsure et Lame écarlate remplacent une Entaille et une Garde : tu voles la vie et frappes plus fort à bas PV. PV de départ −18.', remove: ['entaille', 'gardeFer'], add: ['morsureSang', 'lameEcarlate'], hp: -18 },
+      { id: 'sa_sacrifice', name: 'Voie du sacrifice', desc: 'Petit pacte, Fouet de sang et Sang chaud remplacent deux Gardes et une Entaille : tu paies plus de PV pour jouer plus vite.', remove: ['gardeFer', 'gardeFer', 'entaille'], add: ['petitPacte', 'fouetSang', 'sangChaud'] },
+    ],
+  };
+  G.BUILDS = BUILDS;
+  /** Cherche une voie par identifiant parmi celles d'un héros. */
+  G.buildOf = (hero, id) => (BUILDS[hero] || []).find((b) => b.id === id) || null;
   G.STATUS = STATUS;
 })(typeof window !== 'undefined' ? (window.G = window.G || {}) : module.exports);
