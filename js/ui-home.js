@@ -174,14 +174,17 @@
     const h = G.HEROES[id];
     const maxP = R.maxPalier(id);
     if (selPalier === null || selPalier > maxP) selPalier = maxP;
+    // premier lancement : pas de jargon (Palier, Pactes, Voie) ni de seconde partie à choisir tant qu'aucune ascension n'est terminée
+    const rookie = !((R.meta.stats && R.meta.stats.runs) || R.meta.wins);
+    const chips = rookie ? '' : `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.pactLabel()}</b></button><button id="b-build">${S.buildLabel(id)}</button></div>`;
     body.innerHTML =
       `<div class="play-title"><div class="kicker">Un jeu de cartes et de verre</div><h1>Grimoire<small>de Vitrail</small></h1></div>` +
       `<button class="play-hero" id="b-pick-hero" aria-label="Changer de porteur"><img alt="" src="${G.Art.hero(id)}"></button>` +
       `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
-      `<div class="chips"><button id="b-palier">Palier <b>${selPalier}</b></button><button id="b-pacts">Pactes : <b>${S.pactLabel()}</b></button><button id="b-build">${S.buildLabel(id)}</button></div>` +
-      `<button class="btn gold play-go" id="b-start">Nouvelle ascension</button>` +
-      dailyCard() +
-      `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : 'La rosace attend ton retour.'}</div>`;
+      chips +
+      `<button class="btn gold play-go" id="b-start">${rookie ? 'Commencer l’aventure' : 'Nouvelle ascension'}</button>` +
+      (rookie ? '' : dailyCard()) +
+      `<div class="foot">${R.meta.wins ? `Victoires : ${R.meta.wins}` : rookie ? 'Trois actes, un gardien au bout de chacun. Une partie dure une vingtaine de minutes.' : 'La rosace attend ton retour.'}</div>`;
     const dbtn = $('#b-daily');
     if (dbtn) {
       dbtn.onclick = () => {
@@ -193,12 +196,14 @@
       };
     }
     $('#b-pick-hero').onclick = () => openHome('heroes');
-    $('#b-palier').onclick = () => openHome('heroes');
-    $('#b-pacts').onclick = () => S.openPacts();
-    $('#b-build').onclick = () => {
-      S.cycleBuild(id);
-      renderTitle();
-    };
+    if (!rookie) {
+      $('#b-palier').onclick = () => openHome('heroes');
+      $('#b-pacts').onclick = () => S.openPacts();
+      $('#b-build').onclick = () => {
+        S.cycleBuild(id);
+        renderTitle();
+      };
+    }
     $('#b-start').onclick = () => {
       R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)), { mut: S.selMut && G.Meta.mutAvailable(S.selMut) ? S.selMut : undefined, build: (S.buildFor(id) || {}).id });
       go('map', renderMap).then(() => UI.toast('Acte I · ' + G.ACT_POOLS[1].name));
@@ -501,7 +506,7 @@
       const cls = ['mn', `t-${n.type}`, can ? 'reach' : '', done ? 'done' : '', r < run.step && !done ? 'past' : '', !can && r >= run.step ? 'far' : ''].filter(Boolean).join(' ');
       const badge = n.group ? `<span class="mn-count">×${n.group.length}</span>` : '';
       const mod = n.mod ? `<span class="mn-mod" title="${G.MODS[n.mod].name}"></span>` : '';
-      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}</button>`;
+      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}${can ? `<span class="mn-lab">${NODE_NAME[n.type]}</span>` : ''}</button>`;
     };
     rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);

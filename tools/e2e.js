@@ -51,9 +51,11 @@ const check = (ok, label, extra) => {
     await page.goto(base);
     await page.waitForSelector('#b-start', { timeout: 10000 });
     check(true, 'le titre s’affiche');
+    check(await page.evaluate(() => !document.querySelector('#b-palier') && !document.querySelector('#b-daily') && /Commencer/.test(document.querySelector('#b-start').textContent)), 'premier lancement : écran d’accueil sans jargon (ni Palier, ni Pactes, ni Verrière du jour)');
 
     await page.click('#b-start');
     await page.waitForTimeout(1200);
+    check(await page.evaluate(() => document.querySelectorAll('.mn-lab').length === document.querySelectorAll('.mn.reach').length && document.querySelectorAll('.mn.reach').length > 0), 'chaque salle accessible porte son nom');
     const idx = await page.evaluate(() => Math.max(0, G.Run.run.doors.findIndex((d) => d.type === 'combat')));
     await (await page.$$('.mn.reach'))[idx].click({ force: true });
     await page.click('#b-door', { force: true });
@@ -72,6 +74,9 @@ const check = (ok, label, extra) => {
       handInfo = await measure();
     }
     check(handInfo.n >= 5 && handInfo.inside, 'la main tient entière à l’écran', handInfo);
+    const keys = await page.evaluate(() => [...document.querySelectorAll('#combat .hand .card')].map((c) => ({ t: c.className.includes('t-atk') ? 'atk' : c.className.includes('t-skl') ? 'skl' : 'x', k: (c.querySelector('.c-key') || {}).textContent || '' })));
+    check(keys.every((k) => k.t === 'x' || /\d/.test(k.k)) && keys.some((k) => k.k), 'chaque carte de la main affiche sa valeur clé', keys);
+    check(await page.evaluate(() => getComputedStyle(document.querySelector('#combat .ink'), '::before').content.includes('Encre') && !!document.querySelector('#combat .b-draw small')), 'l’Encre et les piles sont nommées');
 
     // la carte levée ne recouvre pas la zone du joueur, et l'invite est dans un cadre lisible
     await (await page.$$('#combat .hand .card'))[0].click();

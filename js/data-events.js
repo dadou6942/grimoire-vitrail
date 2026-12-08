@@ -355,6 +355,18 @@
 
   G.NEWS = [
     {
+      v: '2.12.0',
+      title: 'Plus de clarté',
+      items: [
+        'Combat : chaque carte de la main affiche sa valeur clé (épée 7, bouclier 5) même quand les cartes se chevauchent.',
+        'L’Encre porte son nom, et les piles sont légendées « Pioche » et « Défausse ».',
+        'Le guide du premier combat est plus court et ne masque plus ta vie, ton Encre ni le bouton de fin de tour.',
+        'Accueil allégé pour un premier lancement : plus de Palier, Pactes ni Voie tant que tu n’as pas terminé une partie.',
+        'Carte de l’acte : le nom de chaque salle accessible (Combat, Mystère…) s’affiche au-dessus d’elle.',
+        'Récompenses : « vitrail à équiper » remplace « sertir », avec une explication, et le bouton annonce ce que tu prends vraiment.',
+      ],
+    },
+    {
       v: '2.11.1',
       title: 'Combat plus lisible',
       items: [

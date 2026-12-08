@@ -178,9 +178,9 @@
               : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">Aucune relique de gardien</div><div class="d">Tu as laissé les reliques au gardien.</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
             : '') +
           (rw.vitraux && rw.vitraux.length
-            ? `<div class="shop-sec">Un vitrail à sertir (un seul)</div><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
+            ? `<div class="shop-sec">Un vitrail à équiper (facultatif)</div><p class="shop-note">Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
             : '') +
-          `<div class="shop-sec">${hasBoss ? 'Étape 2 sur 2 · ' : ''}Ajoute une carte à ton grimoire</div>` +
+          `<div class="shop-sec">${hasBoss ? 'Étape 2 sur 2 · ' : ''}Ajoute une carte à ton grimoire (une seule)</div>` +
           `<div class="card-row"></div>`) +
       `</div>` +
       (relicStep
@@ -220,8 +220,15 @@
         rw.vitrailPick = rw.vitrailPick === b.dataset.id ? undefined : b.dataset.id;
         R.saveResume({ screen: 'reward', rw, type: C.type });
         $$('.v-reward .shop-vit', el).forEach((x) => x.classList.toggle('picked', x.dataset.id === rw.vitrailPick));
+        syncSkip();
       };
     });
+    // « Ne rien prendre » ne ment pas : si un vitrail est choisi, il sera bien pris
+    const syncSkip = () => {
+      const sk = $('#b-skip');
+      if (sk) sk.textContent = rw.vitrailPick ? 'Vitrail seulement, sans carte' : 'Ne rien prendre';
+    };
+    syncSkip();
     const row = $('.card-row', el);
     let chosen = null;
     let chosenUp = false;

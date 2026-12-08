@@ -171,6 +171,8 @@ Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus
 
 Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
 
+**Lisibilité (2.12)** : en combat, chaque carte de la main porte une puce de valeur clé (épée = dégâts après bonus, bouclier = armure, ×2 pour les coups multiples) visible même quand les cartes se chevauchent ; l'Encre et les piles (Pioche, Défausse) sont nommées ; la carte de l'acte étiquette les salles accessibles ; au premier lancement l'accueil masque Palier, Pactes, Voie et la Verrière du jour jusqu'à la première ascension terminée.
+
 **Fin de tour automatique** (réglage Apparence, activé par défaut) : après une carte jouée, s’il ne reste aucune carte jouable (plus d’Encre), le tour se termine seul après un court délai. Le bouton « Annuler » reste utilisable pendant ce délai ; la fin de tour n’est jamais automatique au début d’un tour ni pendant le premier combat guidé.
 
 ## Structure

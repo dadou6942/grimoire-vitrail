@@ -119,7 +119,7 @@
       `<div class="player-zone">` +
       `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
       `<div class="statuses p-st"></div>` +
-      `<div class="piles"><button class="pile b-draw">${icon('deck')}<b class="n-draw">0</b></button><button class="pile b-disc">${icon('discard')}<b class="n-disc">0</b></button><button class="pile b-undo" hidden aria-label="Annuler la dernière carte jouée"><span aria-hidden="true">↶</span></button></div>` +
+      `<div class="piles"><button class="pile b-draw" aria-label="Pioche : les cartes que tu vas tirer"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span><small>Pioche</small></button><button class="pile b-disc" aria-label="Défausse : les cartes déjà jouées"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span><small>Défausse</small></button><button class="pile b-undo" hidden aria-label="Annuler la dernière carte jouée"><span aria-hidden="true">↶</span></button></div>` +
       `</div>` +
       `<button class="btn gold end-turn">Fin du tour</button>` +
       `</div>` +
@@ -129,7 +129,7 @@
     $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
     $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
     $('.b-undo', el).onclick = () => undoCard();
-    $('.ink', el).onclick = () => UI.toast('Rosace du tour : joue une Attaque, une Technique et un Pouvoir dans le même tour pour gagner 1 Encre (Éclat).');
+    $('.ink', el).onclick = () => UI.toast('Encre : chaque carte en coûte, et elle revient à chaque tour. Attaque + Technique + Pouvoir dans le même tour = Éclat (+1 Encre ou +4 Armure).');
     mountFoes();
     if (resume && resume.snap) {
       if (resume.phase === 'ended') c.enemyTurn();
@@ -159,10 +159,10 @@
   // ---- premier combat guidé : des consignes qui attendent que le joueur fasse vraiment le geste
   const guide = { on: false, shown: '' };
   const GUIDE_TEXT = {
-    attack: 'Voici ta main. Commence par une <b>Attaque</b> (carte rouge) : <b>touche-la</b>, puis <b>touche-la encore</b> pour frapper. Tu peux aussi la glisser vers le haut.',
-    block: 'Bien ! Au-dessus de l’ennemi, l’épée annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) : elle absorbera les coups.',
-    end: 'Tu n’as plus d’Encre, ou tu as fini ? <b>Termine ton tour</b> : l’ennemi agit, puis tu pioches de nouvelles cartes.',
-    done: 'Bien joué ! Tu sais l’essentiel : <b>choisir, jouer, terminer le tour</b>. Les Attaques frappent, les Techniques protègent. Le reste, tu le découvres en jouant.',
+    attack: 'Touche une <b>Attaque</b> (rouge), puis touche-la encore pour frapper.',
+    block: 'L’épée de l’ennemi annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) pour l’absorber.',
+    end: 'Plus d’Encre ? <b>Fin du tour</b> : l’ennemi agit, puis tu repioches.',
+    done: 'Bien joué ! <b>Choisir, jouer, finir le tour</b> : tu sais l’essentiel.',
   };
   /** Place au bout de la pioche deux Attaques et deux cartes d'Armure : elles seront tirées en premier. */
   function guideRig(c) {
@@ -223,10 +223,15 @@
       const b = target.getBoundingClientRect();
       const r = { left: sx(b.left), top: sx(b.top), width: sx(b.width), height: sx(b.height), bottom: sx(b.bottom) };
       ring = `<div class="guide-ring" style="left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px"></div>`;
-      pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
+      // la bulle se pose sur le vitrail de l'ennemi : ni la vie, ni l'Encre, ni le bouton de fin de tour ne sont masqués
+      const w = $('#combat .foe .window');
+      if (w) {
+        const wr = w.getBoundingClientRect();
+        pos = `top:${sx(wr.top + wr.height * 0.28)}px`;
+      } else pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
     }
     g.className = 'show';
-    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}">${GUIDE_TEXT[step]}<div class="guide-row"><button class="guide-skip">${step === 'done' ? 'Compris' : 'Passer le guide'}</button></div></div>`;
+    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : 'Passer'}</button></div>`;
     $('.guide-skip', g).onclick = () => guideStop(true);
     if (step === 'done') setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
   }
@@ -383,6 +388,23 @@
     return parts.join(' ');
   }
 
+  /**
+   * Valeur clé d'une carte (dégâts, armure) : la main se chevauche, seul le bord gauche de chaque carte se voit,
+   * donc on y porte l'essentiel — « épée 7 », « bouclier 5 » — au lieu d'un texte coupé.
+   */
+  function keyHTML(card, c) {
+    const v = G.cardVals(card);
+    const t = G.cardTextOf(card);
+    const times = /deux fois/.test(t) ? 2 : +((/(\d+) fois/.exec(t) || [])[1] || 1);
+    let h = '';
+    if (v.d > 0) {
+      const d = c.previewDamage(v.d);
+      h += `<span class="k-atk${d > v.d ? ' buffed' : d < v.d ? ' nerfed' : ''}">${icon('sword')}${d}${times > 1 ? `<i>×${times}</i>` : ''}</span>`;
+    }
+    if (v.b > 0) h += `<span class="k-blk">${icon('shield')}${v.b}</span>`;
+    return h;
+  }
+
   // ---- main en éventail
   const handEls = new Map();
   function renderHand(fresh) {
@@ -413,6 +435,14 @@
         $('.c-text span', el).innerHTML = cardText(card, c);
       }
       el.classList.toggle('unplayable', !c.canPlay(card));
+      let key = $('.c-key', el);
+      if (!key) {
+        key = document.createElement('div');
+        key.className = 'c-key';
+        el.appendChild(key);
+      }
+      const kh = keyHTML(card, c);
+      if (key.innerHTML !== kh) key.innerHTML = kh;
       const cost = $('.c-cost', el);
       if (cost) cost.classList.toggle('dim', G.cardCost(card) > c.ink);
     });
