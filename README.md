@@ -199,7 +199,19 @@ disparaît pour laisser toute la place au jeu.
 
 ## Animations et retours
 
-Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
+Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran.
+Chaque retour est calé sur l'importance du coup, au même endroit du code (`hitTier`, `IMPACT_STOP` dans `js/ui-combat.js`, audit 3.3) :
+
+| Coup | Dégâts | Secousse | Son | Vibration | Pause d'impact |
+|---|---|---|---|---|---|
+| léger porté | moins de 7 | vitrail ×0,45, 0,2 s | impact faible | 10 ms | — |
+| normal porté | 7 à 14 | vitrail ×1, 0,28 s | impact moyen | 20 ms | — |
+| lourd porté | 15 et plus | vitrail ×1,9, 0,4 s, écran ×0,5 | impact fort | 30-30-50 ms | 70 ms |
+| coup fatal | tout | au moins « normal », écran ×0,5 | impact, puis verre brisé | au moins 20 ms | 90 ms |
+| reçu | moins de 7 / 7 à 14 / 15 et plus | écran ×0,5 / ×1 / ×1,6 | selon la force | 20 / 20 / 30-30-50 ms | 60 ms (lourd) |
+
+Pendant la pause d'impact, le vitrail frappé reste figé et éclairé, puis tremble ; les effets suivants attendent d'autant.
+Aucune pause ni secousse avec les animations réduites. Ces réglages n'ont pas encore été vérifiés en filmant un tour sur un vrai téléphone. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
 
 **Messages** : messages et bandeaux de succès passent par une seule file, un à la fois, texte entier ; chacun se pose là où il ne
 couvre ni une boîte de dialogue, ni une consigne, ni la barre du haut, ni la main (un message attend au plus 2,5 s une place libre,

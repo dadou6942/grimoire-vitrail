@@ -420,6 +420,27 @@ const check = (ok, label, extra) => {
     await dp.click(`#combat .hand .card[data-uid="${uid}"]`, { button: 'right' });
     await dp.waitForTimeout(500);
     check(await dp.evaluate(() => !!document.querySelector('#cardview.show')), 'ordinateur : le clic droit affiche la carte en grand');
+    // retours calés sur l'importance du coup (audit 3.3) : un coup lourd fige le vitrail un instant, puis il tremble fort
+    const heavy = await dp.evaluate(async () => {
+      document.querySelector('#cardview').classList.remove('show');
+      const c = G.UI.C.combat;
+      const e = c.enemies[0];
+      const w = document.querySelector(`#combat .foe[data-uid="${e.uid}"] .window`);
+      const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+      G.UI.C.fxDelay = 0;
+      e.block = 0;
+      c.hit(e, 16, true);
+      await pause(30);
+      const stop = w.classList.contains('stop');
+      await pause(160);
+      const after = w.classList.contains('hit-2') && !w.classList.contains('stop');
+      G.UI.C.fxDelay = 0;
+      c.hit(e, 3, true);
+      await pause(30);
+      const light = w.classList.contains('hit-0') && !w.classList.contains('stop');
+      return { stop, after, light };
+    });
+    check(heavy.stop && heavy.after && heavy.light, 'coup lourd : pause d’impact puis forte secousse ; coup léger : petite secousse sans pause', heavy);
     await desk.close();
   } catch (e) {
     check(false, 'parcours interrompu : ' + e.message);

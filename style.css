@@ -1357,10 +1357,14 @@ em.rep.dark { color: #fff; background: #6b3aa0; }
 .window.hit-2 { --amp: 1.9; animation-duration: 0.4s; }
 .window.hit-2 .w-flash { animation-duration: 0.4s; filter: brightness(1.6); }
 .shake-s { animation: screenShake 0.3s; --amp: 0.5; }
+.shake-l { animation: screenShake 0.45s; --amp: 1.6; }
+/* pause d'impact (audit 3.3) : le vitrail frappé reste figé et éclairé un instant avant de trembler */
+.window.stop { transform: scale(1.04); filter: brightness(1.45) saturate(1.15); }
+.window.stop .w-flash { opacity: 0.55; }
 
 /* animations réduites (réglage) : pas de secousses, pas de mouvements décoratifs */
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-html.reduce-motion .shake, html.reduce-motion .shake-s, html.reduce-motion .window.hit { animation: none !important; }
+html.reduce-motion .shake, html.reduce-motion .shake-s, html.reduce-motion .shake-l, html.reduce-motion .window.hit { animation: none !important; }
 html.reduce-motion .beam, html.reduce-motion #motes { display: none; }
 
 /* carte holographique : reflet irisé qui suit le doigt ou la souris (v2.7) */

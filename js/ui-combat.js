@@ -985,10 +985,11 @@
       await wait(TM(180));
     }
     C.fxDelay = 0;
+    C.fxStops = 0;
     c.enemyTurn();
     saveCombat('enemy');
     renderCombat();
-    await wait(TM(380 + hits * 130 + (c.enemies.length - 1) * 120));
+    await wait(TM(380 + hits * 130 + (c.enemies.length - 1) * 120) + C.fxStops);
     if (c.over) return handleOver();
     C.fxDelay = 0;
     c.startTurn();
@@ -1276,6 +1277,21 @@
     }
   }
 
+  /**
+   * Retours d'un coup selon son importance (audit 3.3), calés au même endroit : léger (moins de 7 dégâts),
+   * moyen (7 à 14), lourd (15 et plus). Secousse : amplitude et durée dans style.css (.window.hit-0/1/2,
+   * .shake-s / .shake / .shake-l) ; son : palier du bruit de coup (audio.js) ; vibration : haptic(palier).
+   * Pause d'impact : l'image se fige un instant sur les coups lourds, les coups fatals et les gros coups reçus ;
+   * les effets suivants attendent d'autant. Rien de tout cela avec « Animations réduites ».
+   */
+  const hitTier = (dmg) => (dmg >= 15 ? 2 : dmg >= 7 ? 1 : 0);
+  const IMPACT_STOP = { heavy: 70, kill: 90, hurt: 60 };
+  function impactStop(ev, tier, fatal) {
+    if (UI.settings.reduce || !(ev.dmg > 0)) return 0;
+    if (ev.who === 'e') return fatal ? IMPACT_STOP.kill : tier === 2 ? IMPACT_STOP.heavy : 0;
+    return tier === 2 ? IMPACT_STOP.hurt : 0;
+  }
+
   function onEvent(ev) {
     logEvent(ev);
     const d = (C.fxDelay = (C.fxDelay || 0) + (ev.t === 'hit' ? 130 : 40));
@@ -1302,34 +1318,51 @@
       }
       case 'hit': {
         const at = ev.who === 'e' ? { x: pe.x, y: pe.y - 10 } : pp;
+        const tier = hitTier(ev.dmg);
+        const foe = ev.who === 'e' && C.combat ? C.combat.enemies.find((x) => x.uid === euid) : null;
+        const fatal = !!(foe && foe.hp <= 0 && ev.dmg > 0);
+        const stop = impactStop(ev, tier, fatal);
+        if (stop) {
+          C.fxDelay += stop;
+          C.fxStops = (C.fxStops || 0) + stop;
+        }
         if (ev.dmg > 0) floatText(ev.dmg, at.x, at.y, (ev.dmg >= 15 ? 'big ' : '') + (ev.kind === 'burn' ? 'burn' : ''), delay);
         else if (ev.blocked > 0) floatText(T('Bloqué'), at.x, at.y, 'blocked', delay);
+        const shakeScreen = (cls) => {
+          const scr = $('#combat');
+          if (!scr) return;
+          scr.classList.remove('shake', 'shake-s', 'shake-l');
+          void scr.offsetWidth;
+          scr.classList.add(cls);
+        };
         setTimeout(() => {
           if (ev.who === 'e') {
             const w = $(foeSel(euid) + ' .window');
-            const tier = ev.dmg >= 15 ? 2 : ev.dmg >= 7 ? 1 : 0;
-            if (w) {
+            const shown = fatal ? Math.max(1, tier) : tier;
+            const strike = () => {
+              if (w) {
+                w.classList.remove('stop', 'hit', 'hit-0', 'hit-1', 'hit-2');
+                void w.offsetWidth;
+                w.classList.add('hit', 'hit-' + shown);
+              }
+              if (tier === 2 || fatal) shakeScreen('shake-s');
+            };
+            if (ev.dmg > 0) haptic(shown);
+            G.FX.burst(at.x, at.y, ev.kind === 'thorns' ? '200,255,200' : '255,225,170', ev.dmg > 0 ? (fatal || tier === 2 ? 22 : 14) : 6);
+            // pause d'impact : le vitrail reste figé, éclairé par le coup, puis tremble
+            if (stop && w) {
               w.classList.remove('hit', 'hit-0', 'hit-1', 'hit-2');
-              void w.offsetWidth;
-              w.classList.add('hit', 'hit-' + tier);
-            }
-            if (ev.dmg > 0) haptic(tier);
-            if (tier === 2) {
-              const scr = $('#combat');
-              scr.classList.remove('shake', 'shake-s');
-              void scr.offsetWidth;
-              scr.classList.add('shake-s');
-            }
-            G.FX.burst(at.x, at.y, ev.kind === 'thorns' ? '200,255,200' : '255,225,170', ev.dmg > 0 ? 14 : 6);
+              w.classList.add('stop');
+              setTimeout(strike, stop);
+            } else strike();
           } else if (ev.dmg > 0) {
             const v = $('#vignette');
             v.classList.add('hurt');
-            setTimeout(() => v.classList.remove('hurt'), 120);
-            const scr = $('#combat');
-            scr.classList.remove('shake', 'shake-s');
-            void scr.offsetWidth;
-            scr.classList.add('shake');
-            haptic(ev.dmg >= 10 ? 2 : 1);
+            setTimeout(() => v.classList.remove('hurt'), 120 + stop);
+            haptic(Math.max(1, tier));
+            const cls = tier === 2 ? 'shake-l' : tier === 1 ? 'shake' : 'shake-s';
+            if (stop) setTimeout(() => shakeScreen(cls), stop);
+            else shakeScreen(cls);
           }
         }, Math.max(0, delay));
         break;
@@ -1367,7 +1400,7 @@
       }
       case 'dormant': {
         const ik = center('#combat .ink');
-        floatText(`+${ev.n} Encre dormante`, ik.x, ik.y - 40, 'label', 0);
+        floatText(L`+${ev.n} Encre dormante`, ik.x, ik.y - 40, 'label', 0);
         break;
       }
       case 'heal':

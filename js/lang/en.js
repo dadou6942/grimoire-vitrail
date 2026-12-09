@@ -2335,4 +2335,5 @@ window.G.I18N.add('en', {
   "Normale": "Normal",
   "Grands textes": "Large text",
   "cartes et bulles plus grandes": "bigger cards and tips",
+  "+{0} Encre dormante": "+{0} Dormant Ink",
 });
