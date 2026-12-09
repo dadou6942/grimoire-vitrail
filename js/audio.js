@@ -32,7 +32,7 @@
   let lvl = 1; // niveau du bruitage en cours de construction
   // niveau propre à chaque bruitage, calé par mesure (node tools/audio-check.js --verbose) :
   // les gestes essentiels (frapper, encaisser, se fêler) passent devant les sons d'interface.
-  const LEVEL = { atk: 6.9, skl: 1.36, pow: 1, select: 6.2, deal: 1.5, shuffle: 2.1, hit: 2.26, thorns: 13, hurt: 2.2, blocked: 2.26, armor: 4.95, crack: 6.9, weak: 2.2, buff: 1.9, burn: 2.6, shatter: 1.84, eclat: 1.16, ink: 3, pay: 1.86, heal: 1.17, potion: 1.93, relic: 1.53, echo: 1.84, curse: 1.93, gold: 2.37, buy: 2.16, steal: 2.32, door: 0.52, endTurn: 1.07, lunge: 4.47, phase: 0.48, victory: 1.16, defeat: 0.72, reward: 1.17, ach: 1.23, glassSet: 1.82, ui: 6.8, error: 2.32 };
+  const LEVEL = { atk: 6.9, skl: 1.36, pow: 1, select: 6.2, deal: 1.5, shuffle: 2.1, hit: 2.26, thorns: 13, hurt: 2.2, blocked: 2.26, armor: 4.95, crack: 6.9, weak: 2.2, buff: 1.9, burn: 2.6, shatter: 1.84, eclat: 1.16, ink: 3, pay: 1.86, heal: 1.17, potion: 1.93, relic: 1.53, echo: 1.84, curse: 1.93, gold: 2.37, buy: 2.16, steal: 2.32, door: 0.52, endTurn: 1.07, lunge: 4.47, phase: 0.48, victory: 1.16, defeat: 0.72, reward: 1.17, ach: 1.23, glassSet: 1.82, awake: 1.5, ui: 6.8, error: 2.32 };
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -459,6 +459,13 @@
       // succès : une pluie d'éclats dorés
       const d = out('s', 0.5);
       [1046.5, 1318.5, 1568, 2093].forEach((f, i) => glass(d, t + i * 0.07, f, { g: 0.045, d: 1 }));
+    },
+    awake(t) {
+      // la rosace s'éveille : deux notes de verre qui montent, un souffle doré
+      const d = out('s', 0.6);
+      glass(d, t, 783.99, { g: 0.05, d: 1.1 });
+      glass(d, t + 0.12, 1174.7, { g: 0.05, d: 1.3 });
+      noise(d, t, { ft: 'bandpass', f: 3000, f2: 7000, q: 2, a: 0.15, d: 0.5, g: 0.04 });
     },
     glassSet(t) {
       // un vitrail serti (ou retiré) dans la rosace

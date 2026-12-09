@@ -133,7 +133,7 @@
     $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
     $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
     $('.b-undo', el).onclick = () => undoCard();
-    $('.ink', el).onclick = () => UI.toast('Encre : chaque carte en coûte, et elle revient à chaque tour. Attaque + Technique + Pouvoir dans le même tour = Éclat (+1 Encre ou +4 Armure).');
+    $('.ink', el).onclick = () => UI.toast('Encre : chaque carte en coûte, et elle revient à chaque tour. Attaque + Technique + Pouvoir dans le même tour = Éclat (+1 Encre ou +4 Armure). L’Encre que tu ne dépenses pas se dépose dans la rosace : 2 gouttes l’éveillent au tour suivant, sa pastille Pouvoir déjà allumée.');
     mountFoes();
     if (resume && resume.snap) {
       if (resume.phase === 'ended') c.enemyTurn();
@@ -348,8 +348,13 @@
     $('.p-bar', el).dataset.incoming = c.over ? 0 : c.incoming();
     $('.p-st', el).innerHTML = statusHTML(c.p.st);
     const ink = $('.ink', el);
-    ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small><span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
+    // Encre dormante : les gouttes déposées dans la rosace (2 l'éveillent au tour suivant)
+    const need = (G.ROSACE && G.ROSACE.need) || 0;
+    const drops = need ? `<span class="dormant" aria-hidden="true">${Array.from({ length: need }, (_, i) => `<i class="${i < c.dormant ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small>${drops}<span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
     ink.classList.toggle('empty', c.ink === 0);
+    const lit = ['atk', 'skl', 'pow'].filter((t) => c.prism.includes(t)).map((t) => ({ atk: 'Attaque', skl: 'Technique', pow: 'Pouvoir' })[t]);
+    ink.setAttribute('aria-label', `Encre : ${c.ink} sur ${R.energyPerTurn()}. Rosace : ${lit.length ? lit.join(', ') : 'aucune pastille'}${c.eclat ? ', Éclat obtenu' : ''}.${need ? ` Encre dormante : ${c.dormant} sur ${need}.` : ''}`);
     $('.n-draw', el).textContent = c.pile.length;
     $('.n-disc', el).textContent = c.discard.length;
     renderHand(fresh);
@@ -361,6 +366,7 @@
     if (pr) {
       ['atk', 'skl', 'pow'].forEach((t) => pr.classList.toggle('on-' + t, c.prism.includes(t)));
       pr.classList.toggle('eclat', c.eclat);
+      pr.classList.toggle('awake', !!c.awake && !c.eclat);
     }
     const ub = $('.b-undo', el);
     if (ub) ub.hidden = !(C.undo && C.undo.turn === c.turn && !C.busy && !c.over);
@@ -1058,6 +1064,12 @@
       case 'eclat':
         logPush('Éclat : trois couleurs réunies', 'good');
         break;
+      case 'awake':
+        logPush('La rosace s’éveille : sa pastille Pouvoir est déjà allumée', 'good');
+        break;
+      case 'dormant':
+        logPush(`${ev.n} Encre dormante déposée dans la rosace (${ev.total}/${(G.ROSACE && G.ROSACE.need) || 2})`, '');
+        break;
     }
   }
   /** Fenêtre du journal : les derniers tours, le plus récent en premier. */
@@ -1137,6 +1149,12 @@
         break;
       case 'eclat':
         A.sfx('eclat', at);
+        break;
+      case 'awake':
+        A.sfx('awake', { delay: at.delay + 250 });
+        break;
+      case 'dormant':
+        A.sfx('ink');
         break;
       case 'heal':
         if (ev.n > 0) A.sfx('heal', at);
@@ -1238,6 +1256,25 @@
       case 'block': {
         const at = ev.who === 'e' ? pe : pp;
         floatText('+' + ev.n, at.x - 40, at.y, 'block', delay);
+        break;
+      }
+      case 'awake': {
+        const ik = center('#combat .ink');
+        floatText('La rosace s’éveille', ik.x, ik.y - 46, 'label', Math.max(0, delay) + 250);
+        setTimeout(() => {
+          const pr = $('#combat .prism');
+          if (pr) {
+            pr.classList.remove('flash');
+            void pr.offsetWidth;
+            pr.classList.add('flash');
+          }
+          G.FX.burst(ik.x, ik.y, '245,220,150', 10);
+        }, Math.max(0, delay) + 250);
+        break;
+      }
+      case 'dormant': {
+        const ik = center('#combat .ink');
+        floatText(`+${ev.n} Encre dormante`, ik.x, ik.y - 40, 'label', 0);
         break;
       }
       case 'heal':

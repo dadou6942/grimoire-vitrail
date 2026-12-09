@@ -8,6 +8,8 @@
   // v / up : valeurs de base et améliorées ; {D} = dégâts modifiés par les états
   const CARDS = {};
   function card(id, o) {
+    // un identifiant déjà pris remplacerait une carte existante sans prévenir (vérifié par les tests)
+    if (CARDS[id]) throw new Error('Carte déclarée deux fois : ' + id);
     o.id = id;
     CARDS[id] = o;
   }
@@ -794,6 +796,71 @@
     v: { d: 22 }, up: { d: 28 }, text: 'Paie 6 PV. Inflige {D} dégâts à tous les ennemis.',
     play: (c, v) => c.attackAll(v.d),
     art: 'skull', quote: 'Que la nef se taise enfin.',
+  });
+
+  // ---------- Pouvoirs de la rosace : jouer un Pouvoir allume la pastille dorée, et ceux-ci répondent à l’Éclat
+  card('voeuVerre', {
+    upB: { name: 'Vœu hâtif', v: { b: 4 }, cost: 0 },
+    hero: 'chevalier', name: 'Vœu de verre', type: 'pow', rarity: 'u', cost: 1,
+    v: { b: 6 }, up: { b: 9 }, text: 'Chaque Éclat te donne {b} Armure.',
+    play: (c, v) => c.self('voeu', v.b),
+    art: 'shield', quote: 'Quand la rosace s’allume, l’écu s’épaissit.',
+  });
+  card('lameLumiere', {
+    upB: { name: 'Lame d’aube', v: { n: 1, A: 5 }, text: 'Au début de chaque tour, ta rosace reçoit {n} Encre dormante. Gagne {A} Armure.' },
+    hero: 'chevalier', name: 'Lame de lumière', type: 'pow', rarity: 'c', cost: 1, upCost: 0,
+    v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, ta rosace reçoit {n} Encre dormante.',
+    play: (c, v) => c.self('lumiere', v.n),
+    art: 'sun', quote: 'Chaque aube dépose une goutte de lumière dans la rosace.',
+  });
+  card('rosaceGuerre', {
+    upB: { name: 'Rosace d’assaut', v: { d: 6, A: 6 }, text: 'Chaque Éclat inflige {d} dégâts à tous les ennemis. Gagne {A} Armure.' },
+    hero: 'chevalier', name: 'Rosace de guerre', type: 'pow', rarity: 'r', cost: 2,
+    v: { d: 8 }, up: { d: 12 }, text: 'Chaque Éclat inflige {d} dégâts à tous les ennemis.',
+    play: (c, v) => c.self('rosaceGuerre', v.d),
+    art: 'rose', quote: 'Chaque couleur réunie est une lame de plus.',
+  });
+  card('encreFeu', {
+    upB: { name: 'Encre vive', v: { u: 3 }, cost: 0 },
+    hero: SO, name: 'Encre de feu', type: 'pow', rarity: 'u', cost: 1,
+    v: { u: 4 }, up: { u: 6 }, text: 'Chaque Éclat applique {u} Brûlure à tous les ennemis.',
+    play: (c, v) => c.self('encreFeu', v.u),
+    art: 'flame', quote: 'L’encre qui brûle écrit plus vite.',
+  });
+  card('versetVif', {
+    upB: { name: 'Verset cuirassé', v: { q: 1, A: 5 }, text: 'Ta première Technique de chaque tour pioche {q} carte. Gagne {A} Armure.' },
+    hero: SO, name: 'Verset vif', type: 'pow', rarity: 'u', cost: 1, upCost: 0,
+    v: { q: 1 }, up: { q: 1 }, text: 'Ta première Technique de chaque tour pioche {q} carte.',
+    play: (c, v) => c.self('verset', v.q),
+    art: 'book', quote: 'Un verset en appelle un autre.',
+  });
+  card('grimoireOuvert', {
+    upB: { name: 'Grimoire entrouvert', v: { q: 1 }, cost: 1, text: 'Chaque tour où ta rosace s’éveille, pioche {q} carte de plus.' },
+    hero: SO, name: 'Grimoire ouvert', type: 'pow', rarity: 'r', cost: 2,
+    v: { q: 2 }, up: { q: 3 }, text: 'Chaque tour où ta rosace s’éveille, pioche {q} cartes de plus.',
+    play: (c, v) => c.self('grimoire', v.q),
+    art: 'book', quote: 'Les pages tournent seules quand la rosace chante.',
+  });
+  card('coeurVerre', {
+    upB: { name: 'Cœur hâtif', v: { h: 3 }, cost: 0 },
+    hero: SA, name: 'Cœur de verre', type: 'pow', rarity: 'u', cost: 1,
+    v: { h: 4 }, up: { h: 6 }, text: 'Chaque Éclat te soigne de {h} PV.',
+    play: (c, v) => c.self('coeurVerre', v.h),
+    art: 'heart', quote: 'Il bat plus fort quand la lumière le traverse.',
+  });
+  card('veineOuverte', {
+    upB: { name: 'Veine cuirassée', v: { n: 1, A: 6 }, text: 'Au début de chaque tour, paie {n} PV et pioche 1 carte. Gagne {A} Armure.' },
+    hero: SA, name: 'Veine ouverte', type: 'pow', rarity: 'u', cost: 1, upCost: 0,
+    v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV et pioche 1 carte.',
+    play: (c, v) => c.self('veine', v.n),
+    art: 'drop', quote: 'Une goutte pour une page.',
+  });
+  card('riteEcarlate', {
+    upB: { name: 'Rite hâtif', v: { s: 1 }, cost: 1 },
+    hero: SA, name: 'Rite écarlate', type: 'pow', rarity: 'r', cost: 2,
+    v: { s: 1 }, up: { s: 2 }, text: 'Chaque Éclat te donne {s} Force.',
+    play: (c, v) => c.self('riteEcarlate', v.s),
+    art: 'chalice', quote: 'Trois couleurs, une seule offrande.',
   });
 
   // ---------- cartes débloquées par les succès (champ lock)

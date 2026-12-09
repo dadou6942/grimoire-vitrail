@@ -21,6 +21,8 @@ jobs:
         run: node tools/test-content.js
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
+      - name: Fréquence de l'Éclat (cible 40 à 60 pour 100 combats, marge pour le hasard)
+        run: ECLAT_MIN=35 ECLAT_MAX=65 node tools/eclat.js 300
       - name: Parcours d'interface (Chromium)
         run: |
           npm install --no-save --no-audit --no-fund playwright

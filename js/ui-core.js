@@ -49,7 +49,7 @@
     gear: 'M10.5 2h3l.5 2.6 2 .9 2.2-1.5 2.1 2.1-1.5 2.2.9 2 2.6.5v3l-2.6.5-.9 2 1.5 2.2-2.1 2.1-2.2-1.5-2 .9-.5 2.6h-3l-.5-2.6-2-.9-2.2 1.5-2.1-2.1 1.5-2.2-.9-2L2 13.5v-3l2.6-.5.9-2L4 5.8l2.1-2.1 2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  const ST_ICON = { force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
+  const ST_ICON = { voeu: 'shield', lumiere: 'eye', rosaceGuerre: 'rose', encreFeu: 'flame', verset: 'log', grimoire: 'log', coeurVerre: 'heart', veine: 'drop', riteEcarlate: 'up', force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
   const TYPE_NAME = { atk: 'Attaque', skl: 'Technique', pow: 'Pouvoir', curse: 'Malédiction' };
   const KEYWORDS = {
     Armure: 'Absorbe les dégâts. Disparaît au début de ton tour.',
@@ -375,7 +375,8 @@
       `<div class="sheet-head"><h2>Glossaire</h2><span>Règles en bref</span></div>` +
       `<div class="gl-scroll">` +
       `<div class="gl-rules"><b>Un tour</b> : tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.</div>` +
-      `<div class="gl-rules"><b>Rosace du tour</b> : les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, tu gagnes 1 Encre.</div>` +
+      `<div class="gl-rules"><b>Rosace du tour</b> : les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, au choix +1 Encre ou +4 Armure ; certains Pouvoirs y répondent.</div>` +
+      `<div class="gl-rules"><b>Encre dormante</b> : l’Encre que tu ne dépenses pas n’est pas perdue, elle se dépose dans la rosace (les gouttes sous ton Encre). Deux gouttes l’<b>éveillent</b> au début du tour suivant : sa pastille Pouvoir est déjà allumée, il te reste à jouer une Attaque et une Technique pour l’Éclat.</div>` +
       `<div class="gl-rules"><b>L’ennemi</b> annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.</div>` +
       `<div class="look-row"><div class="lab">Mots-clés</div>${words}</div>` +
       `<div class="look-row"><div class="lab">États</div>${states}</div>` +

@@ -42,6 +42,9 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - Un combat oppose ton héros à un ennemi, ou à une **meute de 2 ou 3 ennemis** (salle marquée ×2 ou ×3) ; certaines élites viennent **escortées**.
   Pour viser, **fais glisser la carte sur l'ennemi** choisi (ou touche un ennemi pour en faire ta cible).
 - Tu disposes de **3 points d'Encre** par tour et tu pioches 5 cartes.
+- **Rosace du tour** : sous le médaillon d'Encre, trois pastilles (Attaque, Technique, Pouvoir). Les trois jouées dans le même tour : **Éclat**, au choix +1 Encre ou +4 Armure.
+  **Encre dormante** : l'Encre que tu ne dépenses pas se dépose dans la rosace (gouttes bleues au bord du médaillon, 2 au plus). Deux gouttes l'**éveillent** au tour suivant : sa pastille Pouvoir est déjà allumée, une Attaque et une Technique suffisent pour l'Éclat.
+  Neuf Pouvoirs, trois par héros, répondent à la rosace (Vœu de verre, Rosace de guerre, Encre de feu, Grimoire ouvert, Cœur de verre, Rite écarlate…).
   **Touche une carte** pour la choisir, puis **touche-la encore** pour la jouer, ou fais-la glisser vers le haut. Un appui long l'affiche en grand.
 - Dès que ton doigt se pose sur une carte, les jauges **montrent son effet** : PV retirés à l'ennemi et Armure gagnée.
   La partie claire de ta jauge indique les PV que tu perdras si tu termines ton tour.
@@ -68,9 +71,9 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 ## Contenu
 
 - **Trois héros**, chacun avec ses cartes et sa relique :
-  - **le Chevalier** (30 cartes) : armure, épines, contre-attaques ;
-  - **la Sorcière** (27 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
-  - **le Saigneur** (25 cartes) : il **paie en PV** des coups dévastateurs et vole la vie ;
+  - **le Chevalier** (39 cartes, dont 3 de départ) : armure, épines, contre-attaques ;
+  - **la Sorcière** (34 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
+  - **le Saigneur** (35 cartes) : il **paie en PV** des coups dévastateurs et vole la vie ;
   - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail : motif principal et, selon ce qu'elle fait, un second motif.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
@@ -196,7 +199,7 @@ index.html, style.css   écrans et style (thème Nuit = style.css seul)
 theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
 fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
 js/data.js              cœur : héros, états, enchantements, calcul du coût et du texte des cartes
-js/data-cards.js        les cartes (111 dont 12 incolores)
+js/data-cards.js        les cartes (120 dont 12 incolores, et 3 malédictions)
 js/data-enemies.js      ennemis et listes par acte
 js/data-world.js        reliques, fioles, vitraux
 js/data-events.js       événements et Nouveautés (`G.NEWS`)
@@ -215,6 +218,7 @@ js/ui-deck.js           paquet, choix de carte, forge
 js/ui-end.js            fin de partie, clavier, démarrage
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
+tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300
 tools/make-icons.js     icônes de l’application
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
@@ -226,3 +230,4 @@ tools/check-version.js  vérifie que le numéro de version est le même partout 
 ```
 
 Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 25 à 32 % de ses parties sans passer par le marchand ni boire de fiole.
+Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats, héros par héros (mesures répétées sur 300 parties : de 39 à 50 pour le Chevalier, de 42 à 51 pour la Sorcière, de 54 à 59 pour le Saigneur, contre 7 à 13 avant l'Encre dormante). Le bot ne cherche pas l'Éclat : un joueur qui le vise en obtient davantage.

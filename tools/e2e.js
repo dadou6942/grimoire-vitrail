@@ -119,6 +119,13 @@ const check = (ok, label, extra) => {
     await page.waitForTimeout(4000);
     const turn = await page.evaluate(() => G.UI.shared.C.combat.turn);
     check(turn >= 2 || (await page.evaluate(() => G.UI.shared.C.combat.over)), 'la fin de tour passe au tour suivant', turn);
+    // tour 1 fini sans rien dépenser : 2 gouttes d'Encre dormante, la rosace s'éveille au tour 2
+    const ros = await page.evaluate(() => {
+      const c = G.UI.shared.C.combat;
+      const log = G.UI.shared.C.log.map((r) => r.text || '');
+      return { over: c.over, awake: c.awake, prism: c.prism.slice(), dep: log.some((t) => /Encre dormante/.test(t)), wake: log.some((t) => /rosace s’éveille/.test(t)), pip: !!document.querySelector('#combat .prism.awake') };
+    });
+    check(ros.over || (ros.dep && ros.wake && ros.awake === 'ink' && ros.prism.includes('pow') && ros.pip), 'l’Encre non dépensée éveille la rosace au tour suivant', ros);
 
     const sizes = await page.evaluate(() => [...document.querySelectorAll('#combat .hand .card .c-type')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
     check(sizes.length && sizes.every((s) => s >= 11), 'le type des cartes reste lisible', sizes);

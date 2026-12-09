@@ -1386,6 +1386,12 @@ html.reduce-motion .card .c-holo { display: none; }
 .ink { position: relative; cursor: pointer; }
 .ink .prism { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); display: flex; gap: 3px; padding: 2px 5px; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); min-width: 0; min-height: 0; pointer-events: none; }
 .ink .prism i { width: 9px; height: 9px; }
+/* Encre dormante : gouttes déposées dans la rosace, sur le bord droit du médaillon d'Encre */
+.ink .dormant { position: absolute; right: -9px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3px; padding: 4px 2px; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); pointer-events: none; z-index: 2; }
+.ink .dormant i { width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: rgba(120, 100, 130, 0.3); transition: background 0.25s, box-shadow 0.25s; }
+.ink .dormant i.on { background: #3d6fe0; box-shadow: 0 0 6px #6f95ff; }
+/* rosace éveillée : la pastille Pouvoir brille d'avance, cerclée d'or */
+.prism.awake .pr-pow { box-shadow: 0 0 0 2px #fff3c2, 0 0 10px #e0b040; }
 @media (max-width: 380px) { .player-zone .piles { gap: 0; } .pile { min-width: 38px; } .pile.b-undo { min-width: 34px; } }
 
 /* v2.5 : main en rangée défilante (cartes en pleine taille) */

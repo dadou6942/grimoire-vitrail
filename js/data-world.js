@@ -83,7 +83,11 @@
   // Chaque vitrail posé agit gratuitement au début de chaque combat. Deux niveaux : l'autel peut raviver le premier.
   // `st` : états gagnés au début du combat ; `fx` : effet additionnel du niveau (facultatif).
   const VIT = {};
-  const addV = (id, o) => { o.id = id; VIT[id] = o; };
+  const addV = (id, o) => {
+    if (VIT[id]) throw new Error('Vitrail déclaré deux fois : ' + id);
+    o.id = id;
+    VIT[id] = o;
+  };
   addV('serment', { hero: 'chevalier', name: 'Serment de fer', rarity: 'u', art: 'hand', pal: 'saphir', quote: 'Les mots gravés ne s’effacent pas.',
     lv: [{ desc: 'Au début du combat, gagne 1 Force.', st: { force: 1 } }, { desc: 'Au début du combat, gagne 2 Force.', st: { force: 2 } }] });
   addV('couronneFer', { hero: 'chevalier', name: 'Couronne de fer', rarity: 'u', art: 'crown', pal: 'nuit', quote: 'Qui te touche se blesse.',

@@ -57,6 +57,9 @@
   G.Run = R;
   /** Les vitraux sertis rendent le héros plus fort d'emblée : tous les ennemis ont 20 % de PV en plus (réglé au robot d'équilibrage). */
   G.HP_MUL = 1.2;
+  /** Rosace du combat (fréquence de l'Éclat mesurée par tools/eclat.js) :
+   * need : gouttes d'Encre dormante qui éveillent la rosace (0 = règle coupée) ; cap : gouttes gardées au plus. */
+  G.ROSACE = { need: 2, cap: 2 };
 
   // ---------------------------------------------------------------- stockage durable
   // Les clés ne changent jamais d'une version à l'autre : les sauvegardes existantes restent valides.
@@ -1024,6 +1027,8 @@
       this.turn = 0;
       this.prism = [];
       this.eclat = false;
+      this.dormant = 0; // Encre dormante déposée dans la rosace
+      this.awake = null; // la rosace s'est éveillée ce tour (pastille Pouvoir allumée d'avance) : 'ink'
       this.stats = { played: 0, dealt: 0, atkTurn: 0, playedTurn: 0, burn: 0, paid: 0, maxBlock: 0, hpLost: 0, cards: {} };
       this.killed = [];
       this.hidden = mod === 'brume';
@@ -1357,15 +1362,21 @@
         p.st.veille = 0;
       }
       this.stats.atkTurn = 0;
+      this.stats.sklTurn = 0;
       this.stats.playedTurn = 0;
       this.prism = [];
       this.eclat = false;
+      this.wakeRosace();
       if (p.st.furie && p.hp * 2 < p.maxHp) this.self('force', p.st.furie);
       if (p.st.martyre) this.block(p.st.martyre);
       if (p.st.brasier && (!p.st.brasierEvery || this.turn % p.st.brasierEvery === 0)) this.apply('brulure', p.st.brasier);
       if (p.st.pacte) {
         this.payHp(p.st.pacte);
         this.gainInk(1);
+      }
+      if (p.st.veine && !this.over) {
+        this.payHp(p.st.veine);
+        if (!this.over) this.draw(1);
       }
       if (p.st.brulure > 0 && !this.over) {
         const b = p.st.brulure;
@@ -1384,6 +1395,28 @@
       this.emit({ t: 'turnStart', turn: this.turn });
     }
 
+    /** Début du tour : assez d'Encre dormante éveille la rosace, dont la pastille Pouvoir s'allume d'avance. */
+    wakeRosace() {
+      const RS = G.ROSACE || {};
+      this.awake = null;
+      // Lame de lumière : de l'Encre dormante à chaque aube
+      if (RS.need && this.p.st.lumiere) {
+        const n = Math.min(this.p.st.lumiere, Math.max(0, (RS.cap || RS.need) - this.dormant));
+        if (n > 0) {
+          this.dormant += n;
+          this.emit({ t: 'dormant', n, total: this.dormant, by: 'lumiere' });
+        }
+      }
+      if (RS.need && this.dormant >= RS.need) {
+        this.dormant -= RS.need;
+        this.awake = 'ink';
+      }
+      if (this.awake) {
+        this.prism = ['pow'];
+        this.emit({ t: 'awake', by: this.awake });
+        if (this.p.st.grimoire) this.draw(this.p.st.grimoire);
+      }
+    }
     chooseIntents() {
       for (const e of this.alive()) {
         const key = this.moveKeyOf(e);
@@ -1394,6 +1427,20 @@
     }
     chooseIntent() {
       this.chooseIntents();
+    }
+
+    /** Un Éclat vient de jaillir : les Pouvoirs de la rosace répondent. */
+    onEclat() {
+      const st = this.p.st;
+      if (this.over) return;
+      if (st.voeu) this.block(st.voeu);
+      if (st.coeurVerre) this.heal(st.coeurVerre);
+      if (st.riteEcarlate) this.self('force', st.riteEcarlate);
+      if (st.encreFeu) for (const e of this.alive()) this.apply('brulure', st.encreFeu, e);
+      if (st.rosaceGuerre) {
+        for (const e of this.alive()) if (!this.over) this.hit(e, st.rosaceGuerre, false, 'rosace');
+        this.checkEnd();
+      }
     }
 
     /** Choix de l'Éclat : 'ink' (+1 Encre) ou 'block' (+4 Armure). */
@@ -1443,6 +1490,10 @@
         run();
       }
       if (def.type === 'atk' && this.stats.atkTurn === 1 && this.p.st.etendard && !this.over) this.pierce(this.p.st.etendard);
+      if (def.type === 'skl') {
+        this.stats.sklTurn = (this.stats.sklTurn || 0) + 1;
+        if (this.stats.sklTurn === 1 && this.p.st.verset && !this.over) this.draw(this.p.st.verset);
+      }
       this.stats.playedTurn++;
       // rosace du tour : une Attaque, une Technique et un Pouvoir joués dans le même tour = Éclat (+1 Encre)
       if ((def.type === 'atk' || def.type === 'skl' || def.type === 'pow') && !this.prism.includes(def.type)) {
@@ -1453,6 +1504,7 @@
           if (this.askEclat) this.eclatPending = true;
           else this.gainInk(1);
           this.emit({ t: 'eclat' });
+          this.onEclat();
         }
       }
       // transformation de la carte (bénédiction)
@@ -1472,6 +1524,13 @@
     endTurn() {
       for (const c of this.hand) {
         if (c.id === 'blessure') this.hit(this.p, 2, false, 'curse');
+      }
+      // l'Encre qu'on n'a pas dépensée n'est pas perdue : elle se dépose dans la rosace
+      const RS = G.ROSACE || {};
+      if (RS.need && this.ink > 0 && !this.over) {
+        const before = this.dormant;
+        this.dormant = Math.min(RS.cap || RS.need, this.dormant + this.ink);
+        if (this.dormant > before) this.emit({ t: 'dormant', n: this.dormant - before, total: this.dormant });
       }
       if (this.p.st.croisade && this.p.block > 0 && !this.over) this.pierce(Math.floor(this.p.block / this.p.st.croisade));
       // les cartes « Tenaces » restent en main
@@ -1665,6 +1724,8 @@
       exhausted: strip(this.exhausted),
       ink: this.ink,
       prism: this.prism.slice(),
+      dormant: this.dormant || undefined,
+      awake: this.awake || undefined,
       eclat: this.eclat,
       eclatPending: this.eclatPending || undefined,
       turn: this.turn,
@@ -1698,6 +1759,8 @@
     c.exhausted = snap.exhausted.slice();
     c.ink = snap.ink;
     c.prism = Array.isArray(snap.prism) ? snap.prism.filter((t) => t === 'atk' || t === 'skl' || t === 'pow') : [];
+    c.dormant = Math.max(0, Math.min(9, Number(snap.dormant) || 0));
+    c.awake = snap.awake === 'ink' ? 'ink' : null;
     c.eclat = !!snap.eclat;
     c.eclatPending = !!snap.eclatPending;
     c.turn = snap.turn;
