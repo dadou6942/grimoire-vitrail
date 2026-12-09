@@ -15,6 +15,8 @@
   let H = 0;
   let dpr = 1;
   let dirty = false;
+  let running = false; // la boucle d'animation ne tourne que s'il y a quelque chose à montrer
+  let dustOn = true;
   const shards = [];
   const sparks = [];
   const dust = [];
@@ -27,11 +29,34 @@
     resize();
     window.addEventListener('resize', resize);
     for (let i = 0; i < 22; i++) dust.push(newMote(true));
+    document.addEventListener('visibilitychange', kick);
+    kick();
+  };
+
+  /** Relance la boucle si elle dort et qu'il y a de nouveau quelque chose à animer. */
+  function kick() {
+    if (running || !fx || document.hidden || (!dirty && !dustOn)) return;
+    running = true;
+    last = 0;
     requestAnimationFrame(loop);
+  }
+
+  /**
+   * Poussières de lumière : coupées en combat (l'écran y bouge déjà assez, et c'est là que la fluidité compte)
+   * et avec « réduire les animations » ; sans elles et sans éclat en vol, la boucle s'arrête tout à fait.
+   */
+  FX.setDust = function (on) {
+    on = !!on;
+    if (on === dustOn) return;
+    dustOn = on;
+    if (!on && mctx) mctx.clearRect(0, 0, motes.width, motes.height);
+    kick();
   };
 
   function resize() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // sur téléphone, 1,5 suffit à des éclats qui volent : un tiers de pixels en moins à effacer et peindre
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    dpr = Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1);
     W = window.innerWidth;
     H = window.innerHeight;
     fx.width = Math.round(W * dpr);
@@ -135,6 +160,7 @@
       sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 0.5 + Math.random() * 0.5, t: 0, c: Math.random() < 0.5 ? '255,236,180' : '180,210,255' });
     }
     dirty = true;
+    kick();
   };
 
   /** Petite gerbe de lumière (impact, carte jouée). */
@@ -146,6 +172,7 @@
     }
     if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
     dirty = true;
+    kick();
   };
 
   // ------------------------------------------------------------ transition en rosace
@@ -172,20 +199,24 @@
   let last = 0;
   let frame = 0;
   function loop(ts) {
+    if (document.hidden || (!dirty && !dustOn)) {
+      running = false;
+      return;
+    }
     requestAnimationFrame(loop);
     const t = ts / 1000;
     const dt = Math.min(0.05, last ? t - last : 0.016);
     last = t;
     frame++;
 
-    // poussières : une image sur deux suffit
-    if (frame % 2 === 0) {
+    // poussières : une image sur trois suffit (20 par seconde), elles flottent lentement
+    if (dustOn && frame % 3 === 0) {
       mctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
       mctx.clearRect(0, 0, W, H);
       for (const m of dust) {
-        m.ph += dt * 2;
-        m.y += m.vy * dt * 2;
-        m.x += Math.sin(m.ph * 0.7) * 10 * dt;
+        m.ph += dt * 3;
+        m.y += m.vy * dt * 3;
+        m.x += Math.sin(m.ph * 0.7) * 15 * dt;
         if (m.y < -5) Object.assign(m, newMote(false));
         mctx.fillStyle = `rgba(255,236,200,${m.a})`;
         mctx.fillRect(m.x, m.y, m.s * 2, m.s * 2);

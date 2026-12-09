@@ -1740,13 +1740,33 @@
     mosaiste: [['shard', 0.3, 0.5, 0.7], ['shard', 0.7, 0.5, 0.7], ['hand', 0.5, 0.64, 0.5]],
   };
 
-  /** Renvoie une URL d'image mise en cache. */
+  /**
+   * Renvoie une URL d'image mise en cache. Le PNG est gardé tel quel pour le cache durable, mais l'interface reçoit
+   * une adresse blob: courte : redessiner la main ou la carte ne fait plus analyser ni hacher des centaines de
+   * kilo-octets de texte, et le navigateur réutilise l'image déjà décodée pour chaque carte affichée de nouveau.
+   */
+  const blobs = {};
+  function blobUrl(key) {
+    if (blobs[key]) return blobs[key];
+    const d = cache[key];
+    if (typeof URL === 'undefined' || !URL.createObjectURL || typeof Blob === 'undefined' || typeof atob === 'undefined') return d;
+    try {
+      const bin = atob(d.slice(d.indexOf(',') + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      blobs[key] = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      return blobs[key];
+    } catch (e) {
+      return d;
+    }
+  }
   function url(key, opts) {
-    if (cache[key]) return cache[key];
-    const c = render(opts);
-    cache[key] = c.toDataURL('image/png');
-    persist(key, cache[key]);
-    return cache[key];
+    if (!cache[key]) {
+      const c = render(opts);
+      cache[key] = c.toDataURL('image/png');
+      persist(key, cache[key]);
+    }
+    return blobUrl(key);
   }
 
   // ------------------------------------------------------------------ cache durable (IndexedDB)

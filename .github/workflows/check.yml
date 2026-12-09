@@ -34,6 +34,8 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
           node tools/e2e.js
+      - name: Fluidité en combat (seuil large, contre les régressions grossières ; processeur ralenti ×4, sans GPU)
+        run: PERF_MAX_SLOW=50 node tools/perf.js
       - name: Langues à l'écran (anglais sans texte français, cartes qui tiennent dans les deux langues)
         run: |
           node tools/i18n-play.js en

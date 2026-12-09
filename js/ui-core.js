@@ -74,11 +74,15 @@
 
   // ------------------------------------------------------------------ écrans
   S.current = null;
+  /** Poussières de lumière : hors combat, et seulement si les animations ne sont pas réduites (réglage ou système). */
+  const dustWanted = () =>
+    S.current !== 'combat' && !UI.settings.reduce && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function show(id) {
     $$('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     S.current = id;
     hideTip();
     if (G.Audio) G.Audio.scene(id, R.run);
+    if (G.FX && G.FX.setDust) G.FX.setDust(dustWanted());
   }
   async function go(id, render) {
     await G.FX.iris(() => {
@@ -913,6 +917,7 @@
     if (f && st.titleFont !== 'dm') root.style.setProperty('--display', f[1]);
     else root.style.removeProperty('--display');
     root.classList.toggle('reduce-motion', !!st.reduce);
+    if (G.FX && G.FX.setDust) G.FX.setDust(dustWanted());
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', nuit ? '#0b0710' : '#efe6d4');
   }

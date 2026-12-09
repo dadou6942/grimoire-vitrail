@@ -177,6 +177,15 @@ disparaît pour laisser toute la place au jeu.
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
 
+**Fluidité** : la boucle d'effets s'endort quand rien ne vole (aucun éclat, aucune étincelle) ; les poussières de lumière,
+dessinées 20 fois par seconde, sont coupées en combat et quand les animations sont réduites ; sur téléphone, le canevas
+des éclats est limité à une densité de 1,5 ; les vitraux générés sont servis en adresses `blob:` (le PNG reste dans le
+cache durable), ce qui évite de réanalyser des centaines de kilo-octets de texte à chaque nouvel affichage de la main.
+`node tools/perf.js [adresse d'une autre version]` mesure un combat au doigt sur un iPhone 14 simulé, processeur ralenti ×4,
+sans GPU (`PERF_CPU`, `PERF_GPU=1`), et compare au besoin deux versions sur la même machine. La CI échoue au-delà de 50 %
+d'images lentes : un seuil large, les machines de la CI n'étant pas un téléphone ; rien ne remplace une mesure sur un vrai
+Android d'entrée de gamme.
+
 ## Son
 
 Musique et bruitages sont **synthétisés par le jeu** (Web Audio) : aucun fichier son, rien à télécharger, le jeu reste jouable hors ligne.
@@ -253,6 +262,7 @@ tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), 
 tools/paliers.js        taux de victoire du bot à chaque palier, et chutes de plus de moitié : node tools/paliers.js 1000
 tools/skills.js         poids de l'arbre de compétences (bot, nœud par nœud et arbre complet) : node tools/skills.js 600
 tools/make-icons.js     icônes de l’application
+tools/perf.js           fluidité d'un combat au doigt (téléphone simulé, processeur ralenti) : node tools/perf.js [autre version]
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes
 tools/bump.js           numéro de version (à lancer avant chaque publication : node tools/bump.js X.Y.Z)
