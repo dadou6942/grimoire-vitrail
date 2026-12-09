@@ -448,6 +448,8 @@
   UI.openGlass = openGlass;
 
   // ------------------------------------------------------------------ carrefour : choisir sa porte
+  // pictogramme de chaque type de salle, lisible même de loin (le vitrail reste en fond de médaillon)
+  const NODE_ICON = { combat: 'sword', elite: 'skull', merchant: 'coin', altar: 'altar', event: 'mystery', boss: 'crown', treasure: 'chest' };
   const NODE_NAME = { combat: T('Combat'), elite: T('Élite'), merchant: T('Marchand'), altar: T('Autel'), event: T('Mystère'), boss: T('Gardien'), treasure: T('Trésor') };
   function doorInfo(d) {
     const run = R.run;
@@ -520,7 +522,7 @@
       const cls = ['mn', `t-${n.type}`, can ? 'reach' : '', done ? 'done' : '', r < run.step && !done ? 'past' : '', !can && r >= run.step ? 'far' : ''].filter(Boolean).join(' ');
       const badge = n.group ? `<span class="mn-count">×${n.group.length}</span>` : '';
       const mod = n.mod ? `<span class="mn-mod" title="${G.MODS[n.mod].name}"></span>` : '';
-      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}">${badge}${mod}${can ? `<span class="mn-lab">${NODE_NAME[n.type]}</span>` : ''}</button>`;
+      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}"><span class="mn-ico">${icon(NODE_ICON[n.type])}</span>${badge}${mod}${can ? `<span class="mn-lab">${NODE_NAME[n.type]}</span>` : ''}</button>`;
     };
     rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);
@@ -528,9 +530,15 @@
       topbar(whereText()) +
       `<div class="act-title"><div class="n">${L`${S.cycleTag(run)}Acte ${ROMAN[run.act]} · ${boss ? T('Le gardien') : L`Étage ${run.step + 1} sur ${R.FLOORS}`}`}</div><h2>${G.ACT_POOLS[run.act].name}</h2></div>` +
       `<div class="map-board"><svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}</div>` +
+      legend(rows) +
       `<p class="cross-hint">${boss ? T('Le gardien t’attend en haut de la nef.') : run.at === null && run.step > 0 ? T('Choisis ta prochaine salle.') : run.step === 0 ? T('Choisis où entrer : la carte montre où chaque chemin mène.') : T('Suis un des chemins lumineux.')}</p>` +
       `<div class="door-detail"></div>`;
     bindTopbar(el);
+    const leg = $('.map-legend', el);
+    if (leg) leg.addEventListener('toggle', () => {
+      UI.settings.legend = leg.open;
+      saveSettings();
+    });
     const detail = $('.door-detail', el);
     const select = (r, idx) => {
       const n = r === R.FLOORS ? { type: 'boss', enemy: R.bossOf(run.act) } : rows[r][idx];
@@ -558,6 +566,17 @@
     tutorial('doors');
     // compétences « choix de départ » : proposées à l'arrivée sur la carte (et de nouveau après une reprise)
     if (run.prep && run.prep.length && UI.offerPrep) setTimeout(() => R.run === run && S.current === 'map' && UI.offerPrep(), 450);
+  }
+
+  /** Légende repliable de la carte : un pictogramme par type de salle présent dans l'acte. */
+  function legend(rows) {
+    const types = ['combat', 'elite', 'event', 'merchant', 'altar', 'treasure'].filter((t) => rows.some((row) => row.some((n) => n.type === t)));
+    types.push('boss');
+    const open = UI.settings.legend === undefined ? !R.meta.wins : !!UI.settings.legend;
+    return (
+      `<details class="map-legend"${open ? ' open' : ''}><summary>${types.map((t) => `<i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>`).join('')}<span>${L`Légende`}</span></summary>` +
+      `<div class="ml-list">${types.map((t) => `<span class="t-${t}"><i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>${NODE_NAME[t]}</span>`).join('')}</div></details>`
+    );
   }
 
   let entering = false;

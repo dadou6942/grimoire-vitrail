@@ -56,6 +56,18 @@ const check = (ok, label, extra) => {
     await page.click('#b-start');
     await page.waitForTimeout(1200);
     check(await page.evaluate(() => document.querySelectorAll('.mn-lab').length === document.querySelectorAll('.mn.reach').length && document.querySelectorAll('.mn.reach').length > 0), 'chaque salle accessible porte son nom');
+    const pict = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('.map-board .mn')];
+      const far = nodes.filter((n) => n.classList.contains('far'));
+      const visible = (n) => {
+        const i = n.querySelector('.mn-ico');
+        return !!i && i.querySelector('svg path').getAttribute('d').length > 10 && parseFloat(getComputedStyle(i).opacity) > 0.8 && parseFloat(getComputedStyle(n).opacity) > 0.8;
+      };
+      const types = new Set(nodes.map((n) => [...n.classList].find((c) => c.startsWith('t-'))));
+      const legend = [...document.querySelectorAll('.map-legend .ml-list span')].map((s) => s.className);
+      return { all: nodes.every((n) => n.querySelector('.mn-ico')), far: far.length > 0 && far.every(visible), legend: [...types].every((t) => legend.includes(t)) };
+    });
+    check(pict.all && pict.far && pict.legend, 'chaque salle, même lointaine, porte un pictogramme net, et la légende les explique', pict);
     const idx = await page.evaluate(() => Math.max(0, G.Run.run.doors.findIndex((d) => d.type === 'combat')));
     await (await page.$$('.mn.reach'))[idx].click({ force: true });
     await page.click('#b-door', { force: true });

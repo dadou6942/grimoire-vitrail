@@ -365,7 +365,18 @@ html[data-theme='jour'] .eclat-pick { background: #fffdf6; color: var(--ink); bo
 html[data-theme='jour'] .eclat-pick .ep-t { color: var(--accent); }
 
 /* carte : ce qu'on peut choisir ressort nettement (v2.7.2) */
-html[data-theme='jour'] .mn.far { opacity: 0.46; filter: saturate(0.38); }
+html[data-theme='jour'] .mn.far { opacity: 1; filter: none; }
+html[data-theme='jour'] .mn.far img { opacity: 0.5; filter: saturate(0.38); }
+html[data-theme='jour'] .mn-ico, html[data-theme='jour'] .ml-i { background: rgba(255, 250, 240, 0.86); box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.25); }
+html[data-theme='jour'] .mn-ico svg, html[data-theme='jour'] .ml-i svg { filter: none; }
+html[data-theme='jour'] .t-combat > .mn-ico svg, html[data-theme='jour'] .ml-i.t-combat svg { fill: #a3202f; }
+html[data-theme='jour'] .t-elite > .mn-ico svg, html[data-theme='jour'] .ml-i.t-elite svg { fill: #6b2fa8; }
+html[data-theme='jour'] .t-merchant > .mn-ico svg, html[data-theme='jour'] .ml-i.t-merchant svg { fill: #8a6410; }
+html[data-theme='jour'] .t-altar > .mn-ico svg, html[data-theme='jour'] .ml-i.t-altar svg { fill: #1f5f8f; }
+html[data-theme='jour'] .t-event > .mn-ico svg, html[data-theme='jour'] .ml-i.t-event svg { fill: #2f7a4a; }
+html[data-theme='jour'] .t-treasure > .mn-ico svg, html[data-theme='jour'] .ml-i.t-treasure svg { fill: #9a5a12; }
+html[data-theme='jour'] .t-boss > .mn-ico svg, html[data-theme='jour'] .ml-i.t-boss svg { fill: #a3202f; }
+html[data-theme='jour'] .ml-list span { color: var(--ink); }
 html[data-theme='jour'] .mn.past { opacity: 0.24; filter: grayscale(0.8); }
 html[data-theme='jour'] .mn.done { opacity: 0.85; }
 html[data-theme='jour'] .mn.reach { opacity: 1; filter: none; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 5px var(--accent), 0 0 22px rgba(163, 32, 47, 0.55); }
