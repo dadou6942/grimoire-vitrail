@@ -150,5 +150,35 @@ for (const ev of G.EVENTS) {
   });
 }
 
+// PV annoncés sur la porte = PV à l'arrivée : chaque ennemi, seul, en meute ou en escorte, à chaque palier,
+// en boucle sans fin et avec la variante « cuirassé », tombe dans la fourchette annoncée
+{
+  const MIN = { pack2: 1, pack3: 1, escort: 1 };
+  let cases = 0;
+  for (const id of Object.keys(G.ENEMIES)) {
+    for (const palier of [0, 1, 5, 6, 10]) {
+      for (const cycle of [0, 2]) {
+        for (const mod of [null, 'cuirasse']) {
+          for (const minion of [null, ...Object.keys(MIN)]) {
+            R.newRun('chevalier', palier);
+            R.run.cycle = cycle;
+            const [a, b] = R.enemyHpRange(id, minion, mod);
+            const seen = new Set();
+            for (let k = 0; k < 40; k++) {
+              const c = new G.Combat([minion ? { id, minion } : { id }], null, mod);
+              seen.add(c.enemies[0].maxHp);
+            }
+            const lo = Math.min(...seen);
+            const hi = Math.max(...seen);
+            cases++;
+            ok(lo >= a && hi <= b, `${id} (palier ${palier}, boucle ${cycle}, ${mod || 'normal'}, ${minion || 'seul'}) : PV ${lo}–${hi} hors de l'annonce ${a}–${b}`);
+          }
+        }
+      }
+    }
+  }
+  ok(cases > 1000, `${cases} cas de PV annoncés comparés`);
+}
+
 console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
 process.exit(failed ? 1 : 0);

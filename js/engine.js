@@ -1030,9 +1030,12 @@
   // pactes, compétences et reliques passent tous par les mêmes « crochets » (R.effects()).
   const MINION = { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 } };
 
-  function makeEnemy(id, idx, scale, mod, run) {
-    const def = G.ENEMIES[id];
-    let hp = Math.round(def.hp[0] + rand() * (def.hp[1] - def.hp[0]));
+  /**
+   * PV d'un ennemi pour un tirage `roll` entre 0 et 1 (variante, meute, palier et boucle compris) :
+   * la même règle sert à le créer et à l'annoncer sur la porte.
+   */
+  function enemyHp(def, roll, scale, mod, run) {
+    let hp = Math.round(def.hp[0] + roll * (def.hp[1] - def.hp[0]));
     if (scale) hp = Math.max(6, Math.round(hp * scale.hp));
     if (mod === 'cuirasse') hp = Math.round(hp * 1.15);
     hp = Math.round(hp * (G.HP_MUL || 1));
@@ -1042,6 +1045,20 @@
     const cyc = run.cycle || 0;
     if (cyc) hp = Math.round(hp * R.cycleHp(cyc));
     if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
+    return hp;
+  }
+  /** Fourchette [min, max] des PV qu'aura l'ennemi `id` derrière une porte (minion : 'pack2', 'pack3', 'escort'). */
+  R.enemyHpRange = (id, minion, mod) => {
+    const def = G.ENEMIES[id];
+    const scale = minion ? MINION[minion] : null;
+    return [enemyHp(def, 0, scale, mod, R.run), enemyHp(def, 1, scale, mod, R.run)];
+  };
+
+  function makeEnemy(id, idx, scale, mod, run) {
+    const def = G.ENEMIES[id];
+    const pal = run.palier || 0;
+    const cyc = run.cycle || 0;
+    const hp = enemyHp(def, rand(), scale, mod, run);
     const e = {
       uid: 'e' + idx, id, def, name: def.name, hp, maxHp: hp, block: 0,
       st: Object.assign({}, def.start || {}), intent: null, turn: idx, moveKey: null,

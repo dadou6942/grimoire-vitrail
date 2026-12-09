@@ -455,15 +455,25 @@
       const e = G.ENEMIES[d.enemy];
       const mod = d.mod ? G.MODS[d.mod] : null;
       const reward = d.type === 'boss' ? T('Relique de gardien · carte rare · PV restaurés') : d.type === 'elite' ? T('Relique · beaucoup d’or · carte') : T('Or · carte · peut-être une fiole');
-      const others = (d.group || []).slice(1).map((id) => G.ENEMIES[id].name);
-      const groupTxt = !d.group ? '' : d.minion === 'escort' ? L`Escorté par : ${others.join(', ')}. ` : L`Une meute : ${d.group.map((id) => G.ENEMIES[id].name).join(', ')}. Chacun est plus faible, mais ils frappent ensemble. `;
+      // PV annoncés = PV à l'arrivée : même calcul que la création de l'ennemi (variante, meute, palier, boucle)
+      const hpTxt = (id, minion) => {
+        const [a, b] = R.enemyHpRange(id, minion, d.mod);
+        return a === b ? L`${a} PV` : L`${a} à ${b} PV`;
+      };
+      const named = (id, minion) => L`${G.ENEMIES[id].name} (${hpTxt(id, minion)})`;
+      const others = (d.group || []).slice(1).map((id) => named(id, 'escort'));
+      const groupTxt = !d.group
+        ? ''
+        : d.minion === 'escort'
+          ? L`${hpTxt(d.enemy)}. Escorté par : ${others.join(', ')}. `
+          : L`Une meute : ${d.group.map((id) => named(id, d.minion)).join(', ')}. Chacun est plus faible, mais ils frappent ensemble. `;
       return {
         kicker: d.type === 'boss' ? T('Gardien de l’acte') : d.type === 'elite' ? (d.group ? T('Élite escortée') : T('Élite')) : d.group ? L`Meute ×${d.group.length}` : T('Combat'),
         group: d.group ? d.group.length : 0,
         title: d.group && d.minion !== 'escort' ? T('Meute') : e.name,
         art: G.Art.enemy(d.enemy),
         portrait: true,
-        desc: (mod ? `<b class="mod">${mod.name}</b> ${mod.desc} ` : '') + (groupTxt || L`${e.hp[0]} PV.`),
+        desc: (mod ? `<b class="mod">${mod.name}</b> ${mod.desc} ` : '') + (groupTxt || hpTxt(d.enemy) + '.'),
         reward: (mod ? `${reward} · <b>${mod.reward}</b>` : reward) + (d.group ? T(' · <b>butin plus riche</b>') : ''),
       };
     }
