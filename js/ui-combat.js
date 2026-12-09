@@ -151,6 +151,7 @@
     const guided = n === 1 && type === 'combat' && !UI.settings.tuto.combat && !UI.settings.tuto.guided;
     if (guided) guideRig(c);
     c.start();
+    if (guided) guideIntent(c);
     renderCombat(true);
     saveCombat('player');
     setTimeout(layoutHand, 620);
@@ -180,6 +181,42 @@
     const blk = take((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0, 2);
     c.pile.push(...atk, ...blk);
   }
+  /** Premier tour guidé : un ennemi annonce une attaque (la plus douce qu'il ait), pour que la consigne d'Armure dise vrai. */
+  function guideIntent(c) {
+    const isAtk = (m) => !!(m && m.dmg > 0);
+    if (c.alive().some((e) => isAtk(e.intent))) return;
+    for (const e of c.alive()) {
+      const moves = c.movesOf(e);
+      const key = Object.keys(moves)
+        .filter((k) => isAtk(moves[k]) && !moves[k].summon && !moves[k].split)
+        .sort((a, b) => moves[a].dmg * (moves[a].hits || 1) - moves[b].dmg * (moves[b].hits || 1))[0];
+      if (!key) continue;
+      e.moveKey = key;
+      e.intent = moves[key];
+      c.refreshCopy();
+      return;
+    }
+  }
+  /** Étape du combat guidé selon ce que montre l'écran : Encre restante et intention réelle des ennemis. */
+  function guideStepOf(c) {
+    const attacked = c.alive().some((e) => {
+      const info = c.intentInfo(e);
+      return !!(info && info.kinds.includes('atk'));
+    });
+    const hasBlock = c.ink > 0 && attacked && c.hand.some((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0 && c.canPlay(k));
+    if (c.stats.played < 1 && c.hand.some((k) => G.CARDS[k.id].type === 'atk' && c.canPlay(k))) return 'attack';
+    if (c.stats.played < 2 && hasBlock && c.turn < 2) return 'block';
+    if (c.turn < 2) return 'end';
+    return 'done';
+  }
+  /** Une consigne dépassée (Encre épuisée, intention changée) s'efface tout de suite, sans attendre la suivante. */
+  function guideHideStale() {
+    const c = C.combat;
+    const g = $('#guide');
+    if (!c || !g || !guide.shown || guide.shown.startsWith(guideStepOf(c))) return;
+    g.className = '';
+    guide.shown = '';
+  }
   function guideStop(done) {
     guide.on = false;
     guide.shown = '';
@@ -206,12 +243,7 @@
     if (!guide.on) return;
     const c = C.combat;
     if (!c || c.over || S.current !== 'combat') return guideStop(true);
-    const hasBlock = c.hand.some((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0 && c.canPlay(k));
-    let step;
-    if (c.stats.played < 1) step = 'attack';
-    else if (c.stats.played < 2 && hasBlock && c.turn < 2) step = 'block';
-    else if (c.turn < 2) step = 'end';
-    else step = 'done';
+    const step = guideStepOf(c);
     const find = (f) => {
       const k = c.hand.find(f);
       return k ? handEls.get(k.uid) || $(`#combat .hand .card[data-uid="${k.uid}"]`) : null;
@@ -236,7 +268,7 @@
       } else pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
     }
     g.className = 'show';
-    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : T('Passer')}</button></div>`;
+    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" data-step="${step}" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : T('Passer')}</button></div>`;
     $('.guide-skip', g).onclick = () => guideStop(true);
     if (step === 'done') setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
   }
@@ -319,7 +351,10 @@
   }
 
   function renderCombat(fresh) {
-    if (guide.on) setTimeout(guideTick, 650);
+    if (guide.on) {
+      guideHideStale();
+      setTimeout(guideTick, 650);
+    }
     const c = C.combat;
     const el = $('#combat');
     R.run.hp = c.p.hp;

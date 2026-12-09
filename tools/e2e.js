@@ -218,6 +218,37 @@ const check = (ok, label, extra) => {
     check(g1.ring && g1.hand.includes('atk') && g1.hand.includes('skl'), 'premier combat : main utile et consigne sur une carte', g1);
     await page.click('#guide .guide-skip');
     check(!(await page.evaluate(() => document.querySelector('#guide').classList.contains('show'))), 'le guide se ferme sur « Passer »');
+    // la consigne d'Armure ne contredit jamais l'écran : la Gargouille ouvre d'ordinaire sur « Se pétrifier »,
+    // le combat guidé lui fait annoncer une attaque ; et sans Encre, l'étape d'Armure disparaît
+    await page.evaluate(() => {
+      G.UI.settings.tuto = { doors: true, map: true };
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.go('combat', () => G.UI.shared.startCombat('gargouille', 'combat'));
+    });
+    await page.waitForSelector('#guide.show .guide-bubble[data-step="attack"]', { timeout: 8000 });
+    await page.evaluate(() => {
+      const c = G.UI.C.combat;
+      const k = c.hand.find((x) => G.CARDS[x.id].type === 'atk' && c.canPlay(x));
+      G.UI.shared.tryPlay(k, G.UI.shared.handEls.get(k.uid));
+    });
+    await page.waitForSelector('#guide.show .guide-bubble[data-step="block"]', { timeout: 8000 }).catch(() => null);
+    const g2 = await page.evaluate(() => {
+      const c = G.UI.C.combat;
+      const b = document.querySelector('#guide.show .guide-bubble');
+      return { step: b && b.dataset.step, atk: c.alive().some((e) => (c.intentInfo(e) || { kinds: [] }).kinds.includes('atk')), ink: c.ink };
+    });
+    check(g2.step === 'block' && g2.atk && g2.ink > 0, 'combat guidé : la consigne d’Armure arrive face à une attaque annoncée', g2);
+    await page.evaluate(() => {
+      G.UI.C.combat.ink = 0;
+      G.UI.refresh();
+    });
+    await page.waitForTimeout(1000);
+    const g3 = await page.evaluate(() => {
+      const b = document.querySelector('#guide.show .guide-bubble');
+      return b ? b.dataset.step : null;
+    });
+    check(g3 !== 'block', 'combat guidé : plus d’Encre, plus de consigne d’Armure', g3);
+    await page.evaluate(() => document.querySelector('#guide .guide-skip') && document.querySelector('#guide .guide-skip').click());
     // fin de tour automatique : plus de carte jouable → le tour se termine seul ; réglage coupé → il reste ouvert
     for (const auto of [true, false]) {
       await page.evaluate((a) => {
