@@ -377,6 +377,7 @@ html[data-theme='jour'] .t-event > .mn-ico svg, html[data-theme='jour'] .ml-i.t-
 html[data-theme='jour'] .t-treasure > .mn-ico svg, html[data-theme='jour'] .ml-i.t-treasure svg { fill: #9a5a12; }
 html[data-theme='jour'] .t-boss > .mn-ico svg, html[data-theme='jour'] .ml-i.t-boss svg { fill: #a3202f; }
 html[data-theme='jour'] .ml-list span { color: var(--ink); }
+html[data-theme='jour'] .map-legend summary, html[data-theme='jour'] .ml-list { background: #fffaf0; box-shadow: 0 0 0 1px rgba(35, 29, 43, 0.18), 0 4px 12px rgba(70, 45, 10, 0.15); }
 html[data-theme='jour'] .mn.past { opacity: 0.24; filter: grayscale(0.8); }
 html[data-theme='jour'] .mn.done { opacity: 0.85; }
 html[data-theme='jour'] .mn.reach { opacity: 1; filter: none; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 5px var(--accent), 0 0 22px rgba(163, 32, 47, 0.55); }

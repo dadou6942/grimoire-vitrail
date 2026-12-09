@@ -1229,14 +1229,14 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .t-treasure > .mn-ico svg, .ml-i.t-treasure svg { fill: #ffd59a; }
 .t-boss > .mn-ico svg, .ml-i.t-boss svg { fill: #ffb0b0; }
 .mn.t-boss .mn-ico { inset: 22%; }
-.map-legend { align-self: center; max-width: 100%; margin: 4px auto 0; font-size: 13px; color: var(--parch-dim); }
-.map-legend summary { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; cursor: pointer; list-style: none; }
+.map-legend { position: absolute; right: 6px; top: 6px; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; color: var(--parch-dim); }
+.map-legend summary { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border-radius: 16px; cursor: pointer; list-style: none; background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
 .map-legend summary::-webkit-details-marker { display: none; }
-.map-legend summary span { margin-left: 6px; font-family: var(--label); letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
-.map-legend[open] summary .ml-i { display: none; }
+.map-legend summary svg { width: 15px; height: 15px; fill: currentColor; }
+.map-legend summary span { font-family: var(--label); letter-spacing: 0.1em; text-transform: uppercase; font-size: 12px; }
 .ml-i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(12, 9, 16, 0.6); box-shadow: 0 0 0 1px rgba(245, 220, 150, 0.45); flex: none; }
-.ml-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 2px 8px 6px; }
-.ml-list span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--parch); }
+.ml-list { display: grid; gap: 5px; margin-top: 5px; padding: 8px 12px 8px 8px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, 0.35); }
+.ml-list span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--parch); }
 .mn-mod { position: absolute; left: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 0 1.5px var(--lead), 0 0 6px var(--ruby-hi); }
 .door-detail .dd-art { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; }
 .dd-far { flex: none; font-style: italic; color: var(--parch-dim); font-size: 14px; text-align: center; max-width: 80px; }

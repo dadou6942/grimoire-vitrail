@@ -529,18 +529,22 @@
     el.innerHTML =
       topbar(whereText()) +
       `<div class="act-title"><div class="n">${L`${S.cycleTag(run)}Acte ${ROMAN[run.act]} · ${boss ? T('Le gardien') : L`Étage ${run.step + 1} sur ${R.FLOORS}`}`}</div><h2>${G.ACT_POOLS[run.act].name}</h2></div>` +
-      `<div class="map-board"><svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}</div>` +
-      legend(rows) +
+      `<div class="map-board"><svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}${legend(rows)}</div>` +
       `<p class="cross-hint">${boss ? T('Le gardien t’attend en haut de la nef.') : run.at === null && run.step > 0 ? T('Choisis ta prochaine salle.') : run.step === 0 ? T('Choisis où entrer : la carte montre où chaque chemin mène.') : T('Suis un des chemins lumineux.')}</p>` +
       `<div class="door-detail"></div>`;
     bindTopbar(el);
+    // la légende se pose dans un coin de la carte (elle ne repousse ni les salles ni le bouton « Franchir ») ;
+    // ouverte d'elle-même pour qui n'a jamais gagné, elle se replie dès qu'on touche une salle
     const leg = $('.map-legend', el);
-    if (leg) leg.addEventListener('toggle', () => {
-      UI.settings.legend = leg.open;
-      saveSettings();
-    });
+    if (leg) {
+      leg.addEventListener('toggle', () => {
+        UI.settings.legend = leg.open;
+        saveSettings();
+      });
+    }
     const detail = $('.door-detail', el);
     const select = (r, idx) => {
+      if (leg && leg.open) leg.open = false;
       const n = r === R.FLOORS ? { type: 'boss', enemy: R.bossOf(run.act) } : rows[r][idx];
       const door = reach.findIndex((d) => (boss ? d.type === 'boss' : r === run.step && d.idx === idx));
       $$('.mn', el).forEach((x) => x.classList.toggle('sel', Number(x.dataset.r) === r && Number(x.dataset.i) === idx));
@@ -574,7 +578,7 @@
     types.push('boss');
     const open = UI.settings.legend === undefined ? !R.meta.wins : !!UI.settings.legend;
     return (
-      `<details class="map-legend"${open ? ' open' : ''}><summary>${types.map((t) => `<i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>`).join('')}<span>${L`Légende`}</span></summary>` +
+      `<details class="map-legend"${open ? ' open' : ''}><summary aria-label="${L`Légende`}">${icon('log')}<span>${L`Légende`}</span></summary>` +
       `<div class="ml-list">${types.map((t) => `<span class="t-${t}"><i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>${NODE_NAME[t]}</span>`).join('')}</div></details>`
     );
   }
