@@ -346,6 +346,7 @@
     R.askPersistence();
     loadSettings();
     applyLook();
+    if (G.Audio) G.Audio.init(UI.settings);
     if (G.Cloud) G.Cloud.init();
     fitStage();
     setCardWidth();

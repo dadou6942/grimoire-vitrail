@@ -270,6 +270,7 @@
       `<button class="tile" id="pf-account">${icon('user')}<span class="t">Compte</span><span class="s">${G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn() ? 'connecté' : 'et sauvegarde'}</span></button>` +
       `<button class="tile" id="pf-speed">${icon('speed')}<span class="t">Animations</span><span class="s">${motionLabel()}</span></button>` +
       `<button class="tile" id="pf-look">${icon('rose')}<span class="t">Apparence</span><span class="s">${UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour'}</span></button>` +
+      `<button class="tile" id="pf-sound">${icon('sound')}<span class="t">Son</span><span class="s">${S.soundLabel()}</span></button>` +
       `<button class="tile" id="pf-gloss">${icon('bulb')}<span class="t">Glossaire</span><span class="s">règles en bref</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">Conseils</span><span class="s">les revoir</span></button>` +
       `</div>` +
@@ -282,6 +283,7 @@
       renderTitle();
     };
     $('#pf-look').onclick = () => openLook(() => renderTitle());
+    $('#pf-sound').onclick = () => S.openSound(() => renderTitle());
     $('#pf-gloss').onclick = () => openGlossary(() => renderTitle());
     $('#pf-tuto').onclick = () => {
       UI.settings.tuto = {};
@@ -430,6 +432,7 @@
           if (inCombat) return UI.toast('Pas en plein combat.');
           const entry = run.vitraux[Number(b.dataset.i)];
           if (!R.toggleVitrail(Number(b.dataset.i))) return UI.toast('Toutes tes alvéoles sont pleines : retire d’abord un vitrail.');
+          if (G.Audio) G.Audio.sfx('glassSet');
           lit = entry && entry.on ? entry : null;
           draw();
           if (lit) S.haptic(0);
@@ -550,6 +553,7 @@
     entering = true;
     setTimeout(() => (entering = false), 1500);
     const d = R.chooseDoor(i);
+    if (G.Audio) G.Audio.sfx('door');
     if (d.type === 'combat' || d.type === 'elite' || d.type === 'boss') go('combat', () => S.startCombat(S.doorSpec(d), d.type, d.mod));
     else if (d.type === 'event') go('event', () => S.renderEvent(R.nextEvent()));
     else if (d.type === 'merchant') go('shop', () => S.renderShop(true));

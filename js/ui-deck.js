@@ -506,6 +506,7 @@
     void el.offsetWidth;
     el.classList.add('show');
     G.FX.burst(window.innerWidth / 2, 70, '245,220,150', 24);
+    if (G.Audio) G.Audio.sfx('ach');
     setTimeout(() => {
       el.classList.toggle('show', false);
       setTimeout(nextAch, 400);

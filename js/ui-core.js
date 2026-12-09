@@ -45,6 +45,7 @@
     close: 'M6 4.6l6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z',
     hero: 'M12 2l7 3v6c0 5-3 9-7 11-4-2-7-6-7-11V5zm0 4a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm-3.5 9h7c-.6-2-2-3-3.5-3s-2.9 1-3.5 3z',
     play: 'M8 4l12 8-12 8z',
+    sound: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05A4.5 4.5 0 0016.5 12zM14 3.23v2.06a7 7 0 010 13.42v2.06A9 9 0 0014 3.23z',
     gear: 'M10.5 2h3l.5 2.6 2 .9 2.2-1.5 2.1 2.1-1.5 2.2.9 2 2.6.5v3l-2.6.5-.9 2 1.5 2.2-2.1 2.1-2.2-1.5-2 .9-.5 2.6h-3l-.5-2.6-2-.9-2.2 1.5-2.1-2.1 1.5-2.2-.9-2L2 13.5v-3l2.6-.5.9-2L4 5.8l2.1-2.1 2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
@@ -67,6 +68,7 @@
     $$('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     S.current = id;
     hideTip();
+    if (G.Audio) G.Audio.scene(id, R.run);
   }
   async function go(id, render) {
     await G.FX.iris(() => {
@@ -247,8 +249,24 @@
     }
     return h;
   }
+  let goldRun = null;
+  let goldSeen = 0;
+  /** Un tintement quand la bourse affichée change (gain ou achat), jamais en plein combat. */
+  function goldWatch(run) {
+    if (!run) return;
+    if (goldRun !== run) {
+      goldRun = run;
+      goldSeen = run.gold;
+      return;
+    }
+    if (run.gold === goldSeen) return;
+    const fighting = S.C && S.C.combat && !S.C.combat.over;
+    if (!fighting && G.Audio) G.Audio.sfx(run.gold > goldSeen ? 'gold' : 'buy', { n: Math.ceil(Math.abs(run.gold - goldSeen) / 25) });
+    goldSeen = run.gold;
+  }
   function topbar(where) {
     const run = R.run;
+    goldWatch(run);
     return (
       `<div class="topbar">` +
       `<div class="stat hp">${icon('heart')}<span class="v-hp">${run.hp}/${run.maxHp}</span></div>` +
@@ -284,6 +302,7 @@
     if (hp) hp.textContent = `${run.hp}/${run.maxHp}`;
     const g = $('.v-gold', root);
     if (g) g.textContent = run.gold;
+    goldWatch(run);
     const gb = $('.b-glass .badge', root);
     if (gb) gb.textContent = `${R.equippedVitraux().length}/${R.slotCount()}`;
     const badge = $('.b-deck .badge', root);
@@ -505,6 +524,56 @@
     });
   }
 
+  // ---- réglages du son : deux volumes indépendants
+  const SOUND_LEVELS = [['0', 'Coupé'], ['0.35', 'Bas'], ['0.7', 'Moyen'], ['1', 'Fort']];
+  const levelName = (v) => (SOUND_LEVELS.find(([x]) => Math.abs(Number(x) - v) < 0.05) || SOUND_LEVELS[2])[1].toLowerCase();
+  const soundLabel = () => {
+    const st = UI.settings;
+    if (!st.music && !st.sfx) return 'coupé';
+    return `musique ${levelName(st.music)} · effets ${levelName(st.sfx)}`;
+  };
+  function openSound(back) {
+    const ov = $('#menu');
+    const st = UI.settings;
+    const seg = (key) =>
+      `<div class="seg" data-key="${key}">` +
+      SOUND_LEVELS.map(([v, label]) => `<button data-v="${v}" class="${Math.abs(Number(v) - st[key]) < 0.05 ? 'on' : ''}">${label}</button>`).join('') +
+      `</div>`;
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="Son"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>Son</h2><span>Réglages enregistrés sur cet appareil</span></div>` +
+      `<div class="look-sheet">` +
+      `<div class="look-row"><div class="lab">Musique</div>${seg('music')}</div>` +
+      `<div class="look-row"><div class="lab">Effets</div>${seg('sfx')}</div>` +
+      `<p class="foot">${G.Audio && G.Audio.supported ? 'Sur iPhone, le son suit le bouton silencieux et ne coupe pas la musique d’une autre application.' : 'Ce navigateur ne permet pas de jouer le son du jeu.'}</p>` +
+      `</div>` +
+      `<button class="btn gold" id="snd-ok">Terminé</button></div>`;
+    ov.classList.add('show');
+    const done = () => {
+      ov.classList.remove('show');
+      if (back) back();
+    };
+    $('#snd-ok').onclick = done;
+    ov.onclick = (e) => {
+      if (e.target === ov) done();
+    };
+    ov.querySelectorAll('[data-key]').forEach((grp) => {
+      grp.querySelectorAll('button').forEach((b) => {
+        b.onclick = () => {
+          const key = grp.dataset.key;
+          st[key] = Number(b.dataset.v);
+          saveSettings();
+          if (G.Audio) {
+            G.Audio.setVolume(key, st[key]);
+            if (key === 'sfx') G.Audio.sfx('relic');
+          }
+          openSound(back);
+        };
+      });
+    });
+  }
+
   // ---- menu de pause
   function openMenu() {
     const ov = $('#menu');
@@ -521,6 +590,7 @@
       (S.current === 'combat' && S.openLog ? tile('m-log', 'log', 'Journal du combat', 'les derniers tours') : '') +
       tile('m-speed', 'speed', 'Animations', motionLabel()) +
       tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
+      tile('m-sound', 'sound', 'Son', soundLabel()) +
       tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
       tile('m-news', 'bulb', 'Nouveautés', 'version ' + (window.GRIMOIRE_VERSION || '')) +
       tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
@@ -555,6 +625,7 @@
       openMenu();
     };
     $('#m-look').onclick = () => openLook(() => openMenu());
+    $('#m-sound').onclick = () => openSound(() => openMenu());
     $('#m-gloss').onclick = () => openGlossary(() => openMenu());
     $('#m-news').onclick = () => openNews(() => openMenu());
     if ($('#m-log')) $('#m-log').onclick = () => S.openLog(() => openMenu());
@@ -727,7 +798,18 @@
   }
   UI.openAccount = openAccount;
 
-  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm' };
+  // un léger clic sous le doigt pour chaque bouton (les cartes ont leurs propres sons)
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!G.Audio || !e.target.closest) return;
+      const b = e.target.closest('button, .tile, .choice, .mn');
+      if (b && !b.disabled && !b.closest('.hand') && !b.classList.contains('potion')) G.Audio.sfx('ui');
+    },
+    true
+  );
+
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7 };
   const ACCENTS = [
     ['Rubis', '#a3202f'],
     ['Cobalt', '#2a56b8'],
@@ -794,5 +876,5 @@
   const cycleTag = (run) => (run && run.cycle ? `Boucle ${run.cycle + 1} · ` : '');
   const whereText = () => `${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, refreshTopbar, saveSettings, show, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, soundLabel, topbar, tutorial, whereText });
 })(window.G = window.G || {});

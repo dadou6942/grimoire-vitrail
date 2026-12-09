@@ -26,3 +26,5 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
           node tools/e2e.js
+      - name: Son (rendu hors ligne, niveaux et saturation)
+        run: node tools/audio-check.js

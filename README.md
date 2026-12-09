@@ -167,6 +167,20 @@ disparaît pour laisser toute la place au jeu.
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
 
+## Son
+
+Musique et bruitages sont **synthétisés par le jeu** (Web Audio) : aucun fichier son, rien à télécharger, le jeu reste jouable hors ligne.
+
+- **Musique** : un thème par acte (les Cryptes en la mineur à la harpe, la Nef en mi phrygien au chœur, le Sanctuaire en fa lydien aux cloches),
+  une variante plus vive pour les combats et les élites, un thème propre à chacun des **dix gardiens**, et le thème de l'écran d'accueil.
+- **Bruitages** : une quarantaine (carte jouée selon son type, impact selon la force du coup, coup encaissé par l'Armure, Armure gagnée,
+  Fêlure, Brûlure, verre brisé, Éclat, or, achat, porte, fin du tour, victoire, défaite, fiole, relique…), calés sur les effets visuels.
+- Réglages > **Son** (menu pause ou onglet Profil) : volume de la musique et volume des effets, chacun Coupé, Bas, Moyen ou Fort.
+- Le son démarre au premier toucher (règle des navigateurs) et se suspend quand l'app passe en arrière-plan.
+  Sur iPhone (Safari 17 et plus), la session audio est « ambiante » : le son suit le bouton silencieux et ne coupe pas la musique d'une autre application.
+- `node tools/audio-check.js --verbose` rend chaque bruitage et chaque thème hors ligne dans Chromium et vérifie qu'aucun n'est muet ni ne sature,
+  et que la musique reste sous les effets. Les niveaux de chaque son (`LEVEL` dans `js/audio.js`) ont été calés avec cet outil.
+
 ## Apparence
 
 Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
@@ -192,6 +206,7 @@ js/cloud.js             comptes en ligne (Supabase) et synchronisation
 js/config.js            adresse et clé publique du projet Supabase (vides = sans compte)
 js/art.js               générateur de vitraux (Voronoï, plomb, grisaille, motifs et figures)
 js/fx.js                éclats de verre (pré-découpés), étincelles, poussières, transition en rosace
+js/audio.js             son : bruitages et musique synthétisés (Web Audio), volumes musique et effets
 js/ui-core.js           interface : icônes, écrans, infobulles, cartes, barre du haut, menus et réglages (crée `UI.shared`)
 js/ui-home.js           accueil et onglets, vitraux, carte des portes
 js/ui-combat.js         combat : main en éventail, gestes, tour des ennemis

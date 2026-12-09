@@ -106,6 +106,10 @@
     const c = C.combat;
     c.askEclat = true; // à l'écran, l'Éclat se choisit
     const n = c.enemies.length;
+    if (G.Audio) {
+      const lead = c.enemies.find((e) => e.def.boss) || c.enemies[0];
+      G.Audio.combat(type, lead && lead.id, R.run && R.run.act);
+    }
     if (G.Meta) c.enemies.forEach((e) => G.Meta.see('e', e.id));
     el.innerHTML =
       topbar(whereText()) +
@@ -653,6 +657,7 @@
   }
 
   function select(card, el) {
+    if (S.selectedUid !== card.uid && G.Audio) G.Audio.sfx('select');
     S.selectedUid = card.uid;
     handEls.forEach((x) => x.classList.toggle('selected', x === el));
     layoutHand(); // replace toutes les cartes : seule celle-ci reste levée
@@ -689,6 +694,7 @@
 
   function noInk(card) {
     UI.toast(G.cardCost(card) < 0 ? 'Cette carte est injouable.' : 'Pas assez d’Encre.');
+    if (G.Audio) G.Audio.sfx('error');
     const ink = $('#combat .ink');
     if (ink) {
       ink.classList.toggle('flash', false);
@@ -775,6 +781,7 @@
     const ty = sx(win.top + win.height * 0.55 - (r.top + r.height / 2));
     // la carte s'envole vers sa cible et se dissout en lumière (animation légère : transform + opacité)
     const toEnemy = def.type === 'atk';
+    if (G.Audio) G.Audio.sfx(def.type === 'atk' || def.type === 'skl' || def.type === 'pow' ? def.type : 'skl');
     el.classList.add('fly', 'played');
     const cur = el.style.transform;
     el.style.transform = toEnemy
@@ -856,6 +863,7 @@
     if (C.busy || c.over) return;
     C.busy = true;
     C.undo = null;
+    if (G.Audio) G.Audio.sfx('endTurn');
     renderCombat();
     // la main glisse vers la défausse
     const disc = $('#combat .b-disc').getBoundingClientRect();
@@ -887,7 +895,10 @@
         w.classList.add('lunge');
       }
     }
-    if (hits) await wait(T(180));
+    if (hits) {
+      if (G.Audio) G.Audio.sfx('lunge');
+      await wait(T(180));
+    }
     C.fxDelay = 0;
     c.enemyTurn();
     saveCombat('enemy');
@@ -910,12 +921,20 @@
     C.busy = true;
     renderCombat();
     if (c.won) {
+      if (G.Audio) {
+        G.Audio.theme(null);
+        G.Audio.sfx('victory', { delay: T(250) });
+      }
       await wait(T(200));
       // les vitraux encore debout se brisent (normalement déjà fait à chaque mort)
       c.enemies.forEach((en) => shatterFoe(en.uid));
       await wait(T(1000));
       S.onCombatWon();
     } else {
+      if (G.Audio) {
+        G.Audio.theme(null);
+        G.Audio.sfx('defeat');
+      }
       document.body.classList.add('shake');
       await wait(1400);
       document.body.classList.remove('shake');
@@ -1075,10 +1094,93 @@
     };
   }
 
+  /** Bruitages des événements du moteur, calés sur les effets visuels. */
+  function soundEvent(ev, delay) {
+    const A = G.Audio;
+    if (!A) return;
+    const at = { delay: Math.max(0, delay) };
+    switch (ev.t) {
+      case 'hit':
+        if (ev.kind === 'burn') {
+          if (ev.dmg > 0) A.sfx('burn', at);
+        } else if (ev.who === 'e') {
+          if (ev.dmg > 0) A.sfx(ev.kind === 'thorns' ? 'thorns' : 'hit', { delay: at.delay, tier: ev.dmg >= 15 ? 2 : ev.dmg >= 7 ? 1 : 0 });
+          else if (ev.blocked > 0) A.sfx('blocked', at);
+        } else if (ev.dmg > 0) A.sfx('hurt', { delay: at.delay, big: ev.dmg >= 10 });
+        else if (ev.blocked > 0) A.sfx('blocked', at);
+        break;
+      case 'block':
+        if (ev.n > 0) A.sfx('armor', { delay: at.delay, foe: ev.who !== 'p' });
+        break;
+      case 'status': {
+        const s = G.STATUS[ev.st];
+        if (!s || !(ev.n > 0)) break;
+        if (ev.st === 'fel') A.sfx('crack', at);
+        else if (ev.st === 'brulure') A.sfx('burn', at);
+        else if (s.good === (ev.who === 'p')) A.sfx('buff', at);
+        else A.sfx('weak', at);
+        break;
+      }
+      case 'enemyDeath': {
+        const e = C.combat && C.combat.enemies.find((x) => x.uid === ev.uid);
+        A.sfx('shatter', { delay: at.delay + 120, big: !!(e && (e.def.boss || e.def.elite)) });
+        break;
+      }
+      case 'split':
+        A.sfx('shatter', { delay: at.delay + 150, big: true });
+        break;
+      case 'reform':
+        A.sfx('glassSet', { delay: at.delay + 150 });
+        break;
+      case 'phase':
+        A.sfx('phase', at);
+        break;
+      case 'eclat':
+        A.sfx('eclat', at);
+        break;
+      case 'heal':
+        if (ev.n > 0) A.sfx('heal', at);
+        break;
+      case 'potion':
+        A.sfx('potion');
+        break;
+      case 'relic':
+        A.sfx('relic', at);
+        break;
+      case 'curse':
+        A.sfx('curse', at);
+        break;
+      case 'steal':
+        A.sfx('steal', at);
+        break;
+      case 'opened':
+        A.sfx('gold', { delay: 600, n: 3 });
+        break;
+      case 'reshuffle':
+        A.sfx('shuffle', at);
+        break;
+      case 'draw':
+        A.draw();
+        break;
+      case 'ink':
+        A.sfx('ink', at);
+        break;
+      case 'pay':
+        A.sfx('pay', at);
+        break;
+      case 'echo':
+        A.sfx('echo', at);
+        break;
+      default:
+        break;
+    }
+  }
+
   function onEvent(ev) {
     logEvent(ev);
     const d = (C.fxDelay = (C.fxDelay || 0) + (ev.t === 'hit' ? 130 : 40));
     const delay = d - 130;
+    soundEvent(ev, delay);
     // position de l'ennemi concerné (ou de la cible)
     const euid = ev.uid || (C.combat && C.combat.e.uid);
     const pe = center(foeSel(euid) + ' .window');

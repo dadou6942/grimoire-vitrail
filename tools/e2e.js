@@ -250,6 +250,26 @@ const check = (ok, label, extra) => {
     await page.waitForTimeout(300);
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     check(/Grimoire de Vitrail/.test(clip), 'copier les statistiques remplit le presse-papiers', clip);
+
+    // son : le contexte s'est éveillé au premier geste, chaque écran a son thème, et « Coupé » s'enregistre
+    const snd = await page.evaluate(() => {
+      const r = { state: G.Audio.state(), title: G.Audio.playing() };
+      G.Run.run = G.Run.run || G.Run.newRun('chevalier', 0, []);
+      G.Run.run.act = 2;
+      G.UI.shared.startCombat('mereVerriere', 'boss');
+      r.boss = G.Audio.playing();
+      G.UI.shared.startCombat('goule', 'elite');
+      r.elite = G.Audio.playing();
+      return r;
+    });
+    check(snd.state === 'running' && snd.title === 'title' && snd.boss === 'boss:mereVerriere' && snd.elite === 'act2e', 'le son s’éveille et chaque combat a son thème', snd);
+    await page.evaluate(() => G.UI.shared.openSound());
+    await page.waitForSelector('#snd-ok', { timeout: 3000 });
+    await page.click('#menu .seg[data-key="music"] button[data-v="0"]');
+    await page.waitForTimeout(200);
+    const muted = await page.evaluate(() => ({ playing: G.Audio.playing(), saved: JSON.parse(localStorage.getItem('grimoire-vitrail.settings')).music }));
+    check(muted.playing === null && muted.saved === 0, 'couper la musique l’arrête et s’enregistre', muted);
+    await page.click('#snd-ok');
   } catch (e) {
     check(false, 'parcours interrompu : ' + e.message);
   }
