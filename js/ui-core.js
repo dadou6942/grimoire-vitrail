@@ -57,7 +57,7 @@
     gear: 'M10.5 2h3l.5 2.6 2 .9 2.2-1.5 2.1 2.1-1.5 2.2.9 2 2.6.5v3l-2.6.5-.9 2 1.5 2.2-2.1 2.1-2.2-1.5-2 .9-.5 2.6h-3l-.5-2.6-2-.9-2.2 1.5-2.1-2.1 1.5-2.2-.9-2L2 13.5v-3l2.6-.5.9-2L4 5.8l2.1-2.1 2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  const ST_ICON = { voeu: 'shield', lumiere: 'eye', rosaceGuerre: 'rose', encreFeu: 'flame', verset: 'log', grimoire: 'log', coeurVerre: 'heart', veine: 'drop', riteEcarlate: 'up', force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
+  const ST_ICON = { voeu: 'shield', lumiere: 'eye', rosaceGuerre: 'rose', encreFeu: 'flame', verset: 'log', grimoire: 'log', coeurVerre: 'heart', veine: 'drop', riteEcarlate: 'up', echoNext: 'eye', ecuSerti: 'shield', braiseVeille: 'flame', sangDormant: 'drop', force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
   const TYPE_NAME = { atk: T('Attaque'), skl: T('Technique'), pow: T('Pouvoir'), curse: T('Malédiction') };
   // mots-clés des cartes, dans la langue du jeu (le texte des cartes est traduit avec le même dictionnaire)
   const KEYWORDS = {
@@ -67,6 +67,8 @@
     [T('Épines')]: T('Renvoie des dégâts à chaque coup reçu.'),
     [T('Force')]: T('Ajoute des dégâts à chaque coup.'),
     [T('Encre')]: T('Ressource pour jouer les cartes. 3 par tour.'),
+    [T('Encre dormante')]: T('L’Encre que tu ne dépenses pas se dépose dans la rosace (2 gouttes au plus). Deux gouttes l’éveillent au tour suivant : sa pastille Pouvoir est déjà allumée.'),
+    [T('Éclat')]: T('Une Attaque, une Technique et un Pouvoir joués dans le même tour allument les trois pastilles de la rosace : +1 Encre ou +4 Armure, au choix.'),
     [T('Épuise')]: T('La carte quitte le combat une fois jouée.'),
     [T('Injouable')]: T('Ne peut pas être jouée.'),
   };
@@ -255,6 +257,11 @@
     return res;
   }
 
+  /** Type affiché : les cartes doubles (prism) nomment les pastilles qu'elles allument. */
+  function typeLabel(def) {
+    if (!Array.isArray(def.prism)) return TYPE_NAME[def.type];
+    return def.prism.length >= 3 ? T('Trois couleurs') : def.prism.map((t) => TYPE_NAME[t]).join(' · ');
+  }
   function cardEl(card, combat) {
     const def = G.CARDS[card.id];
     const el = document.createElement('div');
@@ -271,7 +278,7 @@
       (cost >= 0 ? `<div class="c-cost">${cost}</div>` : '') +
       (ench ? `<div class="c-ench" title="${ench.desc}">${ench.name}</div>` : '') +
       `<div class="c-name${nameCls ? ' ' + nameCls : ''}">${G.cardName(card)}</div>` +
-      `<div class="c-type">${TYPE_NAME[def.type]}</div>` +
+      `<div class="c-type${Array.isArray(def.prism) ? ' dual' : ''}">${typeLabel(def)}</div>` +
       `<div class="c-text"><span>${cardText(card, combat)}</span></div>` +
       `<div class="c-glint"></div>`;
     return el;

@@ -72,6 +72,10 @@
     hemorragie: { name: 'Hémorragie', icon: 'drop', good: true, desc: 'Quand tu paies des PV, inflige 1 dégât direct par tranche de {n} PV payés.' },
     echoSecond: { name: 'Écho', icon: 'bell', good: true, desc: 'La première carte du deuxième tour est jouée deux fois.' },
     echoEven: { name: 'Écho', icon: 'bell', good: true, desc: 'À chaque tour pair, la première carte est jouée deux fois.' },
+    echoNext: { name: 'Écho de verre', icon: 'bell', good: true, desc: 'Attaques ou Techniques encore jouées deux fois ce tour : {n}.' },
+    braiseVeille: { name: 'Braise en veille', icon: 'flame', good: true, desc: 'À la fin de ton tour, s’il te reste de l’Encre, applique {n} Brûlure à tous les ennemis.' },
+    ecuSerti: { name: 'Écu serti', icon: 'rempart', good: true, desc: 'Au début de chaque tour, gagne {n} Armure par vitrail serti dans ta rosace.' },
+    sangDormant: { name: 'Sang dormant', icon: 'drop', good: true, desc: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace.' },
   };
 
 

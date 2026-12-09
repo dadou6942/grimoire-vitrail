@@ -214,5 +214,110 @@ for (const ev of G.EVENTS) {
   ok(e.st.fel === 2, `la Fêlure ne doit plus baisser en fin de tour (${e.st.fel})`);
 }
 
+// Cartes de la rosace et des vitraux (audit 7.1) : cartes doubles, Encre dormante versée à la main,
+// effets après l'Éclat, écho ponctuel et effets par vitrail serti.
+{
+  const R = G.Run;
+  const mk = (id, up) => ({ uid: 'k' + Math.random(), id, up: !!up });
+  const fresh = (hero) => {
+    R.newRun(hero, 0, []);
+    const c = new G.Combat('gargouille');
+    c.start();
+    c.hand = [];
+    c.ink = 9;
+    c.e.hp = c.e.maxHp = 999;
+    return c;
+  };
+  // une carte double allume deux pastilles ; avec un Pouvoir, c'est l'Éclat
+  let c = fresh('chevalier');
+  let k = mk('estocVerre');
+  c.hand.push(k);
+  c.play(k);
+  ok(c.prism.includes('atk') && c.prism.includes('skl') && !c.eclat, `Estoc de verre : pastilles ${c.prism.join(',')}`);
+  k = mk('lameLumiere');
+  c.hand.push(k);
+  c.play(k);
+  ok(c.eclat, 'Estoc de verre + un Pouvoir : Éclat');
+  // après l'Éclat, Serment de lumière donne de la Force au lieu d'Armure
+  k = mk('sermentLumiere');
+  c.hand.push(k);
+  c.play(k);
+  ok(c.p.st.force === 2, `Serment de lumière après l'Éclat : Force ${c.p.st.force || 0}`);
+  // Encre dormante versée à la main : 2 gouttes éveillent la rosace au tour suivant
+  c = fresh('chevalier');
+  c.dormant = 0;
+  k = mk('aubeArmee', true);
+  c.hand.push(k);
+  c.play(k);
+  ok(c.dormant === 1, `Aube armée : ${c.dormant} Encre dormante`);
+  c.dormantAdd(5);
+  ok(c.dormant === ((G.ROSACE && G.ROSACE.cap) || 2), `Encre dormante plafonnée : ${c.dormant}`);
+  // Écho de verre : la carte suivante (pas Écho lui-même) est jouée deux fois, une seule fois
+  c = fresh('sorciere');
+  k = mk('echoVerre');
+  c.hand.push(k);
+  c.play(k);
+  const hp0 = c.e.hp;
+  c.e.block = 0;
+  for (const id of ['trait', 'trait']) {
+    const t = mk(id);
+    c.hand.push(t);
+    c.play(t);
+  }
+  ok(hp0 - c.e.hp === 6 * 3, `Écho de verre : ${hp0 - c.e.hp} dégâts au lieu de 18 (deux Traits, le premier doublé)`);
+  ok(!c.p.st.echoNext, 'Écho de verre consommé');
+  // effets par vitrail serti : rien sans vitrail, plus avec
+  c = fresh('chevalier');
+  R.run.vitraux = [];
+  k = mk('ecuSerti');
+  c.hand.push(k);
+  c.play(k);
+  c.endTurn();
+  c.startTurn();
+  ok(c.p.block === 0, `Écu serti sans vitrail : ${c.p.block} Armure`);
+  const vid = Object.keys(G.VITRAUX).find((id) => G.VITRAUX[id].hero === 'chevalier' && !G.VITRAUX[id].lv[0].st);
+  R.gainVitrail(vid || Object.keys(G.VITRAUX).find((id) => G.VITRAUX[id].hero === 'chevalier'));
+  c.endTurn();
+  c.startTurn();
+  ok(c.vitraux() === 1 && c.p.block === 1, `Écu serti avec un vitrail : ${c.p.block} Armure au début du tour au lieu de 1`);
+  // Vitrail de sang : un Éclat d'un coup ; Furie de verre seulement sous la moitié des PV
+  c = fresh('saigneur');
+  k = mk('vitrailSang');
+  c.hand.push(k);
+  c.play(k);
+  ok(!c.eclat && c.prism.join() === 'skl', `Vitrail de sang seul : pastilles ${c.prism.join(',')}`);
+  c = fresh('saigneur');
+  c.prism = ['atk', 'skl'];
+  k = mk('vitrailSang');
+  c.hand.push(k);
+  c.play(k);
+  ok(c.eclat, 'Vitrail de sang avec deux pastilles allumées : Éclat');
+  c = fresh('saigneur');
+  c.p.hp = c.p.maxHp;
+  k = mk('furieVerre');
+  c.hand.push(k);
+  c.play(k);
+  ok(!c.eclat && c.prism.length === 1, 'Furie de verre à PV pleins : une seule pastille');
+  c = fresh('saigneur');
+  c.p.hp = Math.floor(c.p.maxHp / 3);
+  k = mk('furieVerre');
+  c.hand.push(k);
+  c.play(k);
+  ok(c.eclat, 'Furie de verre sous la moitié des PV : Éclat');
+  // Sang dormant : payer des PV verse de l'Encre dormante
+  c = fresh('saigneur');
+  c.dormant = 0;
+  c.p.st.sangDormant = 1;
+  c.payHp(2);
+  ok(c.dormant === 1, `Sang dormant : ${c.dormant} Encre dormante`);
+  // Braise en veille : de l'Encre gardée en fin de tour brûle les ennemis
+  c = fresh('sorciere');
+  c.p.st.braiseVeille = 2;
+  c.e.st.brulure = 0;
+  c.ink = 1;
+  c.endTurn();
+  ok(c.e.st.brulure === 2, `Braise en veille : ${c.e.st.brulure || 0} Brûlure`);
+}
+
 console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
 process.exit(failed ? 1 : 0);

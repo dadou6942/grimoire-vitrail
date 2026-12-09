@@ -76,9 +76,14 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 ## Contenu
 
 - **Trois héros**, chacun avec ses cartes et sa relique :
-  - **le Chevalier** (39 cartes, dont 3 de départ) : armure, épines, contre-attaques ;
-  - **la Sorcière** (34 cartes) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
-  - **le Saigneur** (35 cartes) : il **paie en PV** des coups dévastateurs et vole la vie ;
+  - **le Chevalier** (36 cartes à gagner, plus 3 de départ) : armure, épines, contre-attaques ;
+  - **la Sorcière** (36 cartes à gagner) : la **Brûlure** ronge l'ennemi à chaque tour, à travers l'Armure, et ses sorts s'enchaînent ;
+  - **le Saigneur** (36 cartes à gagner) : il **paie en PV** des coups dévastateurs et vole la vie ;
+  - **cartes de la rosace et des vitraux** (audit 7.1, 26 cartes : 6 Chevalier, 9 Sorcière, 11 Saigneur) : elles reprennent sous une forme jouable les idées des 17 cartes devenues vitraux, autour de quatre leviers :
+    les **cartes doubles** (champ `prism` : Estoc de verre compte aussi comme Technique, Page enluminée comme Pouvoir, Vitrail de sang allume les trois pastilles ; le bandeau de type les nomme),
+    l'**Encre dormante versée à la main** (`c.dormantAdd(n)`, plafonnée comme l'Encre gardée), les effets **après l'Éclat** (`c.eclat` : Serment de lumière, Lumière tranchante, Croc de vitrail…)
+    et ceux qui **grandissent avec les vitraux sertis** (`c.vitraux()` : Écu serti, Cendre sertie, Suture de plomb, Veine sertie). Écho de verre double la prochaine Attaque ou Technique du tour (état `echoNext`).
+    Mesure (bot, 3000 parties, graine fixe) : avec ces cartes dans le tirage, Chevalier 21,1 % (19,0 sans), Sorcière 24,0 % (27,0 sans), Saigneur 27,1 % (23,2 sans) ; aucune n'est hors norme pour `tools/impact.js`. Le bot joue Écho de verre avant une autre carte, pas en dernier.
   - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail : motif principal et, selon ce qu'elle fait, un second motif.
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
@@ -244,7 +249,7 @@ fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamon
 js/i18n.js              langues : détection, T() et L`…`, traduction des données au chargement
 js/lang/en.js           dictionnaire anglais (texte français → texte anglais)
 js/data.js              cœur : héros, états, enchantements, calcul du coût et du texte des cartes
-js/data-cards.js        les cartes (120 dont 12 incolores, et 3 malédictions)
+js/data-cards.js        les cartes (146 dont 12 incolores et 17 devenues vitraux, et 3 malédictions)
 js/data-enemies.js      ennemis et listes par acte
 js/data-world.js        reliques, fioles, vitraux
 js/data-events.js       événements et Nouveautés (`G.NEWS`)
@@ -281,5 +286,5 @@ tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés,
 ```
 
 Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 21 à 26 % de ses parties sans passer par le marchand ni boire de fiole.
-Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats, héros par héros, à hasard fixé (56 pour le Chevalier, 56 pour la Sorcière, 74 pour le Saigneur, dont la Veine ouverte verse de l'Encre dormante à chaque tour ; 7 à 13 avant l'Encre dormante). La CI exige de 35 à 80. Le bot ne cherche pas l'Éclat : un joueur qui le vise en obtient davantage.
+Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats et la part des combats qui en ont au moins un, héros par héros, à hasard fixé (avec les cartes de la rosace de l'audit 7.1 : Chevalier 54 Éclats pour 100 combats, 34 % des combats ; Sorcière 56, 41 % ; Saigneur 96, 52 %, dont les PV payés nourrissent la rosace ; 7 à 13 Éclats pour 100 combats avant l'Encre dormante). La CI suit la cible de l'audit (4.1), un Éclat dans 40 à 60 % des combats, avec une marge parce que le bot ne vise pas l'Éclat : de 30 à 65 % des combats, et de 35 à 120 Éclats pour 100 combats. `ECLAT_HIDE=id,id` retire des cartes du tirage pour voir celles qui rendent l'Éclat trop facile.
 Objets : `node tools/impact.js all 500` donne au bot une carte de plus dans son paquet de départ (ou une relique ; une relique de gardien au début de l'acte 2, quand on peut l'obtenir) et compare son taux de victoire à la référence. Au-delà de +25 points ou sous −5, l'objet est remesuré sur 2 000 parties ; s'il reste hors norme, il est à reprendre. `IMPACT_ONLY=id,id` ne mesure que ces objets, `IMPACT_ACT=2` donne l'objet au début de l'acte 2 (cartes qui demandent un paquet déjà construit). À relancer à chaque version (`tools/bump.js` le rappelle).

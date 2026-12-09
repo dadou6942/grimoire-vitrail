@@ -862,6 +862,230 @@
     art: 'chalice', quote: 'Trois couleurs, une seule offrande.',
   });
 
+  // ---------- Cartes de la rosace et des vitraux (audit 7.1). Elles reprennent, sous une forme jouable, les idées des cartes
+  // devenues vitraux (Serment, Bannière, Vigilance, Brasier, Écho interdit, Pacte de sang, Soif, Furie…), autour de quatre leviers :
+  // les cartes doubles (prism : elles allument deux pastilles ou plus), l'Encre dormante versée à la main (c.dormantAdd),
+  // les effets qui changent après un Éclat (c.eclat) et ceux qui grandissent avec les vitraux sertis (c.vitraux()).
+  card('estocVerre', {
+    upB: { name: 'Estoc serti', v: { d: 6, A: 4 }, text: 'Inflige {D} dégâts. Gagne {A} Armure. Compte aussi comme Technique pour la rosace.' },
+    hero: 'chevalier', name: 'Estoc de verre', masc: true, type: 'atk', rarity: 'c', cost: 1, prism: ['atk', 'skl'],
+    v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts. Compte aussi comme Technique pour la rosace.',
+    play: (c, v) => c.attack(v.d),
+    art: 'sword', quote: 'Une seule pointe, deux couleurs dans la rosace.',
+  });
+  card('aubeArmee', {
+    upB: { name: 'Aube hâtive', v: { b: 4, n: 1 }, cost: 0 },
+    hero: 'chevalier', name: 'Aube armée', type: 'skl', rarity: 'c', cost: 1,
+    v: { b: 6, n: 1 }, up: { b: 9, n: 1 }, text: 'Gagne {b} Armure. Verse {n} Encre dormante dans ta rosace.',
+    play: (c, v) => {
+      c.block(v.b);
+      c.dormantAdd(v.n);
+    },
+    art: 'sun', quote: 'Le veilleur laisse une goutte d’encre pour l’aurore.',
+  });
+  card('sermentLumiere', {
+    upB: { name: 'Serment bref', v: { s: 1, b: 5 }, cost: 0 },
+    hero: 'chevalier', name: 'Serment de lumière', masc: true, type: 'skl', rarity: 'u', cost: 1,
+    v: { s: 2, b: 6 }, up: { s: 3, b: 9 }, text: 'Si ta rosace a déjà fait Éclat ce tour, gagne {s} Force. Sinon, gagne {b} Armure.',
+    play: (c, v) => (c.eclat ? c.self('force', v.s) : c.block(v.b)),
+    art: 'hand', quote: 'Je jure sur les trois couleurs.',
+  });
+  card('ecuSerti', {
+    upB: { name: 'Écu doré', v: { x: 1, A: 6 }, cost: 0, text: 'Au début de chaque tour, gagne {x} Armure par vitrail serti dans ta rosace. Gagne {A} Armure.' },
+    hero: 'chevalier', name: 'Écu serti', masc: true, type: 'pow', rarity: 'u', cost: 1,
+    v: { x: 1 }, up: { x: 2 }, text: 'Au début de chaque tour, gagne {x} Armure par vitrail serti dans ta rosace.',
+    play: (c, v) => c.self('ecuSerti', v.x),
+    art: 'shield', quote: 'Chaque vitrail posé est une plaque de plus.',
+  });
+  card('lancePrisme', {
+    upB: { name: 'Lance légère', v: { d: 6, x: 4 }, cost: 1 },
+    hero: 'chevalier', name: 'Lance du prisme', type: 'atk', rarity: 'u', cost: 2,
+    v: { d: 9, x: 4 }, up: { d: 12, x: 5 }, text: 'Inflige {D} dégâts, plus {x} par pastille déjà allumée de ta rosace.',
+    play: (c, v) => c.attack(v.d + v.x * c.prism.length),
+    art: 'lance', quote: 'La lumière se plie, puis elle perce.',
+  });
+  card('lumiereTranchante', {
+    upB: { name: 'Lumière vive', v: { d: 9, Q: 1 }, text: 'Inflige {D} dégâts. Si ta rosace a déjà fait Éclat ce tour, frappe tous les ennemis. Pioche {Q} carte.' },
+    hero: 'chevalier', name: 'Lumière tranchante', type: 'atk', rarity: 'r', cost: 1,
+    v: { d: 11 }, up: { d: 15 }, text: 'Inflige {D} dégâts. Si ta rosace a déjà fait Éclat ce tour, frappe tous les ennemis.',
+    play: (c, v) => (c.eclat ? c.attackAll(v.d) : c.attack(v.d)),
+    art: 'star', quote: 'Quand la rosace s’ouvre, la lame n’a plus de côté.',
+  });
+  card('flammeJumelle', {
+    upB: { name: 'Flamme vive', v: { d: 4, u: 2, Q: 1 }, text: 'Inflige {D} dégâts. Applique {u} Brûlure. Pioche {Q} carte. Compte aussi comme Technique pour la rosace.' },
+    hero: SO, name: 'Flamme jumelle', type: 'atk', rarity: 'c', cost: 1, prism: ['atk', 'skl'],
+    v: { d: 4, u: 2 }, up: { d: 6, u: 3 }, text: 'Inflige {D} dégâts. Applique {u} Brûlure. Compte aussi comme Technique pour la rosace.',
+    play: (c, v) => {
+      c.attack(v.d);
+      c.apply('brulure', v.u);
+    },
+    art: 'flame', quote: 'Deux flammes sur une seule mèche.',
+  });
+  card('encreCendre', {
+    upB: { name: 'Cendre dormante', v: { u: 2, n: 2 } },
+    hero: SO, name: 'Encre de cendre', type: 'skl', rarity: 'c', cost: 1,
+    v: { u: 3, n: 1 }, up: { u: 5, n: 1 }, text: 'Applique {u} Brûlure. Verse {n} Encre dormante dans ta rosace.',
+    play: (c, v) => {
+      c.apply('brulure', v.u);
+      c.dormantAdd(v.n);
+    },
+    art: 'flask', quote: 'L’encre refroidie garde sa chaleur pour demain.',
+  });
+  card('goutteCire', {
+    upB: { name: 'Cire épaisse', v: { u: 2, A: 4 }, text: 'Applique {u} Brûlure. Gagne {A} Armure. Si ta rosace a déjà fait Éclat ce tour, pioche 1 carte.' },
+    hero: SO, name: 'Goutte de cire', type: 'skl', rarity: 'c', cost: 0,
+    v: { u: 2 }, up: { u: 4 }, text: 'Applique {u} Brûlure. Si ta rosace a déjà fait Éclat ce tour, pioche 1 carte.',
+    play: (c, v) => {
+      c.apply('brulure', v.u);
+      if (c.eclat) c.draw(1);
+    },
+    art: 'candle', quote: 'Une larme de cire, et la page s’embrase.',
+  });
+  card('pageEnluminee', {
+    upB: { name: 'Page dorée', v: { n: 2, A: 4 }, text: 'Pioche {n} cartes. Gagne {A} Armure. Compte aussi comme Pouvoir pour la rosace. Épuise.' },
+    hero: SO, name: 'Page enluminée', type: 'skl', rarity: 'u', cost: 0, exhaust: true, prism: ['skl', 'pow'],
+    v: { n: 2 }, up: { n: 3 }, text: 'Pioche {n} cartes. Compte aussi comme Pouvoir pour la rosace. Épuise.',
+    play: (c, v) => c.draw(v.n),
+    art: 'book', quote: 'Les marges dorées comptent autant que le texte.',
+  });
+  card('cendreSertie', {
+    upB: { name: 'Cendre fine', v: { d: 4, u: 1, x: 1 }, cost: 0 },
+    hero: SO, name: 'Cendre sertie', type: 'atk', rarity: 'u', cost: 1,
+    v: { d: 5, u: 2, x: 1 }, up: { d: 7, u: 3, x: 2 }, text: 'Inflige {D} dégâts. Applique {u} Brûlure, plus {x} par vitrail serti dans ta rosace.',
+    play: (c, v) => {
+      c.attack(v.d);
+      c.apply('brulure', v.u + v.x * c.vitraux());
+    },
+    art: 'shard', quote: 'Chaque éclat de verre retient un peu de feu.',
+  });
+  card('prismeArdent', {
+    upB: { name: 'Prisme vif', v: { u: 2, x: 2, Q: 1 }, text: 'Applique {u} Brûlure, plus {x} par pastille déjà allumée de ta rosace. Pioche {Q} carte.' },
+    hero: SO, name: 'Prisme ardent', masc: true, type: 'skl', rarity: 'u', cost: 1,
+    v: { u: 2, x: 2 }, up: { u: 3, x: 3 }, text: 'Applique {u} Brûlure, plus {x} par pastille déjà allumée de ta rosace.',
+    play: (c, v) => c.apply('brulure', v.u + v.x * c.prism.length),
+    art: 'eye', quote: 'Trois couleurs, un seul foyer.',
+  });
+  card('braiseVeille', {
+    upB: { name: 'Braise en éveil', v: { u: 2 }, cost: 0 },
+    hero: SO, name: 'Braise en veille', type: 'pow', rarity: 'c', cost: 1,
+    v: { u: 2 }, up: { u: 3 }, text: 'À la fin de ton tour, s’il te reste de l’Encre, applique {u} Brûlure à tous les ennemis.',
+    play: (c, v) => c.self('braiseVeille', v.u),
+    art: 'moon', quote: 'Ce que tu gardes pour demain chauffe déjà la nuit.',
+  });
+  card('echoVerre', {
+    upB: { name: 'Écho bref', v: {}, cost: 0, text: 'La prochaine Attaque ou Technique que tu joues ce tour est jouée deux fois. Épuise.' },
+    hero: SO, name: 'Écho de verre', masc: true, type: 'skl', rarity: 'r', cost: 1, exhaust: true,
+    v: { n: 1 }, up: { n: 2 }, text: 'La prochaine Attaque ou Technique que tu joues ce tour est jouée deux fois. Épuise.', textUp: 'Les deux prochaines Attaques ou Techniques que tu joues ce tour sont jouées deux fois. Épuise.',
+    play: (c, v) => c.self('echoNext', v.n),
+    art: 'bell', quote: 'Le verre répète ce qu’on lui confie.',
+  });
+  card('constellation', {
+    upB: { name: 'Constellation vive', v: { d: 4, Q: 1 }, text: 'Inflige {D} dégâts à tous les ennemis, une fois de plus par pastille déjà allumée de ta rosace. Pioche {Q} carte.' },
+    hero: SO, name: 'Constellation', type: 'atk', rarity: 'r', cost: 1,
+    v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts à tous les ennemis, une fois de plus par pastille déjà allumée de ta rosace.',
+    play: (c, v) => c.attackAll(v.d, 1 + c.prism.length),
+    art: 'star', quote: 'Chaque pastille allumée est une étoile de plus.',
+  });
+  card('coupeRituelle', {
+    upB: { name: 'Coupe sobre', v: { d: 9 }, hp: 0, text: 'Inflige {D} dégâts. Compte aussi comme Technique pour la rosace.' },
+    hero: SA, name: 'Coupe rituelle', type: 'atk', rarity: 'c', cost: 1, hp: 1, prism: ['atk', 'skl'],
+    v: { d: 10 }, up: { d: 13 }, text: 'Paie 1 PV. Inflige {D} dégâts. Compte aussi comme Technique pour la rosace.',
+    play: (c, v) => c.attack(v.d),
+    art: 'sword', quote: 'Le geste du prêtre et celui du bourreau.',
+  });
+  card('pacteAube', {
+    upB: { name: 'Pacte d’aurore', v: { n: 1 }, hp: 1, text: 'Paie 1 PV. Verse {n} Encre dormante dans ta rosace. Pioche 1 carte.' },
+    hero: SA, name: 'Pacte d’aube', masc: true, type: 'skl', rarity: 'c', cost: 0, hp: 2,
+    v: { n: 1 }, up: { n: 2 }, text: 'Paie 2 PV. Verse {n} Encre dormante dans ta rosace. Pioche 1 carte.',
+    play: (c, v) => {
+      c.dormantAdd(v.n);
+      c.draw(1);
+    },
+    art: 'hand', quote: 'Une goutte ce soir, une couleur demain.',
+  });
+  card('plaieVerre', {
+    upB: { name: 'Plaie profonde', v: { d: 6, f: 2, H: 2 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Verse 1 Encre dormante dans ta rosace. Soigne {H} PV.' },
+    hero: SA, name: 'Plaie de verre', type: 'atk', rarity: 'c', cost: 1,
+    v: { d: 5, f: 2 }, up: { d: 7, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Verse 1 Encre dormante dans ta rosace.',
+    play: (c, v) => {
+      c.attack(v.d);
+      c.apply('fel', v.f);
+      c.dormantAdd(1);
+    },
+    art: 'drop', quote: 'La blessure s’ouvre comme un vitrail.',
+  });
+  card('crocVitrail', {
+    upB: { name: 'Croc avide', v: { d: 3, Q: 1 }, text: 'Inflige {D} dégâts. Pioche {Q} carte. Si ta rosace a déjà fait Éclat ce tour, gagne 1 Encre.' },
+    hero: SA, name: 'Croc de vitrail', masc: true, type: 'atk', rarity: 'c', cost: 0,
+    v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts. Si ta rosace a déjà fait Éclat ce tour, gagne 1 Encre.',
+    play: (c, v) => {
+      c.attack(v.d);
+      if (c.eclat && !c.over) c.gainInk(1);
+    },
+    art: 'skull', quote: 'Après la lumière, la faim revient plus vive.',
+  });
+  card('calicePrisme', {
+    upB: { name: 'Calice clair', v: { h: 2, A: 4 }, text: 'Soigne {h} PV par pastille déjà allumée de ta rosace. Pioche 1 carte. Gagne {A} Armure.' },
+    hero: SA, name: 'Calice prismatique', masc: true, type: 'skl', rarity: 'u', cost: 1,
+    v: { h: 2 }, up: { h: 3 }, text: 'Soigne {h} PV par pastille déjà allumée de ta rosace. Pioche 1 carte.',
+    play: (c, v) => {
+      c.heal(v.h * c.prism.length);
+      c.draw(1);
+    },
+    art: 'chalice', quote: 'Chaque couleur bue referme une plaie.',
+  });
+  card('suturePlomb', {
+    upB: { name: 'Suture vive', v: { b: 4, h: 1, Q: 1 }, text: 'Gagne {b} Armure. Soigne {h} PV par vitrail serti dans ta rosace. Pioche {Q} carte.' },
+    hero: SA, name: 'Suture de plomb', type: 'skl', rarity: 'u', cost: 1,
+    v: { b: 5, h: 1 }, up: { b: 7, h: 2 }, text: 'Gagne {b} Armure. Soigne {h} PV par vitrail serti dans ta rosace.',
+    play: (c, v) => {
+      c.block(v.b);
+      c.heal(v.h * c.vitraux());
+    },
+    art: 'heart', quote: 'Le plomb tient le verre ; il peut tenir la chair.',
+  });
+  card('sacreEcarlate', {
+    upB: { name: 'Sacre avide', v: { d: 7, H: 3 }, text: 'Inflige {D} dégâts. Si ta rosace a déjà fait Éclat ce tour, rends-toi tous les dégâts infligés en PV. Soigne {H} PV.' },
+    hero: SA, name: 'Sacre écarlate', masc: true, type: 'atk', rarity: 'u', cost: 1,
+    v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts. Si ta rosace a déjà fait Éclat ce tour, rends-toi tous les dégâts infligés en PV.',
+    play: (c, v) => c.attack(v.d, 1, c.eclat ? 1 : 0),
+    art: 'crown', quote: 'La couronne se boit dans la lumière.',
+  });
+  card('sangDormant', {
+    upB: { name: 'Sang qui veille', v: { n: 1, A: 5 }, text: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace. Gagne {A} Armure.' },
+    hero: SA, name: 'Sang dormant', masc: true, type: 'pow', rarity: 'u', cost: 1, upCost: 0,
+    v: { n: 1 }, up: { n: 1 }, text: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace.',
+    play: (c, v) => {
+      c.self('sangDormant', v.n);
+      c.p.st.sangDormantCap = 1;
+    },
+    art: 'moon', quote: 'Le sang versé dort au fond de la rosace.',
+  });
+  card('veineSertie', {
+    upB: { name: 'Veine pâle', v: { n: 1 }, hp: 1, text: 'Paie 1 PV. Pioche {n} carte, plus 1 par vitrail serti dans ta rosace.' },
+    hero: SA, name: 'Veine sertie', type: 'skl', rarity: 'u', cost: 0, hp: 2,
+    v: { n: 1 }, up: { n: 2 }, text: 'Paie 2 PV. Pioche {n} carte, plus 1 par vitrail serti dans ta rosace.', textUp: 'Paie 2 PV. Pioche {n} cartes, plus 1 par vitrail serti dans ta rosace.',
+    play: (c, v) => c.draw(v.n + c.vitraux()),
+    art: 'eye', quote: 'Chaque vitrail ouvre un peu plus les yeux.',
+  });
+  card('furieVerre', {
+    upB: { name: 'Furie claire', v: { d: 7, A: 4 }, text: 'Inflige {D} dégâts. Gagne {A} Armure. Sous la moitié de tes PV, compte aussi comme Technique et Pouvoir pour la rosace.' },
+    hero: SA, name: 'Furie de verre', type: 'atk', rarity: 'r', cost: 1,
+    prism: (c) => (c.p.hp * 2 < c.p.maxHp ? ['atk', 'skl', 'pow'] : ['atk']),
+    v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts. Sous la moitié de tes PV, compte aussi comme Technique et Pouvoir pour la rosace.',
+    play: (c, v) => c.attack(v.d),
+    art: 'flame', quote: 'La colère allume toutes les couleurs à la fois.',
+  });
+  card('vitrailSang', {
+    upB: { name: 'Vitrail ardent', v: { A: 6 }, hp: 3, text: 'Paie 3 PV. Pioche 2 cartes. Gagne {A} Armure. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.' },
+    hero: SA, name: 'Vitrail de sang', masc: true, type: 'skl', rarity: 'r', cost: 0, hp: 3, upHp: 2, exhaust: true,
+    // la pastille qui manque : Attaque, Technique ou Pouvoir, quand les deux autres sont déjà allumées
+    prism: (c) => (c.prism.length >= 2 ? ['atk', 'skl', 'pow'] : ['skl']),
+    v: {}, up: {}, text: 'Paie 3 PV. Pioche 2 cartes. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.', textUp: 'Paie 2 PV. Pioche 2 cartes. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.',
+    play: (c) => c.draw(2),
+    art: 'rose', quote: 'Il suffit d’une goutte pour que tout s’allume.',
+  });
+
   // ---------- cartes débloquées par les succès (champ lock)
   card('tourbillon', {
     upB: { name: 'Tourbillon léger', v: { d: 6 }, cost: 1 },

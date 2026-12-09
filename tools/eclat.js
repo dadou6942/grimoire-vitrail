@@ -2,12 +2,16 @@
 /* Fréquence de l'Éclat de la rosace (Attaque + Technique + Pouvoir dans le même tour),
  * mesurée avec le bot d'équilibrage sur des parties complètes.
  * Usage : node tools/eclat.js [parties] [héros…]   (par défaut : 200 parties, les trois héros)
- *         ECLAT_MIN=40 ECLAT_MAX=60 node tools/eclat.js 120   → échoue hors de la fourchette (pour 100 combats) */
+ *         ECLAT_MIN=40 ECLAT_MAX=60 node tools/eclat.js 120   → échoue hors de la fourchette (pour 100 combats)
+ *         ECLAT_SHARE_MIN=30 ECLAT_SHARE_MAX=65 …               → idem pour la part des combats qui ont au moins un Éclat
+ *         ECLAT_HIDE=id,id node tools/eclat.js 300 saigneur    → sans ces cartes dans le tirage */
 'use strict';
 const N = Number(process.argv[2]) || 200;
 const heroes = process.argv.slice(3).length ? process.argv.slice(3) : ['chevalier', 'sorciere', 'saigneur'];
 const MIN = process.env.ECLAT_MIN !== undefined ? Number(process.env.ECLAT_MIN) : null;
 const MAX = process.env.ECLAT_MAX !== undefined ? Number(process.env.ECLAT_MAX) : null;
+const SHARE_MIN = process.env.ECLAT_SHARE_MIN !== undefined ? Number(process.env.ECLAT_SHARE_MIN) : null;
+const SHARE_MAX = process.env.ECLAT_SHARE_MAX !== undefined ? Number(process.env.ECLAT_SHARE_MAX) : null;
 // hasard reproductible (SEED=… pour un autre tirage) : la vérification de la CI ne dépend pas de la chance
 let seed = Number(process.env.SEED) || 20261209;
 Math.random = () => {
@@ -25,6 +29,8 @@ for (const hero of heroes) {
   // variantes à comparer : ROS_NEED=3 ROS_CAP=3 (ROS_NEED=0 : sans Encre dormante)
   if (process.env.ROS_NEED !== undefined) G.ROSACE.need = Number(process.env.ROS_NEED);
   if (process.env.ROS_CAP !== undefined) G.ROSACE.cap = Number(process.env.ROS_CAP);
+  // ECLAT_HIDE=id,id : retire ces cartes du tirage (pour voir lesquelles rendent l'Éclat trop facile)
+  if (process.env.ECLAT_HIDE) for (const id of process.env.ECLAT_HIDE.split(',')) if (G.CARDS[id]) G.CARDS[id].legacy = true;
   const stat = { combats: 0, turns: 0, eclats: 0, withEclat: 0, pow: 0, wins: 0, long: 0 };
   const P = G.Combat.prototype;
   const { start, startTurn, play, finish } = P;
@@ -62,6 +68,11 @@ for (const hero of heroes) {
   );
   if ((MIN !== null && per100 < MIN) || (MAX !== null && per100 > MAX)) {
     console.log(`  ÉCHEC : ${per100.toFixed(1)} Éclats pour 100 combats, hors de la fourchette ${MIN} à ${MAX}.`);
+    failed++;
+  }
+  // la cible de l'audit (4.1) : un Éclat dans 40 à 60 % des combats ; le bot ne le vise pas, d'où une marge
+  if ((SHARE_MIN !== null && share < SHARE_MIN) || (SHARE_MAX !== null && share > SHARE_MAX)) {
+    console.log(`  ÉCHEC : un Éclat dans ${share.toFixed(0)} % des combats, hors de la fourchette ${SHARE_MIN} à ${SHARE_MAX} %.`);
     failed++;
   }
 }

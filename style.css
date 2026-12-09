@@ -361,6 +361,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 .card.xxlong .c-text { font-size: 0.76em; line-height: 1.04; top: 69.5%; bottom: 3%; }
 .card.longname .c-name { font-size: 1.04em; top: 52.5%; }
 .card.longname .c-type { top: 64.5%; }
+.card .c-type.dual { font-size: 0.78em; letter-spacing: 0.05em; color: var(--gold, #e9c46a); }
 .card .c-text {
   position: absolute;
   left: 7%;

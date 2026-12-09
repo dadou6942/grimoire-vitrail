@@ -1190,6 +1190,20 @@
       this.checkEnd();
       if (this.p.st.transe && !this.over && this.capOk('transe')) this.draw(this.p.st.transe);
       if (this.p.st.hemorragie && !this.over) this.pierce(Math.floor(n / this.p.st.hemorragie));
+      if (this.p.st.sangDormant && !this.over && this.capOk('sangDormant')) this.dormantAdd(this.p.st.sangDormant);
+    }
+    /** Verse de l'Encre dormante dans la rosace (au plus G.ROSACE.cap gouttes) ; renvoie ce qui a été versé. */
+    dormantAdd(n) {
+      const RS = G.ROSACE || {};
+      if (!RS.need || !(n > 0)) return 0;
+      const before = this.dormant;
+      this.dormant = Math.min(RS.cap || RS.need, this.dormant + n);
+      if (this.dormant > before) this.emit({ t: 'dormant', n: this.dormant - before, total: this.dormant, by: 'card' });
+      return this.dormant - before;
+    }
+    /** Nombre de vitraux sertis dans la rosace (les cartes « par vitrail serti »). */
+    vitraux() {
+      return R.equippedVitraux().length;
     }
     addToHand(id, n) {
       for (let i = 0; i < (n || 1); i++) {
@@ -1467,11 +1481,13 @@
       this.stats.atkTurn = 0;
       this.stats.sklTurn = 0;
       this.stats.playedTurn = 0;
+      delete p.st.echoNext;
       this.prism = [];
       this.eclat = false;
       this.wakeRosace();
       if (p.st.furie && p.hp * 2 < p.maxHp) this.self('force', p.st.furie);
       if (p.st.martyre) this.block(p.st.martyre);
+      if (p.st.ecuSerti && this.vitraux()) this.block(p.st.ecuSerti * this.vitraux());
       if (p.st.brasier && (!p.st.brasierEvery || this.turn % p.st.brasierEvery === 0)) this.apply('brulure', p.st.brasier);
       if (p.st.pacte) {
         this.payHp(p.st.pacte);
@@ -1574,6 +1590,10 @@
       if (hp) this.payHp(hp);
       const vals = G.cardVals(card);
       if (def.type === 'atk' && vals.d) this.lastAtk = { id: card.id, dmg: vals.d };
+      // pastilles que la carte allume : son type, ou plusieurs pour les cartes doubles (prism), lues avant qu'elle agisse
+      const kinds = typeof def.prism === 'function' ? def.prism(this) : def.prism || [def.type];
+      // Écho de verre : la prochaine Attaque ou Technique de ce tour est jouée deux fois (pas la carte qui le donne)
+      const echoBefore = this.p.st.echoNext || 0;
       const run = () => {
         def.play(this, vals);
         // effets ajoutés par une variante d'amélioration
@@ -1588,7 +1608,9 @@
       };
       run();
       const st = this.p.st;
-      const dbl = (st.echo && this.stats.playedTurn < st.echo) || (this.stats.playedTurn === 0 && ((st.echoEven && this.turn % 2 === 0) || (st.echoSecond && this.turn === 2)));
+      const once = echoBefore > 0 && def.type !== 'pow';
+      if (once) st.echoNext = Math.max(0, (st.echoNext || 0) - 1);
+      const dbl = once || (st.echo && this.stats.playedTurn < st.echo) || (this.stats.playedTurn === 0 && ((st.echoEven && this.turn % 2 === 0) || (st.echoSecond && this.turn === 2)));
       if (dbl && def.type !== 'pow' && !this.over) {
         this.emit({ t: 'echo', card });
         run();
@@ -1600,8 +1622,9 @@
       }
       this.stats.playedTurn++;
       // rosace du tour : une Attaque, une Technique et un Pouvoir joués dans le même tour = Éclat (+1 Encre)
-      if ((def.type === 'atk' || def.type === 'skl' || def.type === 'pow') && !this.prism.includes(def.type)) {
-        this.prism.push(def.type);
+      for (const k of kinds) {
+        if ((k !== 'atk' && k !== 'skl' && k !== 'pow') || this.prism.includes(k)) continue;
+        this.prism.push(k);
         if (this.prism.length === 3 && !this.eclat && !this.over) {
           this.eclat = true;
           // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
@@ -1629,6 +1652,8 @@
       for (const c of this.hand) {
         if (c.id === 'blessure') this.hit(this.p, 2, false, 'curse');
       }
+      // Braise en veille : garder de l'Encre pour demain brûle déjà les ennemis
+      if (this.p.st.braiseVeille && this.ink > 0 && !this.over) for (const e of this.alive()) this.apply('brulure', this.p.st.braiseVeille, e);
       // l'Encre qu'on n'a pas dépensée n'est pas perdue : elle se dépose dans la rosace
       const RS = G.ROSACE || {};
       if (RS.need && this.ink > 0 && !this.over && !R.fxSum('noDormant')) {

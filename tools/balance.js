@@ -52,6 +52,8 @@ function playTurn(G, c) {
       if (k.id === 'ferContreFer') s += c.previewDamage(c.p.block) / cost;
       if (k.id === 'echoCloche') s += need > 0 ? c.p.block : 0;
       if (k.id === 'lumiereChoeur') s += c.p.hp < c.p.maxHp * 0.6 ? 8 : 0;
+      // Écho de verre : à jouer avant une autre Attaque ou Technique, pas en dernier
+      if (k.id === 'echoVerre') s += c.hand.some((o) => o !== k && G.CARDS[o.id].type !== 'pow' && G.cardCost(o) >= 0 && G.cardCost(o) <= c.ink - G.cardCost(k)) ? 20 : -20;
       if (v.u) s += (v.u * 1.6) / cost;
       if (v.h) s += c.p.hp < c.p.maxHp * 0.7 ? v.h / cost : 0;
       const hpCost = G.cardHp(k);
