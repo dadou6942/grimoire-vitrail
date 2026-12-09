@@ -93,13 +93,106 @@
     });
   }
 
-  let toastTimer;
+  // ------------------------------------------------------------------ messages et bandeaux (audit 1.3)
+  // Une seule file pour les messages et les bandeaux de succès : un seul à la fois, en entier, posé là où il
+  // ne couvre ni une boîte de dialogue, ni une consigne, ni la barre du haut, ni la main. Un message répond à
+  // un geste : il attend au plus 2,5 s une place libre. Un bandeau attend que la place se libère.
+  const notes = [];
+  let noteCur = null;
+  const BLOCKERS = [
+    '#coach.show .coach-bubble',
+    '#coach.show .coach-ring',
+    '#guide.show .guide-bubble',
+    '.overlay.show > *',
+    '.eclat-pick',
+    '#tip',
+    '.screen.show .topbar',
+    '.screen.show .panel-head',
+    '#combat.show .hand',
+    '#combat.show .drop-hint.show',
+  ].join(',');
+  // places possibles : le haut de la boîte, en part de la hauteur de l'écran
+  const SPOTS = { toast: [0.34, 0.16, 0.5, 0.64, 0.25, 0.76], ach: [0.13, 0.3, 0.48, 0.64] };
+  const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  /** Pose la boîte à la place la moins couverte ; renvoie la surface qui chevauche encore une consigne. */
+  function placeNote(el, kind) {
+    const s = UI.S || 1;
+    const W = window.innerWidth / s;
+    const H = window.innerHeight / s;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const rects = [...document.querySelectorAll(BLOCKERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+    let best = null;
+    for (const f of SPOTS[kind]) {
+      const top = Math.round(Math.min(H * f, H - h - 8));
+      const box = { left: ((W - w) / 2) * s, right: ((W + w) / 2) * s, top: top * s, bottom: (top + h) * s };
+      const over = rects.reduce((a, r) => a + overlap(box, r), 0);
+      if (!best || over < best.over) best = { top, over };
+      if (!over) break;
+    }
+    el.style.top = best.top + 'px';
+    return best.over;
+  }
+  const noteDur = (item) => (item.kind === 'ach' ? 3200 : Math.min(6500, Math.max(2200, 1400 + item.text.length * 40)));
+  function endNote() {
+    const cur = noteCur;
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    clearInterval(cur.watch);
+    cur.el.classList.remove('show');
+    noteCur = null;
+    setTimeout(pumpNotes, 260);
+  }
+  function pumpNotes() {
+    clearTimeout(pumpNotes.wait);
+    if (noteCur || !notes.length) return;
+    // les messages passent avant les bandeaux : ils répondent à un geste
+    const item = notes.find((n) => n.kind === 'toast') || notes[0];
+    const el = $(item.kind === 'ach' ? '#ach-pop' : '#toast');
+    if (item.kind === 'ach') el.innerHTML = item.html;
+    else el.textContent = item.text;
+    el.classList.remove('show');
+    const over = placeNote(el, item.kind);
+    if (over > 0 && (item.kind === 'ach' || Date.now() - item.at < 2500)) {
+      pumpNotes.wait = setTimeout(pumpNotes, 250);
+      return;
+    }
+    notes.splice(notes.indexOf(item), 1);
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (item.onShow) item.onShow();
+    noteCur = { item, el, since: Date.now() };
+    noteCur.timer = setTimeout(endNote, noteDur(item));
+    // une consigne apparaît sous la boîte : elle se déplace
+    noteCur.watch = setInterval(() => placeNote(el, item.kind), 300);
+  }
+  /** Un nouveau message : celui qui est affiché lui cède la place après un court instant. */
+  function hurryNote() {
+    if (!noteCur) return pumpNotes();
+    const left = (noteCur.item.kind === 'ach' ? 1500 : 900) - (Date.now() - noteCur.since);
+    clearTimeout(noteCur.timer);
+    noteCur.timer = setTimeout(endNote, Math.max(0, left));
+  }
   UI.toast = function (msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    const text = String(msg || '');
+    if (!text) return;
+    if (noteCur && noteCur.item.text === text) {
+      clearTimeout(noteCur.timer);
+      noteCur.timer = setTimeout(endNote, noteDur(noteCur.item));
+      return;
+    }
+    if (notes.some((n) => n.text === text)) return;
+    notes.push({ kind: 'toast', text, at: Date.now() });
+    hurryNote();
+  };
+  /** Bandeau (succès obtenu) : dans la même file, quand la place est libre. */
+  UI.banner = function (html, onShow) {
+    notes.push({ kind: 'ach', html, onShow, at: Date.now() });
+    pumpNotes();
+  };
+  /** Retire le message affiché (un écran de choix s'ouvre par-dessus). */
+  UI.dropToast = function () {
+    if (noteCur && noteCur.item.kind === 'toast') endNote();
   };
 
   // ------------------------------------------------------------------ conseils de première partie

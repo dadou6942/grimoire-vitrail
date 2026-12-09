@@ -116,10 +116,8 @@
     if (type === 'boss') {
       run.stats.bosses++;
       const woke = R.recordGuardian();
-      if (woke.length) {
-        run.unlocks = (run.unlocks || []).concat(woke);
-        setTimeout(() => UI.toast(L`${G.HEROES[woke[0]].name} s’éveille : un nouveau porteur t’attend !`), 1600);
-      }
+      // le héros éveillé s'annonce sur l'écran de fin de partie, avec les autres déblocages (audit 1.3)
+      if (woke.length) run.unlocks = (run.unlocks || []).concat(woke);
       // dernier gardien de la verrière du jour : la partie est gagnée, pas de récompense à choisir
       if (run.act >= 3 && run.daily) {
         if (G.Meta) G.Meta.flush();

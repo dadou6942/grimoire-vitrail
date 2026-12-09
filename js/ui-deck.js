@@ -156,8 +156,7 @@
         }
         const msg = await new Promise((resolve) => {
           const ov = $('#pick');
-          const tt = $('#toast');
-          if (tt) tt.classList.remove('show'); // l'annonce de l'acte ne doit pas couvrir les cartes
+          UI.dropToast(); // l'annonce de l'acte ne doit pas couvrir les cartes
           const old = o.swap && G.CARDS[o.swap] ? G.CARDS[o.swap].name : '';
           ov.innerHTML =
             `<div class="inner"><div class="panel-head"><h2>${L`Préparatifs`}</h2><p>${
@@ -537,32 +536,18 @@
     $('#st-copy', body).onclick = () => S.copyText(statsText());
   }
 
-  // ---- succès obtenus : annonce, l'un après l'autre
-  const achQueue = [];
-  let achShowing = false;
+  // ---- succès obtenus : un bandeau chacun, dans la file des messages (audit 1.3), et la liste de
+  // l'ascension en cours pour l'écran de fin de partie
   UI.onAchievements = function (list) {
-    achQueue.push(...list);
-    if (!achShowing) nextAch();
-  };
-  function nextAch() {
-    const a = achQueue.shift();
-    if (!a) {
-      achShowing = false;
-      return;
+    for (const a of list) {
+      if (R.run) R.run.achs = (R.run.achs || []).concat(a.id);
+      const html = `<div class="ap-k">${L`Succès`}</div><div class="ap-t">${a.name}</div>${a.unlock ? `<div class="ap-u">${G.Meta.unlockText(a.unlock)}</div>` : `<div class="ap-u">${a.desc}</div>`}`;
+      if (!UI.quietBanners) UI.banner(html, () => {
+        G.FX.burst(window.innerWidth / 2, 70, '245,220,150', 24);
+        if (G.Audio) G.Audio.sfx('ach');
+      });
     }
-    achShowing = true;
-    const el = $('#ach-pop');
-    el.innerHTML = `<div class="ap-k">${L`Succès`}</div><div class="ap-t">${a.name}</div>${a.unlock ? `<div class="ap-u">${G.Meta.unlockText(a.unlock)}</div>` : `<div class="ap-u">${a.desc}</div>`}`;
-    el.classList.toggle('show', false);
-    void el.offsetWidth;
-    el.classList.add('show');
-    G.FX.burst(window.innerWidth / 2, 70, '245,220,150', 24);
-    if (G.Audio) G.Audio.sfx('ach');
-    setTimeout(() => {
-      el.classList.toggle('show', false);
-      setTimeout(nextAch, 400);
-    }, 3200);
-  }
+  };
 
   // ---- pactes : choisis sur l'écran des héros
   S.selPacts = [];

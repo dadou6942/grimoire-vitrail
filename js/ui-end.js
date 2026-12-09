@@ -203,8 +203,11 @@
     R.saveMeta();
     // bilan anonyme de la partie, seulement si le joueur l'a accepté (audit 10.3)
     if (G.Platform) G.Platform.report(run, trial ? 'trial' : victory ? 'win' : 'loss', killer);
-    // expérience, niveaux, statistiques et succès
+    // expérience, niveaux, statistiques et succès (ceux de la fin de partie s'affichent dans la liste ci-dessous,
+    // sans bandeau par-dessus l'écran)
+    UI.quietBanners = true;
     const xp = G.Meta ? G.Meta.recordRun(run, victory, killer) : null;
+    UI.quietBanners = false;
     R.clear();
     const unlocks = run.unlocks || [];
     const el = $('#end');
@@ -222,9 +225,7 @@
         `<p>${trial ? T('Le gardien de l’acte I est tombé. La suite t’attend dans le jeu complet : deux autres actes, leurs gardiens, puis l’ascension sans fin.') : run.trueEnd ? T('Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.') : run.secret ? T('La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.') : cycles ? L`Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? L`${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : L`Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
         `<div class="end-stats"><div><b>${run.floor}</b><small>${L`Étages`}</small></div><div><b>${s.kills}</b><small>${L`Ennemis`}</small></div><div><b>${s.cards}</b><small>${L`Cartes jouées`}</small></div>${cycles ? `<div><b>${cycles}</b><small>${L`Boucle${cycles > 1 ? 's' : ''}`}</small></div>` : ''}</div>` +
         xpHTML +
-        (newPalier ? `<p class="unlock">${L`Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}`}</p>` : '') +
-        (run.trueEnd ? `<p class="unlock">${L`Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.`}</p>` : '') +
-        unlocks.map((id) => `<p class="unlock">${L`${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !`}</p>`).join('') +
+        unlockList(run, newPalier, unlocks) +
         `<div class="menu">` +
         (trial ? trialButtons() : '') +
         `<button class="btn ${trial ? '' : 'gold'}" id="b-again">${L`Nouvelle ascension`}</button>` +
@@ -239,6 +240,20 @@
       $('#b-home').onclick = () => openHome('play');
       if (trial) bindTrialButtons(() => UI.toast(T('Merci ! Le jeu complet est débloqué : ta prochaine ascension ira jusqu’au bout.')));
     });
+  }
+
+  /** Tout ce que l'ascension a débloqué, réuni sur l'écran de fin (audit 1.3) : palier, héros, succès. */
+  function unlockList(run, newPalier, unlocks) {
+    const achs = (run.achs || []).map((id) => (G.ACH || []).find((a) => a.id === id)).filter(Boolean);
+    const lines = [];
+    if (newPalier) lines.push(L`Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}`);
+    if (run.trueEnd && !achs.some((a) => a.id === 'vraiefin')) lines.push(L`Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.`);
+    for (const id of unlocks) lines.push(L`${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} : un nouveau porteur t’attend !`);
+    for (const a of achs) lines.push(`${L`Succès « ${a.name} »`}${a.unlock ? ' — ' + G.Meta.unlockText(a.unlock) : ''}`);
+    if (!lines.length) return '';
+    const more = lines.length > 6 ? lines.splice(5) : [];
+    if (more.length) lines.push(L`… et ${more.length} autres succès, à retrouver dans l’onglet Succès`);
+    return `<div class="end-unlocks"><div class="eu-k">${L`Pendant cette ascension`}</div>${lines.map((t) => `<p class="unlock">${t}</p>`).join('')}</div>`;
   }
 
   // ------------------------------------------------------------------ fin de l'essai ou de la démo (audit 10.2)

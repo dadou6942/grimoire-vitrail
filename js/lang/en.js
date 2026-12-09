@@ -1843,7 +1843,6 @@ window.G.I18N.add('en', {
   "Descendre plus bas": "Go deeper",
   "Achever l’ascension": "Complete the ascent",
   "Vitrail brisé : {0} ({1}/{2} dans la Verrière)": "Window shattered: {0} ({1}/{2} in the Gallery)",
-  "{0} s’éveille : un nouveau porteur t’attend !": "{0} awakens: a new bearer awaits you!",
   "Le gardien tombe": "The guardian falls",
   "La rosace frémit, une page se tourne.": "The rose window trembles; a page turns.",
   "Le verre se tait. Ramasse ce qui brille.": "The glass falls silent. Gather what glitters.",
@@ -2045,7 +2044,6 @@ window.G.I18N.add('en', {
   "Boucle{0}": "Loop{0}",
   "Palier {0} débloqué pour {1} : {2}, {3}": "Tier {0} unlocked for {1}: {2}, {3}",
   "Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.": "Achievement “The First Glazier”: the Glazier’s Cane joins the possible relics.",
-  "{0} s’est éveillé{1} !": "{0} has awakened!",
   "Partager l’affiche": "Share the poster",
   "Copier le résumé": "Copy the summary",
   "Dépenser mes points": "Spend my points",
@@ -2330,4 +2328,7 @@ window.G.I18N.add('en', {
   "Merci ! Le jeu complet est débloqué.": "Thank you! The full game is unlocked.",
   "Facultatifs": "Optional",
   "Pour aider à équilibrer le jeu, chaque fin de partie peut laisser un court bilan : le héros, le palier, la salle de la défaite, les cartes et les reliques prises, la durée. Rien qui permette de t’identifier : ni nom, ni compte, ni appareil.": "To help balance the game, each finished run can leave a short report: your hero, the tier, the room where you fell, the cards and relics you took, and how long you played. Nothing that could identify you: no name, no account, no device.",
+  "{0} s’est éveillé{1} : un nouveau porteur t’attend !": "{0} has awakened: a new bearer awaits you!",
+  "… et {0} autres succès, à retrouver dans l’onglet Succès": "… and {0} other achievements, listed in the Achievements tab",
+  "Pendant cette ascension": "During this ascent",
 });

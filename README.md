@@ -194,6 +194,10 @@ disparaît pour laisser toute la place au jeu.
 
 Les coups ont trois forces (léger, normal, lourd) : plus le coup est fort, plus la verrière tremble, et au-delà de 15 dégâts tout l'écran. Menu pause ou Profil > **Animations** : normales, rapides, ou réduites (ni secousses ni décor animé ; suit aussi le réglage « réduire les animations » du système). Apparence > **Vibrations** (appareils qui le permettent). La carte se dévoile nœud par nœud, les récompenses arrivent une à une, et la carte choisie reçoit un reflet.
 
+**Messages** : messages et bandeaux de succès passent par une seule file, un à la fois, texte entier ; chacun se pose là où il ne
+couvre ni une boîte de dialogue, ni une consigne, ni la barre du haut, ni la main (un message attend au plus 2,5 s une place libre,
+un bandeau attend qu'elle se libère). Les déblocages d'une ascension (héros éveillé, succès, palier) sont réunis sur l'écran de fin.
+
 **Fluidité** : la boucle d'effets s'endort quand rien ne vole (aucun éclat, aucune étincelle) ; les poussières de lumière,
 dessinées 20 fois par seconde, sont coupées en combat et quand les animations sont réduites ; sur téléphone, le canevas
 des éclats est limité à une densité de 1,5 ; les vitraux générés sont servis en adresses `blob:` (le PNG reste dans le
