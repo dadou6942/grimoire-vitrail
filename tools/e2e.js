@@ -41,7 +41,7 @@ const check = (ok, label, extra) => {
   const base = `http://localhost:${server.address().port}/index.html`;
   const version = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
   const browser = await playwright.chromium.launch();
-  const ctx = await browser.newContext({ ...playwright.devices['iPhone 14'], permissions: ['clipboard-read', 'clipboard-write'] });
+  const ctx = await browser.newContext({ ...playwright.devices['iPhone 14'], locale: 'fr-FR', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -76,7 +76,7 @@ const check = (ok, label, extra) => {
     check(handInfo.n >= 5 && handInfo.inside, 'la main tient entière à l’écran', handInfo);
     const keys = await page.evaluate(() => [...document.querySelectorAll('#combat .hand .card')].map((c) => ({ t: c.className.includes('t-atk') ? 'atk' : c.className.includes('t-skl') ? 'skl' : 'x', k: (c.querySelector('.c-key') || {}).textContent || '' })));
     check(keys.every((k) => k.t === 'x' || /\d/.test(k.k)) && keys.some((k) => k.k), 'chaque carte de la main affiche sa valeur clé', keys);
-    check(await page.evaluate(() => getComputedStyle(document.querySelector('#combat .ink'), '::before').content.includes('Encre') && !!document.querySelector('#combat .b-draw small')), 'l’Encre et les piles sont nommées');
+    check(await page.evaluate(() => getComputedStyle(document.querySelector('#combat .ink'), '::before').content.includes('Encre') || document.querySelector('#combat .ink').dataset.label === 'Encre' && !!document.querySelector('#combat .b-draw small')), 'l’Encre et les piles sont nommées');
 
     // la carte levée ne recouvre pas la zone du joueur, et l'invite est dans un cadre lisible
     await (await page.$$('#combat .hand .card'))[0].click();

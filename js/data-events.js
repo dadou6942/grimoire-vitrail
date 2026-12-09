@@ -1,6 +1,7 @@
 /* Grimoire de Vitrail — données : les événements et les nouveautés */
 (function (G) {
   'use strict';
+  const { T, L } = G;
 
   // ------------------------------------------------------------------ événements
   // Chaque choix coûte quelque chose et rapporte quelque chose : plus aucune sortie « il ne se passe rien ».
@@ -12,7 +13,7 @@
       text: 'Sous une cloche de cristal, un coussin de velours attend une offrande. La lumière y tombe en colonne, comme sur un saint.',
       choices: [
         { label: 'Y déposer une carte', detail: 'Bénis une carte de ton choix.', rep: 1, act: (R) => R.chooseEnchant('bless') },
-        { label: 'Briser la cloche', detail: 'Gagne 45 or. Perds 6 PV.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(6), 'Le cristal chante en éclatant. Les éclats te mordent la main.') },
+        { label: 'Briser la cloche', detail: 'Gagne 45 or. Perds 6 PV.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(6), T('Le cristal chante en éclatant. Les éclats te mordent la main.')) },
       ],
     },
     {
@@ -20,7 +21,7 @@
       text: 'Un four où brûle un feu sans couleur. Ce qu’on y trempe en ressort plus fort, et plus avide.',
       choices: [
         { label: 'Tremper une carte', detail: 'Maudis une carte : plus puissante, mais avec un prix.', rep: -1, act: (R) => R.chooseEnchant('curse') },
-        { label: 'Remplir une fiole de feu noir', detail: 'Perds 5 PV. Gagne un Feu grégeois (ou 25 or si ta ceinture est pleine).', act: (R) => (R.hurt(5), R.addPotion('feu') ? 'Le feu sans couleur se laisse enfermer, à regret.' : (R.gainGold(25), 'Ta ceinture est pleine : le forgeron rachète le feu pour 25 or.')) },
+        { label: 'Remplir une fiole de feu noir', detail: 'Perds 5 PV. Gagne un Feu grégeois (ou 25 or si ta ceinture est pleine).', act: (R) => (R.hurt(5), R.addPotion('feu') ? T('Le feu sans couleur se laisse enfermer, à regret.') : (R.gainGold(25), T('Ta ceinture est pleine : le forgeron rachète le feu pour 25 or.'))) },
       ],
     },
     {
@@ -28,15 +29,15 @@
       text: 'Derrière la grille de bois, quelqu’un respire. Une voix sans âge murmure : « Dis-moi ce que tu portes, et je t’en délivrerai. »',
       choices: [
         { label: 'Avouer', detail: 'Perds 6 PV. Retire une carte de ton paquet.', rep: 1, act: (R) => R.hurt(6) || R.chooseRemove() },
-        { label: 'Mentir', detail: 'Gagne 30 or (la voix paie les beaux mensonges). Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(30), R.addCard('doute'), 'La voix rit, longtemps, et glisse une bourse sous la grille.') },
+        { label: 'Mentir', detail: 'Gagne 30 or (la voix paie les beaux mensonges). Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(30), R.addCard('doute'), T('La voix rit, longtemps, et glisse une bourse sous la grille.')) },
       ],
     },
     {
       id: 'fontaine', title: 'La Fontaine de cire', art: 'chalice', pal: 'ambre',
       text: 'Une vasque déborde de cire tiède. Elle a la couleur du miel et l’odeur des cierges éteints.',
       choices: [
-        { label: 'S’y baigner les mains', detail: 'Soigne 20 PV.', act: (R) => R.heal(20) && 'La chaleur remonte jusqu’au cœur.' },
-        { label: 'Fouiller le fond', detail: 'Gagne une relique. Ajoute un Doute à ton paquet.', act: (R) => (R.gainRandomRelic(), R.addCard('doute'), 'Tes doigts se referment sur quelque chose de froid.') },
+        { label: 'S’y baigner les mains', detail: 'Soigne 20 PV.', act: (R) => R.heal(20) && T('La chaleur remonte jusqu’au cœur.') },
+        { label: 'Fouiller le fond', detail: 'Gagne une relique. Ajoute un Doute à ton paquet.', act: (R) => (R.gainRandomRelic(), R.addCard('doute'), T('Tes doigts se referment sur quelque chose de froid.')) },
       ],
     },
     {
@@ -44,7 +45,7 @@
       text: 'Les tuyaux montent dans l’ombre comme une forêt d’argent. Les touches sont tachées de sang séché.',
       choices: [
         { label: 'Jouer', detail: 'Perds 7 PV. Améliore 2 cartes au hasard.', act: (R) => (R.hurt(7), R.upgradeRandom(2)) },
-        { label: 'Écouter le silence', detail: 'Soigne 8 PV.', rep: 1, act: (R) => R.heal(8) && 'Le silence, parfois, guérit.' },
+        { label: 'Écouter le silence', detail: 'Soigne 8 PV.', rep: 1, act: (R) => R.heal(8) && T('Le silence, parfois, guérit.') },
       ],
     },
     {
@@ -52,31 +53,31 @@
       text: 'Un chevalier de pierre dort sur son tombeau, les mains jointes sur une épée qui, elle, n’est pas de pierre.',
       choices: [
         { label: 'Prendre l’épée', detail: 'Perds 10 PV. Gagne une carte rare.', rep: -1, act: (R) => (R.hurt(10), R.gainRandomCard('r')) },
-        { label: 'Prier à ses côtés', detail: 'Soigne 12 PV.', rep: 1, act: (R) => R.heal(12) && 'Il te semble l’entendre respirer.' },
+        { label: 'Prier à ses côtés', detail: 'Soigne 12 PV.', rep: 1, act: (R) => R.heal(12) && T('Il te semble l’entendre respirer.') },
       ],
     },
     {
       id: 'vitrailPleure', title: 'Le Vitrail qui pleure', art: 'eye', pal: 'saphir',
       text: 'Le visage d’une sainte, sur le vitrail, verse des larmes de verre bleu qui s’amassent au sol.',
       choices: [
-        { label: 'Recueillir les larmes', detail: '+6 PV maximum.', rep: 1, act: (R) => (R.addMaxHp(6), 'Elles ont le goût du sel et de la pluie.') },
-        { label: 'Briser le vitrail', detail: 'Gagne 75 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(75), R.addCard('blessure'), 'Le verre te mord en tombant.') },
+        { label: 'Recueillir les larmes', detail: '+6 PV maximum.', rep: 1, act: (R) => (R.addMaxHp(6), T('Elles ont le goût du sel et de la pluie.')) },
+        { label: 'Briser le vitrail', detail: 'Gagne 75 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(75), R.addCard('blessure'), T('Le verre te mord en tombant.')) },
       ],
     },
     {
       id: 'pelerin', title: 'Le Pèlerin', art: 'feather', pal: 'nuit',
       text: 'Un vieil homme sans yeux tend une main ouverte. « Une pièce, voyageur, et je te dirai ce que j’ai vu avant de perdre la vue. »',
       choices: [
-        { label: 'Donner 40 or', detail: 'Gagne une relique.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.gainRandomRelic(), R.setFlag('pelerin', 'aide'), 'Il te glisse un objet dans la paume. « Je me souviendrai de toi. »') },
-        { label: 'Lui prendre sa bourse', detail: 'Gagne 35 or. Perds 7 PV : il n’est pas si faible.', rep: -1, act: (R) => (R.gainGold(35), R.hurt(7), R.setFlag('pelerin', 'vol'), 'Sa canne te frappe aux côtes. Tu t’enfuis, la bourse en main. Il crie un nom, le tien.') },
+        { label: 'Donner 40 or', detail: 'Gagne une relique.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.gainRandomRelic(), R.setFlag('pelerin', 'aide'), T('Il te glisse un objet dans la paume. « Je me souviendrai de toi. »')) },
+        { label: 'Lui prendre sa bourse', detail: 'Gagne 35 or. Perds 7 PV : il n’est pas si faible.', rep: -1, act: (R) => (R.gainGold(35), R.hurt(7), R.setFlag('pelerin', 'vol'), T('Sa canne te frappe aux côtes. Tu t’enfuis, la bourse en main. Il crie un nom, le tien.')) },
       ],
     },
     {
       id: 'cloches', title: 'La Chambre des cloches', art: 'bell', pal: 'ambre',
       text: 'Des cordes pendent du plafond, chacune reliée à une cloche invisible. L’une d’elles est tressée d’or.',
       choices: [
-        { label: 'Tirer la corde d’or', detail: '50 % : une relique. 50 % : perds 12 PV.', act: (R) => (Math.random() < 0.5 ? (R.gainRandomRelic(), 'Un tintement clair. Quelque chose tombe à tes pieds.') : (R.hurt(12), 'Le bourdon s’abat. Tes oreilles saignent.')) },
-        { label: 'Tirer une corde ordinaire', detail: 'Gagne 20 or, sans risque.', act: (R) => (R.gainGold(20), 'Une cloche sourde, et quelques pièces dans le creux de la corde.') },
+        { label: 'Tirer la corde d’or', detail: '50 % : une relique. 50 % : perds 12 PV.', act: (R) => (Math.random() < 0.5 ? (R.gainRandomRelic(), T('Un tintement clair. Quelque chose tombe à tes pieds.')) : (R.hurt(12), T('Le bourdon s’abat. Tes oreilles saignent.'))) },
+        { label: 'Tirer une corde ordinaire', detail: 'Gagne 20 or, sans risque.', act: (R) => (R.gainGold(20), T('Une cloche sourde, et quelques pièces dans le creux de la corde.')) },
       ],
     },
     {
@@ -84,14 +85,14 @@
       text: 'L’eau monte jusqu’aux genoux. Sur les étagères, des grimoires gonflés d’humidité murmurent leurs pages.',
       choices: [
         { label: 'Lire', detail: 'Choisis 1 carte parmi 5.', act: (R) => R.chooseCard(5) },
-        { label: 'Dormir', detail: 'Soigne 15 PV.', act: (R) => R.heal(15) && 'Tu rêves de lettres enluminées.' },
+        { label: 'Dormir', detail: 'Soigne 15 PV.', act: (R) => R.heal(15) && T('Tu rêves de lettres enluminées.') },
       ],
     },
     {
       id: 'pacte', title: 'Le Pacte', art: 'skull', pal: 'rubis',
       text: 'Sur un lutrin, un parchemin et une plume trempée dans quelque chose de trop rouge pour être de l’encre.',
       choices: [
-        { label: 'Signer', detail: 'Gagne 120 or. Ajoute 2 Doutes à ton paquet.', rep: -1, act: (R) => (R.gainGold(120), R.addCard('doute', false, 2), R.setFlag('pacte', 'signe'), 'Ton nom brûle un instant, puis disparaît. Quelqu’un, quelque part, vient de le lire.') },
+        { label: 'Signer', detail: 'Gagne 120 or. Ajoute 2 Doutes à ton paquet.', rep: -1, act: (R) => (R.gainGold(120), R.addCard('doute', false, 2), R.setFlag('pacte', 'signe'), T('Ton nom brûle un instant, puis disparaît. Quelqu’un, quelque part, vient de le lire.')) },
         { label: 'Brûler le parchemin', detail: 'Perds 6 PV (la flamme est rouge aussi). Améliore une carte de ton choix.', rep: 1, act: (R) => (R.hurt(6), R.chooseUpgrade()) },
       ],
     },
@@ -100,7 +101,7 @@
       text: 'Le four ronfle encore. Des cannes de souffleur attendent, et des moules en forme de saints.',
       choices: [
         { label: 'Retremper une carte', detail: 'Améliore une carte de ton choix.', act: (R) => R.chooseUpgrade() },
-        { label: 'Se réchauffer', detail: 'Soigne 10 PV.', act: (R) => R.heal(10) && 'Le feu chasse le froid des cryptes.' },
+        { label: 'Se réchauffer', detail: 'Soigne 10 PV.', act: (R) => R.heal(10) && T('Le feu chasse le froid des cryptes.') },
       ],
     },
     {
@@ -108,16 +109,16 @@
       text: 'Un miroir de plomb et de verre noir. Ton reflet te regarde une seconde trop tard, et il tient entre ses doigts une carte que tu connais déjà.',
       choices: [
         { label: 'Se regarder', detail: 'Perds 8 PV. Duplique une carte de ton choix.', cond: (R) => R.run.hp > 8, act: (R) => (R.hurt(8), R.chooseCopy()) },
-        { label: 'Briser le miroir', detail: 'Gagne 45 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(45), R.addCard('blessure'), 'Sept ans de malchance, peut-être. Tu empoches les éclats d’argent.') },
+        { label: 'Briser le miroir', detail: 'Gagne 45 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(45), R.addCard('blessure'), T('Sept ans de malchance, peut-être. Tu empoches les éclats d’argent.')) },
       ],
     },
     {
       id: 'apothicaire', title: 'L’Apothicaire', art: 'flask', pal: 'emeraude',
       text: 'Dans une niche, un apothicaire sans âge aligne des fioles de verre soufflé. « Ce qui guérit, ce qui brûle, ce qui rend lucide. Tout se vend. »',
       choices: [
-        { label: 'Acheter une fiole', detail: 'Paie 35 or. Gagne une fiole au hasard.', cond: (R) => R.run.gold >= 35 && R.run.potions.length < 3, act: (R) => (R.gainGold(-35), R.addPotion(), 'Il glisse la fiole dans ta ceinture sans te regarder.') },
-        { label: 'Boire un remède sur place', detail: 'Paie 20 or. Soigne 16 PV.', cond: (R) => R.run.gold >= 20, act: (R) => (R.gainGold(-20), R.heal(16), 'C’est amer, et ça marche.') },
-        { label: 'Voler une fiole', detail: 'Gagne une fiole au hasard. Perds 8 PV.', cond: (R) => R.run.potions.length < 3, rep: -1, act: (R) => (R.hurt(8), R.addPotion(), 'Une fiole se casse sur ton épaule en guise d’avertissement. Tu pars avec l’autre.') },
+        { label: 'Acheter une fiole', detail: 'Paie 35 or. Gagne une fiole au hasard.', cond: (R) => R.run.gold >= 35 && R.run.potions.length < 3, act: (R) => (R.gainGold(-35), R.addPotion(), T('Il glisse la fiole dans ta ceinture sans te regarder.')) },
+        { label: 'Boire un remède sur place', detail: 'Paie 20 or. Soigne 16 PV.', cond: (R) => R.run.gold >= 20, act: (R) => (R.gainGold(-20), R.heal(16), T('C’est amer, et ça marche.')) },
+        { label: 'Voler une fiole', detail: 'Gagne une fiole au hasard. Perds 8 PV.', cond: (R) => R.run.potions.length < 3, rep: -1, act: (R) => (R.hurt(8), R.addPotion(), T('Une fiole se casse sur ton épaule en guise d’avertissement. Tu pars avec l’autre.')) },
       ],
     },
     {
@@ -132,9 +133,9 @@
       id: 'puits', title: 'Le Puits aux vœux', art: 'drop', pal: 'ciel',
       text: 'Au fond d’un puits sec brillent des centaines de pièces. On dit que l’eau est revenue, un jour, pour qui savait demander.',
       choices: [
-        { label: 'Jeter 25 or', detail: '4 chances sur 10 : une relique. Sinon, rien.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), Math.random() < 0.4 ? (R.gainRandomRelic(), 'Le puits rend ce qu’on lui donne, parfois.') : 'Un écho lointain. Rien d’autre.') },
-        { label: 'Descendre boire', detail: 'Une chance sur deux : +6 PV maximum. Sinon, perds 8 PV.', act: (R) => (Math.random() < 0.5 ? (R.addMaxHp(6), 'Une eau claire, venue de très loin.') : (R.hurt(8), 'L’eau est noire. Tu remontes en crachant.')) },
-        { label: 'Repêcher des pièces', detail: 'Gagne 30 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(30), R.hurt(4), 'Les pierres du fond sont glissantes. Les pièces, elles, sont à toi.') },
+        { label: 'Jeter 25 or', detail: '4 chances sur 10 : une relique. Sinon, rien.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), Math.random() < 0.4 ? (R.gainRandomRelic(), T('Le puits rend ce qu’on lui donne, parfois.')) : T('Un écho lointain. Rien d’autre.')) },
+        { label: 'Descendre boire', detail: 'Une chance sur deux : +6 PV maximum. Sinon, perds 8 PV.', act: (R) => (Math.random() < 0.5 ? (R.addMaxHp(6), T('Une eau claire, venue de très loin.')) : (R.hurt(8), T('L’eau est noire. Tu remontes en crachant.'))) },
+        { label: 'Repêcher des pièces', detail: 'Gagne 30 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(30), R.hurt(4), T('Les pierres du fond sont glissantes. Les pièces, elles, sont à toi.')) },
       ],
     },
     {
@@ -149,9 +150,9 @@
       id: 'banquet', title: 'Le Banquet funèbre', art: 'skull', pal: 'ambre',
       text: 'Une longue table dressée pour des convives absents. Le pain est encore chaud. Sur les chaises, des ossements en habits de fête attendent le premier toast.',
       choices: [
-        { label: 'S’attabler', detail: 'Perds 25 or. Soigne 22 PV.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), R.heal(22), 'Le festin est excellent. Les convives ne disent rien.') },
-        { label: 'Piller la table', detail: 'Gagne 50 or. Perds 8 PV.', rep: -1, act: (R) => (R.gainGold(50), R.hurt(8), 'Une main d’os se referme sur ton poignet, puis te lâche.') },
-        { label: 'Boire seulement', detail: 'Soigne 8 PV.', act: (R) => R.heal(8) && 'Un seul toast, aux absents.' },
+        { label: 'S’attabler', detail: 'Perds 25 or. Soigne 22 PV.', cond: (R) => R.run.gold >= 25, act: (R) => (R.gainGold(-25), R.heal(22), T('Le festin est excellent. Les convives ne disent rien.')) },
+        { label: 'Piller la table', detail: 'Gagne 50 or. Perds 8 PV.', rep: -1, act: (R) => (R.gainGold(50), R.hurt(8), T('Une main d’os se referme sur ton poignet, puis te lâche.')) },
+        { label: 'Boire seulement', detail: 'Soigne 8 PV.', act: (R) => R.heal(8) && T('Un seul toast, aux absents.') },
       ],
     },
     // ---- nouveaux : vitraux et réputation
@@ -160,9 +161,9 @@
       text: 'Sous la verrière, un vieux maître trie des éclats de couleur sur une table de plomb. « Chaque pièce attend sa rosace. Dis-moi ce qui te manque. »',
       cond: (R) => R.vitrailPool().length > 0 || R.run.vitraux.some((v) => !v.lvl),
       choices: [
-        { label: 'Commander un vitrail', detail: 'Paie 70 or. Choisis 1 vitrail parmi 2.', cond: (R) => R.run.gold >= 70 && R.vitrailPool().length > 0, act: (R) => (R.gainGold(-70), R.chooseVitrail(2, 'Commander un vitrail')) },
+        { label: 'Commander un vitrail', detail: 'Paie 70 or. Choisis 1 vitrail parmi 2.', cond: (R) => R.run.gold >= 70 && R.vitrailPool().length > 0, act: (R) => (R.gainGold(-70), R.chooseVitrail(2, T('Commander un vitrail'))) },
         { label: 'Raviver un vitrail', detail: 'Perds 8 PV (le feu est vif). Améliore un vitrail au niveau supérieur.', cond: (R) => R.run.vitraux.some((v) => !v.lvl), act: (R) => (R.hurt(8), R.chooseRevive()) },
-        { label: 'Ramasser des éclats', detail: 'Gagne 25 or, sans risque.', act: (R) => (R.gainGold(25), 'Le maître hausse les épaules : « Ce ne sont que des chutes. »') },
+        { label: 'Ramasser des éclats', detail: 'Gagne 25 or, sans risque.', act: (R) => (R.gainGold(25), T('Le maître hausse les épaules : « Ce ne sont que des chutes. »')) },
       ],
     },
     {
@@ -171,15 +172,15 @@
       cond: (R) => R.vitrailPool().length > 0,
       choices: [
         { label: 'Prendre l’éclat vibrant', detail: 'Gagne un vitrail au hasard. Perds 8 PV.', rep: -1, act: (R) => (R.hurt(8), R.gainRandomVitrail()) },
-        { label: 'Réparer la rosace', detail: 'Paie 40 or. Soigne 12 PV, et +1 Lumière.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.heal(12), 'Le verre se ressoude sous tes doigts. Une chaleur douce te traverse.') },
+        { label: 'Réparer la rosace', detail: 'Paie 40 or. Soigne 12 PV, et +1 Lumière.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.heal(12), T('Le verre se ressoude sous tes doigts. Une chaleur douce te traverse.')) },
       ],
     },
     {
       id: 'mendiant', title: 'Le Mendiant des marches', art: 'hand', pal: 'os',
       text: 'Un mendiant s’est assis sur les marches du chœur. Il ne demande rien. Il regarde ta bourse, puis tes mains.',
       choices: [
-        { label: 'Lui donner 20 or', detail: 'Soigne 10 PV (sa gratitude te réchauffe).', cond: (R) => R.run.gold >= 20, rep: 1, act: (R) => (R.gainGold(-20), R.heal(10), 'Il murmure une prière que tu ne connais pas. Elle te fait du bien.') },
-        { label: 'Le fouiller', detail: 'Gagne 25 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(25), R.hurt(4), 'Il ne se défend pas. Ses yeux, eux, te suivent longtemps.') },
+        { label: 'Lui donner 20 or', detail: 'Soigne 10 PV (sa gratitude te réchauffe).', cond: (R) => R.run.gold >= 20, rep: 1, act: (R) => (R.gainGold(-20), R.heal(10), T('Il murmure une prière que tu ne connais pas. Elle te fait du bien.')) },
+        { label: 'Le fouiller', detail: 'Gagne 25 or. Perds 4 PV.', rep: -1, act: (R) => (R.gainGold(25), R.hurt(4), T('Il ne se défend pas. Ses yeux, eux, te suivent longtemps.')) },
       ],
     },
     // ---- événements ajoutés en 2.9
@@ -187,23 +188,23 @@
       id: 'sacristie', title: 'La Sacristie', art: 'door', pal: 'ambre',
       text: 'Des armoires de chêne ciré, remplies d’étoles et de flacons. Personne n’est venu les vider depuis la dernière messe.',
       choices: [
-        { label: 'Prendre une fiole', detail: 'Gagne une Brume d’argent (ou 20 or si ta ceinture est pleine).', act: (R) => (R.addPotion('brume') ? 'Le flacon est tiède, comme tenu longtemps dans une main.' : (R.gainGold(20), 'Ta ceinture est pleine : tu emportes plutôt quelques pièces oubliées.')) },
-        { label: 'Prendre l’argenterie', detail: 'Gagne 45 or. Perds 5 PV : l’alarme sonne.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(5), 'Une cloche s’éveille derrière le mur. Tu cours, les poches lourdes.') },
+        { label: 'Prendre une fiole', detail: 'Gagne une Brume d’argent (ou 20 or si ta ceinture est pleine).', act: (R) => (R.addPotion('brume') ? T('Le flacon est tiède, comme tenu longtemps dans une main.') : (R.gainGold(20), T('Ta ceinture est pleine : tu emportes plutôt quelques pièces oubliées.'))) },
+        { label: 'Prendre l’argenterie', detail: 'Gagne 45 or. Perds 5 PV : l’alarme sonne.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(5), T('Une cloche s’éveille derrière le mur. Tu cours, les poches lourdes.')) },
       ],
     },
     {
       id: 'hospice', title: 'L’Hospice des verriers', art: 'heart', pal: 'saphir',
       text: 'Des lits alignés sous une verrière en lambeaux. Les verriers y soignent ceux que le plomb et le feu ont mordus.',
       choices: [
-        { label: 'Se faire soigner', detail: 'Paie 30 or. Soigne 25 PV.', cond: (R) => R.run.gold >= 30, act: (R) => (R.gainGold(-30), R.heal(25), 'Une main rugueuse et sûre referme tes plaies.') },
-        { label: 'Veiller les malades', detail: 'Perds 5 PV. Gagne 6 PV maximum.', rep: 1, act: (R) => (R.hurt(5), R.addMaxHp(6), 'Au matin, l’un d’eux te serre la main. Tu te sens plus solide qu’avant.') },
+        { label: 'Se faire soigner', detail: 'Paie 30 or. Soigne 25 PV.', cond: (R) => R.run.gold >= 30, act: (R) => (R.gainGold(-30), R.heal(25), T('Une main rugueuse et sûre referme tes plaies.')) },
+        { label: 'Veiller les malades', detail: 'Perds 5 PV. Gagne 6 PV maximum.', rep: 1, act: (R) => (R.hurt(5), R.addMaxHp(6), T('Au matin, l’un d’eux te serre la main. Tu te sens plus solide qu’avant.')) },
       ],
     },
     {
       id: 'chandelier', title: 'Le Chandelier géant', art: 'candle', pal: 'or',
       text: 'Un chandelier de bronze, haut comme un arbre, pend de la voûte. Mille bougies, dont certaines brûlent encore.',
       choices: [
-        { label: 'Allumer toutes les bougies', detail: 'Gagne 20 or (les fidèles laissent des offrandes) et soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(20), R.heal(6), 'La nef entière s’éclaire. Des pièces tintent dans le tronc.') },
+        { label: 'Allumer toutes les bougies', detail: 'Gagne 20 or (les fidèles laissent des offrandes) et soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(20), R.heal(6), T('La nef entière s’éclaire. Des pièces tintent dans le tronc.')) },
         { label: 'Souffler la plus vive', detail: 'Perds 4 PV. Améliore 1 carte au hasard.', act: (R) => (R.hurt(4), R.upgradeRandom(1)) },
       ],
     },
@@ -212,33 +213,33 @@
       text: 'Sous la voûte, chaque mot revient décuplé. Un enfant, jadis, y a crié son nom ; on l’entend encore.',
       choices: [
         { label: 'Crier ton nom', detail: 'Perds 6 PV. Choisis 1 carte parmi 3.', act: (R) => (R.hurt(6), R.chooseCard(3)) },
-        { label: 'Murmurer une prière', detail: 'Soigne 9 PV.', rep: 1, act: (R) => R.heal(9) && 'La voûte te la rend, mille fois plus douce.' },
+        { label: 'Murmurer une prière', detail: 'Soigne 9 PV.', rep: 1, act: (R) => R.heal(9) && T('La voûte te la rend, mille fois plus douce.') },
       ],
     },
     {
       id: 'ossuaire', title: 'L’Ossuaire', art: 'skull', pal: 'os',
       text: 'Des crânes rangés par centaines, front contre front, dans une crypte tapissée d’ossements. Certains portent encore leur couronne de plomb.',
       choices: [
-        { label: 'Emporter un crâne couronné', detail: 'Gagne une relique. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainRandomRelic(), R.addCard('doute'), 'Les orbites te suivent jusqu’à la porte.') },
+        { label: 'Emporter un crâne couronné', detail: 'Gagne une relique. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainRandomRelic(), R.addCard('doute'), T('Les orbites te suivent jusqu’à la porte.')) },
         { label: 'Déposer un fardeau', detail: 'Gagne 15 or. Retire une carte de ton paquet.', act: (R) => (R.gainGold(15), R.chooseRemove()) },
-        { label: 'Prier pour les morts', detail: 'Soigne 10 PV.', rep: 1, act: (R) => R.heal(10) && 'Un souffle froid t’effleure, puis s’éloigne, apaisé.' },
+        { label: 'Prier pour les morts', detail: 'Soigne 10 PV.', rep: 1, act: (R) => R.heal(10) && T('Un souffle froid t’effleure, puis s’éloigne, apaisé.') },
       ],
     },
     {
       id: 'serre', title: 'La Serre de verre', art: 'rose', pal: 'emeraude',
       text: 'Sous un dôme de verre fêlé, des plantes pâles ont poussé à travers le dallage. Un fruit rouge pend au bout d’une tige.',
       choices: [
-        { label: 'Cueillir le fruit', detail: 'Soigne 16 PV. Ajoute un Doute à ton paquet (le goût t’obsède).', act: (R) => (R.heal(16), R.addCard('doute'), 'Il est sucré, et laisse un arrière-goût de fer.') },
-        { label: 'Arroser les racines', detail: 'Paie 15 or. Gagne 5 PV maximum.', cond: (R) => R.run.gold >= 15, rep: 1, act: (R) => (R.gainGold(-15), R.addMaxHp(5), 'La serre soupire. Une tige se redresse, et te frôle la main.') },
+        { label: 'Cueillir le fruit', detail: 'Soigne 16 PV. Ajoute un Doute à ton paquet (le goût t’obsède).', act: (R) => (R.heal(16), R.addCard('doute'), T('Il est sucré, et laisse un arrière-goût de fer.')) },
+        { label: 'Arroser les racines', detail: 'Paie 15 or. Gagne 5 PV maximum.', cond: (R) => R.run.gold >= 15, rep: 1, act: (R) => (R.gainGold(-15), R.addMaxHp(5), T('La serre soupire. Une tige se redresse, et te frôle la main.')) },
       ],
     },
     {
       id: 'colporteur', title: 'Le Colporteur de reliques', art: 'coin', pal: 'or',
       text: 'Un homme voûté marche sous un étal de bois accroché à son dos. « De vrais morceaux de saints, voyageur, rien que du vrai ! »',
       choices: [
-        { label: 'Marchander', detail: 'Paie 60 or. Gagne une relique.', cond: (R) => R.run.gold >= 60, act: (R) => (R.gainGold(-60), R.gainRandomRelic(), 'Il crache dans sa paume et scelle l’affaire.') },
-        { label: 'Acheter une fiole', detail: 'Paie 25 or. Gagne un Soufre pur.', cond: (R) => R.run.gold >= 25 && R.run.potions.length < 3, act: (R) => (R.gainGold(-25), R.addPotion('soufre'), 'Il l’enveloppe dans un chiffon. « Ne la secoue pas. »') },
-        { label: 'Voler un colis', detail: 'Gagne une relique. Perds 12 PV.', rep: -1, act: (R) => (R.hurt(12), R.gainRandomRelic(), 'Il hurle au voleur, et ses deux cannes ne sont pas que des cannes.') },
+        { label: 'Marchander', detail: 'Paie 60 or. Gagne une relique.', cond: (R) => R.run.gold >= 60, act: (R) => (R.gainGold(-60), R.gainRandomRelic(), T('Il crache dans sa paume et scelle l’affaire.')) },
+        { label: 'Acheter une fiole', detail: 'Paie 25 or. Gagne un Soufre pur.', cond: (R) => R.run.gold >= 25 && R.run.potions.length < 3, act: (R) => (R.gainGold(-25), R.addPotion('soufre'), T('Il l’enveloppe dans un chiffon. « Ne la secoue pas. »')) },
+        { label: 'Voler un colis', detail: 'Gagne une relique. Perds 12 PV.', rep: -1, act: (R) => (R.hurt(12), R.gainRandomRelic(), T('Il hurle au voleur, et ses deux cannes ne sont pas que des cannes.')) },
       ],
     },
     {
@@ -246,7 +247,7 @@
       text: 'Un vieillard dessine, du bout des doigts, des cartes d’une cathédrale qu’il n’a jamais vue. Elles sont exactes, pourtant.',
       choices: [
         { label: 'Étudier ses cartes', detail: 'Perds 6 PV. Améliore 1 carte de ton choix.', act: (R) => (R.hurt(6), R.chooseUpgrade()) },
-        { label: 'Dessiner à ses côtés', detail: 'Soigne 8 PV. Gagne 20 or.', rep: 1, act: (R) => (R.heal(8), R.gainGold(20), 'Il corrige ton trait sans te voir. Il vend le dessin, et partage.') },
+        { label: 'Dessiner à ses côtés', detail: 'Soigne 8 PV. Gagne 20 or.', rep: 1, act: (R) => (R.heal(8), R.gainGold(20), T('Il corrige ton trait sans te voir. Il vend le dessin, et partage.')) },
       ],
     },
     {
@@ -254,7 +255,7 @@
       text: 'Un tombeau vide, sans nom. On a gravé sur la pierre : « Ici repose celui qui reviendra. » Une offrande y brille déjà.',
       choices: [
         { label: 'Graver ton nom', detail: 'Perds 6 PV. Bénis une carte de ton choix.', rep: 1, act: (R) => (R.hurt(6), R.chooseEnchant('bless')) },
-        { label: 'Piller l’offrande', detail: 'Gagne 50 or. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(50), R.addCard('doute'), 'L’or est lourd, et froid, et il pèse plus à chaque pas.') },
+        { label: 'Piller l’offrande', detail: 'Gagne 50 or. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(50), R.addCard('doute'), T('L’or est lourd, et froid, et il pèse plus à chaque pas.')) },
       ],
     },
     {
@@ -262,25 +263,25 @@
       text: 'Une cuve de pierre emplie d’une eau trop claire. Elle ne reflète ni la voûte ni ton visage, seulement une lumière lointaine.',
       choices: [
         { label: 'S’y plonger entièrement', detail: 'Perds 7 PV. Retire une carte de ton paquet.', act: (R) => (R.hurt(7), R.chooseRemove()) },
-        { label: 'Boire', detail: 'Soigne 14 PV.', act: (R) => R.heal(14) && 'L’eau a le goût de la première pluie.' },
-        { label: 'Remplir une fiole', detail: 'Gagne une Larme de sainte (ou 25 or si ta ceinture est pleine).', rep: 1, act: (R) => (R.addPotion('larme') ? 'Tu la scelles à la cire, avec précaution.' : (R.gainGold(25), 'Ta ceinture est pleine : une pèlerine te rachète l’eau pour 25 or.')) },
+        { label: 'Boire', detail: 'Soigne 14 PV.', act: (R) => R.heal(14) && T('L’eau a le goût de la première pluie.') },
+        { label: 'Remplir une fiole', detail: 'Gagne une Larme de sainte (ou 25 or si ta ceinture est pleine).', rep: 1, act: (R) => (R.addPotion('larme') ? T('Tu la scelles à la cire, avec précaution.') : (R.gainGold(25), T('Ta ceinture est pleine : une pèlerine te rachète l’eau pour 25 or.'))) },
       ],
     },
     {
       id: 'fondeur', title: 'Le Fondeur de cloches', art: 'bell', pal: 'ambre',
       text: 'Une fosse emplie de bronze liquide, et un moule fendu en deux. Le fondeur, couvert de suie, te regarde sans cesser de touiller.',
       choices: [
-        { label: 'Commander une cloche', detail: 'Paie 70 or. Gagne la Cloche de bronze.', cond: (R) => R.run.gold >= 70 && !R.has('clocheBronze'), act: (R) => (R.gainGold(-70), R.gainRelic('clocheBronze'), 'Elle sonne faux, et pourtant tu ne voudrais pas la voir sonner juste.') },
-        { label: 'Écouter le glas', detail: 'Soigne 7 PV.', act: (R) => R.heal(7) && 'Le bronze chante une note que tu connais depuis toujours.' },
-        { label: 'Se réchauffer au four', detail: 'Soigne 5 PV. Gagne 15 or (il paie qui l’aide à tourner).', act: (R) => (R.heal(5), R.gainGold(15), 'Tu tournes la manivelle jusqu’à l’aube.') },
+        { label: 'Commander une cloche', detail: 'Paie 70 or. Gagne la Cloche de bronze.', cond: (R) => R.run.gold >= 70 && !R.has('clocheBronze'), act: (R) => (R.gainGold(-70), R.gainRelic('clocheBronze'), T('Elle sonne faux, et pourtant tu ne voudrais pas la voir sonner juste.')) },
+        { label: 'Écouter le glas', detail: 'Soigne 7 PV.', act: (R) => R.heal(7) && T('Le bronze chante une note que tu connais depuis toujours.') },
+        { label: 'Se réchauffer au four', detail: 'Soigne 5 PV. Gagne 15 or (il paie qui l’aide à tourner).', act: (R) => (R.heal(5), R.gainGold(15), T('Tu tournes la manivelle jusqu’à l’aube.')) },
       ],
     },
     {
       id: 'mosaiste', title: 'La Mosaïste', art: 'shard', pal: 'amethyste',
       text: 'Une jeune femme recolle des éclats sur un panneau de plâtre. Il lui manque un morceau pour que le visage prenne vie.',
       choices: [
-        { label: 'Offrir un éclat de toi', detail: 'Perds 12 PV. Choisis 1 vitrail parmi 2.', cond: (R) => R.vitrailPool().length > 0, act: (R) => (R.hurt(12), R.chooseVitrail(2, 'Le don de la mosaïste')) },
-        { label: 'L’aider à recoller', detail: 'Gagne 30 or. Soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(30), R.heal(6), 'Le visage s’éclaire. Elle te sourit, et c’est le premier sourire de la journée.') },
+        { label: 'Offrir un éclat de toi', detail: 'Perds 12 PV. Choisis 1 vitrail parmi 2.', cond: (R) => R.vitrailPool().length > 0, act: (R) => (R.hurt(12), R.chooseVitrail(2, T('Le don de la mosaïste'))) },
+        { label: 'L’aider à recoller', detail: 'Gagne 30 or. Soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(30), R.heal(6), T('Le visage s’éclaire. Elle te sourit, et c’est le premier sourire de la journée.')) },
       ],
     },
     // ---- suites : elles répondent à un choix passé
@@ -289,8 +290,8 @@
       text: 'Une silhouette t’attend au carrefour, une canne à la main, les yeux toujours fermés. « Je t’avais dit que je me souviendrais. »',
       requires: (R) => R.flag('pelerin') === 'aide',
       choices: [
-        { label: 'Accepter son présent', detail: 'Choisis 1 vitrail parmi 2 (ou une relique, s’il n’en reste plus).', rep: 1, act: (R) => (R.clearFlag('pelerin'), R.vitrailPool().length ? R.chooseVitrail(2, 'Le présent du Pèlerin') : (R.gainRandomRelic(), 'Il te tend une relique, sans un mot.')) },
-        { label: 'Lui demander la route', detail: 'Soigne 15 PV. Gagne 30 or.', act: (R) => (R.clearFlag('pelerin'), R.heal(15), R.gainGold(30), 'Il te dit où dormir, où payer, où ne pas aller.') },
+        { label: 'Accepter son présent', detail: 'Choisis 1 vitrail parmi 2 (ou une relique, s’il n’en reste plus).', rep: 1, act: (R) => (R.clearFlag('pelerin'), R.vitrailPool().length ? R.chooseVitrail(2, T('Le présent du Pèlerin')) : (R.gainRandomRelic(), T('Il te tend une relique, sans un mot.'))) },
+        { label: 'Lui demander la route', detail: 'Soigne 15 PV. Gagne 30 or.', act: (R) => (R.clearFlag('pelerin'), R.heal(15), R.gainGold(30), T('Il te dit où dormir, où payer, où ne pas aller.')) },
       ],
     },
     {
@@ -298,8 +299,8 @@
       text: 'Trois capuches te barrent la route. « Le vieux a dit ton nom. Il n’a pas dit que tu paierais. Mais tu vas payer. »',
       requires: (R) => R.flag('pelerin') === 'vol',
       choices: [
-        { label: 'Les affronter', detail: 'Perds 14 PV. Gagne 60 or sur leurs corps.', rep: -1, act: (R) => (R.clearFlag('pelerin'), R.hurt(14), R.gainGold(60), 'Ce fut sale et bref. Leurs bourses sont lourdes.') },
-        { label: 'Rendre la bourse et s’excuser', detail: 'Paie 40 or. Soigne 10 PV (ils partagent leur pain).', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.clearFlag('pelerin'), R.gainGold(-40), R.heal(10), 'Ils comptent les pièces, soupirent, et te laissent passer.') },
+        { label: 'Les affronter', detail: 'Perds 14 PV. Gagne 60 or sur leurs corps.', rep: -1, act: (R) => (R.clearFlag('pelerin'), R.hurt(14), R.gainGold(60), T('Ce fut sale et bref. Leurs bourses sont lourdes.')) },
+        { label: 'Rendre la bourse et s’excuser', detail: 'Paie 40 or. Soigne 10 PV (ils partagent leur pain).', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.clearFlag('pelerin'), R.gainGold(-40), R.heal(10), T('Ils comptent les pièces, soupirent, et te laissent passer.')) },
       ],
     },
     {
@@ -307,9 +308,9 @@
       text: 'Un homme tout en noir tient ton parchemin à bout de bras. Ta signature y brille encore. « L’échéance est venue. Comment comptes-tu régler ? »',
       requires: (R) => R.flag('pacte') === 'signe',
       choices: [
-        { label: 'Payer 60 or', detail: 'La dette est soldée.', cond: (R) => R.run.gold >= 60, rep: 1, act: (R) => (R.clearFlag('pacte'), R.gainGold(-60), 'Il déchire le parchemin avec un soin presque tendre.') },
+        { label: 'Payer 60 or', detail: 'La dette est soldée.', cond: (R) => R.run.gold >= 60, rep: 1, act: (R) => (R.clearFlag('pacte'), R.gainGold(-60), T('Il déchire le parchemin avec un soin presque tendre.')) },
         { label: 'Payer en sang', detail: 'Perds 12 PV. Retire une carte de ton paquet.', act: (R) => (R.clearFlag('pacte'), R.hurt(12), R.chooseRemove()) },
-        { label: 'Refuser de payer', detail: 'Ajoute un Doute à ton paquet. Gagne 40 or (il n’emporte rien de ta bourse).', rep: -1, act: (R) => (R.clearFlag('pacte'), R.addCard('doute'), R.gainGold(40), 'Il sourit. « Alors la dette te suivra. » Il te laisse pourtant une bourse, pour la route.') },
+        { label: 'Refuser de payer', detail: 'Ajoute un Doute à ton paquet. Gagne 40 or (il n’emporte rien de ta bourse).', rep: -1, act: (R) => (R.clearFlag('pacte'), R.addCard('doute'), R.gainGold(40), T('Il sourit. « Alors la dette te suivra. » Il te laisse pourtant une bourse, pour la route.')) },
       ],
     },
     {

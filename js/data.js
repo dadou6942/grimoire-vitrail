@@ -1,23 +1,26 @@
 /* Grimoire de Vitrail — données : héros, états, transformations et aides de carte (les cartes, ennemis, reliques et événements sont dans data-*.js) */
 (function (G) {
   'use strict';
+  // langues (js/i18n.js) : sans elles (outils Node), les textes restent en français
+  if (!G.T) G.T = (s, ...v) => (v.length ? s.replace(/\{(\d+)\}/g, (m, i) => (v[i] !== undefined ? v[i] : m)) : s);
+  if (!G.L) G.L = (str, ...v) => str.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ''), '');
 
   // ------------------------------------------------------------------ héros
   const HEROES = {
     chevalier: {
-      id: 'chevalier', name: 'Le Chevalier', title: 'Gardien de la nef', hp: 96, color: 'saphir',
+      id: 'chevalier', name: 'Le Chevalier', short: 'Chevalier', of: 'du Chevalier', play: 'Jouer avec le Chevalier', title: 'Gardien de la nef', hp: 96, color: 'saphir',
       deck: ['taille', 'taille', 'taille', 'taille', 'taille', 'egide', 'egide', 'egide', 'egide', 'heurt'],
       relic: 'ecuSaphir', art: 'knight',
       desc: 'Armure, contre-attaques et endurance. Il tient la ligne jusqu’à ce que l’ennemi se brise.',
     },
     sorciere: {
-      id: 'sorciere', name: 'La Sorcière', title: 'Lectrice des cendres', hp: 66, color: 'amethyste',
+      id: 'sorciere', name: 'La Sorcière', short: 'Sorcière', of: 'de la Sorcière', play: 'Jouer avec la Sorcière', title: 'Lectrice des cendres', hp: 66, color: 'amethyste',
       deck: ['trait', 'trait', 'trait', 'trait', 'trait', 'voile', 'voile', 'voile', 'voile', 'embrasement'],
       relic: 'cendrier', art: 'witch', unlock: 1,
       desc: 'Elle enflamme l’ennemi et enchaîne les sorts. La Brûlure ronge sa cible à chaque tour, à travers l’Armure.',
     },
     saigneur: {
-      id: 'saigneur', name: 'Le Saigneur', title: 'Prêtre du sang', hp: 90, color: 'rubis',
+      id: 'saigneur', name: 'Le Saigneur', short: 'Saigneur', of: 'du Saigneur', play: 'Jouer avec le Saigneur', title: 'Prêtre du sang', hp: 90, color: 'rubis',
       deck: ['entaille', 'entaille', 'entaille', 'entaille', 'entaille', 'gardeFer', 'gardeFer', 'gardeFer', 'gardeFer', 'saignee'],
       relic: 'calice', art: 'bleeder', unlock: 3,
       desc: 'Il paie en PV des coups dévastateurs et se soigne en volant la vie. Plus il saigne, plus il frappe fort.',
@@ -156,11 +159,17 @@
   G.BUILDS = BUILDS;
   /** Cherche une voie par identifiant parmi celles d'un héros. */
   G.buildOf = (hero, id) => (BUILDS[hero] || []).find((b) => b.id === id) || null;
-  /** Articles d'une carte : « une Égide », « un Trait de cendre », « ma Taille », « mon Égide » (champ masc des cartes). */
-  G.cardArticle = (id) => {
+  /** La carte avec son article : form 'un' (« une Égide », « un Trait de cendre »), 'mon' (« mon Égide », « ma Taille »)
+   *  ou 'dun' (« d’une Égide ») — champ masc des cartes. Dans une autre langue : « an Aegis », « my Aegis ». */
+  G.cardRef = (id, form) => {
     const d = (G.CARDS && G.CARDS[id]) || {};
-    const vowel = /^[AEIOUYÉÈÊÂÎÔÛ]/i.test(d.name || '');
-    return { un: d.masc ? 'un' : 'une', mon: d.masc || vowel ? 'mon' : 'ma' };
+    const name = d.name || '';
+    if (G.I18N && G.I18N.lang !== 'fr') return (form === 'mon' ? 'my' : /^[AEIOU]/i.test(name) ? 'an' : 'a') + ' ' + name;
+    const vowel = /^[AEIOUYÉÈÊÂÎÔÛ]/i.test(name);
+    if (form === 'mon') return (d.masc || vowel ? 'mon ' : 'ma ') + name;
+    return (form === 'dun' ? 'd’' : '') + (d.masc ? 'un ' : 'une ') + name;
   };
+  /** Nom court d'un héros : « Chevalier ». */
+  G.heroShort = (id) => (G.HEROES[id] ? G.HEROES[id].short || G.HEROES[id].name : String(id || ''));
   G.STATUS = STATUS;
 })(typeof window !== 'undefined' ? (window.G = window.G || {}) : module.exports);

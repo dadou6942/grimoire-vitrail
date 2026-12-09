@@ -5,6 +5,7 @@
   const S = UI.shared;
   const R = G.Run;
   const { $, $$, wait, esc } = S;
+  const { T, L } = G;
   const {
     C,
     ROMAN,
@@ -23,16 +24,16 @@
       return order[da.type] - order[db.type] || da.name.localeCompare(db.name);
     });
     ov.innerHTML =
-      `<div class="inner"><div class="panel-head"><h2>${title || 'Ton grimoire'}</h2><p>${sub || list.length + ' cartes'}</p></div>` +
+      `<div class="inner"><div class="panel-head"><h2>${title || T('Ton grimoire')}</h2><p>${sub || L`${list.length} cartes`}</p></div>` +
       `<div class="scroll"><div class="deck-grid"></div></div>` +
-      `<div class="actions"><button class="btn gold" id="b-deck-close">Fermer</button></div></div>`;
+      `<div class="actions"><button class="btn gold" id="b-deck-close">${L`Fermer`}</button></div></div>`;
     const grid = $('.deck-grid', ov);
     list.forEach((card) => {
       const ce = cardEl(card, C.combat && S.current === 'combat' ? C.combat : null);
       ce.onclick = () => openCardView(card);
       grid.appendChild(ce);
     });
-    if (!list.length) grid.innerHTML = '<p class="foot">Vide.</p>';
+    if (!list.length) grid.innerHTML = `<p class="foot">${L`Vide.`}</p>`;
     ov.classList.add('show');
     $('#b-deck-close').onclick = () => ov.classList.remove('show');
   }
@@ -47,13 +48,13 @@
       const B = Object.assign({}, card, { up: true, ub: true });
       let sel = null;
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>Deux chemins</h2><p>${def.name} : renforcer la carte, ou la faire évoluer ?</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>${L`Deux chemins`}</h2><p>${L`${def.name} : renforcer la carte, ou la faire évoluer ?`}</p></div>` +
         `<div class="variant-row"></div>` +
-        `<div class="actions"><button class="btn ghost" id="b-var-cancel">Retour</button><button class="btn gold" id="b-var-ok" disabled>Choisis une version</button></div></div>`;
+        `<div class="actions"><button class="btn ghost" id="b-var-cancel">${L`Retour`}</button><button class="btn gold" id="b-var-ok" disabled>${L`Choisis une version`}</button></div></div>`;
       const row = $('.variant-row', ov);
       const draw = () => {
         row.innerHTML = '';
-        [['a', A, 'Renforcée'], ['b', B, 'Variante']].forEach(([k, inst, label]) => {
+        [['a', A, T('Renforcée')], ['b', B, T('Variante')]].forEach(([k, inst, label]) => {
           const w = document.createElement('div');
           w.className = 'variant-opt';
           w.innerHTML = `<div class="v-lab">${label}</div>`;
@@ -64,7 +65,7 @@
             draw();
             const ok = $('#b-var-ok');
             ok.disabled = false;
-            ok.textContent = `Choisir : ${G.cardName(k === 'a' ? A : B)}`;
+            ok.textContent = L`Choisir : ${G.cardName(k === 'a' ? A : B)}`;
           };
           w.appendChild(ce);
           row.appendChild(w);
@@ -86,12 +87,12 @@
       const ov = $('#pick');
       const list = R.run.deck.filter(filter);
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>${title}</h2><p>${list.length ? 'Touche une carte, puis confirme.' : 'Aucune carte possible.'}</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>${title}</h2><p>${list.length ? T('Touche une carte, puis confirme.') : T('Aucune carte possible.')}</p></div>` +
         `<div class="scroll"><div class="deck-grid"></div></div>` +
-        `<div class="actions">${cancelable ? '<button class="btn ghost" id="b-pick-cancel">Annuler</button>' : ''}<button class="btn gold" id="b-pick-ok" ${list.length ? 'disabled' : ''}>${list.length ? 'Confirmer' : 'Continuer'}</button></div></div>`;
+        `<div class="actions">${cancelable ? `<button class="btn ghost" id="b-pick-cancel">${L`Annuler`}</button>` : ''}<button class="btn gold" id="b-pick-ok" ${list.length ? 'disabled' : ''}>${list.length ? T('Confirmer') : T('Continuer')}</button></div></div>`;
       const grid = $('.deck-grid', ov);
       let sel = null;
-      const upgrading = verb === 'Améliorée';
+      const upgrading = verb === T('Améliorée');
       const draw = () => {
         grid.innerHTML = '';
         list.forEach((card) => {
@@ -103,7 +104,7 @@
             draw();
             const ok = $('#b-pick-ok');
             ok.disabled = false;
-            ok.textContent = `${action || (upgrading ? 'Améliorer' : 'Retirer')} : ${G.CARDS[card.id].name}`;
+            ok.textContent = `${action || (upgrading ? T('Améliorer') : T('Retirer'))} : ${G.CARDS[card.id].name}`;
           };
           grid.appendChild(ce);
         });
@@ -113,7 +114,7 @@
       $('#b-pick-ok').onclick = async () => {
         if (!list.length) {
           ov.classList.remove('show');
-          resolve('Rien ne se passe.');
+          resolve(T('Rien ne se passe.'));
           return;
         }
         if (!sel) return;
@@ -137,11 +138,11 @@
       }
     });
   };
-  R.chooseRemove = (cancelable) => UI.pickFromDeck('Effacer une page', () => true, (c) => R.removeCard(c.uid), 'Retirée', cancelable);
-  R.chooseUpgrade = (cancelable) => UI.pickFromDeck('Graver une rune', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), 'Améliorée', cancelable);
+  R.chooseRemove = (cancelable) => UI.pickFromDeck(T('Effacer une page'), () => true, (c) => R.removeCard(c.uid), T('Retirée'), cancelable);
+  R.chooseUpgrade = (cancelable) => UI.pickFromDeck(T('Graver une rune'), (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), T('Améliorée'), cancelable);
 
   /** Préparatifs : les compétences « choix de départ » proposent une carte du héros, une offre après l'autre. */
-  const PREP_TYPE = { atk: 'une Attaque', skl: 'une Technique', pow: 'un Pouvoir' };
+  const PREP_TYPE = { atk: T('une Attaque'), skl: T('une Technique'), pow: T('un Pouvoir') };
   let prepOpen = false;
   UI.offerPrep = async function () {
     if (prepOpen) return;
@@ -158,22 +159,21 @@
           const tt = $('#toast');
           if (tt) tt.classList.remove('show'); // l'annonce de l'acte ne doit pas couvrir les cartes
           const old = o.swap && G.CARDS[o.swap] ? G.CARDS[o.swap].name : '';
-          const art = G.cardArticle(o.swap);
           ov.innerHTML =
-            `<div class="inner"><div class="panel-head"><h2>Préparatifs</h2><p>${
+            `<div class="inner"><div class="panel-head"><h2>${L`Préparatifs`}</h2><p>${
               old
-                ? `Ta compétence te permet d’échanger ${art.un} ${old} contre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour faire l’échange.`
-                : `Ta compétence t’offre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour l’ajouter à ton paquet.`
+                ? L`Ta compétence te permet d’échanger ${G.cardRef(o.swap, 'un')} contre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour faire l’échange.`
+                : L`Ta compétence t’offre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour l’ajouter à ton paquet.`
             }</p></div>` +
             `<div class="scroll"><div class="card-row"></div></div>` +
-            `<div class="actions"><button class="btn ghost" id="b-prep-skip">${old ? `Garder ${art.mon} ${old}` : 'Ne rien prendre'}</button></div></div>`;
+            `<div class="actions"><button class="btn ghost" id="b-prep-skip">${old ? L`Garder ${G.cardRef(o.swap, 'mon')}` : T('Ne rien prendre')}</button></div></div>`;
           const row = $('.card-row', ov);
           o.cards.forEach((id) => {
             const ce = cardEl(G.newCard(id));
             ce.onclick = () => {
               R.takePrep(id);
               ov.classList.remove('show');
-              resolve(old ? `${G.CARDS[id].name} prend la place ${art.un === 'un' ? 'd’un' : 'd’une'} ${old}.` : `${G.CARDS[id].name} rejoint ton grimoire.`);
+              resolve(old ? L`${G.CARDS[id].name} prend la place ${G.cardRef(o.swap, 'dun')}.` : L`${G.CARDS[id].name} rejoint ton grimoire.`);
             };
             row.appendChild(ce);
           });
@@ -181,7 +181,7 @@
           $('#b-prep-skip').onclick = () => {
             R.takePrep(null);
             ov.classList.remove('show');
-            resolve(old ? 'Ton paquet de départ reste tel quel.' : 'Tu pars sans carte de plus.');
+            resolve(old ? T('Ton paquet de départ reste tel quel.') : T('Tu pars sans carte de plus.'));
           };
         });
         UI.toast(msg);
@@ -200,36 +200,36 @@
     return new Promise((resolve) => {
       const ov = $('#pick');
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>${title}</h2><p>Touche une carte pour l’ajouter.</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>${title}</h2><p>${L`Touche une carte pour l’ajouter.`}</p></div>` +
         `<div class="scroll"><div class="card-row"></div></div>` +
-        `<div class="actions"><button class="btn ghost" id="b-cr-skip">Ne rien prendre</button></div></div>`;
+        `<div class="actions"><button class="btn ghost" id="b-cr-skip">${L`Ne rien prendre`}</button></div></div>`;
       const row = $('.card-row', ov);
       ids.forEach((id) => {
         const ce = cardEl(G.newCard(id));
         ce.onclick = () => {
           R.addCard(id);
           ov.classList.remove('show');
-          resolve(`${G.CARDS[id].name} rejoint ton grimoire.`);
+          resolve(L`${G.CARDS[id].name} rejoint ton grimoire.`);
         };
         row.appendChild(ce);
       });
       ov.classList.add('show');
       $('#b-cr-skip').onclick = () => {
         ov.classList.remove('show');
-        resolve('Tu refermes le livre.');
+        resolve(T('Tu refermes le livre.'));
       };
     });
   };
-  R.chooseCard = (n) => UI.cardReward(R.cardChoices(n, 0.08), 'Choisis une carte');
+  R.chooseCard = (n) => UI.cardReward(R.cardChoices(n, 0.08), T('Choisis une carte'));
   /** Événements : dupliquer une carte du paquet (sa transformation est copiée aussi). */
   R.chooseCopy = () =>
-    UI.pickFromDeck('Dupliquer une carte', (c) => G.CARDS[c.id].type !== 'curse', (c) => {
+    UI.pickFromDeck(T('Dupliquer une carte'), (c) => G.CARDS[c.id].type !== 'curse', (c) => {
       R.addCard(c.id, c.up);
       const copy = R.run.deck[R.run.deck.length - 1];
       if (c.ench) copy.ench = c.ench;
-    }, 'Dupliquée', false, 'Dupliquer');
+    }, T('Dupliquée'), false, T('Dupliquer'));
   /** Événements : un manuscrit à copier, 3 cartes peu communes au choix. */
-  R.chooseScribe = () => UI.cardReward(R.cardChoices(3, 0, 'u'), 'Copier un manuscrit');
+  R.chooseScribe = () => UI.cardReward(R.cardChoices(3, 0, 'u'), T('Copier un manuscrit'));
 
   /**
    * Transformer une carte : on choisit la carte, puis une transformation parmi celles proposées.
@@ -241,10 +241,10 @@
       const list = R.run.deck.filter((c) => G.enchOptions(c, kind).length);
       const bless = kind === 'bless';
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>${bless ? 'Bénir une carte' : 'Maudire une carte'}</h2>` +
-        `<p>${list.length ? (bless ? 'Touche la carte à bénir.' : 'Une carte maudite devient plus puissante, mais elle a un prix.') : 'Aucune carte ne peut être transformée.'}</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>${bless ? T('Bénir une carte') : T('Maudire une carte')}</h2>` +
+        `<p>${list.length ? (bless ? T('Touche la carte à bénir.') : T('Une carte maudite devient plus puissante, mais elle a un prix.')) : T('Aucune carte ne peut être transformée.')}</p></div>` +
         `<div class="scroll"><div class="deck-grid"></div><div class="ench-opts"></div></div>` +
-        `<div class="actions">${cancelable || !list.length ? `<button class="btn ghost" id="b-ench-cancel">${list.length ? 'Annuler' : 'Continuer'}</button>` : ''}</div></div>`;
+        `<div class="actions">${cancelable || !list.length ? `<button class="btn ghost" id="b-ench-cancel">${list.length ? T('Annuler') : T('Continuer')}</button>` : ''}</div></div>`;
       const grid = $('.deck-grid', ov);
       const opts = $('.ench-opts', ov);
       let sel = null;
@@ -261,7 +261,7 @@
             const all = G.shuffle(G.enchOptions(card, kind));
             offers[card.uid] = offers[card.uid] || all.slice(0, bless ? 3 : 2);
             opts.innerHTML =
-              `<div class="shop-sec">${G.CARDS[card.id].name} : choisis sa transformation</div>` +
+              `<div class="shop-sec">${L`${G.CARDS[card.id].name} : choisis sa transformation`}</div>` +
               `<div class="choice-list">${offers[card.uid]
                 .map((k) => `<button class="choice" data-e="${k}"><span class="t">${G.ENCH[k].name}</span><span class="d">${G.ENCH[k].desc}</span></button>`)
                 .join('')}</div>`;
@@ -269,7 +269,7 @@
               b.onclick = () => {
                 R.enchant(card.uid, b.dataset.e);
                 ov.classList.toggle('show', false);
-                const msg = `${G.CARDS[card.id].name} est désormais ${bless ? 'bénie' : 'maudite'} : ${G.ENCH[b.dataset.e].name}.`;
+                const msg = L`${G.CARDS[card.id].name} est désormais ${bless ? T('bénie') : T('maudite')} : ${G.ENCH[b.dataset.e].name}.`;
                 UI.toast(msg);
                 resolve(msg);
               };
@@ -285,12 +285,12 @@
       if (cancel) {
         cancel.onclick = () => {
           ov.classList.toggle('show', false);
-          resolve(list.length ? null : 'Rien ne se passe.');
+          resolve(list.length ? null : T('Rien ne se passe.'));
         };
       }
     });
   };
-  R.chooseEnchant = (kind, cancelable) => UI.pickEnchant(kind, cancelable).then((m) => m || 'Tu renonces.');
+  R.chooseEnchant = (kind, cancelable) => UI.pickEnchant(kind, cancelable).then((m) => m || T('Tu renonces.'));
 
   // ================================================================== le Grimoire : compétences, collection, succès, statistiques
   S.hubHero = 'chevalier';
@@ -305,10 +305,10 @@
     const pts = M.points(h);
     const heroes = Object.keys(G.HEROES).filter(R.heroUnlocked);
     body.innerHTML =
-      `<div class="hub-heroes">${heroes.map((x) => `<button class="${x === h ? 'on' : ''}" data-h="${x}">${G.HEROES[x].name.replace(/^L[ea] /, '')}${M.points(x) > 0 ? ' <i class="dot"></i>' : ''}</button>`).join('')}</div>` +
-      `<div class="lvl"><div class="lvl-top"><b>Niveau ${lv.level}</b><span>${lv.next ? `${lv.into} / ${lv.next} expérience` : 'Niveau maximum'}</span></div>` +
+      `<div class="hub-heroes">${heroes.map((x) => `<button class="${x === h ? 'on' : ''}" data-h="${x}">${G.heroShort(x)}${M.points(x) > 0 ? ' <i class="dot"></i>' : ''}</button>`).join('')}</div>` +
+      `<div class="lvl"><div class="lvl-top"><b>${L`Niveau ${lv.level}`}</b><span>${lv.next ? L`${lv.into} / ${lv.next} expérience` : T('Niveau maximum')}</span></div>` +
       `<div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
-      `<div class="lvl-pts">${pts > 0 ? `<b>${pts} point${pts > 1 ? 's' : ''} à dépenser</b> : touche une compétence dorée.` : 'Gagne de l’expérience en jouant (étages, ennemis, gardiens, pactes) pour obtenir des points.'}</div></div>` +
+      `<div class="lvl-pts">${pts > 0 ? `<b>${L`${pts} point${pts > 1 ? 's' : ''} à dépenser`}</b> ${L`: touche une compétence dorée.`}` : T('Gagne de l’expérience en jouant (étages, ennemis, gardiens, pactes) pour obtenir des points.')}</div></div>` +
       `<div class="tree">${G.TREES[h]
         .map(
           (br) =>
@@ -321,8 +321,8 @@
               .join('')}</div>`
         )
         .join('')}</div>` +
-      `<div class="node-detail" id="node-detail"><p class="foot">Touche une compétence pour la lire.</p></div>` +
-      (st.alloc.length ? `<div class="actions"><button class="btn ghost sm" id="tree-reset">Réinitialiser (gratuit)</button></div>` : '');
+      `<div class="node-detail" id="node-detail"><p class="foot">${L`Touche une compétence pour la lire.`}</p></div>` +
+      (st.alloc.length ? `<div class="actions"><button class="btn ghost sm" id="tree-reset">${L`Réinitialiser (gratuit)`}</button></div>` : '');
     $$('.hub-heroes button', body).forEach((b) => {
       b.onclick = () => {
         S.hubHero = b.dataset.h;
@@ -336,12 +336,12 @@
         const can = M.canLearn(h, n.id);
         $('#node-detail', body).innerHTML =
           `<div class="nd-name">${n.name}</div><div class="nd-desc">${n.desc}</div>` +
-          (have ? '<div class="nd-state">Apprise</div>' : can ? `<button class="btn gold sm" id="learn">Apprendre (1 point)</button>` : `<div class="nd-state">${pts > 0 ? 'Apprends d’abord la compétence précédente de la branche.' : 'Il te faut un point de compétence.'}</div>`);
+          (have ? `<div class="nd-state">${T('Apprise')}</div>` : can ? `<button class="btn gold sm" id="learn">${T('Apprendre (1 point)')}</button>` : `<div class="nd-state">${pts > 0 ? T('Apprends d’abord la compétence précédente de la branche.') : T('Il te faut un point de compétence.')}</div>`);
         const lb = $('#learn', body);
         if (lb) {
           lb.onclick = () => {
             if (M.learn(h, n.id)) {
-              UI.toast(n.name + ' apprise');
+              UI.toast(L`${n.name} apprise`);
               renderTitle();
             }
           };
@@ -354,7 +354,7 @@
       rs.onclick = (e) => {
         if (!armed) {
           armed = true;
-          e.currentTarget.textContent = 'Toucher encore : récupérer tous les points';
+          e.currentTarget.textContent = T('Toucher encore : récupérer tous les points');
           return;
         }
         M.resetTree(h);
@@ -366,20 +366,20 @@
   // ---- collection
   function lockHint(lock) {
     const a = G.ACH.find((x) => x.id === lock);
-    return a ? `Succès « ${a.name} »` : '';
+    return a ? L`Succès « ${a.name} »` : '';
   }
   function hubCollection(body) {
     const col = G.Meta.collection();
     const tabs = [
-      ['cards', 'Cartes', col.cards.length, col.cards.filter((id) => col.seen.c[id]).length],
-      ['relics', 'Reliques', col.relics.length, col.relics.filter((id) => col.seen.r[id]).length],
-      ['enemies', 'Ennemis', col.enemies.length, col.enemies.filter((id) => col.seen.e[id]).length],
-      ['pots', 'Fioles', col.pots.length, col.pots.filter((id) => col.seen.p[id]).length],
-      ['vitraux', 'Vitraux', col.vitraux.length, col.vitraux.filter((id) => col.seen.v && col.seen.v[id]).length],
-      ['journal', 'Journal', G.JOURNAL.length, G.JOURNAL.filter((e) => G.Meta.journalOpen(e)).length],
+      ['cards', T('Cartes'), col.cards.length, col.cards.filter((id) => col.seen.c[id]).length],
+      ['relics', T('Reliques'), col.relics.length, col.relics.filter((id) => col.seen.r[id]).length],
+      ['enemies', T('Ennemis'), col.enemies.length, col.enemies.filter((id) => col.seen.e[id]).length],
+      ['pots', T('Fioles'), col.pots.length, col.pots.filter((id) => col.seen.p[id]).length],
+      ['vitraux', T('Vitraux'), col.vitraux.length, col.vitraux.filter((id) => col.seen.v && col.seen.v[id]).length],
+      ['journal', T('Journal'), G.JOURNAL.length, G.JOURNAL.filter((e) => G.Meta.journalOpen(e)).length],
     ];
     body.innerHTML =
-      `<div class="col-pct"><b>${col.pct} %</b> de la collection découverte (${col.found} / ${col.total})</div>` +
+      `<div class="col-pct"><b>${col.pct} %</b> ${L`de la collection découverte (${col.found} / ${col.total})`}</div>` +
       `<div class="hub-heroes">${tabs.map(([k, n, t, f]) => `<button class="${k === colTab ? 'on' : ''}" data-c="${k}">${n} <small>${f}/${t}</small></button>`).join('')}</div>` +
       `<div class="col-body"></div>`;
     $$('.hub-heroes button', body).forEach((b) => {
@@ -395,7 +395,7 @@
       const groups = [...Object.keys(G.HEROES), 'neutre'];
       for (const h of groups) {
         const ids = col.cards.filter((id) => G.CARDS[id].hero === h);
-        html += `<div class="shop-sec">${h === 'neutre' ? 'Incolores' : G.HEROES[h].name}</div><div class="deck-grid col-grid" data-h="${h}"></div>`;
+        html += `<div class="shop-sec">${h === 'neutre' ? T('Incolores') : G.HEROES[h].name}</div><div class="deck-grid col-grid" data-h="${h}"></div>`;
         void ids;
       }
       cb.innerHTML = html;
@@ -410,7 +410,7 @@
               ce.onclick = () => openCardView(card);
               grid.appendChild(ce);
             } else {
-              grid.insertAdjacentHTML('beforeend', `<div class="card unknown-card">${unknown('Carte inconnue', G.CARDS[id].lock && G.Meta.locked(G.CARDS[id].lock) ? lockHint(G.CARDS[id].lock) : '')}</div>`);
+              grid.insertAdjacentHTML('beforeend', `<div class="card unknown-card">${unknown(T('Carte inconnue'), G.CARDS[id].lock && G.Meta.locked(G.CARDS[id].lock) ? lockHint(G.CARDS[id].lock) : '')}</div>`);
             }
           });
       }
@@ -418,7 +418,7 @@
       cb.innerHTML = `<div class="col-list">${col.relics
         .map((id) => {
           const r = G.RELICS[id];
-          if (!col.seen.r[id]) return `<div class="col-item">${unknown('Relique inconnue', r.lock && G.Meta.locked(r.lock) ? lockHint(r.lock) : '')}</div>`;
+          if (!col.seen.r[id]) return `<div class="col-item">${unknown(T('Relique inconnue'), r.lock && G.Meta.locked(r.lock) ? lockHint(r.lock) : '')}</div>`;
           return `<div class="col-item"><img alt="" src="${G.Art.relic(id)}"><div><div class="t">${r.name}</div><div class="d">${r.desc}</div></div></div>`;
         })
         .join('')}</div>`;
@@ -426,33 +426,33 @@
       cb.innerHTML = `<div class="col-list">${col.vitraux
         .map((id) => {
           const v = G.VITRAUX[id];
-          if (!(col.seen.v && col.seen.v[id])) return `<div class="col-item">${unknown('Vitrail inconnu', G.HEROES[v.hero].name)}</div>`;
-          return `<div class="col-item"><img alt="" src="${G.Art.vitrail(id)}"><div><div class="t">${v.name} <small>· ${G.HEROES[v.hero].name}</small></div><div class="d">${v.lv[0].desc}</div><div class="d lv1">Raviver : ${v.lv[1].desc}</div></div></div>`;
+          if (!(col.seen.v && col.seen.v[id])) return `<div class="col-item">${unknown(T('Vitrail inconnu'), G.HEROES[v.hero].name)}</div>`;
+          return `<div class="col-item"><img alt="" src="${G.Art.vitrail(id)}"><div><div class="t">${v.name} <small>· ${G.HEROES[v.hero].name}</small></div><div class="d">${v.lv[0].desc}</div><div class="d lv1">${L`Raviver : ${v.lv[1].desc}`}</div></div></div>`;
         })
         .join('')}</div>`;
     } else if (colTab === 'journal') {
       const bosses = Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss);
       const beaten = G.Meta.guardiansBeaten();
       cb.innerHTML =
-        `<div class="shop-sec">Verrière des gardiens · ${beaten.length}/${bosses.length}</div>` +
-        `<div class="glass-wall">${bosses.map((id) => `<div class="gw ${beaten.includes(id) ? 'broken' : ''}" title="${beaten.includes(id) ? esc(G.ENEMIES[id].name) : 'Gardien non vaincu'}">${beaten.includes(id) ? `<img alt="${esc(G.ENEMIES[id].name)}" src="${G.Art.enemy(id)}">` : '<span>?</span>'}</div>`).join('')}</div>` +
-        `<div class="shop-sec">Journal du verrier</div>` +
-        `<div class="journal">${G.JOURNAL.map((e) => (G.Meta.journalOpen(e) ? `<div class="jr"><div class="t">${e.title}</div><div class="d">${e.text}</div></div>` : `<div class="jr blank"><div class="t">Page blanche</div><div class="d">${e.hint || ''}</div></div>`)).join('')}</div>`;
+        `<div class="shop-sec">${L`Verrière des gardiens · ${beaten.length}/${bosses.length}`}</div>` +
+        `<div class="glass-wall">${bosses.map((id) => `<div class="gw ${beaten.includes(id) ? 'broken' : ''}" title="${beaten.includes(id) ? esc(G.ENEMIES[id].name) : T('Gardien non vaincu')}">${beaten.includes(id) ? `<img alt="${esc(G.ENEMIES[id].name)}" src="${G.Art.enemy(id)}">` : '<span>?</span>'}</div>`).join('')}</div>` +
+        `<div class="shop-sec">${L`Journal du verrier`}</div>` +
+        `<div class="journal">${G.JOURNAL.map((e) => (G.Meta.journalOpen(e) ? `<div class="jr"><div class="t">${e.title}</div><div class="d">${e.text}</div></div>` : `<div class="jr blank"><div class="t">${L`Page blanche`}</div><div class="d">${e.hint || ''}</div></div>`)).join('')}</div>`;
     } else if (colTab === 'enemies') {
       const s = G.Meta.stats();
       cb.innerHTML = `<div class="col-foes">${col.enemies
         .map((id) => {
           const e = G.ENEMIES[id];
-          if (!col.seen.e[id]) return `<div class="col-foe">${unknown('Ennemi inconnu', `Acte ${ROMAN[e.act]}`)}</div>`;
-          const tag = e.boss ? 'Gardien' : e.elite ? 'Élite' : 'Acte ' + ROMAN[e.act];
-          return `<div class="col-foe"><img alt="" src="${G.Art.enemy(id)}"><div class="t">${e.name}</div><div class="d">${tag} · vaincu ${s.enemies[id] || 0} fois</div></div>`;
+          if (!col.seen.e[id]) return `<div class="col-foe">${unknown(T('Ennemi inconnu'), L`Acte ${ROMAN[e.act]}`)}</div>`;
+          const tag = e.boss ? T('Gardien') : e.elite ? T('Élite') : T('Acte ') + ROMAN[e.act];
+          return `<div class="col-foe"><img alt="" src="${G.Art.enemy(id)}"><div class="t">${e.name}</div><div class="d">${L`${tag} · vaincu ${s.enemies[id] || 0} fois`}</div></div>`;
         })
         .join('')}</div>`;
     } else {
       cb.innerHTML = `<div class="col-list">${col.pots
         .map((id) => {
           const p = G.POTIONS[id];
-          if (!col.seen.p[id]) return `<div class="col-item">${unknown('Fiole inconnue')}</div>`;
+          if (!col.seen.p[id]) return `<div class="col-item">${unknown(T('Fiole inconnue'))}</div>`;
           return `<div class="col-item"><img alt="" src="${G.Art.potion(id)}"><div><div class="t">${p.name}</div><div class="d">${p.desc}</div></div></div>`;
         })
         .join('')}</div>`;
@@ -464,10 +464,10 @@
     const got = R.meta.ach || {};
     const n = G.ACH.filter((a) => got[a.id]).length;
     body.innerHTML =
-      `<div class="col-pct"><b>${n} / ${G.ACH.length}</b> succès obtenus</div>` +
+      `<div class="col-pct"><b>${n} / ${G.ACH.length}</b> ${L`succès obtenus`}</div>` +
       `<div class="ach-list">${G.ACH.map((a) => {
         const ok = !!got[a.id];
-        const date = ok ? new Date(got[a.id]).toLocaleDateString('fr-FR') : '';
+        const date = ok ? new Date(got[a.id]).toLocaleDateString(G.I18N ? G.I18N.locale() : 'fr-FR') : '';
         return (
           `<div class="ach ${ok ? 'ok' : ''}"><div class="ach-ico">${ok ? '✦' : '✧'}</div><div class="ach-txt"><div class="t">${a.name}</div><div class="d">${a.desc}</div>` +
           (a.unlock ? `<div class="u">${G.Meta.unlockText(a.unlock)}</div>` : '') +
@@ -484,18 +484,18 @@
     const nm = (tab, id) => (tab[id] ? tab[id].name : id);
     const hrs = Math.floor(s.time / 3600);
     const mins = Math.floor((s.time % 3600) / 60);
-    const lines = [`Grimoire de Vitrail — ${s.runs} parties, ${s.wins} victoires (${s.runs ? Math.round((s.wins / s.runs) * 100) : 0} %), ${hrs ? hrs + ' h ' : ''}${mins} min de jeu`];
+    const lines = [L`Grimoire de Vitrail — ${s.runs} parties, ${s.wins} victoires (${s.runs ? Math.round((s.wins / s.runs) * 100) : 0} %), ${hrs ? hrs + ' h ' : ''}${mins} min de jeu`];
     const heroes = Object.keys(G.HEROES)
       .filter((h) => s.heroes[h] && s.heroes[h].runs)
-      .map((h) => `${G.HEROES[h].name.replace(/^L[ea] /, '')} niv. ${G.Meta.levelOf(G.Meta.hero(h).xp).level} (${s.heroes[h].wins}/${s.heroes[h].runs})`);
-    if (heroes.length) lines.push('Héros : ' + heroes.join(', '));
-    lines.push(`Meilleure série ${s.bestStreak}${s.bestPalier >= 0 ? ` · plus haut palier gagné ${s.bestPalier}` : ''}${s.bestCycle ? ` · sans fin : ${s.bestCycle} boucle${s.bestCycle > 1 ? 's' : ''}` : ''} · ${s.kills} ennemis, ${s.guardians} gardiens vaincus`);
+      .map((h) => L`${G.heroShort(h)} niv. ${G.Meta.levelOf(G.Meta.hero(h).xp).level} (${s.heroes[h].wins}/${s.heroes[h].runs})`);
+    if (heroes.length) lines.push(T('Héros : ') + heroes.join(', '));
+    lines.push(L`Meilleure série ${s.bestStreak}${s.bestPalier >= 0 ? L` · plus haut palier gagné ${s.bestPalier}` : ''}${s.bestCycle ? L` · sans fin : ${s.bestCycle} boucle${s.bestCycle > 1 ? 's' : ''}` : ''} · ${s.kills} ennemis, ${s.guardians} gardiens vaincus`);
     const cards = top(s.cards, 3).map((id) => `${nm(G.CARDS, id)} ×${s.cards[id]}`);
-    if (cards.length) lines.push('Cartes favorites : ' + cards.join(', '));
+    if (cards.length) lines.push(T('Cartes favorites : ') + cards.join(', '));
     const killers = top(s.killers, 3).map((id) => `${nm(G.ENEMIES, id)} ×${s.killers[id]}`);
-    if (killers.length) lines.push('Les plus meurtriers : ' + killers.join(', '));
+    if (killers.length) lines.push(T('Les plus meurtriers : ') + killers.join(', '));
     const last = s.history.slice(0, 10);
-    if (last.length) lines.push(`10 dernières : ${last.map((r) => (r.cycle ? 'B' + r.cycle : r.won ? 'V' : 'D' + ROMAN[r.act])).join(' ')}`);
+    if (last.length) lines.push(L`10 dernières : ${last.map((r) => (r.cycle ? 'B' + r.cycle : r.won ? 'V' : 'D' + ROMAN[r.act])).join(' ')}`);
     return lines.join('\n');
   }
 
@@ -510,30 +510,30 @@
       .map((h) => {
         const x = s.heroes[h] || { runs: 0, wins: 0, bestAct: 0 };
         const lv = G.Meta.levelOf(G.Meta.hero(h).xp).level;
-        return `<tr><th>${G.HEROES[h].name.replace(/^L[ea] /, '')}</th><td>${lv}</td><td>${x.runs}</td><td>${x.wins}</td><td>${x.bestAct === 4 ? 'Victoire' : x.bestAct ? 'Acte ' + ROMAN[x.bestAct] : '—'}</td></tr>`;
+        return `<tr><th>${G.heroShort(h)}</th><td>${lv}</td><td>${x.runs}</td><td>${x.wins}</td><td>${x.bestAct === 4 ? T('Victoire') : x.bestAct ? T('Acte ') + ROMAN[x.bestAct] : '—'}</td></tr>`;
       })
       .join('');
-    const list = (ids, obj, name) => (ids.length ? `<ol class="rank">${ids.map((id) => `<li><span>${name(id)}</span><b>${obj[id]}</b></li>`).join('')}</ol>` : '<p class="foot">Pas encore de données.</p>');
+    const list = (ids, obj, name) => (ids.length ? `<ol class="rank">${ids.map((id) => `<li><span>${name(id)}</span><b>${obj[id]}</b></li>`).join('')}</ol>` : T('<p class="foot">Pas encore de données.</p>'));
     const hist = s.history.length
       ? s.history
           .map((r) => {
-            const d = new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-            const end = r.cycle ? `<b class="win">${r.cycle} boucle${r.cycle > 1 ? 's' : ''}</b>, acte ${ROMAN[r.act]}` : r.won ? '<b class="win">Victoire</b>' : `Acte ${ROMAN[r.act]}${r.killer && G.ENEMIES[r.killer] ? ', ' + G.ENEMIES[r.killer].name : ''}`;
-            return `<div class="hist ${r.won ? 'won' : ''}"><div class="h-top"><span>${G.HEROES[r.hero] ? G.HEROES[r.hero].name.replace(/^L[ea] /, '') : esc(r.hero)} · palier ${r.palier}</span><span>${d}</span></div><div class="h-mid">${end} · étage ${r.floor} · +${r.xp} exp.</div>${r.pacts && r.pacts.length ? `<div class="h-pacts">${r.pacts.map((p) => (G.PACTS[p] ? G.PACTS[p].name : esc(p))).join(', ')}</div>` : ''}</div>`;
+            const d = new Date(r.date).toLocaleDateString(G.I18N ? G.I18N.locale() : 'fr-FR', { day: 'numeric', month: 'short' });
+            const end = r.cycle ? `<b class="win">${L`${r.cycle} boucle${r.cycle > 1 ? 's' : ''}`}</b>${L`, acte ${ROMAN[r.act]}`}` : r.won ? `<b class="win">${T('Victoire')}</b>` : L`Acte ${ROMAN[r.act]}${r.killer && G.ENEMIES[r.killer] ? ', ' + G.ENEMIES[r.killer].name : ''}`;
+            return `<div class="hist ${r.won ? 'won' : ''}"><div class="h-top"><span>${L`${G.HEROES[r.hero] ? G.heroShort(r.hero) : esc(r.hero)} · palier ${r.palier}`}</span><span>${d}</span></div><div class="h-mid">${L`${end} · étage ${r.floor} · +${r.xp} exp.`}</div>${r.pacts && r.pacts.length ? `<div class="h-pacts">${r.pacts.map((p) => (G.PACTS[p] ? G.PACTS[p].name : esc(p))).join(', ')}</div>` : ''}</div>`;
           })
           .join('')
-      : '<p class="foot">Aucune partie terminée pour l’instant.</p>';
+      : T('<p class="foot">Aucune partie terminée pour l’instant.</p>');
     body.innerHTML =
-      `<div class="shop-sec">Générales</div><div class="tiles">` +
-      tile(s.runs, 'Parties') + tile(s.wins, 'Victoires') + tile(rate + ' %', 'Réussite') + tile(hours ? `${hours} h ${mins}` : `${mins} min`, 'Temps de jeu') +
-      tile(s.bestStreak, 'Meilleure série') + tile(s.bestPalier >= 0 ? s.bestPalier : '—', 'Plus haut palier gagné') + tile(s.bestCycle || '—', 'Meilleure boucle sans fin') + tile(s.kills, 'Ennemis vaincus') + tile(s.guardians, 'Gardiens vaincus') +
+      `<div class="shop-sec">${L`Générales`}</div><div class="tiles">` +
+      tile(s.runs, T('Parties')) + tile(s.wins, T('Victoires')) + tile(rate + ' %', T('Réussite')) + tile(hours ? `${hours} h ${mins}` : `${mins} min`, T('Temps de jeu')) +
+      tile(s.bestStreak, T('Meilleure série')) + tile(s.bestPalier >= 0 ? s.bestPalier : '—', T('Plus haut palier gagné')) + tile(s.bestCycle || '—', T('Meilleure boucle sans fin')) + tile(s.kills, T('Ennemis vaincus')) + tile(s.guardians, T('Gardiens vaincus')) +
       `</div>` +
-      `<div class="shop-sec">Par héros</div><table class="hero-tab"><thead><tr><th></th><th>Niv.</th><th>Parties</th><th>Victoires</th><th>Record</th></tr></thead><tbody>${heroRows}</tbody></table>` +
-      `<div class="shop-sec">Cartes les plus jouées</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : esc(id)))}` +
-      `<div class="shop-sec">Ennemis les plus vaincus</div>${list(top(s.enemies, 5), s.enemies, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
-      `<div class="shop-sec">Les plus meurtriers</div>${list(top(s.killers, 3), s.killers, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
-      `<div class="shop-sec">Dernières parties</div><div class="hist-list">${hist}</div>` +
-      `<button class="btn" id="st-copy">Copier mes statistiques</button>`;
+      `<div class="shop-sec">${L`Par héros`}</div><table class="hero-tab"><thead><tr><th></th><th>${L`Niv.`}</th><th>${L`Parties`}</th><th>${L`Victoires`}</th><th>${L`Record`}</th></tr></thead><tbody>${heroRows}</tbody></table>` +
+      `<div class="shop-sec">${L`Cartes les plus jouées`}</div>${list(top(s.cards, 5), s.cards, (id) => (G.CARDS[id] ? G.CARDS[id].name : esc(id)))}` +
+      `<div class="shop-sec">${L`Ennemis les plus vaincus`}</div>${list(top(s.enemies, 5), s.enemies, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
+      `<div class="shop-sec">${L`Les plus meurtriers`}</div>${list(top(s.killers, 3), s.killers, (id) => (G.ENEMIES[id] ? G.ENEMIES[id].name : esc(id)))}` +
+      `<div class="shop-sec">${L`Dernières parties`}</div><div class="hist-list">${hist}</div>` +
+      `<button class="btn" id="st-copy">${L`Copier mes statistiques`}</button>`;
     $('#st-copy', body).onclick = () => S.copyText(statsText());
   }
 
@@ -552,7 +552,7 @@
     }
     achShowing = true;
     const el = $('#ach-pop');
-    el.innerHTML = `<div class="ap-k">Succès</div><div class="ap-t">${a.name}</div>${a.unlock ? `<div class="ap-u">${G.Meta.unlockText(a.unlock)}</div>` : `<div class="ap-u">${a.desc}</div>`}`;
+    el.innerHTML = `<div class="ap-k">${L`Succès`}</div><div class="ap-t">${a.name}</div>${a.unlock ? `<div class="ap-u">${G.Meta.unlockText(a.unlock)}</div>` : `<div class="ap-u">${a.desc}</div>`}`;
     el.classList.toggle('show', false);
     void el.offsetWidth;
     el.classList.add('show');
@@ -575,26 +575,26 @@
   };
   S.buildLabel = (hero) => {
     if (!(G.BUILDS[hero] || []).length) return '';
-    if (!G.Meta.buildAvailable(hero)) return 'Voie : classique';
+    if (!G.Meta.buildAvailable(hero)) return T('Voie classique');
     const b = S.buildFor(hero);
-    return 'Voie : ' + (b ? b.name.replace(/^Voie (du |de la |de l’|des )?/, '') : 'classique');
+    return b ? b.name : T('Voie classique');
   };
   /** Passe à la voie suivante (classique, puis chacune des voies du héros). */
   S.cycleBuild = (hero) => {
     const list = G.BUILDS[hero] || [];
-    if (!G.Meta.buildAvailable(hero) || !list.length) return UI.toast('Gagne une partie avec ce héros pour ouvrir ses autres voies.');
+    if (!G.Meta.buildAvailable(hero) || !list.length) return UI.toast(T('Gagne une partie avec ce héros pour ouvrir ses autres voies.'));
     const cur = list.findIndex((b) => b.id === S.selBuild[hero]);
     const next = cur + 1 < list.length ? list[cur + 1] : null;
     S.selBuild[hero] = next ? next.id : null;
-    UI.toast(next ? next.desc : 'Paquet de départ classique.');
+    UI.toast(next ? next.desc : T('Paquet de départ classique.'));
   };
   /** Résumé des pactes et du mutateur choisis, pour les boutons de départ. */
   S.pactLabel = () => {
     const n = S.selPacts.length;
     const parts = [];
-    if (n) parts.push(n + (n > 1 ? ' pactes' : ' pacte'));
+    if (n) parts.push(L`${n} pacte${n > 1 ? 's' : ''}`);
     if (S.selMut && G.MUTATORS[S.selMut]) parts.push(G.MUTATORS[S.selMut].name);
-    return parts.length ? parts.join(' · ') + ' · +' + Math.round((G.Meta.pactXp(S.selPacts) + G.Meta.mutXp(S.selMut)) * 100) + ' %' : 'aucun';
+    return parts.length ? parts.join(' · ') + ' · +' + Math.round((G.Meta.pactXp(S.selPacts) + G.Meta.mutXp(S.selMut)) * 100) + ' %' : T('aucun');
   };
   function openPacts() {
     const ov = $('#pick');
@@ -602,24 +602,24 @@
     const draw = () => {
       const bonus = Math.round((G.Meta.pactXp(S.selPacts) + G.Meta.mutXp(S.selMut)) * 100);
       ov.innerHTML =
-        `<div class="inner"><div class="panel-head"><h2>Pactes et mutateurs</h2><p>Jusqu’à trois pactes : chacun rend l’ascension plus dure, mais rapporte plus d’expérience. Un mutateur change une règle du jeu.</p></div>` +
+        `<div class="inner"><div class="panel-head"><h2>${L`Pactes et mutateurs`}</h2><p>${L`Jusqu’à trois pactes : chacun rend l’ascension plus dure, mais rapporte plus d’expérience. Un mutateur change une règle du jeu.`}</p></div>` +
         `<div class="scroll"><div class="choice-list">${avail
           .map((id) => {
             const p = G.PACTS[id];
             const open = G.Meta.pactAvailable(id);
             const on = S.selPacts.includes(id);
-            return `<button class="choice pact ${on ? 'on' : ''}" data-p="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? p.name : 'Pacte scellé'}<em>+${Math.round(p.xp * 100)} % exp.</em></span><span class="d">${open ? p.desc : 'Se débloque par le ' + lockHint(p.lock).toLowerCase() + '.'}</span></button>`;
+            return `<button class="choice pact ${on ? 'on' : ''}" data-p="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? p.name : T('Pacte scellé')}<em>${L`+${Math.round(p.xp * 100)} % exp.`}</em></span><span class="d">${open ? p.desc : T('Se débloque par le ') + lockHint(p.lock).toLowerCase() + '.'}</span></button>`;
           })
           .join('')}</div>` +
-        `<div class="shop-sec">Mutateurs · un seul</div><div class="choice-list">${Object.keys(G.MUTATORS)
+        `<div class="shop-sec">${L`Mutateurs · un seul`}</div><div class="choice-list">${Object.keys(G.MUTATORS)
           .map((id) => {
             const m = G.MUTATORS[id];
             const open = G.Meta.mutAvailable(id);
             const won = (G.Meta.stats().mutWins || {})[id];
-            return `<button class="choice pact mut ${S.selMut === id ? 'on' : ''}" data-m="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? m.name : 'Mutateur scellé'}<em>${won ? '✓ défi réussi · ' : ''}+${Math.round(m.xp * 100)} % exp.</em></span><span class="d">${open ? m.desc : 'Se débloque par le ' + lockHint(m.lock).toLowerCase() + '.'}</span></button>`;
+            return `<button class="choice pact mut ${S.selMut === id ? 'on' : ''}" data-m="${id}" ${open ? '' : 'disabled'}><span class="t">${open ? m.name : T('Mutateur scellé')}<em>${won ? T('✓ défi réussi · ') : ''}${L`+${Math.round(m.xp * 100)} % exp.`}</em></span><span class="d">${open ? m.desc : T('Se débloque par le ') + lockHint(m.lock).toLowerCase() + '.'}</span></button>`;
           })
           .join('')}</div></div>` +
-        `<div class="actions"><div class="pact-sum">${S.selPacts.length}/3${S.selMut ? ' + mutateur' : ''} · expérience <b>+${bonus} %</b></div><button class="btn gold" id="pact-ok">Valider</button></div></div>`;
+        `<div class="actions"><div class="pact-sum">${L`${S.selPacts.length}/3${S.selMut ? T(' + mutateur') : ''} · expérience`} <b>+${bonus} %</b></div><button class="btn gold" id="pact-ok">${L`Valider`}</button></div></div>`;
       $$('.mut', ov).forEach((b) => {
         b.onclick = () => {
           S.selMut = S.selMut === b.dataset.m ? null : b.dataset.m;
@@ -631,7 +631,7 @@
           const id = b.dataset.p;
           if (S.selPacts.includes(id)) S.selPacts = S.selPacts.filter((x) => x !== id);
           else if (S.selPacts.length < 3) S.selPacts.push(id);
-          else UI.toast('Trois pactes au plus.');
+          else UI.toast(T('Trois pactes au plus.'));
           draw();
         };
       });

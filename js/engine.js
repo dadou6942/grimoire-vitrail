@@ -1,6 +1,8 @@
 /* Grimoire de Vitrail — moteur : partie en cours et règles de combat */
 (function (G) {
   'use strict';
+  const { T, L } = G;
+  if (G.I18N) G.I18N.applyData(); // données (cartes, ennemis…) dans la langue choisie, avant tout texte composé
 
   const SAVE_KEY = 'grimoire-vitrail.run.v1';
   const META_KEY = 'grimoire-vitrail.meta.v1';
@@ -305,16 +307,16 @@
   R.importCode = function (code) {
     try {
       const m = /^GV2-([a-z0-9]+)-(.+)$/.exec((code || '').replace(/\s+/g, ''));
-      if (!m) return 'Ce code n’est pas un code de transfert du Grimoire.';
+      if (!m) return T('Ce code n’est pas un code de transfert du Grimoire.');
       const json = decodeURIComponent(escape(atob(m[2])));
       let sum = 0;
       for (let i = 0; i < json.length; i++) sum = (sum * 31 + json.charCodeAt(i)) >>> 0;
-      if (sum.toString(36) !== m[1]) return 'Le code est incomplet ou abîmé. Recopie-le en entier.';
+      if (sum.toString(36) !== m[1]) return T('Le code est incomplet ou abîmé. Recopie-le en entier.');
       const data = JSON.parse(json);
       R.applyRemote(data.meta, data.run, true);
       return null;
     } catch {
-      return 'Le code est incomplet ou abîmé. Recopie-le en entier.';
+      return T('Le code est incomplet ou abîmé. Recopie-le en entier.');
     }
   };
 
@@ -353,17 +355,17 @@
   // ---------------------------------------------------------------- progression entre les parties
   // chaque palier ajoute un « fléau » nommé, visible au départ et pendant la partie
   R.FLEAUX = [
-    { name: 'Ascension ordinaire', desc: 'Ascension ordinaire.' },
-    { name: 'Chair épaisse', desc: 'Les ennemis ont 5 % de PV en plus.' },
-    { name: 'Élites enragées', desc: 'Les élites commencent enragées (+1 Force).' },
-    { name: 'Doute tenace', desc: 'Tu commences avec un Doute dans ton paquet.' },
-    { name: 'Autels éteints', desc: 'Les autels soignent moitié moins, et tu pars sans fiole.' },
-    { name: 'Gardiens cuirassés', desc: 'Les gardiens ont 20 % de PV en plus et 1 Force.' },
-    { name: 'Cœurs de plomb', desc: 'Les ennemis ordinaires commencent avec 4 Armure.' },
-    { name: 'Marchands avides', desc: 'Tout coûte 20 % de plus chez le marchand.' },
-    { name: 'Plaies mal fermées', desc: 'Tu commences la partie avec 85 % de tes PV.' },
-    { name: 'Gardiens furieux', desc: 'À mi-vie, les gardiens gagnent 2 Force de plus.' },
-    { name: 'Dernier verre', desc: 'Un second Doute dans ton paquet, et 10 % de PV en plus pour les ennemis.' },
+    { name: T('Ascension ordinaire'), desc: T('Ascension ordinaire.') },
+    { name: T('Chair épaisse'), desc: T('Les ennemis ont 5 % de PV en plus.') },
+    { name: T('Élites enragées'), desc: T('Les élites commencent enragées (+1 Force).') },
+    { name: T('Doute tenace'), desc: T('Tu commences avec un Doute dans ton paquet.') },
+    { name: T('Autels éteints'), desc: T('Les autels soignent moitié moins, et tu pars sans fiole.') },
+    { name: T('Gardiens cuirassés'), desc: T('Les gardiens ont 20 % de PV en plus et 1 Force.') },
+    { name: T('Cœurs de plomb'), desc: T('Les ennemis ordinaires commencent avec 4 Armure.') },
+    { name: T('Marchands avides'), desc: T('Tout coûte 20 % de plus chez le marchand.') },
+    { name: T('Plaies mal fermées'), desc: T('Tu commences la partie avec 85 % de tes PV.') },
+    { name: T('Gardiens furieux'), desc: T('À mi-vie, les gardiens gagnent 2 Force de plus.') },
+    { name: T('Dernier verre'), desc: T('Un second Doute dans ton paquet, et 10 % de PV en plus pour les ennemis.') },
   ];
   R.PALIERS = R.FLEAUX.map((f) => f.desc);
   /** Fléaux en vigueur à ce palier (les paliers s'additionnent), du plus ancien au plus récent. */
@@ -538,7 +540,7 @@
     const pool = shuffle(R.run.deck.filter((c) => !c.up && G.CARDS[c.id].type !== 'curse'));
     const done = pool.slice(0, n);
     done.forEach((c) => (c.up = true));
-    return done.length ? 'Améliorées : ' + done.map((c) => G.CARDS[c.id].name).join(', ') + '.' : 'Aucune carte à améliorer.';
+    return done.length ? T('Améliorées : ') + done.map((c) => G.CARDS[c.id].name).join(', ') + '.' : T('Aucune carte à améliorer.');
   };
   R.gainRelic = function (id) {
     if (R.has(id)) return;
@@ -570,7 +572,7 @@
     const id = R.randomRelic();
     if (id) {
       R.gainRelic(id);
-      if (G.UI) G.UI.toast('Relique : ' + G.RELICS[id].name);
+      if (G.UI) G.UI.toast(L`Relique : ${G.RELICS[id].name}`);
     }
     return id;
   };
@@ -630,21 +632,21 @@
   R.gainRandomCard = function (rarity) {
     const id = pick(R.cardPool(rarity));
     R.addCard(id);
-    return 'Nouvelle carte : ' + G.CARDS[id].name + '.';
+    return T('Nouvelle carte : ') + G.CARDS[id].name + '.';
   };
   // choix délégués à l'interface : renvoient une promesse
-  R.chooseRemove = () => G.UI.pickFromDeck('Retirer une carte', (c) => true, (c) => R.removeCard(c.uid), 'Retirée');
-  R.chooseUpgrade = () => G.UI.pickFromDeck('Améliorer une carte', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), 'Améliorée');
-  R.chooseCard = (n) => G.UI.cardReward(R.cardChoices(n, 0.08), 'Choisis une carte');
+  R.chooseRemove = () => G.UI.pickFromDeck(T('Retirer une carte'), (c) => true, (c) => R.removeCard(c.uid), T('Retirée'));
+  R.chooseUpgrade = () => G.UI.pickFromDeck(T('Améliorer une carte'), (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), T('Améliorée'));
+  R.chooseCard = (n) => G.UI.cardReward(R.cardChoices(n, 0.08), T('Choisis une carte'));
 
   // ---------------------------------------------------------------- carrefours
   // Chaque acte : 5 étages où l'on choisit librement une porte parmi 3, puis le gardien.
   R.FLOORS = 5;
   const NODE_TYPES = ['combat', 'elite', 'merchant', 'altar', 'event', 'boss', 'treasure'];
   const MODS = {
-    fervent: { name: 'Enragé', desc: 'L’ennemi commence avec 2 Force.', reward: '+50 % d’or, cartes plus rares', gold: 1.5, rare: 0.15 },
-    cuirasse: { name: 'Cuirassé', desc: 'L’ennemi a plus de PV et commence avec 10 Armure.', reward: 'Or doublé', gold: 2 },
-    brume: { name: 'Dans la brume', desc: 'Ses intentions sont cachées.', reward: 'Une fiole garantie', potion: true },
+    fervent: { name: T('Enragé'), desc: T('L’ennemi commence avec 2 Force.'), reward: T('+50 % d’or, cartes plus rares'), gold: 1.5, rare: 0.15 },
+    cuirasse: { name: T('Cuirassé'), desc: T('L’ennemi a plus de PV et commence avec 10 Armure.'), reward: T('Or doublé'), gold: 2 },
+    brume: { name: T('Dans la brume'), desc: T('Ses intentions sont cachées.'), reward: T('Une fiole garantie'), potion: true },
   };
   G.MODS = MODS;
 
@@ -999,7 +1001,7 @@
 
   // ---------------------------------------------------------------- réputation et suites d'événements
   R.REP_MAX = 6;
-  R.repName = (n) => (n >= 2 ? 'Lumière' : n <= -2 ? 'Ombre' : 'Équilibre');
+  R.repName = (n) => (n >= 2 ? T('Lumière') : n <= -2 ? T('Ombre') : T('Équilibre'));
   R.addRep = function (n) {
     const run = R.run;
     const before = run.rep || 0;
@@ -1740,7 +1742,7 @@
       e = e || this.e;
       const m = e.intent;
       if (!m || e.hp <= 0) return null;
-      if (this.hidden) return { name: 'Intention voilée', kinds: ['hidden'] };
+      if (this.hidden) return { name: T('Intention voilée'), kinds: ['hidden'] };
       const out = { name: m.name, kinds: [] };
       if (m.dmg) {
         out.kinds.push('atk');

@@ -5,6 +5,7 @@
   const S = UI.shared;
   const R = G.Run;
   const { $, $$, wait, esc } = S;
+  const { T, L } = G;
   const {
     C,
     ROMAN,
@@ -80,10 +81,10 @@
     x.textAlign = 'center';
     x.fillStyle = accent;
     x.font = `600 28px ${sans}`;
-    x.fillText((day ? 'VERRIÈRE DU ' + dayLabel(run.daily).toUpperCase() : 'UN JEU DE CARTES ET DE VERRE'), W / 2, 96);
+    x.fillText((day ? T('VERRIÈRE DU ') + dayLabel(run.daily).toUpperCase() : T('UN JEU DE CARTES ET DE VERRE')), W / 2, 96);
     x.fillStyle = ink;
     x.font = `92px ${serif}`;
-    x.fillText('Grimoire de Vitrail', W / 2, 192);
+    x.fillText(T('Grimoire de Vitrail'), W / 2, 192);
     // le héros dans son arche
     const hero = await loadImg(G.Art.hero(run.hero));
     const aw = 330;
@@ -111,23 +112,23 @@
       x.closePath();
       x.stroke();
     }
-    const hn = G.HEROES[run.hero].name.replace(/^L[ea] /, '');
+    const hn = G.heroShort(run.hero);
     x.fillStyle = ink;
     x.font = `72px ${serif}`;
     x.fillText(hn, W / 2, 745);
     x.fillStyle = won ? accent : '#e0a040';
     x.font = `600 34px ${sans}`;
-    x.fillText(run.trueEnd ? 'LA VRAIE FIN' : run.cycle ? `${run.cycle} BOUCLE${run.cycle > 1 ? 'S' : ''} SANS FIN` : won ? 'LA ROSACE EST SAUVE' : `TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
+    x.fillText(run.trueEnd ? T('LA VRAIE FIN') : run.cycle ? L`${run.cycle} BOUCLE${run.cycle > 1 ? 'S' : ''} SANS FIN` : won ? T('LA ROSACE EST SAUVE') : L`TOMBÉ À L’ACTE ${ROMAN[run.act]}`, W / 2, 800);
     x.fillStyle = soft;
     x.font = `500 28px ${sans}`;
     const fl = run.palier ? ` · ${R.FLEAUX[run.palier].name}` : '';
-    x.fillText(`Palier ${run.palier || 0}${fl}`, W / 2, 846);
+    x.fillText(L`Palier ${run.palier || 0}${fl}`, W / 2, 846);
     // chiffres
     const stats = [
-      [run.floor, 'étages'],
-      [run.stats.kills, 'ennemis'],
-      [run.stats.cards, 'cartes jouées'],
-      [Math.max(1, Math.round((run.stats.time || 0) / 60)), 'minutes'],
+      [run.floor, T('étages')],
+      [run.stats.kills, T('ennemis')],
+      [run.stats.cards, T('cartes jouées')],
+      [Math.max(1, Math.round((run.stats.time || 0) / 60)), T('minutes')],
     ];
     stats.forEach(([n, l], i) => {
       const cx = 180 + i * 240;
@@ -151,17 +152,17 @@
     });
     x.fillStyle = soft;
     x.font = `500 26px ${sans}`;
-    x.fillText(`${run.deck.length} cartes dans le paquet · ${run.relics.length} relique${run.relics.length > 1 ? 's' : ''}`, W / 2, 1180);
+    x.fillText(L`${run.deck.length} cartes dans le paquet · ${run.relics.length} relique${run.relics.length > 1 ? 's' : ''}`, W / 2, 1180);
     x.fillStyle = ink;
     x.font = `34px ${serif}`;
-    x.fillText(day ? 'Même carte pour tous. Fais mieux ?' : 'Un jeu de cartes et de verre', W / 2, 1270);
+    x.fillText(day ? T('Même carte pour tous. Fais mieux ?') : T('Un jeu de cartes et de verre'), W / 2, 1270);
     return cv;
   }
   async function sharePoster(run, won) {
-    UI.toast('Je prépare l’affiche…');
+    UI.toast(T('Je prépare l’affiche…'));
     const cv = await runPoster(run, won);
     const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
-    if (!blob) return UI.toast('Impossible de créer l’image.');
+    if (!blob) return UI.toast(T('Impossible de créer l’image.'));
     const file = new File([blob], 'grimoire-de-vitrail.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
@@ -178,7 +179,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    UI.toast('Affiche enregistrée.');
+    UI.toast(T('Affiche enregistrée.'));
   }
   UI.runPoster = runPoster;
 
@@ -201,25 +202,25 @@
     const el = $('#end');
     const lv = xp && G.Meta.levelOf(G.Meta.hero(run.hero).xp);
     const xpHTML = xp
-      ? `<div class="xp-gain"><div class="xp-line"><b>+${xp.xp} expérience</b> pour ${G.HEROES[run.hero].name.toLowerCase()}` +
-        ((run.pacts || []).length || run.mut || cycles ? ` <small>(${[(run.pacts || []).length ? 'pactes' : '', run.mut ? 'mutateur' : '', cycles ? 'boucles' : ''].filter(Boolean).join(', ')} : +${Math.round((G.Meta.pactXp(run.pacts) + G.Meta.mutXp(run.mut) + cycles * 0.1) * 100)} %)</small>` : '') +
+      ? `<div class="xp-gain"><div class="xp-line"><b>${L`+${xp.xp} expérience`}</b> ${L`pour ${G.HEROES[run.hero].name.toLowerCase()}`}` +
+        ((run.pacts || []).length || run.mut || cycles ? ` <small>(${[(run.pacts || []).length ? T('pactes') : '', run.mut ? T('mutateur') : '', cycles ? T('boucles') : ''].filter(Boolean).join(', ')} : +${Math.round((G.Meta.pactXp(run.pacts) + G.Meta.mutXp(run.mut) + cycles * 0.1) * 100)} %)</small>` : '') +
         `</div><div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
-        `<div class="xp-lv">Niveau ${lv.level}${xp.after > xp.before ? ` — <b>${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser</b>` : ''}</div></div>`
+        `<div class="xp-lv">${L`Niveau ${lv.level}${xp.after > xp.before ? ` — <b>${L`${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser`}</b>` : ''}`}</div></div>`
       : '';
     go('end', () => {
       el.innerHTML =
         `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(victory ? 'win' : 'lose', victory ? 'or' : 'nuit', 220)}"></div>` +
-        `<h2>${run.trueEnd ? 'La première rosace est achevée' : run.secret ? 'La fissure se referme' : cycles ? 'La verrière se brise, la rosace reste sauve' : won ? 'La rosace est sauve' : 'Ton vitrail s’est brisé'}</h2>` +
-        `<p>${run.trueEnd ? 'Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.' : run.secret ? 'La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.' : cycles ? `Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? `${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : `Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
-        `<div class="end-stats"><div><b>${run.floor}</b><small>Étages</small></div><div><b>${s.kills}</b><small>Ennemis</small></div><div><b>${s.cards}</b><small>Cartes jouées</small></div>${cycles ? `<div><b>${cycles}</b><small>Boucle${cycles > 1 ? 's' : ''}</small></div>` : ''}</div>` +
+        `<h2>${run.trueEnd ? T('La première rosace est achevée') : run.secret ? T('La fissure se referme') : cycles ? T('La verrière se brise, la rosace reste sauve') : won ? T('La rosace est sauve') : T('Ton vitrail s’est brisé')}</h2>` +
+        `<p>${run.trueEnd ? T('Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.') : run.secret ? T('La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.') : cycles ? L`Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? L`${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : L`Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
+        `<div class="end-stats"><div><b>${run.floor}</b><small>${L`Étages`}</small></div><div><b>${s.kills}</b><small>${L`Ennemis`}</small></div><div><b>${s.cards}</b><small>${L`Cartes jouées`}</small></div>${cycles ? `<div><b>${cycles}</b><small>${L`Boucle${cycles > 1 ? 's' : ''}`}</small></div>` : ''}</div>` +
         xpHTML +
-        (newPalier ? `<p class="unlock">Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}</p>` : '') +
-        (run.trueEnd ? `<p class="unlock">Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.</p>` : '') +
-        unlocks.map((id) => `<p class="unlock">${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !</p>`).join('') +
-        `<div class="menu"><button class="btn gold" id="b-again">Nouvelle ascension</button>` +
-        `<div class="share-row"><button class="btn sm" id="b-share">Partager l’affiche</button><button class="btn sm ghost" id="b-copy">Copier le résumé</button></div>` +
-        (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">Dépenser mes points</button>` : '') +
-        `<button class="btn ghost" id="b-home">Accueil</button></div>`;
+        (newPalier ? `<p class="unlock">${L`Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}`}</p>` : '') +
+        (run.trueEnd ? `<p class="unlock">${L`Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.`}</p>` : '') +
+        unlocks.map((id) => `<p class="unlock">${L`${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !`}</p>`).join('') +
+        `<div class="menu"><button class="btn gold" id="b-again">${L`Nouvelle ascension`}</button>` +
+        `<div class="share-row"><button class="btn sm" id="b-share">${L`Partager l’affiche`}</button><button class="btn sm ghost" id="b-copy">${L`Copier le résumé`}</button></div>` +
+        (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">${L`Dépenser mes points`}</button>` : '') +
+        `<button class="btn ghost" id="b-home">${L`Accueil`}</button></div>`;
       $('#b-again').onclick = () => openHome('play', run.hero);
       $('#b-share').onclick = () => sharePoster(run, victory);
       $('#b-copy').onclick = () => copyText(shareLine(run, victory));
@@ -314,11 +315,11 @@
     if (!el) return;
     el.classList.add('show');
     el.innerHTML =
-      `<div class="boot-error"><h2>Le grimoire ne s’ouvre pas</h2>` +
-      `<p>Une erreur empêche le jeu de s’afficher sur cet appareil. Ta progression n’est pas touchée.</p>` +
+      `<div class="boot-error"><h2>${L`Le grimoire ne s’ouvre pas`}</h2>` +
+      `<p>${L`Une erreur empêche le jeu de s’afficher sur cet appareil. Ta progression n’est pas touchée.`}</p>` +
       `<p class="err">${String((err && err.message) || err).replace(/</g, '&lt;')}</p>` +
-      `<p>Envoie ce message au développeur, puis réessaie.</p>` +
-      `<button class="btn gold" id="b-reload">Réessayer</button></div>`;
+      `<p>${L`Envoie ce message au développeur, puis réessaie.`}</p>` +
+      `<button class="btn gold" id="b-reload">${L`Réessayer`}</button></div>`;
     $('#b-reload').onclick = () => location.reload();
   }
 

@@ -2,6 +2,8 @@
 (function (G) {
   'use strict';
 
+  const { T, L } = G;
+  if (G.I18N) G.I18N.applyData(); // textes des cartes, reliques… dans la langue choisie
   const UI = {};
   G.UI = UI;
   const S = {}; // état et fonctions partagés entre les fichiers de l’interface
@@ -46,21 +48,24 @@
     hero: 'M12 2l7 3v6c0 5-3 9-7 11-4-2-7-6-7-11V5zm0 4a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm-3.5 9h7c-.6-2-2-3-3.5-3s-2.9 1-3.5 3z',
     play: 'M8 4l12 8-12 8z',
     sound: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05A4.5 4.5 0 0016.5 12zM14 3.23v2.06a7 7 0 010 13.42v2.06A9 9 0 0014 3.23z',
+    globe: 'M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-2.9a15.7 15.7 0 00-1.4-3.6A8 8 0 0118.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 010-4h3.4a16.5 16.5 0 000 4H4.3zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 015.1 16zm2.9-8H5.1a8 8 0 014.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 010-4h4.6a14.7 14.7 0 010 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 01-4.3 3.6zm1.8-5.6a16.5 16.5 0 000-4h3.4a8.2 8.2 0 010 4h-3.4z',
     gear: 'M10.5 2h3l.5 2.6 2 .9 2.2-1.5 2.1 2.1-1.5 2.2.9 2 2.6.5v3l-2.6.5-.9 2 1.5 2.2-2.1 2.1-2.2-1.5-2 .9-.5 2.6h-3l-.5-2.6-2-.9-2.2 1.5-2.1-2.1 1.5-2.2-.9-2L2 13.5v-3l2.6-.5.9-2L4 5.8l2.1-2.1 2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
   const ST_ICON = { voeu: 'shield', lumiere: 'eye', rosaceGuerre: 'rose', encreFeu: 'flame', verset: 'log', grimoire: 'log', coeurVerre: 'heart', veine: 'drop', riteEcarlate: 'up', force: 'up', faib: 'broken', fel: 'crack', epines: 'thorns', epinesP: 'thorns', rempart: 'tower', martyre: 'heart', veille: 'candle', rituel: 'flame', banniere: 'up', vigilance: 'eye', brulure: 'flame', braise: 'flame', brasier: 'flame', eclipse: 'flame', furie: 'drop', transe: 'eye', echo: 'eye', soif: 'drop', pacte: 'drop', calice: 'heart', veillee: 'candle', plomb: 'shield', scelle: 'coin' };
-  const TYPE_NAME = { atk: 'Attaque', skl: 'Technique', pow: 'Pouvoir', curse: 'Malédiction' };
+  const TYPE_NAME = { atk: T('Attaque'), skl: T('Technique'), pow: T('Pouvoir'), curse: T('Malédiction') };
+  // mots-clés des cartes, dans la langue du jeu (le texte des cartes est traduit avec le même dictionnaire)
   const KEYWORDS = {
-    Armure: 'Absorbe les dégâts. Disparaît au début de ton tour.',
-    Fêlure: 'La cible subit 50 % de dégâts en plus.',
-    Faiblesse: 'La cible inflige 25 % de dégâts en moins.',
-    Épines: 'Renvoie des dégâts à chaque coup reçu.',
-    Force: 'Ajoute des dégâts à chaque coup.',
-    Encre: 'Ressource pour jouer les cartes. 3 par tour.',
-    Épuise: 'La carte quitte le combat une fois jouée.',
-    Injouable: 'Ne peut pas être jouée.',
+    [T('Armure')]: T('Absorbe les dégâts. Disparaît au début de ton tour.'),
+    [T('Fêlure')]: T('La cible subit 50 % de dégâts en plus.'),
+    [T('Faiblesse')]: T('La cible inflige 25 % de dégâts en moins.'),
+    [T('Épines')]: T('Renvoie des dégâts à chaque coup reçu.'),
+    [T('Force')]: T('Ajoute des dégâts à chaque coup.'),
+    [T('Encre')]: T('Ressource pour jouer les cartes. 3 par tour.'),
+    [T('Épuise')]: T('La carte quitte le combat une fois jouée.'),
+    [T('Injouable')]: T('Ne peut pas être jouée.'),
   };
+  const KW_RE = new RegExp('(' + [T('Épines permanentes'), ...Object.keys(KEYWORDS)].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
 
   // ------------------------------------------------------------------ écrans
   S.current = null;
@@ -88,14 +93,14 @@
 
   // ------------------------------------------------------------------ conseils de première partie
   const TUTO = {
-    doors: [{ sel: '#map .map-board', text: 'Voici la carte de l’acte, à lire <b>de bas en haut</b>. Les salles qui brillent sont celles où tu peux entrer : <b>touche-en une</b> pour voir ce qu’elle cache, puis <b>Franchir</b>. Les traits montrent où chaque chemin mène : le gardien t’attend tout en haut.' }],
-    groups: [{ sel: '#combat .foes', text: 'Plusieurs ennemis ! <b>Glisse une carte sur l’un d’eux</b> pour le viser, ou touche-le pour en faire ta cible. Le cadre doré montre qui est visé.' }],
+    doors: [{ sel: '#map .map-board', text: T('Voici la carte de l’acte, à lire <b>de bas en haut</b>. Les salles qui brillent sont celles où tu peux entrer : <b>touche-en une</b> pour voir ce qu’elle cache, puis <b>Franchir</b>. Les traits montrent où chaque chemin mène : le gardien t’attend tout en haut.') }],
+    groups: [{ sel: '#combat .foes', text: T('Plusieurs ennemis ! <b>Glisse une carte sur l’un d’eux</b> pour le viser, ou touche-le pour en faire ta cible. Le cadre doré montre qui est visé.') }],
     combat: [
-      { sel: '#combat .intent', text: 'Voici ce que l’ennemi fera à son tour. Ici, l’épée indique une <b>attaque</b> et ses dégâts.' },
-      { sel: '#combat .hand', text: '<b>Touche une carte</b> pour la choisir, puis <b>touche-la encore</b> pour la jouer. Tu peux aussi la glisser vers le haut. Un appui long l’affiche en grand.', finger: true },
-      { sel: '#combat .ink', text: 'Chaque carte coûte de l’<b>Encre</b> (le chiffre bleu). Tu en as 3 par tour.' },
-      { sel: '#combat .p-head', text: 'La partie claire de ta jauge : les PV que tu vas perdre si tu termines ton tour. L’<b>Armure</b> la réduit.' },
-      { sel: '#combat .end-turn', text: 'Quand tu as fini, <b>termine ton tour</b>. L’ennemi agit, puis tu pioches 5 nouvelles cartes.' },
+      { sel: '#combat .intent', text: T('Voici ce que l’ennemi fera à son tour. Ici, l’épée indique une <b>attaque</b> et ses dégâts.') },
+      { sel: '#combat .hand', text: T('<b>Touche une carte</b> pour la choisir, puis <b>touche-la encore</b> pour la jouer. Tu peux aussi la glisser vers le haut. Un appui long l’affiche en grand.'), finger: true },
+      { sel: '#combat .ink', text: T('Chaque carte coûte de l’<b>Encre</b> (le chiffre bleu). Tu en as 3 par tour.') },
+      { sel: '#combat .p-head', text: T('La partie claire de ta jauge : les PV que tu vas perdre si tu termines ton tour. L’<b>Armure</b> la réduit.') },
+      { sel: '#combat .end-turn', text: T('Quand tu as fini, <b>termine ton tour</b>. L’ennemi agit, puis tu pioches 5 nouvelles cartes.') },
     ],
   };
   function tutorial(key) {
@@ -121,7 +126,7 @@
       coach.className = 'show';
       coach.innerHTML =
         `<div class="coach-ring" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>` +
-        `<div class="coach-bubble" style="${below ? `top:${r.bottom + 14}px` : `bottom:${S.stageH() - r.top + 14}px`}">${st.text}<div class="coach-next">${i < steps.length ? 'Toucher pour continuer' : 'Compris'} · ${i}/${steps.length}</div></div>` +
+        `<div class="coach-bubble" style="${below ? `top:${r.bottom + 14}px` : `bottom:${S.stageH() - r.top + 14}px`}">${st.text}<div class="coach-next">${i < steps.length ? T('Toucher pour continuer') : T('Compris')} · ${i}/${steps.length}</div></div>` +
         (st.finger ? `<div class="coach-finger" style="left:${r.left + r.width / 2}px;top:${r.top + r.height * 0.55}px"></div>` : '');
     };
     coach.onclick = next;
@@ -159,7 +164,7 @@
       showTip(el, r.name, r.desc);
     } else if (kind === 'vitrail') {
       const v = R.run.vitraux.find((x) => x.id === id);
-      if (v) showTip(el, `${G.VITRAUX[id].name}${v.lvl ? ' · ravivé' : ''}`, R.vitrailLv(v).desc);
+      if (v) showTip(el, `${G.VITRAUX[id].name}${v.lvl ? T(' · ravivé') : ''}`, R.vitrailLv(v).desc);
     } else if (kind === 'st') {
       const n = Number(el.dataset.n);
       const s = G.STATUS[id];
@@ -181,8 +186,64 @@
       return `<b class="${cls}">${d}</b>`;
     });
     txt = txt.replace(/\{(\w)\}/g, (m, k) => `<b>${v[k]}</b>`);
-    txt = txt.replace(/(Armure|Fêlure|Faiblesse|Épines permanentes|Épines|Force|Encre|Épuise|Injouable)/g, '<b class="kw">$1</b>');
+    txt = txt.replace(KW_RE, '<b class="kw">$1</b>');
     return txt;
+  }
+
+  // Taille des textes de carte : on simule le retour à la ligne sur un canvas (carte de 100 unités de large,
+  // police de base 9,8 unités) et on garde le plus grand palier qui tient dans son cadre. Le même effet prend
+  // plus de place en anglais ou en allemand qu'en français : compter les lettres ne suffit plus.
+  const TEXT_FIT = [
+    // classe, taille (em), interligne, hauteur du cadre : à garder en phase avec .card.long/.xlong/.xxlong .c-text
+    ['', 1.07, 1.12, 37.5],
+    ['long', 0.96, 1.08, 37.5],
+    ['xlong', 0.86, 1.05, 37.5],
+    ['xxlong', 0.76, 1.04, 41.25],
+  ];
+  const fit = { ctx: null, cache: new Map(), fonts: {} };
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => fit.cache.clear());
+  const textWidth = (s, font) => {
+    const ctx = fit.ctx || (fit.ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = font;
+    return ctx.measureText(s).width;
+  };
+  function wrapLines(text, font, width) {
+    const space = textWidth(' ', font);
+    let lines = 1;
+    let x = 0;
+    for (const w of text.split(/\s+/).filter(Boolean)) {
+      const ww = textWidth(w, font) * 1.05; // marge : chiffres et mots-clés en gras
+      if (x && x + space + ww > width) {
+        lines++;
+        x = ww;
+      } else x += (x ? space : 0) + ww;
+    }
+    return lines;
+  }
+  /** [classe du texte, classe du nom] pour qu'ils tiennent sur la carte, selon le thème et sa police. */
+  function fitClasses(text, name) {
+    const theme = document.documentElement.dataset.theme || '';
+    if (!fit.fonts[theme]) {
+      const cs = getComputedStyle(document.documentElement);
+      fit.fonts[theme] = [cs.getPropertyValue('--body').trim() || 'serif', cs.getPropertyValue('--label').trim() || 'serif'];
+    }
+    const [body, label] = fit.fonts[theme];
+    const key = theme + '|' + name + '|' + text;
+    if (fit.cache.has(key)) return fit.cache.get(key);
+    let t = TEXT_FIT[TEXT_FIT.length - 1][0];
+    for (const [cls, em, lh, h] of TEXT_FIT) {
+      const px = 9.8 * em;
+      if (wrapLines(text, `500 ${px}px ${body}`, 86) * px * lh <= h + 0.5) {
+        t = cls;
+        break;
+      }
+    }
+    // le nom tient sur une ligne : le thème clair l'empêche de passer à la ligne
+    const [base, long, width] = theme === 'jour' ? [1.14, 0.98, 96] : [1.28, 1.04, 92];
+    const n = textWidth(name, `400 ${9.8 * base}px ${label}`) <= width ? '' : textWidth(name, `400 ${9.8 * long}px ${label}`) <= width ? 'long' : 'xlong';
+    const res = [t, n];
+    fit.cache.set(key, res);
+    return res;
   }
 
   function cardEl(card, combat) {
@@ -191,9 +252,8 @@
     el.className = `card lit t-${def.type}${card.up ? ' up' : ''}`;
     el.dataset.uid = card.uid;
     const cost = G.cardCost(card);
-    const plain = G.cardTextOf(card).replace(/\{\w\}/g, '00');
-    if (plain.length > 62) el.classList.add('xlong');
-    else if (plain.length > 44) el.classList.add('long');
+    const [textCls, nameCls] = fitClasses(G.cardTextOf(card).replace(/\{\w\}/g, '00').replace(/<[^>]*>/g, ''), G.cardName(card));
+    if (textCls) el.classList.add(textCls);
     if (def.name.length > 15) el.classList.add('longname');
     const ench = card.ench && G.ENCH[card.ench];
     if (ench) el.classList.add('ench', 'ench-' + ench.kind);
@@ -201,7 +261,7 @@
       `<div class="c-art"><img alt="" src="${G.Art.cardArt(card.id)}"><div class="c-light"></div></div>` +
       (cost >= 0 ? `<div class="c-cost">${cost}</div>` : '') +
       (ench ? `<div class="c-ench" title="${ench.desc}">${ench.name}</div>` : '') +
-      `<div class="c-name${G.cardName(card).length > 13 ? ' long' : ''}">${G.cardName(card)}</div>` +
+      `<div class="c-name${nameCls ? ' ' + nameCls : ''}">${G.cardName(card)}</div>` +
       `<div class="c-type">${TYPE_NAME[def.type]}</div>` +
       `<div class="c-text"><span>${cardText(card, combat)}</span></div>` +
       `<div class="c-glint"></div>`;
@@ -218,11 +278,11 @@
     const ench = card.ench && G.ENCH[card.ench];
     ov.insertAdjacentHTML(
       'beforeend',
-      (ench ? `<div class="kws ench-desc"><b>${ench.kind === 'bless' ? 'Bénie' : 'Maudite'} : ${ench.name}</b> — ${ench.desc}</div>` : '') +
-      `<div class="quote">« ${def.quote || ''} »</div>` +
+      (ench ? `<div class="kws ench-desc"><b>${ench.kind === 'bless' ? T('Bénie') : T('Maudite')} : ${ench.name}</b> — ${ench.desc}</div>` : '') +
+      `<div class="quote">${L`« ${def.quote || ''} »`}</div>` +
         (kws.length ? `<div class="kws">${kws.map((k) => `<b>${k}</b> : ${KEYWORDS[k]}`).join('<br>')}</div>` : '') +
         (extra || '') +
-        '<div class="foot">Touchez pour fermer</div>'
+        T('<div class="foot">Touchez pour fermer</div>')
     );
     ov.classList.add('show');
     // ignore le « clic fantôme » qui suit le toucher ayant ouvert la vue
@@ -271,10 +331,10 @@
       `<div class="topbar">` +
       `<div class="stat hp">${icon('heart')}<span class="v-hp">${run.hp}/${run.maxHp}</span></div>` +
       `<div class="stat gold">${icon('coin')}<span class="v-gold">${run.gold}</span></div>` +
-      `<div class="where">${(where || '').replace(/^(Acte \S+)( · .*)$/, '$1<span class="w-n">$2</span>')}</div>` +
-      `<button class="icon-btn b-glass" aria-label="Voir la rosace">${icon('rose')}<span class="badge">${R.equippedVitraux().length}/${R.slotCount()}</span></button>` +
-      `<button class="icon-btn b-deck" aria-label="Voir le paquet">${icon('deck')}<span class="badge">${run.deck.length}</span></button>` +
-      `<button class="icon-btn b-menu" aria-label="Menu">${icon('menu')}</button>` +
+      `<div class="where">${(where || '').replace(/^([^·]+?)( · .*)$/, '$1<span class="w-n">$2</span>')}</div>` +
+      `<button class="icon-btn b-glass" aria-label="${L`Voir la rosace`}">${icon('rose')}<span class="badge">${R.equippedVitraux().length}/${R.slotCount()}</span></button>` +
+      `<button class="icon-btn b-deck" aria-label="${L`Voir le paquet`}">${icon('deck')}<span class="badge">${run.deck.length}</span></button>` +
+      `<button class="icon-btn b-menu" aria-label="${L`Menu`}">${icon('menu')}</button>` +
       `</div>` +
       `<div class="belt"><div class="relics">${relicsHTML()}</div><div class="potions" data-key="${run.potions.join(',')}">${potionsHTML()}</div></div>`
     );
@@ -327,8 +387,8 @@
       el,
       pot.name,
       `${pot.desc}<div class="tip-actions">` +
-        (canUse ? `<button class="btn gold sm" data-act="use">Boire</button>` : `<span class="tip-note">Utilisable en combat.</span>`) +
-        `<button class="btn ghost sm" data-act="drop">Jeter</button></div>`
+        (canUse ? `<button class="btn gold sm" data-act="use">${L`Boire`}</button>` : `<span class="tip-note">${L`Utilisable en combat.`}</span>`) +
+        `<button class="btn ghost sm" data-act="drop">${L`Jeter`}</button></div>`
     );
     const tip = $('#tip');
     tip.onclick = (e) => {
@@ -352,7 +412,7 @@
       } else {
         R.removePotion(idx);
         pot.use(null);
-        UI.toast(pot.name + ' bue');
+        UI.toast(L`${pot.name} bue`);
         refreshTopbar(root);
         R.save();
       }
@@ -371,17 +431,17 @@
       .join('');
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Glossaire"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Glossaire</h2><span>Règles en bref</span></div>` +
+      `<div class="sheet" role="dialog" aria-label="${L`Glossaire`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Glossaire`}</h2><span>${L`Règles en bref`}</span></div>` +
       `<div class="gl-scroll">` +
-      `<div class="gl-rules"><b>Un tour</b> : tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.</div>` +
-      `<div class="gl-rules"><b>Rosace du tour</b> : les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, au choix +1 Encre ou +4 Armure ; certains Pouvoirs y répondent.</div>` +
-      `<div class="gl-rules"><b>Encre dormante</b> : l’Encre que tu ne dépenses pas n’est pas perdue, elle se dépose dans la rosace (les gouttes sous ton Encre). Deux gouttes l’<b>éveillent</b> au début du tour suivant : sa pastille Pouvoir est déjà allumée, il te reste à jouer une Attaque et une Technique pour l’Éclat.</div>` +
-      `<div class="gl-rules"><b>L’ennemi</b> annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.</div>` +
-      `<div class="look-row"><div class="lab">Mots-clés</div>${words}</div>` +
-      `<div class="look-row"><div class="lab">États</div>${states}</div>` +
+      `<div class="gl-rules"><b>${L`Un tour`}</b> ${L`: tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.`}</div>` +
+      `<div class="gl-rules"><b>${L`Rosace du tour`}</b> ${L`: les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, au choix +1 Encre ou +4 Armure ; certains Pouvoirs y répondent.`}</div>` +
+      `<div class="gl-rules"><b>${L`Encre dormante`}</b> ${L`: l’Encre que tu ne dépenses pas n’est pas perdue, elle se dépose dans la rosace (les gouttes sous ton Encre). Deux gouttes l’<b>éveillent</b> au début du tour suivant : sa pastille Pouvoir est déjà allumée, il te reste à jouer une Attaque et une Technique pour l’Éclat.`}</div>` +
+      `<div class="gl-rules"><b>${L`L’ennemi`}</b> ${L`annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.`}</div>` +
+      `<div class="look-row"><div class="lab">${L`Mots-clés`}</div>${words}</div>` +
+      `<div class="look-row"><div class="lab">${L`États`}</div>${states}</div>` +
       `</div>` +
-      `<button class="btn gold" id="gl-ok">Terminé</button></div>`;
+      `<button class="btn gold" id="gl-ok">${L`Terminé`}</button></div>`;
     ov.classList.add('show');
     const done = () => {
       ov.classList.remove('show');
@@ -401,12 +461,12 @@
     const shown = list.length ? list : (G.NEWS || []).slice(0, 1);
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Nouveautés"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Nouveautés</h2><span>version ${esc(window.GRIMOIRE_VERSION || '')}</span></div>` +
+      `<div class="sheet" role="dialog" aria-label="${L`Nouveautés`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Nouveautés`}</h2><span>${L`version ${esc(window.GRIMOIRE_VERSION || '')}`}</span></div>` +
       `<div class="gl-scroll">` +
       shown.map((n) => `<div class="look-row"><div class="lab">${esc(n.v)} · ${esc(n.title)}</div>${n.items.map((t) => `<div class="gl-row news-row"><span>${esc(t)}</span></div>`).join('')}</div>`).join('') +
       `</div>` +
-      `<button class="btn gold" id="nw-ok">Compris</button></div>`;
+      `<button class="btn gold" id="nw-ok">${L`Compris`}</button></div>`;
     ov.classList.add('show');
     const done = () => {
       ov.classList.toggle('show', false);
@@ -422,9 +482,9 @@
     const ov = $('#menu');
     const vit = Object.keys(G.VITRAUX || {})[0];
     const pages = [
-      { t: 'Le Grimoire de Vitrail', img: vit && G.Art.vitrail(vit), d: 'Les cathédrales ont oublié la lumière. Tu es le dernier peintre-verrier : chaque carte de ton grimoire est un éclat de vitrail, et chaque combat en rallume un peu.' },
-      { t: 'Touche, puis rejoue', img: G.Art.cardArt('taille'), d: 'Touche une carte pour la lire, touche-la encore pour la jouer (ou glisse-la vers l’ennemi). L’Encre limite ce que tu peux jouer chaque tour. Appui long : lire en grand.' },
-      { t: 'Monte vers la lumière', img: G.Art.cardArt('egide'), d: 'Franchis les portes, gagne des cartes, sertis des vitraux dans ta rosace et brise le gardien de chaque acte. Trois actes t’attendent. La lumière te guide.' },
+      { t: T('Le Grimoire de Vitrail'), img: vit && G.Art.vitrail(vit), d: T('Les cathédrales ont oublié la lumière. Tu es le dernier peintre-verrier : chaque carte de ton grimoire est un éclat de vitrail, et chaque combat en rallume un peu.') },
+      { t: T('Touche, puis rejoue'), img: G.Art.cardArt('taille'), d: T('Touche une carte pour la lire, touche-la encore pour la jouer (ou glisse-la vers l’ennemi). L’Encre limite ce que tu peux jouer chaque tour. Appui long : lire en grand.') },
+      { t: T('Monte vers la lumière'), img: G.Art.cardArt('egide'), d: T('Franchis les portes, gagne des cartes, sertis des vitraux dans ta rosace et brise le gardien de chaque acte. Trois actes t’attendent. La lumière te guide.') },
     ];
     let i = 0;
     ov.classList.add('sheet-ov', 'intro-ov');
@@ -440,13 +500,13 @@
       const pg = pages[i];
       const last = i === pages.length - 1;
       ov.innerHTML =
-        `<div class="sheet intro" role="dialog" aria-label="Introduction"><div class="handle"></div>` +
+        `<div class="sheet intro" role="dialog" aria-label="${L`Introduction`}"><div class="handle"></div>` +
         `<div class="intro-art"><img alt="" src="${pg.img}"></div>` +
         `<div class="sheet-head"><h2>${esc(pg.t)}</h2><span>${i + 1} / ${pages.length}</span></div>` +
         `<p class="intro-text">${esc(pg.d)}</p>` +
         `<div class="intro-dots">${pages.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` +
-        `<button class="btn gold" id="in-next">${last ? 'Commencer' : 'Suivant'}</button>` +
-        (last ? '' : `<button class="btn ghost sm" id="in-skip">Passer</button>`) +
+        `<button class="btn gold" id="in-next">${last ? T('Commencer') : T('Suivant')}</button>` +
+        (last ? '' : `<button class="btn ghost sm" id="in-skip">${L`Passer`}</button>`) +
         `</div>`;
       $('#in-next').onclick = () => (last ? finish() : (i++, draw()));
       const skip = $('#in-skip');
@@ -488,20 +548,20 @@
       `</div>`;
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Apparence"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Apparence</h2><span>Réglages enregistrés sur cet appareil</span></div>` +
+      `<div class="sheet" role="dialog" aria-label="${L`Apparence`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Apparence`}</h2><span>${L`Réglages enregistrés sur cet appareil`}</span></div>` +
       `<div class="look-sheet">` +
-      `<div class="look-row"><div class="lab">Ambiance</div>${seg('theme', [['jour', 'Verrière de jour', 'claire, lumineuse'], ['nuit', 'Nef de nuit', 'sombre, à la bougie']])}</div>` +
+      `<div class="look-row"><div class="lab">${L`Ambiance`}</div>${seg('theme', [['jour', T('Verrière de jour'), T('claire, lumineuse')], ['nuit', T('Nef de nuit'), T('sombre, à la bougie')]])}</div>` +
       (nuit
         ? ''
-        : `<div class="look-row"><div class="lab">Couleur d’accent</div><div class="swatches" data-key="accent">` +
+        : `<div class="look-row"><div class="lab">${L`Couleur d’accent`}</div><div class="swatches" data-key="accent">` +
           ACCENTS.map(([n, c]) => `<button data-v="${c}" aria-label="${n}" title="${n}" class="${(st.accent || ACCENTS[0][1]) === c ? 'on' : ''}" style="background:${c}"></button>`).join('') +
           `</div></div>`) +
-      `<div class="look-row"><div class="lab">Police des titres</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">Grimoire de Vitrail</div></div>` +
-      `<div class="look-row"><div class="lab">Fin de tour automatique</div><div class="seg" data-key="autoEnd"><button data-v="1" class="${st.autoEnd !== false ? 'on' : ''}">Oui<small>plus de carte jouable</small></button><button data-v="0" class="${st.autoEnd === false ? 'on' : ''}">Non</button></div></div>` +
-      (navigator.vibrate ? `<div class="look-row"><div class="lab">Vibrations</div><div class="seg" data-key="vibrate"><button data-v="1" class="${st.vibrate !== false ? 'on' : ''}">Oui<small>coups, dégâts</small></button><button data-v="0" class="${st.vibrate === false ? 'on' : ''}">Non</button></div></div>` : '') +
+      `<div class="look-row"><div class="lab">${L`Police des titres`}</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">${L`Grimoire de Vitrail`}</div></div>` +
+      `<div class="look-row"><div class="lab">${L`Fin de tour automatique`}</div><div class="seg" data-key="autoEnd"><button data-v="1" class="${st.autoEnd !== false ? 'on' : ''}">${L`Oui`}<small>${L`plus de carte jouable`}</small></button><button data-v="0" class="${st.autoEnd === false ? 'on' : ''}">${L`Non`}</button></div></div>` +
+      (navigator.vibrate ? `<div class="look-row"><div class="lab">${L`Vibrations`}</div><div class="seg" data-key="vibrate"><button data-v="1" class="${st.vibrate !== false ? 'on' : ''}">${L`Oui`}<small>${L`coups, dégâts`}</small></button><button data-v="0" class="${st.vibrate === false ? 'on' : ''}">${L`Non`}</button></div></div>` : '') +
       `</div>` +
-      `<button class="btn gold" id="lk-ok">Terminé</button></div>`;
+      `<button class="btn gold" id="lk-ok">${L`Terminé`}</button></div>`;
     ov.classList.add('show');
     const done = () => {
       ov.classList.remove('show');
@@ -526,12 +586,12 @@
   }
 
   // ---- réglages du son : deux volumes indépendants
-  const SOUND_LEVELS = [['0', 'Coupé'], ['0.35', 'Bas'], ['0.7', 'Moyen'], ['1', 'Fort']];
+  const SOUND_LEVELS = [['0', T('Coupé')], ['0.35', T('Bas')], ['0.7', T('Moyen')], ['1', T('Fort')]];
   const levelName = (v) => (SOUND_LEVELS.find(([x]) => Math.abs(Number(x) - v) < 0.05) || SOUND_LEVELS[2])[1].toLowerCase();
   const soundLabel = () => {
     const st = UI.settings;
-    if (!st.music && !st.sfx) return 'coupé';
-    return `musique ${levelName(st.music)} · effets ${levelName(st.sfx)}`;
+    if (!st.music && !st.sfx) return T('coupé');
+    return L`musique ${levelName(st.music)} · effets ${levelName(st.sfx)}`;
   };
   function openSound(back) {
     const ov = $('#menu');
@@ -542,14 +602,14 @@
       `</div>`;
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Son"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Son</h2><span>Réglages enregistrés sur cet appareil</span></div>` +
+      `<div class="sheet" role="dialog" aria-label="${L`Son`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Son`}</h2><span>${L`Réglages enregistrés sur cet appareil`}</span></div>` +
       `<div class="look-sheet">` +
-      `<div class="look-row"><div class="lab">Musique</div>${seg('music')}</div>` +
-      `<div class="look-row"><div class="lab">Effets</div>${seg('sfx')}</div>` +
-      `<p class="foot">${G.Audio && G.Audio.supported ? 'Sur iPhone, le son suit le bouton silencieux et ne coupe pas la musique d’une autre application.' : 'Ce navigateur ne permet pas de jouer le son du jeu.'}</p>` +
+      `<div class="look-row"><div class="lab">${L`Musique`}</div>${seg('music')}</div>` +
+      `<div class="look-row"><div class="lab">${L`Effets`}</div>${seg('sfx')}</div>` +
+      `<p class="foot">${G.Audio && G.Audio.supported ? T('Sur iPhone, le son suit le bouton silencieux et ne coupe pas la musique d’une autre application.') : T('Ce navigateur ne permet pas de jouer le son du jeu.')}</p>` +
       `</div>` +
-      `<button class="btn gold" id="snd-ok">Terminé</button></div>`;
+      `<button class="btn gold" id="snd-ok">${L`Terminé`}</button></div>`;
     ov.classList.add('show');
     const done = () => {
       ov.classList.remove('show');
@@ -581,25 +641,26 @@
     const tile = (id, ic, label, sub) => `<button class="tile" id="${id}">${icon(ic)}<span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ''}</button>`;
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Pause"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Pause</h2><span>${R.run ? whereText() + ` · étage ${Math.min(R.run.step + 1, R.FLOORS + 1)}` : ''}</span></div>` +
-      (R.run ? `<div class="rep-line" title="Ta réputation">${S.repHTML()}</div>` : '') +
+      `<div class="sheet" role="dialog" aria-label="${L`Pause`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Pause`}</h2><span>${R.run ? whereText() + L` · étage ${Math.min(R.run.step + 1, R.FLOORS + 1)}` : ''}</span></div>` +
+      (R.run ? `<div class="rep-line" title="${L`Ta réputation`}">${S.repHTML()}</div>` : '') +
       (R.run && R.run.palier ? `<div class="fleaux">${R.activeFleaux(R.run.palier).map((f) => `<span title="${f.desc}"><b>${f.name}</b> ${f.desc}</span>`).join('')}</div>` : '') +
       `<div class="tiles">` +
-      (R.run ? tile('m-deck', 'deck', 'Mon paquet', `${R.run.deck.length} cartes`) : '') +
-      (R.run ? tile('m-glass', 'rose', 'Ma rosace', `${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
-      (S.current === 'combat' && S.openLog ? tile('m-log', 'log', 'Journal du combat', 'les derniers tours') : '') +
-      tile('m-speed', 'speed', 'Animations', motionLabel()) +
-      tile('m-look', 'rose', 'Apparence', UI.settings.theme === 'nuit' ? 'Nuit' : 'Jour') +
-      tile('m-sound', 'sound', 'Son', soundLabel()) +
-      tile('m-gloss', 'bulb', 'Glossaire', 'règles en bref') +
-      tile('m-news', 'bulb', 'Nouveautés', 'version ' + (window.GRIMOIRE_VERSION || '')) +
-      tile('m-tuto', 'bulb', 'Conseils', 'les revoir') +
-      tile('m-intro', 'bulb', 'Introduction', 'l’histoire en bref') +
-      tile('m-account', 'user', 'Compte', 'et sauvegarde') +
+      (R.run ? tile('m-deck', 'deck', T('Mon paquet'), L`${R.run.deck.length} cartes`) : '') +
+      (R.run ? tile('m-glass', 'rose', T('Ma rosace'), L`${R.equippedVitraux().length}/${R.slotCount()} vitraux`) : '') +
+      (S.current === 'combat' && S.openLog ? tile('m-log', 'log', T('Journal du combat'), T('les derniers tours')) : '') +
+      tile('m-speed', 'speed', T('Animations'), motionLabel()) +
+      tile('m-look', 'rose', T('Apparence'), UI.settings.theme === 'nuit' ? T('Nuit') : T('Jour')) +
+      tile('m-sound', 'sound', T('Son'), soundLabel()) +
+      tile('m-gloss', 'bulb', T('Glossaire'), T('règles en bref')) +
+      tile('m-news', 'bulb', T('Nouveautés'), T('version ') + (window.GRIMOIRE_VERSION || '')) +
+      tile('m-tuto', 'bulb', T('Conseils'), T('les revoir')) +
+      tile('m-intro', 'bulb', T('Introduction'), T('l’histoire en bref')) +
+      tile('m-account', 'user', T('Compte'), T('et sauvegarde')) +
+      (G.I18N ? tile('m-lang', 'globe', T('Langue'), G.I18N.NAMES[G.I18N.lang]) : '') +
       `</div>` +
-      `<button class="btn gold" id="m-resume">Reprendre</button>` +
-      `<div class="sheet-foot"><button class="btn ghost sm" id="m-title">Sauvegarder et quitter</button><button class="quit" id="m-abandon">Abandonner</button></div>` +
+      `<button class="btn gold" id="m-resume">${L`Reprendre`}</button>` +
+      `<div class="sheet-foot"><button class="btn ghost sm" id="m-title">${L`Sauvegarder et quitter`}</button><button class="quit" id="m-abandon">${L`Abandonner`}</button></div>` +
       `</div>`;
     ov.classList.add('show');
     const close = () => ov.classList.toggle('show', false);
@@ -635,15 +696,27 @@
       close();
       openAccount();
     };
+    // langue : on enregistre la partie, puis on recharge le jeu dans l'autre langue
+    if ($('#m-lang')) {
+      $('#m-lang').onclick = () => {
+        if (S.current === 'combat' && S.C && S.C.busy) return UI.toast(T('Impossible de quitter pendant le tour de l’ennemi. Réessaie dans un instant.'));
+        const langs = Object.keys(G.I18N.NAMES);
+        UI.settings.lang = langs[(langs.indexOf(G.I18N.lang) + 1) % langs.length];
+        saveSettings();
+        if (S.current === 'combat') S.saveCombat('player');
+        else if (R.run) R.save();
+        location.reload();
+      };
+    }
     $('#m-tuto').onclick = () => {
       UI.settings.tuto = {};
       saveSettings();
       close();
-      UI.toast('Les conseils réapparaîtront.');
+      UI.toast(T('Les conseils réapparaîtront.'));
     };
     $('#m-title').onclick = () => {
       if (S.current === 'combat' && S.C.busy) {
-        UI.toast('Impossible de quitter pendant le tour de l’ennemi. Réessaie dans un instant.');
+        UI.toast(T('Impossible de quitter pendant le tour de l’ennemi. Réessaie dans un instant.'));
         return;
       }
       close();
@@ -655,7 +728,7 @@
     $('#m-abandon').onclick = (e) => {
       if (!armed) {
         armed = true;
-        e.currentTarget.textContent = 'Toucher encore pour abandonner';
+        e.currentTarget.textContent = T('Toucher encore pour abandonner');
         e.currentTarget.classList.add('armed');
         return;
       }
@@ -674,9 +747,9 @@
   function cloudLine() {
     const Cl = G.Cloud;
     if (!Cl || !Cl.enabled()) return '';
-    if (!Cl.loggedIn()) return 'Non connecté';
-    const st = { syncing: 'synchronisation…', ok: 'synchronisé', offline: 'hors ligne : sera synchronisé plus tard', error: Cl.message || 'erreur', idle: '' }[Cl.status] || '';
-    return `Connecté : ${Cl.session.pseudo}${st ? ' · ' + st : ''}`;
+    if (!Cl.loggedIn()) return T('Non connecté');
+    const st = { syncing: T('synchronisation…'), ok: T('synchronisé'), offline: T('hors ligne : sera synchronisé plus tard'), error: Cl.message || T('erreur'), idle: '' }[Cl.status] || '';
+    return L`Connecté : ${Cl.session.pseudo}${st ? ' · ' + st : ''}`;
   }
   function openAccount(tab) {
     const ov = $('#account');
@@ -684,33 +757,33 @@
     tab = tab || 'login';
     let cloud = '';
     if (!Cl || !Cl.enabled()) {
-      cloud = `<p class="acc-note">Les comptes en ligne ne sont pas encore activés pour ce jeu. En attendant, utilise le code de transfert ci-dessous pour passer d’un appareil à l’autre.</p>`;
+      cloud = `<p class="acc-note">${L`Les comptes en ligne ne sont pas encore activés pour ce jeu. En attendant, utilise le code de transfert ci-dessous pour passer d’un appareil à l’autre.`}</p>`;
     } else if (Cl.loggedIn()) {
       cloud =
-        `<p class="acc-status">${esc(cloudLine())}</p><p class="acc-note">${esc(Cl.session.user.email)} · ta progression est enregistrée en ligne et te suit sur tous tes appareils.</p>` +
-        `<div class="actions"><button class="btn blue sm" id="acc-sync">Synchroniser maintenant</button><button class="btn ghost sm" id="acc-out">Se déconnecter</button></div>`;
+        `<p class="acc-status">${esc(cloudLine())}</p><p class="acc-note">${L`${esc(Cl.session.user.email)} · ta progression est enregistrée en ligne et te suit sur tous tes appareils.`}</p>` +
+        `<div class="actions"><button class="btn blue sm" id="acc-sync">${L`Synchroniser maintenant`}</button><button class="btn ghost sm" id="acc-out">${L`Se déconnecter`}</button></div>`;
     } else {
       const sign = tab === 'signup';
       cloud =
-        `<div class="acc-tabs"><button class="${sign ? '' : 'on'}" id="acc-t-login">Se connecter</button><button class="${sign ? 'on' : ''}" id="acc-t-signup">Créer un compte</button></div>` +
+        `<div class="acc-tabs"><button class="${sign ? '' : 'on'}" id="acc-t-login">${L`Se connecter`}</button><button class="${sign ? 'on' : ''}" id="acc-t-signup">${L`Créer un compte`}</button></div>` +
         `<form class="acc-form" id="acc-form" novalidate>` +
-        (sign ? `<label>Pseudo<input id="acc-pseudo" autocomplete="nickname" maxlength="20" required></label>` : '') +
+        (sign ? `<label>${L`Pseudo`}<input id="acc-pseudo" autocomplete="nickname" maxlength="20" required></label>` : '') +
         `<label>E-mail<input id="acc-email" type="email" autocomplete="email" inputmode="email" required></label>` +
-        `<label>Mot de passe<input id="acc-pass" type="password" autocomplete="${sign ? 'new-password' : 'current-password'}" minlength="6" required></label>` +
+        `<label>${L`Mot de passe`}<input id="acc-pass" type="password" autocomplete="${sign ? 'new-password' : 'current-password'}" minlength="6" required></label>` +
         `<p class="acc-msg" id="acc-msg"></p>` +
-        `<button class="btn gold" type="submit">${sign ? 'Créer mon compte' : 'Me connecter'}</button>` +
+        `<button class="btn gold" type="submit">${sign ? T('Créer mon compte') : T('Me connecter')}</button>` +
         `</form>`;
     }
     ov.innerHTML =
-      `<div class="inner"><div class="panel-head"><h2>Compte</h2><p>Garde ta progression, et retrouve-la sur un autre appareil.</p></div>` +
+      `<div class="inner"><div class="panel-head"><h2>${L`Compte`}</h2><p>${L`Garde ta progression, et retrouve-la sur un autre appareil.`}</p></div>` +
       `<div class="scroll">` +
-      `<div class="shop-sec">Compte en ligne</div>${cloud}` +
-      `<div class="shop-sec">Transférer ma progression</div>` +
-      `<p class="acc-note">Un code contient tes héros éveillés, tes paliers et ta partie en cours. Copie-le ici, colle-le sur l’autre appareil.</p>` +
-      `<div class="actions"><button class="btn sm" id="acc-export">Afficher mon code</button><button class="btn sm" id="acc-import">Coller un code</button></div>` +
+      `<div class="shop-sec">${L`Compte en ligne`}</div>${cloud}` +
+      `<div class="shop-sec">${L`Transférer ma progression`}</div>` +
+      `<p class="acc-note">${L`Un code contient tes héros éveillés, tes paliers et ta partie en cours. Copie-le ici, colle-le sur l’autre appareil.`}</p>` +
+      `<div class="actions"><button class="btn sm" id="acc-export">${L`Afficher mon code`}</button><button class="btn sm" id="acc-import">${L`Coller un code`}</button></div>` +
       `<div id="acc-code"></div>` +
       `</div>` +
-      `<div class="actions"><button class="btn gold" id="acc-close">Fermer</button></div></div>`;
+      `<div class="actions"><button class="btn gold" id="acc-close">${L`Fermer`}</button></div></div>`;
     ov.classList.add('show');
     const close = () => {
       ov.classList.toggle('show', false);
@@ -740,16 +813,16 @@
           const msg = $('#acc-msg');
           const pseudoEl = $('#acc-pseudo');
           if (!email || pass.length < 6 || (pseudoEl && !pseudoEl.value.trim())) {
-            msg.textContent = pseudoEl ? 'Pseudo, e-mail et mot de passe (6 caractères au moins) sont nécessaires.' : 'E-mail et mot de passe (6 caractères au moins) sont nécessaires.';
+            msg.textContent = pseudoEl ? T('Pseudo, e-mail et mot de passe (6 caractères au moins) sont nécessaires.') : T('E-mail et mot de passe (6 caractères au moins) sont nécessaires.');
             return;
           }
-          msg.textContent = 'Un instant…';
+          msg.textContent = T('Un instant…');
           const err = pseudoEl ? await Cl.signUp(email, pass, pseudoEl.value.trim()) : await Cl.signIn(email, pass);
           if (err) {
             msg.textContent = err;
             return;
           }
-          UI.toast('Bienvenue, ' + Cl.session.pseudo + ' !');
+          UI.toast(L`Bienvenue, ${Cl.session.pseudo} !`);
           openAccount();
         };
       }
@@ -757,32 +830,32 @@
     $('#acc-export').onclick = () => {
       const code = R.exportCode();
       $('#acc-code').innerHTML =
-        `<textarea id="acc-code-txt" readonly rows="4" aria-label="Ton code de transfert">${code}</textarea>` +
-        `<div class="actions"><button class="btn gold sm" id="acc-copy">Copier</button></div>`;
+        `<textarea id="acc-code-txt" readonly rows="4" aria-label="${L`Ton code de transfert`}">${code}</textarea>` +
+        `<div class="actions"><button class="btn gold sm" id="acc-copy">${L`Copier`}</button></div>`;
       const ta = $('#acc-code-txt');
       $('#acc-copy').onclick = async () => {
         try {
           await navigator.clipboard.writeText(code);
-          UI.toast('Code copié');
+          UI.toast(T('Code copié'));
         } catch {
           ta.focus();
           ta.select();
-          UI.toast('Sélectionné : copie-le avec le menu de ton téléphone');
+          UI.toast(T('Sélectionné : copie-le avec le menu de ton téléphone'));
         }
       };
     };
     $('#acc-import').onclick = () => {
       $('#acc-code').innerHTML =
-        `<textarea id="acc-in" rows="4" placeholder="Colle ici le code (il commence par GV2-)" aria-label="Code à importer"></textarea>` +
+        `<textarea id="acc-in" rows="4" placeholder="${L`Colle ici le code (il commence par GV2-)`}" aria-label="${L`Code à importer`}"></textarea>` +
         `<p class="acc-msg" id="acc-in-msg"></p>` +
-        `<div class="actions"><button class="btn gold sm" id="acc-apply">Importer</button></div>`;
+        `<div class="actions"><button class="btn gold sm" id="acc-apply">${L`Importer`}</button></div>`;
       let armed = false;
       $('#acc-apply').onclick = (e) => {
         const code = $('#acc-in').value;
         if (!code.trim()) return;
         if (R.hasSave() && !armed) {
           armed = true;
-          e.currentTarget.textContent = 'Remplacer ma partie en cours ?';
+          e.currentTarget.textContent = T('Remplacer ma partie en cours ?');
           return;
         }
         const err = R.importCode(code);
@@ -792,7 +865,7 @@
         }
         R.run = null;
         R.saveMeta();
-        UI.toast('Progression importée');
+        UI.toast(T('Progression importée'));
         close();
       };
     };
@@ -812,16 +885,16 @@
 
   UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7 };
   const ACCENTS = [
-    ['Rubis', '#a3202f'],
-    ['Cobalt', '#2a56b8'],
-    ['Émeraude', '#1f7a4d'],
-    ['Améthyste', '#7a3fb0'],
-    ['Ambre', '#b8731a'],
+    [T('Rubis'), '#a3202f'],
+    [T('Cobalt'), '#2a56b8'],
+    [T('Émeraude'), '#1f7a4d'],
+    [T('Améthyste'), '#7a3fb0'],
+    [T('Ambre'), '#b8731a'],
   ];
   const TITLE_FONTS = {
     dm: ['DM Serif', "'DM Serif Display', Georgia, serif"],
     fraunces: ['Fraunces', "'Fraunces', Georgia, serif"],
-    gothic: ['Gothique', "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif"],
+    gothic: [T('Gothique'), "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif"],
   };
   /** Applique thème, couleur d’accent et police de titre (réglages « Apparence »). */
   function applyLook() {
@@ -839,7 +912,7 @@
     if (meta) meta.setAttribute('content', nuit ? '#0b0710' : '#efe6d4');
   }
   UI.applyLook = applyLook;
-  const motionLabel = () => (UI.settings.reduce ? 'réduites' : UI.settings.fast ? 'rapides' : 'normales');
+  const motionLabel = () => (UI.settings.reduce ? T('réduites') : UI.settings.fast ? T('rapides') : T('normales'));
   /** normales → rapides → réduites (sans secousses ni éclats) → normales */
   function cycleMotion() {
     const st = UI.settings;
@@ -872,10 +945,10 @@
     }
   }
   // durées raccourcies en mode rapide
-  const T = (ms) => (UI.settings.fast ? Math.round(ms * 0.55) : ms);
+  const TM = (ms) => (UI.settings.fast ? Math.round(ms * 0.55) : ms);
   const ROMAN = ['', 'I', 'II', 'III'];
-  const cycleTag = (run) => (run && run.cycle ? `Boucle ${run.cycle + 1} · ` : '');
-  const whereText = () => `${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
+  const cycleTag = (run) => (run && run.cycle ? L`Boucle ${run.cycle + 1} · ` : '');
+  const whereText = () => L`${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, T, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, soundLabel, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, TM, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, soundLabel, topbar, tutorial, whereText });
 })(window.G = window.G || {});

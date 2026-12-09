@@ -5,9 +5,10 @@
   const S = UI.shared;
   const R = G.Run;
   const { $, $$, wait, esc } = S;
+  const { T, L } = G;
   const {
     ST_ICON,
-    T,
+    TM,
     bindTopbar,
     cardEl,
     cardText,
@@ -49,7 +50,7 @@
       `<div class="foe${e.minion ? ' minion' : ''}${e.def.boss ? ' boss' : ''}" data-uid="${e.uid}">` +
       `<div class="intent" data-tip="intent:"></div>` +
       `<div class="window"><img class="portrait" alt="${e.name}" src="${portrait}" style="animation-delay:-${i * 1.3}s"><div class="w-flash" style="--mask:url(${portrait})"></div><div class="aim-ring"></div></div>` +
-      `<div class="e-name">${n > 1 ? e.name.replace(/^(L[ae] |L’)/, '') : e.name}${mod && i === 0 && n === 1 ? ` <span class="e-mod" data-tip="intent:" data-title="${G.MODS[mod].name}" data-text="${G.MODS[mod].desc}">${G.MODS[mod].name}</span>` : ''}</div>` +
+      `<div class="e-name">${n > 1 ? G.noArticle(e.name) : e.name}${mod && i === 0 && n === 1 ? ` <span class="e-mod" data-tip="intent:" data-title="${G.MODS[mod].name}" data-text="${G.MODS[mod].desc}">${G.MODS[mod].name}</span>` : ''}</div>` +
       `<div class="bar-wrap e-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div>` +
       `<div class="statuses e-st"></div>` +
       `</div>`
@@ -119,28 +120,28 @@
       `<div class="foes"></div>` +
       `</div>` +
       `<div class="controls">` +
-      `<div class="ink" aria-label="Encre"></div>` +
+      `<div class="ink" aria-label="${L`Encre`}" data-label="${L`Encre`}"></div>` +
       `<div class="player-zone">` +
       `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
       `<div class="statuses p-st"></div>` +
-      `<div class="piles"><button class="pile b-draw" aria-label="Pioche : les cartes que tu vas tirer"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span><small>Pioche</small></button><button class="pile b-disc" aria-label="Défausse : les cartes déjà jouées"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span><small>Défausse</small></button><button class="pile b-undo" hidden aria-label="Annuler la dernière carte jouée"><span aria-hidden="true">↶</span></button></div>` +
+      `<div class="piles"><button class="pile b-draw" aria-label="${L`Pioche : les cartes que tu vas tirer`}"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span><small>${L`Pioche`}</small></button><button class="pile b-disc" aria-label="${L`Défausse : les cartes déjà jouées`}"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span><small>${L`Défausse`}</small></button><button class="pile b-undo" hidden aria-label="${L`Annuler la dernière carte jouée`}"><span aria-hidden="true">↶</span></button></div>` +
       `</div>` +
-      `<button class="btn gold end-turn">Fin du tour</button>` +
+      `<button class="btn gold end-turn">${L`Fin du tour`}</button>` +
       `</div>` +
-      `<div class="hand"></div><div class="drop-hint">Relâche pour jouer</div>`;
+      `<div class="hand"></div><div class="drop-hint">${L`Relâche pour jouer`}</div>`;
     bindTopbar(el);
     $('.end-turn', el).onclick = () => endTurn();
-    $('.b-draw', el).onclick = () => openPile('Pioche', C.combat.pile, true);
-    $('.b-disc', el).onclick = () => openPile('Défausse', C.combat.discard);
+    $('.b-draw', el).onclick = () => openPile(T('Pioche'), C.combat.pile, true);
+    $('.b-disc', el).onclick = () => openPile(T('Défausse'), C.combat.discard);
     $('.b-undo', el).onclick = () => undoCard();
-    $('.ink', el).onclick = () => UI.toast('Encre : chaque carte en coûte, et elle revient à chaque tour. Attaque + Technique + Pouvoir dans le même tour = Éclat (+1 Encre ou +4 Armure). L’Encre que tu ne dépenses pas se dépose dans la rosace : 2 gouttes l’éveillent au tour suivant, sa pastille Pouvoir déjà allumée.');
+    $('.ink', el).onclick = () => UI.toast(T('Encre : chaque carte en coûte, et elle revient à chaque tour. Attaque + Technique + Pouvoir dans le même tour = Éclat (+1 Encre ou +4 Armure). L’Encre que tu ne dépenses pas se dépose dans la rosace : 2 gouttes l’éveillent au tour suivant, sa pastille Pouvoir déjà allumée.'));
     mountFoes();
     if (resume && resume.snap) {
       if (resume.phase === 'ended') c.enemyTurn();
       if ((resume.phase === 'ended' || resume.phase === 'enemy') && !c.over) c.startTurn();
       renderCombat(true);
       setTimeout(layoutHand, 620);
-      if (!resume.undone) setTimeout(() => UI.toast('Combat repris là où tu l’avais laissé'), 700);
+      if (!resume.undone) setTimeout(() => UI.toast(T('Combat repris là où tu l’avais laissé')), 700);
       if (c.over) setTimeout(handleOver, 800);
       else saveCombat('player');
       if (c.eclatPending) setTimeout(eclatPrompt, 800);
@@ -155,7 +156,7 @@
     setTimeout(layoutHand, 620);
     const boss = c.enemies.find((e) => e.def.boss);
     if (boss) setTimeout(() => banner(boss.name), 600);
-    else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? 'Une élite et son escorte' : 'Une meute'), 500);
+    else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? T('Une élite et son escorte') : T('Une meute')), 500);
     if (guided) setTimeout(guideStart, 1100);
     else setTimeout(() => tutorial(n > 1 ? 'groups' : 'combat'), 900);
   }
@@ -163,10 +164,10 @@
   // ---- premier combat guidé : des consignes qui attendent que le joueur fasse vraiment le geste
   const guide = { on: false, shown: '' };
   const GUIDE_TEXT = {
-    attack: 'Touche une <b>Attaque</b> (rouge), puis touche-la encore pour frapper.',
-    block: 'L’épée de l’ennemi annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) pour l’absorber.',
-    end: 'Plus d’Encre ? <b>Fin du tour</b> : l’ennemi agit, puis tu repioches.',
-    done: 'Bien joué ! <b>Choisir, jouer, finir le tour</b> : tu sais l’essentiel.',
+    attack: T('Touche une <b>Attaque</b> (rouge), puis touche-la encore pour frapper.'),
+    block: T('L’épée de l’ennemi annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) pour l’absorber.'),
+    end: T('Plus d’Encre ? <b>Fin du tour</b> : l’ennemi agit, puis tu repioches.'),
+    done: T('Bien joué ! <b>Choisir, jouer, finir le tour</b> : tu sais l’essentiel.'),
   };
   /** Place au bout de la pioche deux Attaques et deux cartes d'Armure : elles seront tirées en premier. */
   function guideRig(c) {
@@ -235,7 +236,7 @@
       } else pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
     }
     g.className = 'show';
-    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : 'Passer'}</button></div>`;
+    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : T('Passer')}</button></div>`;
     $('.guide-skip', g).onclick = () => guideStop(true);
     if (step === 'done') setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
   }
@@ -336,7 +337,7 @@
         it.className = 'intent' + (info.kinds.includes('atk') ? ' atk' : '');
         it.style.visibility = '';
         it.dataset.title = info.name;
-        it.dataset.text = info.kinds.includes('hidden') ? 'La brume cache ce que prépare l’ennemi.' : intentText(e.intent, info);
+        it.dataset.text = info.kinds.includes('hidden') ? T('La brume cache ce que prépare l’ennemi.') : intentText(e.intent, info);
       } else it.style.visibility = 'hidden';
       barUpdate($('.e-bar', f), e.hp, e.maxHp, e.block);
       barPreview($('.e-bar', f), e.hp, e.maxHp, e.block, 0);
@@ -353,8 +354,8 @@
     const drops = need ? `<span class="dormant" aria-hidden="true">${Array.from({ length: need }, (_, i) => `<i class="${i < c.dormant ? 'on' : ''}"></i>`).join('')}</span>` : '';
     ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small>${drops}<span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
     ink.classList.toggle('empty', c.ink === 0);
-    const lit = ['atk', 'skl', 'pow'].filter((t) => c.prism.includes(t)).map((t) => ({ atk: 'Attaque', skl: 'Technique', pow: 'Pouvoir' })[t]);
-    ink.setAttribute('aria-label', `Encre : ${c.ink} sur ${R.energyPerTurn()}. Rosace : ${lit.length ? lit.join(', ') : 'aucune pastille'}${c.eclat ? ', Éclat obtenu' : ''}.${need ? ` Encre dormante : ${c.dormant} sur ${need}.` : ''}`);
+    const lit = ['atk', 'skl', 'pow'].filter((t) => c.prism.includes(t)).map((t) => ({ atk: T('Attaque'), skl: T('Technique'), pow: T('Pouvoir') })[t]);
+    ink.setAttribute('aria-label', L`Encre : ${c.ink} sur ${R.energyPerTurn()}. Rosace : ${lit.length ? lit.join(', ') : T('aucune pastille')}${c.eclat ? T(', Éclat obtenu') : ''}.${need ? L` Encre dormante : ${c.dormant} sur ${need}.` : ''}`);
     $('.n-draw', el).textContent = c.pile.length;
     $('.n-disc', el).textContent = c.discard.length;
     renderHand(fresh);
@@ -389,12 +390,12 @@
 
   function intentText(m, info) {
     const parts = [];
-    if (m.dmg) parts.push(`Attaque : ${info.dmg} dégâts${info.hits > 1 ? ` × ${info.hits}` : ''}.`);
-    if (m.block) parts.push(`Se protège (${m.block} Armure).`);
-    if (m.buff) parts.push('Se renforce : ' + Object.keys(m.buff).map((k) => `${G.STATUS[k].name} +${m.buff[k]}`).join(', ') + '.');
-    if (m.debuff) parts.push('T’affaiblit : ' + Object.keys(m.debuff).map((k) => `${G.STATUS[k].name} ${m.debuff[k]}`).join(', ') + '.');
-    if (m.copy) parts.push('Recopie la dernière attaque que tu as jouée, à moitié de sa force.');
-    if (m.curse) parts.push(`Ajoute ${m.n || 1} « ${G.CARDS[m.curse].name} » à ta ${m.curseTo === 'pile' ? 'pioche' : 'défausse'}.`);
+    if (m.dmg) parts.push(L`Attaque : ${info.dmg} dégâts${info.hits > 1 ? ` × ${info.hits}` : ''}.`);
+    if (m.block) parts.push(L`Se protège (${m.block} Armure).`);
+    if (m.buff) parts.push(T('Se renforce : ') + Object.keys(m.buff).map((k) => `${G.STATUS[k].name} +${m.buff[k]}`).join(', ') + '.');
+    if (m.debuff) parts.push(T('T’affaiblit : ') + Object.keys(m.debuff).map((k) => `${G.STATUS[k].name} ${m.debuff[k]}`).join(', ') + '.');
+    if (m.copy) parts.push(T('Recopie la dernière attaque que tu as jouée, à moitié de sa force.'));
+    if (m.curse) parts.push(L`Ajoute ${m.n || 1} « ${G.CARDS[m.curse].name} » à ta ${m.curseTo === 'pile' ? T('pioche') : T('défausse')}.`);
     return parts.join(' ');
   }
 
@@ -606,7 +607,7 @@
     el.classList.toggle('ready', drag.ready);
     const hint = $('#combat .drop-hint');
     const aimed = aim && C.combat.enemies.length > 1 ? C.combat.enemies.find((x) => x.uid === aim) : null;
-    hint.textContent = aimed ? 'Relâche pour viser : ' + aimed.name : 'Relâche pour jouer';
+    hint.textContent = aimed ? T('Relâche pour viser : ') + aimed.name : T('Relâche pour jouer');
     hint.classList.toggle('show', playable);
     el.style.transform = `translateX(calc(-50% + ${sx(dx) + parseBaseX(el)}px)) translateY(${sx(dy) - 30}px) rotate(${Math.max(-6, Math.min(6, sx(dx) * 0.04))}deg) scale(1.12)`;
   }
@@ -670,7 +671,7 @@
     showPlayPreview(card);
     const hint = $('#combat .drop-hint');
     if (hint) {
-      hint.textContent = C.combat.canPlay(card) ? 'Touche encore pour jouer' : G.cardCost(card) < 0 ? 'Carte injouable' : 'Pas assez d’Encre';
+      hint.textContent = C.combat.canPlay(card) ? T('Touche encore pour jouer') : G.cardCost(card) < 0 ? T('Carte injouable') : T('Pas assez d’Encre');
       hint.classList.add('show');
     }
   }
@@ -681,7 +682,7 @@
     const hint = $('#combat .drop-hint');
     if (hint) {
       hint.classList.toggle('show', false);
-      hint.textContent = 'Relâche pour jouer';
+      hint.textContent = T('Relâche pour jouer');
     }
     clearPlayPreview();
     layoutHand();
@@ -699,7 +700,7 @@
   }
 
   function noInk(card) {
-    UI.toast(G.cardCost(card) < 0 ? 'Cette carte est injouable.' : 'Pas assez d’Encre.');
+    UI.toast(G.cardCost(card) < 0 ? T('Cette carte est injouable.') : T('Pas assez d’Encre.'));
     if (G.Audio) G.Audio.sfx('error');
     const ink = $('#combat .ink');
     if (ink) {
@@ -749,7 +750,7 @@
           f.appendChild(chip);
         }
         chip.classList.toggle('lethal', after.hp <= 0);
-        chip.innerHTML = after.hp <= 0 ? 'Coup fatal' : lost > 0 ? `−${lost} PV${soaked > 0 ? `<small>${soaked} absorbés</small>` : ''}` : `<small>${soaked} absorbés</small>`;
+        chip.innerHTML = after.hp <= 0 ? T('Coup fatal') : lost > 0 ? L`−${lost} PV${soaked > 0 ? `<small>${L`${soaked} absorbés`}</small>` : ''}` : `<small>${L`${soaked} absorbés`}</small>`;
       } else if (chip) chip.parentNode.removeChild(chip);
     }
     // armure gagnée : la menace annoncée diminue
@@ -795,20 +796,20 @@
       : `${cur} translate(${tx * 0.25}px, ${ty * 0.35}px) scale(0.9)`;
     el.style.opacity = '0';
     handEls.delete(card.uid);
-    await wait(T(170));
+    await wait(TM(170));
     const r2 = el.getBoundingClientRect();
     el.remove();
     $$('.dmg-chip').forEach((x) => x.parentNode.removeChild(x));
     C.fxDelay = 0;
     // photo juste avant la carte : permet de l’annuler (une seule fois par tour, pas après une fiole)
     C.undo = C.undoneTurn === c.turn ? null : { snap: c.snapshot(), turn: c.turn, gold: R.run.gold, cards: R.run.stats.cards, logLen: (C.log || []).length };
-    logPush(`Tu joues ${G.cardName(card)}`, 'play');
+    logPush(L`Tu joues ${G.cardName(card)}`, 'play');
     c.rolled = false;
     c.play(card);
     // la pioche a été mélangée (ou un monstre a surgi) : on ne propose pas d'annuler, le hasard serait retiré
     if (c.rolled && C.undo) {
       C.undo = null;
-      UI.toast('La pioche a été mélangée : plus d’annulation possible.');
+      UI.toast(T('La pioche a été mélangée : plus d’annulation possible.'));
     }
     const col = def.type === 'atk' ? '255,214,170' : def.type === 'skl' ? '170,205,255' : '245,220,150';
     G.FX.burst(r2.left + r2.width / 2, r2.top + r2.height / 2, col, def.type === 'pow' ? 26 : 12);
@@ -832,9 +833,9 @@
       const d = C.combat;
       if (tok !== C.autoTok || d !== c || d.turn !== turn || d.over || C.busy || d.eclatPending || guide.on || UI.settings.autoEnd === false) return;
       if (!$('#combat') || d.hand.some((k) => d.canPlay(k))) return;
-      UI.toast('Plus de carte jouable : fin du tour');
+      UI.toast(T('Plus de carte jouable : fin du tour'));
       endTurn();
-    }, T(900));
+    }, TM(900));
   }
 
   /** Éclat : le joueur choisit entre +1 Encre et +4 Armure (le jeu attend sa réponse). */
@@ -846,10 +847,10 @@
     const box = document.createElement('div');
     box.className = 'eclat-pick';
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Éclat');
+    box.setAttribute('aria-label', T('Éclat'));
     box.innerHTML =
-      `<div class="ep-t">Éclat !</div><div class="ep-d">Attaque, Technique et Pouvoir dans le même tour. Choisis ta récompense.</div>` +
-      `<div class="ep-row"><button class="btn gold" data-k="ink">+1 Encre</button><button class="btn" data-k="block">+4 Armure</button></div>`;
+      `<div class="ep-t">${L`Éclat !`}</div><div class="ep-d">${L`Attaque, Technique et Pouvoir dans le même tour. Choisis ta récompense.`}</div>` +
+      `<div class="ep-row"><button class="btn gold" data-k="ink">${L`+1 Encre`}</button><button class="btn" data-k="block">${L`+4 Armure`}</button></div>`;
     root.appendChild(box);
     const pick = (k) => {
       if (!c.eclatPending) return;
@@ -883,12 +884,12 @@
     C.fxDelay = 0;
     c.endTurn();
     saveCombat('ended');
-    await wait(T(240));
+    await wait(TM(240));
     handEls.forEach((el) => el.remove());
     handEls.clear();
     renderCombat();
     if (c.over) return handleOver();
-    await wait(T(150));
+    await wait(TM(150));
     // les ennemis qui attaquent prennent leur élan
     let hits = 0;
     for (const en of c.alive()) {
@@ -903,13 +904,13 @@
     }
     if (hits) {
       if (G.Audio) G.Audio.sfx('lunge');
-      await wait(T(180));
+      await wait(TM(180));
     }
     C.fxDelay = 0;
     c.enemyTurn();
     saveCombat('enemy');
     renderCombat();
-    await wait(T(380 + hits * 130 + (c.enemies.length - 1) * 120));
+    await wait(TM(380 + hits * 130 + (c.enemies.length - 1) * 120));
     if (c.over) return handleOver();
     C.fxDelay = 0;
     c.startTurn();
@@ -929,12 +930,12 @@
     if (c.won) {
       if (G.Audio) {
         G.Audio.theme(null);
-        G.Audio.sfx('victory', { delay: T(250) });
+        G.Audio.sfx('victory', { delay: TM(250) });
       }
-      await wait(T(200));
+      await wait(TM(200));
       // les vitraux encore debout se brisent (normalement déjà fait à chaque mort)
       c.enemies.forEach((en) => shatterFoe(en.uid));
-      await wait(T(1000));
+      await wait(TM(1000));
       S.onCombatWon();
     } else {
       if (G.Audio) {
@@ -964,7 +965,7 @@
     setTimeout(() => {
       f.classList.add('gone');
       recenterFoes();
-    }, T(450));
+    }, TM(450));
   }
   /** Les ennemis restants reprennent la place libérée (2 ou 1 colonne). */
   function recenterFoes() {
@@ -1011,7 +1012,7 @@
     const c = C.combat;
     const foe = (uid) => {
       const e = c && c.enemies.find((x) => x.uid === uid);
-      return e ? e.name : 'L’ennemi';
+      return e ? e.name : T('L’ennemi');
     };
     switch (ev.t) {
       case 'enemyMove': {
@@ -1022,53 +1023,53 @@
       }
       case 'hit':
         if (ev.who === 'p') {
-          if (ev.dmg > 0) logPush(`Tu perds ${ev.dmg} PV${ev.kind === 'burn' ? ' (brûlure)' : ''}`, 'bad');
-          else if (ev.blocked > 0) logPush('Ton armure bloque le coup', 'good');
-        } else if (ev.dmg > 0) logPush(`${foe(ev.uid)} perd ${ev.dmg} PV${ev.kind === 'burn' ? ' (brûlure)' : ''}`, 'good');
-        else if (ev.blocked > 0) logPush(`${foe(ev.uid)} bloque le coup`, '');
+          if (ev.dmg > 0) logPush(L`Tu perds ${ev.dmg} PV${ev.kind === 'burn' ? T(' (brûlure)') : ''}`, 'bad');
+          else if (ev.blocked > 0) logPush(T('Ton armure bloque le coup'), 'good');
+        } else if (ev.dmg > 0) logPush(L`${foe(ev.uid)} perd ${ev.dmg} PV${ev.kind === 'burn' ? T(' (brûlure)') : ''}`, 'good');
+        else if (ev.blocked > 0) logPush(L`${foe(ev.uid)} bloque le coup`, '');
         break;
       case 'block':
-        if (ev.n > 0) logPush(ev.who === 'p' ? `Tu gagnes ${ev.n} Armure` : `${foe(ev.uid)} gagne ${ev.n} Armure`, '');
+        if (ev.n > 0) logPush(ev.who === 'p' ? L`Tu gagnes ${ev.n} Armure` : L`${foe(ev.uid)} gagne ${ev.n} Armure`, '');
         break;
       case 'status': {
         const s = G.STATUS[ev.st];
         if (!s || !ev.n) break;
         const amount = ev.st === 'rempart' ? '' : ` ${ev.n > 0 ? '+' : ''}${ev.n}`;
-        logPush(`${s.name}${amount} ${ev.who === 'p' ? 'sur toi' : 'sur ' + foe(ev.uid)}`, s.good === (ev.who === 'p') ? 'good' : 'bad');
+        logPush(`${s.name}${amount} ${ev.who === 'p' ? T('sur toi') : L`sur ${foe(ev.uid)}`}`, s.good === (ev.who === 'p') ? 'good' : 'bad');
         break;
       }
       case 'heal':
-        if (ev.n > 0) logPush(`Tu soignes ${ev.n} PV`, 'good');
+        if (ev.n > 0) logPush(L`Tu soignes ${ev.n} PV`, 'good');
         break;
       case 'curse':
-        logPush(`Une malédiction glisse dans ${ev.to === 'hand' ? 'ta main' : ev.to === 'draw' ? 'ta pioche' : 'ta défausse'}`, 'bad');
+        logPush(L`Une malédiction glisse dans ${ev.to === 'hand' ? T('ta main') : ev.to === 'draw' ? T('ta pioche') : T('ta défausse')}`, 'bad');
         break;
       case 'steal':
-        logPush(`${ev.n} or volé`, 'bad');
+        logPush(L`${ev.n} or volé`, 'bad');
         break;
       case 'phase':
-        logPush(`${foe(ev.uid)} change de forme`, 'foe');
+        logPush(L`${foe(ev.uid)} change de forme`, 'foe');
         break;
       case 'enemyDeath':
-        logPush(`${foe(ev.uid)} est brisé`, 'good');
+        logPush(L`${foe(ev.uid)} est brisé`, 'good');
         break;
       case 'potion':
-        if (G.POTIONS[ev.id]) logPush(`Tu bois : ${G.POTIONS[ev.id].name}`, '');
+        if (G.POTIONS[ev.id]) logPush(L`Tu bois : ${G.POTIONS[ev.id].name}`, '');
         break;
       case 'relic':
         if (G.RELICS[ev.id]) logPush(`${G.RELICS[ev.id].name} agit`, '');
         break;
       case 'reshuffle':
-        logPush('Ta défausse est mélangée dans la pioche', '');
+        logPush(T('Ta défausse est mélangée dans la pioche'), '');
         break;
       case 'eclat':
-        logPush('Éclat : trois couleurs réunies', 'good');
+        logPush(T('Éclat : trois couleurs réunies'), 'good');
         break;
       case 'awake':
-        logPush('La rosace s’éveille : sa pastille Pouvoir est déjà allumée', 'good');
+        logPush(T('La rosace s’éveille : sa pastille Pouvoir est déjà allumée'), 'good');
         break;
       case 'dormant':
-        logPush(`${ev.n} Encre dormante déposée dans la rosace (${ev.total}/${(G.ROSACE && G.ROSACE.need) || 2})`, '');
+        logPush(L`${ev.n} Encre dormante déposée dans la rosace (${ev.total}/${(G.ROSACE && G.ROSACE.need) || 2})`, '');
         break;
     }
   }
@@ -1079,22 +1080,22 @@
     const turns = [...new Set(rows.map((r) => r.turn))].reverse().slice(0, 6);
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="Journal du combat"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>Journal</h2><span>derniers tours</span></div>` +
+      `<div class="sheet" role="dialog" aria-label="${L`Journal du combat`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Journal`}</h2><span>${L`derniers tours`}</span></div>` +
       `<div class="gl-scroll">` +
       (turns.length
         ? turns
             .map(
               (t) =>
-                `<div class="look-row"><div class="lab">Tour ${t}</div>${rows
+                `<div class="look-row"><div class="lab">${L`Tour ${t}`}</div>${rows
                   .filter((r) => r.turn === t)
                   .map((r) => `<div class="gl-row news-row log-${r.kind}"><span>${esc(r.text)}</span></div>`)
                   .join('')}</div>`
             )
             .join('')
-        : `<p class="foot">Rien à signaler pour l’instant.</p>`) +
+        : `<p class="foot">${L`Rien à signaler pour l’instant.`}</p>`) +
       `</div>` +
-      `<button class="btn gold" id="lg-ok">Fermer</button></div>`;
+      `<button class="btn gold" id="lg-ok">${L`Fermer`}</button></div>`;
     ov.classList.add('show');
     const done = () => {
       ov.classList.toggle('show', false);
@@ -1210,7 +1211,7 @@
       case 'hit': {
         const at = ev.who === 'e' ? { x: pe.x, y: pe.y - 10 } : pp;
         if (ev.dmg > 0) floatText(ev.dmg, at.x, at.y, (ev.dmg >= 15 ? 'big ' : '') + (ev.kind === 'burn' ? 'burn' : ''), delay);
-        else if (ev.blocked > 0) floatText('Bloqué', at.x, at.y, 'blocked', delay);
+        else if (ev.blocked > 0) floatText(T('Bloqué'), at.x, at.y, 'blocked', delay);
         setTimeout(() => {
           if (ev.who === 'e') {
             const w = $(foeSel(euid) + ' .window');
@@ -1242,7 +1243,7 @@
         break;
       }
       case 'eclat':
-        floatText('Éclat !', pp.x, pp.y - 40, 'label', delay);
+        floatText(T('Éclat !'), pp.x, pp.y - 40, 'label', delay);
         setTimeout(() => {
           const pr = $('#combat .prism');
           if (pr) {
@@ -1260,7 +1261,7 @@
       }
       case 'awake': {
         const ik = center('#combat .ink');
-        floatText('La rosace s’éveille', ik.x, ik.y - 46, 'label', Math.max(0, delay) + 250);
+        floatText(T('La rosace s’éveille'), ik.x, ik.y - 46, 'label', Math.max(0, delay) + 250);
         setTimeout(() => {
           const pr = $('#combat .prism');
           if (pr) {
@@ -1296,51 +1297,51 @@
         break;
       }
       case 'curse':
-        setTimeout(() => UI.toast(`${ev.n} « ${G.CARDS[ev.id].name} » ajouté${ev.n > 1 ? 's' : ''} à ta ${ev.to === 'pile' ? 'pioche' : 'défausse'}`), 500);
+        setTimeout(() => UI.toast(L`${ev.n} « ${G.CARDS[ev.id].name} » ajouté${ev.n > 1 ? 's' : ''} à ta ${ev.to === 'pile' ? T('pioche') : T('défausse')}`), 500);
         break;
       case 'split':
         setTimeout(() => {
           shatterFoe(ev.uid);
-          banner('Elle se brise !');
+          banner(T('Elle se brise !'));
           setTimeout(() => {
             if (G.Meta) C.combat.enemies.forEach((e) => G.Meta.see('e', e.id));
             mountFoes();
             renderCombat();
-            UI.toast(`Abats les deux éclats en ${ev.turns} tours, ou ils se ressoudent.`);
-          }, T(650));
+            UI.toast(L`Abats les deux éclats en ${ev.turns} tours, ou ils se ressoudent.`);
+          }, TM(650));
         }, Math.max(0, delay) + 150);
         break;
       case 'phase':
         setTimeout(() => {
-          banner(ev.text || 'Il change de forme');
+          banner(ev.text || T('Il change de forme'));
           renderCombat();
         }, Math.max(0, delay) + 150);
         break;
       case 'reform':
         setTimeout(() => {
           ev.from.forEach((u) => shatterFoe(u));
-          banner('Les éclats se ressoudent');
+          banner(T('Les éclats se ressoudent'));
           setTimeout(() => {
             mountFoes();
             renderCombat();
-          }, T(650));
+          }, TM(650));
         }, Math.max(0, delay) + 150);
         break;
       case 'opened':
-        setTimeout(() => UI.toast('Le reliquaire s’ouvre : une relique de plus t’attend !'), 600);
+        setTimeout(() => UI.toast(T('Le reliquaire s’ouvre : une relique de plus t’attend !')), 600);
         break;
       case 'enemyMove':
         banner(ev.move.name);
         break;
       case 'pay':
-        floatText(`−${ev.n} PV`, pp.x, pp.y - 10, 'label bad', delay);
+        floatText(L`−${ev.n} PV`, pp.x, pp.y - 10, 'label bad', delay);
         break;
       case 'echo':
-        banner('Écho !');
+        banner(T('Écho !'));
         break;
       case 'steal':
-        floatText(`−${ev.n} or`, pp.x, pp.y - 20, 'label bad', delay);
-        setTimeout(() => UI.toast(`Il t’a volé ${ev.n} or. Abats-le pour le récupérer !`), 300);
+        floatText(L`−${ev.n} or`, pp.x, pp.y - 20, 'label bad', delay);
+        setTimeout(() => UI.toast(L`Il t’a volé ${ev.n} or. Abats-le pour le récupérer !`), 300);
         refreshTopbar($('#combat'));
         break;
       case 'potion': {
@@ -1365,7 +1366,7 @@
 
   function openPile(title, cards, shuffled) {
     const list = shuffled ? cards.slice().sort((a, b) => G.CARDS[a.id].name.localeCompare(G.CARDS[b.id].name)) : cards.slice().reverse();
-    S.openDeck(title, list, shuffled ? 'Ordre de pioche caché' : '');
+    S.openDeck(title, list, shuffled ? T('Ordre de pioche caché') : '');
   }
 
   Object.assign(S, { C, openLog, deselect, doorSpec, endTurn, fitStage, handEls, handleOver, layoutHand, renderCombat, saveCombat, select, setCardWidth, showPlayPreview, stageH, stageW, startCombat, sx, tryPlay });

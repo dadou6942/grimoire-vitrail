@@ -5,6 +5,7 @@
   const S = UI.shared;
   const R = G.Run;
   const { $, $$, wait, esc } = S;
+  const { T, L } = G;
   const {
     C,
     ROMAN,
@@ -27,11 +28,11 @@
     const ov = $('#menu');
     ov.classList.add('sheet-ov');
     ov.innerHTML =
-      `<div class="sheet" role="dialog" aria-label="La rosace est sauve"><div class="handle"></div>` +
-      `<div class="sheet-head"><h2>La rosace est sauve</h2><span>dernier gardien vaincu</span></div>` +
-      (onSecret ? `<div class="secret-note"><b>La rosace est complète.</b> Derrière elle, une fissure s’ouvre dans le verre, et quelqu’un y souffle encore.</div>` : '') +
-      `<div class="gl-scroll"><div class="gl-row"><span>La victoire est acquise. Tu peux t’arrêter ici, ou <b>descendre plus bas</b> : l’acte I se reforme, avec ce que tu as. Chaque boucle rend les ennemis plus résistants (+40 % de PV par boucle) et plus forts à chaque boucle. La partie ne s’arrête qu’à ta chute : plus tu tiens, plus tu gagnes d’expérience.</span></div></div>` +
-      `<div class="menu">${onSecret ? `<button class="btn gold" id="en-secret">Entrer dans la fissure</button>` : ''}<button class="btn ${onSecret ? '' : 'gold'}" id="en-go">Descendre plus bas</button><button class="btn ghost" id="en-end">Achever l’ascension</button></div></div>`;
+      `<div class="sheet" role="dialog" aria-label="${L`La rosace est sauve`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`La rosace est sauve`}</h2><span>${L`dernier gardien vaincu`}</span></div>` +
+      (onSecret ? `<div class="secret-note"><b>${L`La rosace est complète.`}</b> ${L`Derrière elle, une fissure s’ouvre dans le verre, et quelqu’un y souffle encore.`}</div>` : '') +
+      `<div class="gl-scroll"><div class="gl-row"><span>${L`La victoire est acquise. Tu peux t’arrêter ici, ou`} <b>${L`descendre plus bas`}</b> ${L`: l’acte I se reforme, avec ce que tu as. Chaque boucle rend les ennemis plus résistants (+40 % de PV par boucle) et plus forts à chaque boucle. La partie ne s’arrête qu’à ta chute : plus tu tiens, plus tu gagnes d’expérience.`}</span></div></div>` +
+      `<div class="menu">${onSecret ? `<button class="btn gold" id="en-secret">${L`Entrer dans la fissure`}</button>` : ''}<button class="btn ${onSecret ? '' : 'gold'}" id="en-go">${L`Descendre plus bas`}</button><button class="btn ghost" id="en-end">${L`Achever l’ascension`}</button></div></div>`;
     ov.classList.add('show');
     const close = () => ov.classList.toggle('show', false);
     $('#en-go').onclick = () => {
@@ -63,7 +64,7 @@
       const fresh = type === 'boss' && G.Meta ? c.enemies.filter((e) => e.def.boss && !(G.Meta.stats().enemies[e.id] > 0)).map((e) => e.name) : [];
       // statistiques et succès du combat
       if (G.Meta) G.Meta.recordCombat(c, type);
-      if (fresh.length) setTimeout(() => UI.toast(`Vitrail brisé : ${fresh[0]} (${G.Meta.guardiansBeaten().length}/${Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).length} dans la Verrière)`), 1500);
+      if (fresh.length) setTimeout(() => UI.toast(L`Vitrail brisé : ${fresh[0]} (${G.Meta.guardiansBeaten().length}/${Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).length} dans la Verrière)`), 1500);
       // le gardien caché est vaincu : la vraie fin
       if (run.secret && c.enemies.some((e) => e.id === 'verrierPremier')) {
         run.trueEnd = true;
@@ -117,7 +118,7 @@
       const woke = R.recordGuardian();
       if (woke.length) {
         run.unlocks = (run.unlocks || []).concat(woke);
-        setTimeout(() => UI.toast(`${G.HEROES[woke[0]].name} s’éveille : un nouveau porteur t’attend !`), 1600);
+        setTimeout(() => UI.toast(L`${G.HEROES[woke[0]].name} s’éveille : un nouveau porteur t’attend !`), 1600);
       }
       // dernier gardien de la verrière du jour : la partie est gagnée, pas de récompense à choisir
       if (run.act >= 3 && run.daily) {
@@ -167,32 +168,32 @@
     let relicPick = null;
     el.innerHTML =
       topbar(whereText()) +
-      `<div class="panel-head"><h2>${boss ? 'Le gardien tombe' : 'Victoire'}</h2><p>${boss ? 'La rosace frémit, une page se tourne.' : 'Le verre se tait. Ramasse ce qui brille.'}</p></div>` +
+      `<div class="panel-head"><h2>${boss ? T('Le gardien tombe') : T('Victoire')}</h2><p>${boss ? T('La rosace frémit, une page se tourne.') : T('Le verre se tait. Ramasse ce qui brille.')}</p></div>` +
       `<div class="scroll">` +
-      (rw.gold ? `<div class="loot">${icon('coin').replace('<svg', '<svg style="width:40px;height:40px;fill:#d9ad52"')}<div><div class="t">${rw.gold} or</div><div class="d">Ajouté à ta bourse.</div></div></div>` : '') +
-      (rw.stolen ? `<div class="loot"><div class="loot-ico">↩</div><div><div class="t">${rw.stolen} or récupérés</div><div class="d">Le voleur rend ce qu’il t’a pris.</div></div></div>` : '') +
+      (rw.gold ? `<div class="loot">${icon('coin').replace('<svg', '<svg style="width:40px;height:40px;fill:#d9ad52"')}<div><div class="t">${rw.gold} or</div><div class="d">${L`Ajouté à ta bourse.`}</div></div></div>` : '') +
+      (rw.stolen ? `<div class="loot"><div class="loot-ico">↩</div><div><div class="t">${L`${rw.stolen} or récupérés`}</div><div class="d">${L`Le voleur rend ce qu’il t’a pris.`}</div></div></div>` : '') +
       (rw.relic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.relic)}"><div><div class="t">${G.RELICS[rw.relic].name}</div><div class="d">${G.RELICS[rw.relic].desc}</div></div></div>` : '') +
-      (rw.bonusRelic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bonusRelic)}"><div><div class="t">${G.RELICS[rw.bonusRelic].name}</div><div class="d">Le reliquaire ouvert à temps. ${G.RELICS[rw.bonusRelic].desc}</div></div></div>` : '') +
-      (rw.potion ? `<div class="loot"><img alt="" src="${G.Art.potion(rw.potion)}"><div><div class="t">${G.POTIONS[rw.potion].name}</div><div class="d">${G.POTIONS[rw.potion].desc} Touche-la dans ta ceinture pour la boire.</div></div></div>` : '') +
+      (rw.bonusRelic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bonusRelic)}"><div><div class="t">${G.RELICS[rw.bonusRelic].name}</div><div class="d">${L`Le reliquaire ouvert à temps. ${G.RELICS[rw.bonusRelic].desc}`}</div></div></div>` : '') +
+      (rw.potion ? `<div class="loot"><img alt="" src="${G.Art.potion(rw.potion)}"><div><div class="t">${G.POTIONS[rw.potion].name}</div><div class="d">${L`${G.POTIONS[rw.potion].desc} Touche-la dans ta ceinture pour la boire.`}</div></div></div>` : '') +
       (relicStep
-        ? `<div class="shop-sec">Étape 1 sur 2 · choisis une relique ${rw.eliteRelics ? 'd’élite' : 'de gardien'}</div><div class="shop-relics boss-relics">${rw.bossRelics
+        ? `<div class="shop-sec">${L`Étape 1 sur 2 · choisis une relique ${rw.eliteRelics ? T('d’élite') : T('de gardien')}`}</div><div class="shop-relics boss-relics">${rw.bossRelics
             .map((id) => `<button class="shop-relic b-boss" data-id="${id}"><img alt="" src="${G.Art.relic(id)}"><div class="t">${G.RELICS[id].name}</div><div class="d">${G.RELICS[id].desc}</div></button>`)
             .join('')}</div>`
         : (hasBoss
             ? rw.bossChoice
-              ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bossChoice)}"><div><div class="t">${G.RELICS[rw.bossChoice].name}</div><div class="d">${G.RELICS[rw.bossChoice].desc}</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
-              : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">Aucune relique ${rw.eliteRelics ? 'd’élite' : 'de gardien'}</div><div class="d">Tu as laissé les reliques ${rw.eliteRelics ? 'sur place' : 'au gardien'}.</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
+              ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bossChoice)}"><div><div class="t">${G.RELICS[rw.bossChoice].name}</div><div class="d">${G.RELICS[rw.bossChoice].desc}</div></div><button class="link-btn" id="b-reboss">${L`Changer`}</button></div>`
+              : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">${L`Aucune relique ${rw.eliteRelics ? T('d’élite') : T('de gardien')}`}</div><div class="d">${L`Tu as laissé les reliques ${rw.eliteRelics ? T('sur place') : T('au gardien')}.`}</div></div><button class="link-btn" id="b-reboss">${L`Changer`}</button></div>`
             : '') +
           (rw.vitraux && rw.vitraux.length
-            ? `<div class="shop-sec">Un vitrail à équiper (facultatif)</div><p class="shop-note">Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
+            ? `<div class="shop-sec">${L`Un vitrail à équiper (facultatif)`}</div><p class="shop-note">${L`Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.`}</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
             : '') +
-          `<div class="shop-sec">${hasBoss ? 'Étape 2 sur 2 · ' : ''}Ajoute une carte à ton grimoire (une seule)</div>` +
-          (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">Relancer les cartes (${R.run.rerolls} pour cet acte)</button></div>` : '') +
+          `<div class="shop-sec">${L`${hasBoss ? T('Étape 2 sur 2 · ') : ''}Ajoute une carte à ton grimoire (une seule)`}</div>` +
+          (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">${L`Relancer les cartes (${R.run.rerolls} pour cet acte)`}</button></div>` : '') +
           `<div class="card-row"></div>`) +
       `</div>` +
       (relicStep
-        ? `<div class="actions duo"><button class="btn ghost" id="b-noboss">N’en prendre aucune</button><button class="btn gold" id="b-boss-ok" disabled>Choisis une relique</button></div>`
-        : `<div class="actions duo"><button class="btn ghost" id="b-skip">Ne rien prendre</button><button class="btn gold waiting" id="b-take">Choisis une carte</button></div>`);
+        ? `<div class="actions duo"><button class="btn ghost" id="b-noboss">${L`N’en prendre aucune`}</button><button class="btn gold" id="b-boss-ok" disabled>${L`Choisis une relique`}</button></div>`
+        : `<div class="actions duo"><button class="btn ghost" id="b-skip">${L`Ne rien prendre`}</button><button class="btn gold waiting" id="b-take">${L`Choisis une carte`}</button></div>`);
     bindTopbar(el);
     if (relicStep) {
       const ok = $('#b-boss-ok');
@@ -201,7 +202,7 @@
           relicPick = b.dataset.id;
           $$('.b-boss', el).forEach((x) => x.classList.toggle('picked', x === b));
           ok.disabled = false;
-          ok.textContent = 'Prendre cette relique';
+          ok.textContent = T('Prendre cette relique');
         };
       });
       const choose = (v) => {
@@ -249,7 +250,7 @@
     // « Ne rien prendre » ne ment pas : si un vitrail est choisi, il sera bien pris
     const syncSkip = () => {
       const sk = $('#b-skip');
-      if (sk) sk.textContent = rw.vitrailPick ? 'Vitrail seulement, sans carte' : 'Ne rien prendre';
+      if (sk) sk.textContent = rw.vitrailPick ? T('Vitrail seulement, sans carte') : T('Ne rien prendre');
     };
     syncSkip();
     const row = $('.card-row', el);
@@ -269,7 +270,7 @@
         $$('.card', row).forEach((x) => x.classList.toggle('chosen', x === ce));
         const b = $('#b-take');
         b.classList.remove('waiting');
-        b.textContent = 'Prendre ' + G.CARDS[id].name + (up ? '+' : '');
+        b.textContent = T('Prendre ') + G.CARDS[id].name + (up ? '+' : '');
       };
       row.appendChild(ce);
     });
@@ -277,14 +278,14 @@
     const leave = () => {
       if (left) return;
       if (hasBoss && rw.bossChoice === undefined) {
-        UI.toast('Choisis une relique, ou « N’en prendre aucune ».');
+        UI.toast(T('Choisis une relique, ou « N’en prendre aucune ».'));
         return;
       }
       left = true;
       if (hasBoss && rw.bossChoice) R.gainRelic(rw.bossChoice);
       if (rw.vitrailPick) {
         const where = R.gainVitrail(rw.vitrailPick);
-        if (where) UI.toast(`${G.VITRAUX[rw.vitrailPick].name} ${where === 'on' ? 'est serti dans ta rosace' : 'rejoint ton coffre à vitraux'}`);
+        if (where) UI.toast(`${G.VITRAUX[rw.vitrailPick].name} ${where === 'on' ? T('est serti dans ta rosace') : T('rejoint ton coffre à vitraux')}`);
       }
       if (C.type === 'boss') nextAct();
       else completeNode();
@@ -298,15 +299,15 @@
         row.classList.remove('flash');
         void row.offsetWidth;
         row.classList.add('flash');
-        UI.toast('Touche une carte pour la choisir.');
+        UI.toast(T('Touche une carte pour la choisir.'));
         return;
       }
       if (hasBoss && rw.bossChoice === undefined) {
-        UI.toast('Choisis une relique, ou « N’en prendre aucune ».');
+        UI.toast(T('Choisis une relique, ou « N’en prendre aucune ».'));
         return;
       }
       R.addCard(chosen, chosenUp);
-      UI.toast(G.CARDS[chosen].name + ' rejoint ton grimoire');
+      UI.toast(G.CARDS[chosen].name + T(' rejoint ton grimoire'));
       leave();
     };
   }
@@ -315,11 +316,11 @@
     const run = R.run;
     if (run.act >= 3) {
       R.startNextCycle();
-      go('map', renderMap).then(() => UI.toast(`Boucle ${run.cycle + 1} · le vitrail se reforme — PV restaurés`));
+      go('map', renderMap).then(() => UI.toast(L`Boucle ${run.cycle + 1} · le vitrail se reforme — PV restaurés`));
       return;
     }
     R.startNextAct();
-    go('map', renderMap).then(() => UI.toast(`Acte ${ROMAN[run.act]} · ${G.ACT_POOLS[run.act].name} — PV restaurés`));
+    go('map', renderMap).then(() => UI.toast(L`Acte ${ROMAN[run.act]} · ${G.ACT_POOLS[run.act].name} — PV restaurés`));
   }
 
   // ------------------------------------------------------------------ autel
@@ -330,18 +331,18 @@
     const heal = R.altarHeal();
     el.innerHTML =
       topbar(whereText()) +
-      `<div class="panel-head"><h2>L’Autel</h2><p>Les cierges brûlent sans fondre. Une seule grâce t’est accordée.</p></div>` +
+      `<div class="panel-head"><h2>${L`L’Autel`}</h2><p>${L`Les cierges brûlent sans fondre. Une seule grâce t’est accordée.`}</p></div>` +
       `<div class="event-art lit"><img alt="" src="${G.Art.event({ id: 'altar', art: 'candle', pal: 'ambre' })}"><div class="c-light" style="position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,240,200,.5),transparent 55%);mix-blend-mode:overlay"></div></div>` +
       `<div class="altar-opts">` +
-      `<button class="choice" id="b-rest" ${noHeal ? 'disabled' : ''}><span class="t">Se recueillir</span><span class="d">${noHeal ? 'Ici, nul repos ne t’est accordé.' : `Soigne ${heal} PV.`}</span></button>` +
-      `<button class="choice" id="b-forge"><span class="t">Graver une rune</span><span class="d">Améliore une carte de ton grimoire.</span></button>` +
-      `<button class="choice" id="b-bless"><span class="t">Bénir une carte</span><span class="d">Choisis une bénédiction : Économe, Vive, Tenace, Ardente ou Sainte.</span></button>` +
-      `<button class="choice" id="b-revive" ${R.run.vitraux.some((v) => !v.lvl) ? '' : 'disabled'}><span class="t">Raviver un vitrail</span><span class="d">${R.run.vitraux.some((v) => !v.lvl) ? 'Un vitrail passe à son second niveau.' : R.run.vitraux.length ? 'Tous tes vitraux sont déjà ravivés.' : 'Tu n’as aucun vitrail à raviver.'}</span></button>` +
+      `<button class="choice" id="b-rest" ${noHeal ? 'disabled' : ''}><span class="t">${L`Se recueillir`}</span><span class="d">${noHeal ? T('Ici, nul repos ne t’est accordé.') : L`Soigne ${heal} PV.`}</span></button>` +
+      `<button class="choice" id="b-forge"><span class="t">${L`Graver une rune`}</span><span class="d">${L`Améliore une carte de ton grimoire.`}</span></button>` +
+      `<button class="choice" id="b-bless"><span class="t">${L`Bénir une carte`}</span><span class="d">${L`Choisis une bénédiction : Économe, Vive, Tenace, Ardente ou Sainte.`}</span></button>` +
+      `<button class="choice" id="b-revive" ${R.run.vitraux.some((v) => !v.lvl) ? '' : 'disabled'}><span class="t">${L`Raviver un vitrail`}</span><span class="d">${R.run.vitraux.some((v) => !v.lvl) ? T('Un vitrail passe à son second niveau.') : R.run.vitraux.length ? T('Tous tes vitraux sont déjà ravivés.') : T('Tu n’as aucun vitrail à raviver.')}</span></button>` +
       `</div>`;
     bindTopbar(el);
     $('#b-rest').onclick = () => {
       R.heal(heal);
-      UI.toast(`+${heal} PV`);
+      UI.toast(L`+${heal} PV`);
       completeNode();
     };
     $('#b-forge').onclick = async () => {
@@ -401,40 +402,40 @@
     const pr = (p) => `<div class="price ${run.gold < p ? 'no' : ''}">${icon('coin')}${p}</div>`;
     el.innerHTML =
       topbar(whereText()) +
-      `<div class="panel-head"><h2>Le Marchand</h2><p>« Tout se vend, même la lumière. Surtout la lumière. »</p></div>` +
+      `<div class="panel-head"><h2>${L`Le Marchand`}</h2><p>${L`« Tout se vend, même la lumière. Surtout la lumière. »`}</p></div>` +
       `<div class="scroll">` +
-      `<div class="shop-sec">Cartes</div><div class="card-row shop-cards"></div>` +
-      `<div class="shop-sec">Reliques</div><div class="shop-relics">${S.stock.relics
+      `<div class="shop-sec">${L`Cartes`}</div><div class="card-row shop-cards"></div>` +
+      `<div class="shop-sec">${L`Reliques`}</div><div class="shop-relics">${S.stock.relics
         .map((x, i) => `<button class="shop-relic ${x.sold ? 'sold' : ''}" data-i="${i}" style="${x.sold ? 'visibility:hidden' : ''}"><img alt="" src="${G.Art.relic(x.id)}"><div class="t">${G.RELICS[x.id].name}</div><div class="d">${G.RELICS[x.id].desc}</div>${pr(x.price)}</button>`)
         .join('')}</div>` +
       ((S.stock.vitraux || []).length
-        ? `<div class="shop-sec">Vitraux</div><div class="shop-relics">${S.stock.vitraux
+        ? `<div class="shop-sec">${L`Vitraux`}</div><div class="shop-relics">${S.stock.vitraux
             .map((x, i) => `<button class="shop-relic shop-vit ${x.sold ? 'sold' : ''}" data-v="${i}" style="${x.sold ? 'visibility:hidden' : ''}"><img alt="" src="${G.Art.vitrail(x.id)}"><div class="t">${G.VITRAUX[x.id].name}</div><div class="d">${G.VITRAUX[x.id].lv[0].desc}</div>${pr(x.price)}</button>`)
             .join('')}</div>`
         : '') +
-      `<div class="shop-sec">Fioles</div><div class="shop-relics">${S.stock.potions
+      `<div class="shop-sec">${L`Fioles`}</div><div class="shop-relics">${S.stock.potions
         .map((x, i) => `<button class="shop-relic shop-pot" data-p="${i}" style="${x.sold ? 'visibility:hidden' : ''}"><img alt="" src="${G.Art.potion(x.id)}"><div class="t">${G.POTIONS[x.id].name}</div><div class="d">${G.POTIONS[x.id].desc}</div>${pr(x.price)}</button>`)
         .join('')}</div>` +
-      `<div class="shop-sec">Service</div><div class="choice-list"><button class="choice" id="b-remove" ${S.stock.removed || run.gold < S.stock.remove ? 'disabled' : ''}><span class="t">Effacer une page — ${S.stock.remove} or</span><span class="d">${S.stock.removed ? 'Déjà fait aujourd’hui.' : 'Retire une carte de ton grimoire.'}</span></button>` +
-      `<button class="choice" id="b-shop-bless" ${S.stock.blessed || run.gold < (S.stock.bless || 90) ? 'disabled' : ''}><span class="t">Bénir une carte — ${S.stock.bless || 90} or</span><span class="d">${S.stock.blessed ? 'Déjà fait aujourd’hui.' : 'Une bénédiction au choix sur une carte de ton grimoire.'}</span></button></div>` +
+      `<div class="shop-sec">${L`Service`}</div><div class="choice-list"><button class="choice" id="b-remove" ${S.stock.removed || run.gold < S.stock.remove ? 'disabled' : ''}><span class="t">${L`Effacer une page — ${S.stock.remove} or`}</span><span class="d">${S.stock.removed ? T('Déjà fait aujourd’hui.') : T('Retire une carte de ton grimoire.')}</span></button>` +
+      `<button class="choice" id="b-shop-bless" ${S.stock.blessed || run.gold < (S.stock.bless || 90) ? 'disabled' : ''}><span class="t">${L`Bénir une carte — ${S.stock.bless || 90} or`}</span><span class="d">${S.stock.blessed ? T('Déjà fait aujourd’hui.') : T('Une bénédiction au choix sur une carte de ton grimoire.')}</span></button></div>` +
       `</div>` +
-      `<div class="actions"><button class="btn gold" id="b-leave">Partir</button></div>`;
+      `<div class="actions"><button class="btn gold" id="b-leave">${L`Partir`}</button></div>`;
     bindTopbar(el);
     $$('.shop-pot', el).forEach((b) => {
       b.onclick = () => {
         const x = S.stock.potions[Number(b.dataset.p)];
         if (x.sold) return;
-        if (run.gold < x.price) return UI.toast('Pas assez d’or');
-        if (run.potions.length >= 3) return UI.toast('Ta ceinture est pleine (3 fioles).');
+        if (run.gold < x.price) return UI.toast(T('Pas assez d’or'));
+        if (run.potions.length >= 3) return UI.toast(T('Ta ceinture est pleine (3 fioles).'));
         if (!b.dataset.armed) {
           b.dataset.armed = '1';
           b.style.boxShadow = '0 0 0 2px #f5dc96';
-          return UI.toast('Touche encore pour acheter');
+          return UI.toast(T('Touche encore pour acheter'));
         }
         run.gold -= x.price;
         x.sold = true;
         R.addPotion(x.id);
-        UI.toast(G.POTIONS[x.id].name + ' achetée');
+        UI.toast(G.POTIONS[x.id].name + T(' achetée'));
         renderShop(false);
       };
     });
@@ -449,14 +450,14 @@
       ce.onclick = () => {
         if (x.sold) return;
         if (run.gold < x.price) {
-          openCardView(card, `<div class="price no">${icon('coin')}${x.price} — pas assez d’or</div>`);
+          openCardView(card, `<div class="price no">${L`${icon('coin')}${x.price} — pas assez d’or`}</div>`);
           return;
         }
         if (wrap.dataset.armed) {
           run.gold -= x.price;
           x.sold = true;
           R.addCard(x.id);
-          UI.toast(`${G.CARDS[x.id].name} achetée`);
+          UI.toast(L`${G.CARDS[x.id].name} achetée`);
           renderShop(false);
           return;
         }
@@ -466,7 +467,7 @@
         });
         wrap.dataset.armed = '1';
         ce.classList.add('chosen');
-        UI.toast('Touche encore pour acheter');
+        UI.toast(T('Touche encore pour acheter'));
       };
       row.appendChild(wrap);
     });
@@ -474,16 +475,16 @@
       b.onclick = () => {
         const x = S.stock.vitraux[Number(b.dataset.v)];
         if (!x || x.sold) return;
-        if (run.gold < x.price) return UI.toast('Pas assez d’or');
+        if (run.gold < x.price) return UI.toast(T('Pas assez d’or'));
         if (!b.dataset.armed) {
           b.dataset.armed = '1';
           b.style.boxShadow = '0 0 0 2px #f5dc96';
-          return UI.toast('Touche encore pour acheter');
+          return UI.toast(T('Touche encore pour acheter'));
         }
         run.gold -= x.price;
         x.sold = true;
         const where = R.gainVitrail(x.id);
-        UI.toast(`${G.VITRAUX[x.id].name} ${where === 'on' ? 'est serti dans ta rosace' : 'rejoint ton coffre à vitraux'}`);
+        UI.toast(`${G.VITRAUX[x.id].name} ${where === 'on' ? T('est serti dans ta rosace') : T('rejoint ton coffre à vitraux')}`);
         renderShop(false);
       };
     });
@@ -492,19 +493,19 @@
         const x = S.stock.relics[Number(b.dataset.i)];
         if (x.sold) return;
         if (run.gold < x.price) {
-          UI.toast('Pas assez d’or');
+          UI.toast(T('Pas assez d’or'));
           return;
         }
         if (!b.dataset.armed) {
           b.dataset.armed = '1';
           b.style.boxShadow = '0 0 0 2px #f5dc96';
-          UI.toast('Touche encore pour acheter');
+          UI.toast(T('Touche encore pour acheter'));
           return;
         }
         run.gold -= x.price;
         x.sold = true;
         R.gainRelic(x.id);
-        UI.toast(`${G.RELICS[x.id].name} acquise`);
+        UI.toast(L`${G.RELICS[x.id].name} acquise`);
         renderShop(false);
       };
     });
@@ -542,7 +543,7 @@
       `<div class="event-art"><img alt="" src="${G.Art.event(ev)}"></div>` +
       `<p class="event-text">${ev.text}</p>` +
       `<div class="choice-list">${ev.choices
-        .map((ch, i) => `<button class="choice" data-i="${i}" ${ch.cond && !ch.cond(R) ? 'disabled' : ''}><span class="t">${ch.label}</span><span class="d">${ch.detail}${ch.rep ? ` <em class="rep ${ch.rep > 0 ? 'light' : 'dark'}">${ch.rep > 0 ? '☀ Lumière' : '☾ Ombre'}</em>` : ''}</span></button>`)
+        .map((ch, i) => `<button class="choice" data-i="${i}" ${ch.cond && !ch.cond(R) ? 'disabled' : ''}><span class="t">${ch.label}</span><span class="d">${ch.detail}${ch.rep ? ` <em class="rep ${ch.rep > 0 ? 'light' : 'dark'}">${ch.rep > 0 ? T('☀ Lumière') : T('☾ Ombre')}</em>` : ''}</span></button>`)
         .join('')}</div>` +
       `</div>`;
     bindTopbar(el);
@@ -553,11 +554,11 @@
         let res = ch.act(R);
         if (res && typeof res.then === 'function') res = await res;
         else R.saveResume({ screen: 'event', id: ev.id, chosen: true }); // effet déjà appliqué : jamais reproposé
-        let text = typeof res === 'string' ? res : 'C’est fait.';
+        let text = typeof res === 'string' ? res : T('C’est fait.');
         // réputation : un geste de Lumière ou d'Ombre
         if (ch.rep) {
           const moved = R.addRep(ch.rep);
-          if (moved) text += moved > 0 ? ' ☀ Ta Lumière grandit.' : ' ☾ L’Ombre s’approche.';
+          if (moved) text += moved > 0 ? T(' ☀ Ta Lumière grandit.') : T(' ☾ L’Ombre s’approche.');
         }
         showResult(text);
       };
@@ -566,7 +567,7 @@
       R.saveResume({ screen: 'event', id: ev.id, result: text });
       refreshTopbar(el);
       const list = $('.choice-list', el);
-      list.innerHTML = `<p class="event-text result">${esc(text)}</p><div class="actions"><button class="btn gold" id="b-ev-ok">Continuer</button></div>`;
+      list.innerHTML = `<p class="event-text result">${esc(text)}</p><div class="actions"><button class="btn gold" id="b-ev-ok">${L`Continuer`}</button></div>`;
       $('#b-ev-ok').onclick = () => completeNode();
     };
     if (savedResult) showResult(savedResult);

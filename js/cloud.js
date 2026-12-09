@@ -8,6 +8,7 @@
  *  - sans réseau, on continue en local et on rattrape à la prochaine occasion. */
 (function (G) {
   'use strict';
+  const T = G.T || ((s) => s);
 
   const KEY = 'grimoire-vitrail.cloud';
   const conf = () => window.GRIMOIRE_CLOUD || {};
@@ -59,13 +60,13 @@
   // messages d'erreur compréhensibles
   function explain(e) {
     const m = (e && e.message) || '';
-    if (/Invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
-    if (/already registered|already been registered|User already/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connecte-toi.';
-    if (/Password should be|weak/i.test(m)) return 'Mot de passe trop court (6 caractères au moins).';
-    if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton e-mail (lien reçu par courriel).';
-    if (/valid email|invalid format|Unable to validate email/i.test(m)) return 'Cette adresse e-mail n’est pas valide.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Pas de connexion au serveur. Réessaie plus tard.';
-    return 'Le serveur a refusé : ' + m;
+    if (/Invalid login credentials/i.test(m)) return T('E-mail ou mot de passe incorrect.');
+    if (/already registered|already been registered|User already/i.test(m)) return T('Un compte existe déjà avec cet e-mail : connecte-toi.');
+    if (/Password should be|weak/i.test(m)) return T('Mot de passe trop court (6 caractères au moins).');
+    if (/Email not confirmed/i.test(m)) return T('Confirme d’abord ton e-mail (lien reçu par courriel).');
+    if (/valid email|invalid format|Unable to validate email/i.test(m)) return T('Cette adresse e-mail n’est pas valide.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return T('Pas de connexion au serveur. Réessaie plus tard.');
+    return T('Le serveur a refusé : ') + m;
   }
 
   function keepSession(data, pseudo) {
@@ -94,7 +95,7 @@
         // session expirée pour de bon : il faudra se reconnecter
         Cloud.session = null;
         store();
-        setStatus('error', 'Session expirée : reconnecte-toi.');
+        setStatus('error', T('Session expirée : reconnecte-toi.'));
       }
       throw e;
     }
@@ -108,7 +109,7 @@
         await Cloud.sync(true);
         return null;
       }
-      return 'Compte créé. Ouvre le lien reçu par e-mail, puis connecte-toi ici.';
+      return T('Compte créé. Ouvre le lien reçu par e-mail, puis connecte-toi ici.');
     } catch (e) {
       return explain(e);
     }

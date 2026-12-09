@@ -355,6 +355,7 @@ html[data-theme='jour'] .dmg-chip { background: #fffaf0; color: var(--ink); box-
 html[data-theme='jour'] .dmg-chip.lethal { background: var(--accent); color: var(--accent-ink); }
 html[data-theme='jour'] .pile.b-undo { color: var(--accent); }
 html[data-theme='jour'] .card .c-name.long { font-size: 0.98em; }
+html[data-theme='jour'] .card .c-name.xlong { font-size: 0.84em; }
 html[data-theme='jour'] .fleaux b { color: var(--accent); }
 html[data-theme='jour'] #variant { background: #efe6d4; }
 

@@ -3,6 +3,7 @@
  * collection (découvertes), statistiques et historique des parties. */
 (function (G) {
   'use strict';
+  const { T, L } = G;
 
   const R = G.Run;
   const M = {};
@@ -11,15 +12,15 @@
   // ================================================================== pactes
   // Choisis avant la partie : un malus pour toute l'ascension, contre un bonus d'expérience.
   const PACTS = {
-    fer: { name: 'Pacte de fer', desc: 'Tous les ennemis commencent avec 1 Force.', xp: 0.2, enemySpawn: (c, e) => (e.st.force = (e.st.force || 0) + 1) },
-    misere: { name: 'Pacte de misère', desc: 'Tu gagnes moitié moins d’or.', xp: 0.15, goldMul: -0.5 },
-    sang: { name: 'Pacte du sang', desc: 'Tes PV maximum sont réduits d’un quart.', xp: 0.2, runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; } },
-    doute: { name: 'Pacte du doute', desc: 'Ton paquet commence avec 2 Doutes.', xp: 0.15, runStart: (run) => R.addCard('doute', false, 2) },
-    hate: { name: 'Pacte de hâte', desc: 'Tu pioches 4 cartes par tour au lieu de 5.', xp: 0.25, drawMod: -1 },
-    cierges: { name: 'Pacte des cierges éteints', desc: 'Les autels ne soignent plus.', xp: 0.2, noAltarHeal: true },
-    brume: { name: 'Pacte de la brume', desc: 'Les intentions des élites et des gardiens sont cachées.', xp: 0.2, combatStart: (c) => { if (c.enemies.some((e) => e.def.elite || e.def.boss)) c.hidden = true; } },
-    nuee: { name: 'Pacte de la nuée', desc: 'Les combats ordinaires opposent toujours une meute.', xp: 0.15, packAlways: true, lock: 'victoire' },
-    verre: { name: 'Pacte de verre', desc: 'Tu commences sans relique de départ.', xp: 0.25, lock: 'pacte1', runStart: (run) => { run.relics = []; } },
+    fer: { name: T('Pacte de fer'), desc: T('Tous les ennemis commencent avec 1 Force.'), xp: 0.2, enemySpawn: (c, e) => (e.st.force = (e.st.force || 0) + 1) },
+    misere: { name: T('Pacte de misère'), desc: T('Tu gagnes moitié moins d’or.'), xp: 0.15, goldMul: -0.5 },
+    sang: { name: T('Pacte du sang'), desc: T('Tes PV maximum sont réduits d’un quart.'), xp: 0.2, runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; } },
+    doute: { name: T('Pacte du doute'), desc: T('Ton paquet commence avec 2 Doutes.'), xp: 0.15, runStart: (run) => R.addCard('doute', false, 2) },
+    hate: { name: T('Pacte de hâte'), desc: T('Tu pioches 4 cartes par tour au lieu de 5.'), xp: 0.25, drawMod: -1 },
+    cierges: { name: T('Pacte des cierges éteints'), desc: T('Les autels ne soignent plus.'), xp: 0.2, noAltarHeal: true },
+    brume: { name: T('Pacte de la brume'), desc: T('Les intentions des élites et des gardiens sont cachées.'), xp: 0.2, combatStart: (c) => { if (c.enemies.some((e) => e.def.elite || e.def.boss)) c.hidden = true; } },
+    nuee: { name: T('Pacte de la nuée'), desc: T('Les combats ordinaires opposent toujours une meute.'), xp: 0.15, packAlways: true, lock: 'victoire' },
+    verre: { name: T('Pacte de verre'), desc: T('Tu commences sans relique de départ.'), xp: 0.25, lock: 'pacte1', runStart: (run) => { run.relics = []; } },
   };
   G.PACTS = PACTS;
   M.pactAvailable = (id) => !PACTS[id].lock || !!(R.meta.ach && R.meta.ach[PACTS[id].lock]);
@@ -29,14 +30,14 @@
   // Une seule règle étrange par ascension, choisie avant la partie : ni purement bonus ni purement malus.
   // Réussir une ascension avec un mutateur est un défi (coché dans la liste).
   const MUTATORS = {
-    verreFin: { name: 'Verre fin', desc: 'PV maximum −25 %, mais tu commences chaque combat avec 2 Force.', xp: 0.25, lock: 'victoire', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; }, combatStart: (c) => c.self('force', 2) },
-    mainMaitre: { name: 'Main de maître', desc: '+1 Encre par tour, mais tu pioches 4 cartes au lieu de 5.', xp: 0.2, lock: 'victoire', energy: 1, drawMod: -1 },
-    banquier: { name: 'Banquier', desc: '+60 % d’or, mais une carte de moins à choisir après un combat.', xp: 0.1, lock: 'victoire', goldMul: 0.6, rewardChoices: -1 },
-    armeeVerre: { name: 'Armée de verre', desc: 'Les ennemis ont 20 % de PV en moins, mais commencent avec 2 Force.', xp: 0.2, lock: 'victoire', enemySpawn: (c, e) => { e.maxHp = Math.max(6, Math.round(e.maxHp * 0.8)); e.hp = e.maxHp; e.st.force = (e.st.force || 0) + 2; } },
-    epure: { name: 'Paquet épuré', desc: 'Tu commences avec 4 cartes de moins (2 attaques, 2 défenses) : un paquet plus vif, mais sans filet.', xp: 0.15, lock: 'palier3', runStart: (run) => { for (const c of run.deck.slice(0, 2).concat(run.deck.slice(5, 7))) R.removeCard(c.uid); } },
-    veillee: { name: 'Veillée sanglante', desc: 'Au début de ton tour, tu perds 2 PV (si tu en as plus de 4) et gagnes 1 Encre.', xp: 0.2, lock: 'palier3', turnStart: (c) => { if (c.p.hp > 4) { c.payHp(2); c.gainInk(1); } } },
-    collectionneur: { name: 'Collectionneur', desc: 'Tu commences avec 2 reliques de plus, mais sans fiole et avec 20 % de PV en moins.', xp: 0.2, lock: 'sansfin', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.8); run.hp = run.maxHp; run.potions = []; for (let i = 0; i < 2; i++) { const id = R.randomRelic(); if (id) R.gainRelic(id); } } },
-    sablier: { name: 'Sablier pressé', desc: 'À partir du 6e tour d’un combat, les ennemis gagnent 1 Force à chaque tour.', xp: 0.25, lock: 'sansfin', turnStart: (c) => { if (c.turn >= 6) for (const e of c.alive()) e.st.force = (e.st.force || 0) + 1; } },
+    verreFin: { name: T('Verre fin'), desc: T('PV maximum −25 %, mais tu commences chaque combat avec 2 Force.'), xp: 0.25, lock: 'victoire', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.75); run.hp = run.maxHp; }, combatStart: (c) => c.self('force', 2) },
+    mainMaitre: { name: T('Main de maître'), desc: T('+1 Encre par tour, mais tu pioches 4 cartes au lieu de 5.'), xp: 0.2, lock: 'victoire', energy: 1, drawMod: -1 },
+    banquier: { name: T('Banquier'), desc: T('+60 % d’or, mais une carte de moins à choisir après un combat.'), xp: 0.1, lock: 'victoire', goldMul: 0.6, rewardChoices: -1 },
+    armeeVerre: { name: T('Armée de verre'), desc: T('Les ennemis ont 20 % de PV en moins, mais commencent avec 2 Force.'), xp: 0.2, lock: 'victoire', enemySpawn: (c, e) => { e.maxHp = Math.max(6, Math.round(e.maxHp * 0.8)); e.hp = e.maxHp; e.st.force = (e.st.force || 0) + 2; } },
+    epure: { name: T('Paquet épuré'), desc: T('Tu commences avec 4 cartes de moins (2 attaques, 2 défenses) : un paquet plus vif, mais sans filet.'), xp: 0.15, lock: 'palier3', runStart: (run) => { for (const c of run.deck.slice(0, 2).concat(run.deck.slice(5, 7))) R.removeCard(c.uid); } },
+    veillee: { name: T('Veillée sanglante'), desc: T('Au début de ton tour, tu perds 2 PV (si tu en as plus de 4) et gagnes 1 Encre.'), xp: 0.2, lock: 'palier3', turnStart: (c) => { if (c.p.hp > 4) { c.payHp(2); c.gainInk(1); } } },
+    collectionneur: { name: T('Collectionneur'), desc: T('Tu commences avec 2 reliques de plus, mais sans fiole et avec 20 % de PV en moins.'), xp: 0.2, lock: 'sansfin', runStart: (run) => { run.maxHp = Math.round(run.maxHp * 0.8); run.hp = run.maxHp; run.potions = []; for (let i = 0; i < 2; i++) { const id = R.randomRelic(); if (id) R.gainRelic(id); } } },
+    sablier: { name: T('Sablier pressé'), desc: T('À partir du 6e tour d’un combat, les ennemis gagnent 1 Force à chaque tour.'), xp: 0.25, lock: 'sansfin', turnStart: (c) => { if (c.turn >= 6) for (const e of c.alive()) e.st.force = (e.st.force || 0) + 1; } },
   };
   G.MUTATORS = MUTATORS;
   M.mutAvailable = (id) => !!MUTATORS[id] && (!MUTATORS[id].lock || !!(R.meta.ach && R.meta.ach[MUTATORS[id].lock]));
@@ -72,74 +73,73 @@
   const N = {};
   const node = (id, name, desc, fx) => (N[id] = Object.assign({ id, name, desc }, fx));
   // « Préparatifs » : au départ, remplacer une carte de base du paquet par une carte du héros au choix parmi 3
-  const TYPE_NAME = { atk: 'une Attaque', skl: 'une Technique', pow: 'un Pouvoir' };
+  const TYPE_NAME = { atk: T('une Attaque commune'), skl: T('une Technique commune'), pow: T('un Pouvoir commun') };
   const basic = (h, type) => G.HEROES[h].deck.find((id) => G.CARDS[id].type === type && G.CARDS[id].rarity === 'start');
   const prep = (h, type) => {
     const id = basic(h, type);
-    const who = G.HEROES[h].name.replace(/^La /, 'de la ').replace(/^Le /, 'du ');
-    return `Au départ de chaque ascension, tu peux remplacer ${G.cardArticle(id).un} ${G.CARDS[id].name} par ${TYPE_NAME[type]} commune ${who} au choix parmi 3.`.replace('un Pouvoir commune', 'un Pouvoir commun');
+    return L`Au départ de chaque ascension, tu peux remplacer ${G.cardRef(id, 'un')} par ${TYPE_NAME[type]} ${G.HEROES[h].of} au choix parmi 3.`;
   };
   const prepFx = (type) => ({ prep: type, swap: true });
   // options sans puissance brute : plus de choix, pas plus de force
   const opt = {
-    vitraux: (id, name) => node(id, name, 'Les vitraux qui te sont offerts se choisissent parmi 3 au lieu de 2.', { vitrailChoices: 1 }),
-    cartes: (id, name) => node(id, name, 'Les récompenses proposent 1 carte de plus.', { rewardChoices: 1 }),
-    retrait: (id, name) => node(id, name, 'Chez le marchand, effacer une carte coûte 25 or de moins.', { runStart: (run) => (run.removeCost = Math.max(25, run.removeCost - 25)) }),
-    etal: (id, name) => node(id, name, 'Le marchand vend 1 carte de plus (peu commune).', { shopCards: 1 }),
-    relance: (id, name) => node(id, name, 'Une fois par acte, tu peux relancer les cartes proposées après un combat.', { rerolls: 1 }),
+    vitraux: (id, name) => node(id, name, T('Les vitraux qui te sont offerts se choisissent parmi 3 au lieu de 2.'), { vitrailChoices: 1 }),
+    cartes: (id, name) => node(id, name, T('Les récompenses proposent 1 carte de plus.'), { rewardChoices: 1 }),
+    retrait: (id, name) => node(id, name, T('Chez le marchand, effacer une carte coûte 25 or de moins.'), { runStart: (run) => (run.removeCost = Math.max(25, run.removeCost - 25)) }),
+    etal: (id, name) => node(id, name, T('Le marchand vend 1 carte de plus (peu commune).'), { shopCards: 1 }),
+    relance: (id, name) => node(id, name, T('Une fois par acte, tu peux relancer les cartes proposées après un combat.'), { rerolls: 1 }),
   };
   // branche commune : le pèlerin (ressources et choix)
   const pilgrim = (h) => [
-    node(h + '_c1', 'Bourse de pèlerin', 'Commence chaque ascension avec 30 or de plus.', { runStart: (run) => (run.gold += 30) }),
-    node(h + '_c2', 'Herboriste', 'Commence chaque ascension avec une fiole de plus.', { runStart: () => R.addPotion() }),
-    node(h + '_c3', 'Prière fervente', 'Les autels soignent 5 PV de plus.', { altarHeal: 5 }),
-    node(h + '_c4', 'Reliquaire de voyage', 'Les élites te laissent choisir leur relique parmi 2.', { eliteChoice: 1 }),
+    node(h + '_c1', T('Bourse de pèlerin'), T('Commence chaque ascension avec 30 or de plus.'), { runStart: (run) => (run.gold += 30) }),
+    node(h + '_c2', T('Herboriste'), T('Commence chaque ascension avec une fiole de plus.'), { runStart: () => R.addPotion() }),
+    node(h + '_c3', T('Prière fervente'), T('Les autels soignent 5 PV de plus.'), { altarHeal: 5 }),
+    node(h + '_c4', T('Reliquaire de voyage'), T('Les élites te laissent choisir leur relique parmi 2.'), { eliteChoice: 1 }),
   ];
   const TREES = {
     chevalier: [
-      { name: 'Rempart', nodes: [
-        node('ch_a1', 'Écu renforcé', 'Gagne 4 Armure au début de chaque combat.', { combatStart: (c) => c.block(4) }),
-        node('ch_a2', 'Armurerie', prep('chevalier', 'skl'), prepFx('skl')),
-        node('ch_a3', 'Cuir épais', '+3 PV maximum.', { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
-        opt.vitraux('ch_a4', 'Héraldique'),
+      { name: T('Rempart'), nodes: [
+        node('ch_a1', T('Écu renforcé'), T('Gagne 4 Armure au début de chaque combat.'), { combatStart: (c) => c.block(4) }),
+        node('ch_a2', T('Armurerie'), prep('chevalier', 'skl'), prepFx('skl')),
+        node('ch_a3', T('Cuir épais'), T('+3 PV maximum.'), { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
+        opt.vitraux('ch_a4', T('Héraldique')),
       ] },
-      { name: 'Lame', nodes: [
-        opt.relance('ch_b1', 'Œil du tacticien'),
-        opt.etal('ch_b2', 'Armurier ami'),
-        opt.cartes('ch_b3', 'Maître d’armes'),
-        opt.retrait('ch_b4', 'Grattoir d’écuyer'),
+      { name: T('Lame'), nodes: [
+        opt.relance('ch_b1', T('Œil du tacticien')),
+        opt.etal('ch_b2', T('Armurier ami')),
+        opt.cartes('ch_b3', T('Maître d’armes')),
+        opt.retrait('ch_b4', T('Grattoir d’écuyer')),
       ] },
-      { name: 'Pèlerin', nodes: pilgrim('ch') },
+      { name: T('Pèlerin'), nodes: pilgrim('ch') },
     ],
     sorciere: [
-      { name: 'Cendre', nodes: [
-        node('so_a1', 'Étincelles errantes', 'Au début de chaque combat, applique 1 Brûlure à tous les ennemis.', { combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 1, e)) }),
-        opt.etal('so_a2', 'Libraire'),
-        opt.relance('so_a3', 'Seconde lecture'),
-        opt.vitraux('so_a4', 'Vitraux de cendre'),
+      { name: T('Cendre'), nodes: [
+        node('so_a1', T('Étincelles errantes'), T('Au début de chaque combat, applique 1 Brûlure à tous les ennemis.'), { combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 1, e)) }),
+        opt.etal('so_a2', T('Libraire')),
+        opt.relance('so_a3', T('Seconde lecture')),
+        opt.vitraux('so_a4', T('Vitraux de cendre')),
       ] },
-      { name: 'Verbe', nodes: [
-        node('so_b1', 'Mémoire vive', 'Pioche 1 carte de plus au premier tour.', { turnStart: (c) => c.turn === 1 && c.draw(1) }),
-        node('so_b2', 'Grimoire du verbe', prep('sorciere', 'skl'), prepFx('skl')),
-        opt.cartes('so_b3', 'Réminiscence'),
-        opt.retrait('so_b4', 'Copiste'),
+      { name: T('Verbe'), nodes: [
+        node('so_b1', T('Mémoire vive'), T('Pioche 1 carte de plus au premier tour.'), { turnStart: (c) => c.turn === 1 && c.draw(1) }),
+        node('so_b2', T('Grimoire du verbe'), prep('sorciere', 'skl'), prepFx('skl')),
+        opt.cartes('so_b3', T('Réminiscence')),
+        opt.retrait('so_b4', T('Copiste')),
       ] },
-      { name: 'Pèlerine', nodes: pilgrim('so') },
+      { name: T('Pèlerine'), nodes: pilgrim('so') },
     ],
     saigneur: [
-      { name: 'Sang', nodes: [
-        node('sa_a1', 'Veines larges', '+3 PV maximum.', { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
-        node('sa_a2', 'Rite du calice', prep('saigneur', 'skl'), prepFx('skl')),
-        node('sa_a3', 'Vampire', 'Quand un ennemi tombe, soigne 1 PV.', { enemyKilled: (c) => c.heal(1) }),
-        opt.vitraux('sa_a4', 'Vitrail de sang'),
+      { name: T('Sang'), nodes: [
+        node('sa_a1', T('Veines larges'), T('+3 PV maximum.'), { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
+        node('sa_a2', T('Rite du calice'), prep('saigneur', 'skl'), prepFx('skl')),
+        node('sa_a3', T('Vampire'), T('Quand un ennemi tombe, soigne 1 PV.'), { enemyKilled: (c) => c.heal(1) }),
+        opt.vitraux('sa_a4', T('Vitrail de sang')),
       ] },
-      { name: 'Fureur', nodes: [
-        node('sa_b1', 'Cicatrisation', 'Soigne 1 PV après chaque combat.', { combatEnd: () => R.heal(1) }),
-        opt.etal('sa_b2', 'Marché noir'),
-        opt.cartes('sa_b3', 'Goût du sang'),
-        opt.retrait('sa_b4', 'Prix du sang'),
+      { name: T('Fureur'), nodes: [
+        node('sa_b1', T('Cicatrisation'), T('Soigne 1 PV après chaque combat.'), { combatEnd: () => R.heal(1) }),
+        opt.etal('sa_b2', T('Marché noir')),
+        opt.cartes('sa_b3', T('Goût du sang')),
+        opt.retrait('sa_b4', T('Prix du sang')),
       ] },
-      { name: 'Pèlerin', nodes: pilgrim('sa') },
+      { name: T('Pèlerin'), nodes: pilgrim('sa') },
     ],
   };
   G.TREES = TREES;
@@ -193,38 +193,38 @@
   // ================================================================== succès
   // check(e) reçoit un événement { k: 'combat' | 'run' | 'tick', ... } ; unlock = contenu débloqué.
   const ACH = [
-    { id: 'premier', name: 'Premier sang', desc: 'Remporter un combat.', check: (e) => e.k === 'combat' },
-    { id: 'gardien', name: 'Briseur de gardien', desc: 'Vaincre un gardien.', check: (e) => e.k === 'combat' && e.type === 'boss', unlock: { relic: 'vitrailSaint' } },
-    { id: 'victoire', name: 'La rosace est sauve', desc: 'Remporter une ascension.', check: (e) => e.k === 'run' && e.won, unlock: { pact: 'nuee' } },
-    { id: 'pacte1', name: 'Signé à l’encre', desc: 'Remporter une ascension avec au moins un pacte.', check: (e) => e.k === 'run' && e.won && (e.run.pacts || []).length >= 1, unlock: { pact: 'verre' } },
-    { id: 'pactes3', name: 'Trois fois parjure', desc: 'Remporter une ascension avec trois pactes.', check: (e) => e.k === 'run' && e.won && (e.run.pacts || []).length >= 3 },
-    { id: 'meute', name: 'Dresseur de meutes', desc: 'Vaincre une meute de trois ennemis.', check: (e) => e.k === 'combat' && e.type === 'combat' && e.c.enemies.length >= 3, unlock: { card: 'tourbillon' } },
-    { id: 'escorte', name: 'Sans témoin', desc: 'Vaincre une élite et toute son escorte.', check: (e) => e.k === 'combat' && e.type === 'elite' && e.c.enemies.length >= 2, unlock: { card: 'nova' } },
-    { id: 'rempart50', name: 'Cathédrale vivante', desc: 'Avoir 50 Armure en même temps.', check: (e) => e.k === 'combat' && e.c.stats.maxBlock >= 50, unlock: { card: 'forteresse' } },
-    { id: 'pyromane', name: 'Pyromane', desc: 'Infliger 40 dégâts de Brûlure en un seul combat.', check: (e) => e.k === 'combat' && e.c.stats.burn >= 40, unlock: { card: 'immolation' } },
-    { id: 'hemophile', name: 'Hémophile', desc: 'Payer 25 PV en un seul combat.', check: (e) => e.k === 'combat' && e.c.stats.paid >= 25, unlock: { card: 'pluieSang' } },
-    { id: 'intouchable', name: 'Intouchable', desc: 'Vaincre un gardien sans perdre de PV pendant le combat.', check: (e) => e.k === 'combat' && e.type === 'boss' && e.c.stats.hpLost === 0, unlock: { relic: 'aureole' } },
-    { id: 'eclair', name: 'Éclair', desc: 'Remporter un combat dès le premier tour.', check: (e) => e.k === 'combat' && e.c.turn === 1 },
-    { id: 'cent', name: 'Moissonneur', desc: 'Vaincre 100 ennemis au total.', check: () => (R.meta.stats.kills || 0) >= 100, unlock: { card: 'festin' } },
-    { id: 'trio', name: 'Trinité', desc: 'Remporter une ascension avec chacun des trois héros.', check: () => ['chevalier', 'sorciere', 'saigneur'].every((h) => R.meta.stats.heroes[h] && R.meta.stats.heroes[h].wins > 0), unlock: { relic: 'trinite' } },
-    { id: 'palier3', name: 'Ascension sévère', desc: 'Remporter une ascension au palier 3 ou plus.', check: (e) => e.k === 'run' && e.won && (e.run.palier || 0) >= 3 },
-    { id: 'sansfin', name: 'La boucle est bouclée', desc: 'Franchir le dernier gardien et poursuivre l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 1) },
-    { id: 'sansfin3', name: 'Marée de verre', desc: 'Atteindre la troisième boucle de l’ascension sans fin.', check: () => !!(R.run && R.run.cycle >= 3) },
-    { id: 'vraiefin', name: 'Le Verrier premier', desc: 'Vaincre le gardien caché derrière la rosace complète.', check: (e) => e.k === 'run' && !!e.run.trueEnd, unlock: { relic: 'cannePremiere' } },
-    { id: 'verriere', name: 'La Verrière complète', desc: 'Vaincre chacun des dix gardiens, le gardien caché compris.', check: () => Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).every((id) => (R.meta.stats.enemies[id] || 0) > 0) },
-    { id: 'mut3', name: 'Maître des règles', desc: 'Remporter une ascension avec trois mutateurs différents.', check: () => Object.keys(R.meta.stats.mutWins || {}).length >= 3 },
-    { id: 'riche', name: 'Trésorier', desc: 'Posséder 300 or en même temps.', check: () => R.run && R.run.gold >= 300 },
-    { id: 'alchimiste', name: 'Alchimiste', desc: 'Boire 10 fioles au total.', check: () => (R.meta.stats.potions || 0) >= 10 },
-    { id: 'verrier', name: 'Maître verrier', desc: 'Transformer 5 cartes au total.', check: () => (R.meta.stats.ench || 0) >= 5 },
-    { id: 'niveau5', name: 'Vétéran', desc: 'Monter un héros au niveau 5.', check: () => Object.values(R.meta.heroes || {}).some((h) => M.levelOf(h.xp).level >= 5) },
+    { id: 'premier', name: T('Premier sang'), desc: T('Remporter un combat.'), check: (e) => e.k === 'combat' },
+    { id: 'gardien', name: T('Briseur de gardien'), desc: T('Vaincre un gardien.'), check: (e) => e.k === 'combat' && e.type === 'boss', unlock: { relic: 'vitrailSaint' } },
+    { id: 'victoire', name: T('La rosace est sauve'), desc: T('Remporter une ascension.'), check: (e) => e.k === 'run' && e.won, unlock: { pact: 'nuee' } },
+    { id: 'pacte1', name: T('Signé à l’encre'), desc: T('Remporter une ascension avec au moins un pacte.'), check: (e) => e.k === 'run' && e.won && (e.run.pacts || []).length >= 1, unlock: { pact: 'verre' } },
+    { id: 'pactes3', name: T('Trois fois parjure'), desc: T('Remporter une ascension avec trois pactes.'), check: (e) => e.k === 'run' && e.won && (e.run.pacts || []).length >= 3 },
+    { id: 'meute', name: T('Dresseur de meutes'), desc: T('Vaincre une meute de trois ennemis.'), check: (e) => e.k === 'combat' && e.type === 'combat' && e.c.enemies.length >= 3, unlock: { card: 'tourbillon' } },
+    { id: 'escorte', name: T('Sans témoin'), desc: T('Vaincre une élite et toute son escorte.'), check: (e) => e.k === 'combat' && e.type === 'elite' && e.c.enemies.length >= 2, unlock: { card: 'nova' } },
+    { id: 'rempart50', name: T('Cathédrale vivante'), desc: T('Avoir 50 Armure en même temps.'), check: (e) => e.k === 'combat' && e.c.stats.maxBlock >= 50, unlock: { card: 'forteresse' } },
+    { id: 'pyromane', name: T('Pyromane'), desc: T('Infliger 40 dégâts de Brûlure en un seul combat.'), check: (e) => e.k === 'combat' && e.c.stats.burn >= 40, unlock: { card: 'immolation' } },
+    { id: 'hemophile', name: T('Hémophile'), desc: T('Payer 25 PV en un seul combat.'), check: (e) => e.k === 'combat' && e.c.stats.paid >= 25, unlock: { card: 'pluieSang' } },
+    { id: 'intouchable', name: T('Intouchable'), desc: T('Vaincre un gardien sans perdre de PV pendant le combat.'), check: (e) => e.k === 'combat' && e.type === 'boss' && e.c.stats.hpLost === 0, unlock: { relic: 'aureole' } },
+    { id: 'eclair', name: T('Éclair'), desc: T('Remporter un combat dès le premier tour.'), check: (e) => e.k === 'combat' && e.c.turn === 1 },
+    { id: 'cent', name: T('Moissonneur'), desc: T('Vaincre 100 ennemis au total.'), check: () => (R.meta.stats.kills || 0) >= 100, unlock: { card: 'festin' } },
+    { id: 'trio', name: T('Trinité'), desc: T('Remporter une ascension avec chacun des trois héros.'), check: () => ['chevalier', 'sorciere', 'saigneur'].every((h) => R.meta.stats.heroes[h] && R.meta.stats.heroes[h].wins > 0), unlock: { relic: 'trinite' } },
+    { id: 'palier3', name: T('Ascension sévère'), desc: T('Remporter une ascension au palier 3 ou plus.'), check: (e) => e.k === 'run' && e.won && (e.run.palier || 0) >= 3 },
+    { id: 'sansfin', name: T('La boucle est bouclée'), desc: T('Franchir le dernier gardien et poursuivre l’ascension sans fin.'), check: () => !!(R.run && R.run.cycle >= 1) },
+    { id: 'sansfin3', name: T('Marée de verre'), desc: T('Atteindre la troisième boucle de l’ascension sans fin.'), check: () => !!(R.run && R.run.cycle >= 3) },
+    { id: 'vraiefin', name: T('Le Verrier premier'), desc: T('Vaincre le gardien caché derrière la rosace complète.'), check: (e) => e.k === 'run' && !!e.run.trueEnd, unlock: { relic: 'cannePremiere' } },
+    { id: 'verriere', name: T('La Verrière complète'), desc: T('Vaincre chacun des dix gardiens, le gardien caché compris.'), check: () => Object.keys(G.ENEMIES).filter((id) => G.ENEMIES[id].boss).every((id) => (R.meta.stats.enemies[id] || 0) > 0) },
+    { id: 'mut3', name: T('Maître des règles'), desc: T('Remporter une ascension avec trois mutateurs différents.'), check: () => Object.keys(R.meta.stats.mutWins || {}).length >= 3 },
+    { id: 'riche', name: T('Trésorier'), desc: T('Posséder 300 or en même temps.'), check: () => R.run && R.run.gold >= 300 },
+    { id: 'alchimiste', name: T('Alchimiste'), desc: T('Boire 10 fioles au total.'), check: () => (R.meta.stats.potions || 0) >= 10 },
+    { id: 'verrier', name: T('Maître verrier'), desc: T('Transformer 5 cartes au total.'), check: () => (R.meta.stats.ench || 0) >= 5 },
+    { id: 'niveau5', name: T('Vétéran'), desc: T('Monter un héros au niveau 5.'), check: () => Object.values(R.meta.heroes || {}).some((h) => M.levelOf(h.xp).level >= 5) },
   ];
   G.ACH = ACH;
   M.hasAch = (id) => !!(R.meta.ach && R.meta.ach[id]);
   M.unlockText = function (u) {
     if (!u) return '';
-    if (u.card) return 'Débloque la carte « ' + G.CARDS[u.card].name + ' »';
-    if (u.relic) return 'Débloque la relique « ' + G.RELICS[u.relic].name + ' »';
-    if (u.pact) return 'Débloque le « ' + PACTS[u.pact].name + ' »';
+    if (u.card) return L`Débloque la carte « ${G.CARDS[u.card].name} »`;
+    if (u.relic) return L`Débloque la relique « ${G.RELICS[u.relic].name} »`;
+    if (u.pact) return L`Débloque le « ${PACTS[u.pact].name} »`;
     return '';
   };
   /** Vérifie les succès après un événement ; renvoie ceux qui viennent d'être obtenus. */

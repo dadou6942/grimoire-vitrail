@@ -198,12 +198,36 @@ Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière d
 
 **Fin de tour automatique** (réglage Apparence, activé par défaut) : après une carte jouée, s’il ne reste aucune carte jouable (plus d’Encre), le tour se termine seul après un court délai. Le bouton « Annuler » reste utilisable pendant ce délai ; la fin de tour n’est jamais automatique au début d’un tour ni pendant le premier combat guidé.
 
+## Langues
+
+Le jeu existe en **français** (langue d'origine) et en **anglais**. Au premier lancement il suit la langue de l'appareil
+(français pour un appareil en français, anglais sinon) ; Réglages (menu pause ou onglet Profil) > **Langue** change de langue
+et recharge la page (la partie en cours est gardée, et un combat reprend là où il en était).
+
+- Le texte français sert de clé : `T('Nouvelle ascension')`, ou ``L`${n} cartes` `` pour un texte avec des valeurs (clé `{0} cartes`).
+  Les données (cartes, ennemis, reliques, événements, états, héros…) sont traduites au chargement, avant que le moteur ne compose ses textes.
+- Une langue = un fichier `js/lang/<code>.js` : `G.I18N.add('en', { 'texte français': 'English text', … })`, chargé dans `index.html`
+  et précaché dans `sw.js`, puis déclaré dans `NAMES` (`js/i18n.js`). Une traduction garde les marques de carte (`{d}`, `{b}`, `{n}`…),
+  peut omettre les `{0}` qui ne servent qu'aux accords du français (pluriels, articles), et n'en ajoute pas.
+- `node tools/i18n-check.js en` : chaque texte du code et des données a sa traduction, aux marques correctes (échoue sinon).
+  `--todo` écrit les textes manquants, prêts à traduire ; `--keys` les liste tous en JSON.
+- `node tools/i18n-play.js en [dossier]` : parcourt 37 écrans dans Chromium en anglais (titre, onglets, menus, carte, combat, récompense,
+  marchand, autel, événements, gardien, fin de partie) et échoue si un texte français reste visible ou si une clé manque ;
+  il pose aussi chaque carte, normale et améliorée, dans les deux thèmes à la taille de la collection et vérifie que son texte tient
+  dans le cadre et son nom sur sa ligne (`node tools/i18n-play.js fr` fait cette vérification en français). Avec un dossier, il garde une capture par écran.
+- Les textes des cartes prennent la plus grande taille qui tient (quatre paliers, mesurés sur la police du thème) :
+  une langue aux mots plus longs reste lisible sans toucher à la mise en page.
+- Les Nouveautés ne s'affichent dans une autre langue que pour les versions entièrement traduites.
+- La traduction anglaise est un premier jet : elle doit être relue par un joueur natif, habitué au genre.
+
 ## Structure
 
 ```
 index.html, style.css   écrans et style (thème Nuit = style.css seul)
 theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
 fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
+js/i18n.js              langues : détection, T() et L`…`, traduction des données au chargement
+js/lang/en.js           dictionnaire anglais (texte français → texte anglais)
 js/data.js              cœur : héros, états, enchantements, calcul du coût et du texte des cartes
 js/data-cards.js        les cartes (120 dont 12 incolores, et 3 malédictions)
 js/data-enemies.js      ennemis et listes par acte
@@ -233,6 +257,8 @@ tools/bump.js           numéro de version (à lancer avant chaque publication :
 tools/test-content.js    vérifie que chaque carte, relique, vitrail, ennemi et événement est complet (motifs, états, coups) et que chaque choix d’événement s’exécute
 tools/e2e.js            parcours d’interface dans Chromium (Playwright) : node tools/e2e.js
 tools/check-version.js  vérifie que le numéro de version est le même partout et que chaque script est précaché
+tools/i18n-check.js     traductions complètes et marques correctes : node tools/i18n-check.js en (--todo : textes à traduire)
+tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés, cartes qui débordent) : node tools/i18n-play.js en
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 

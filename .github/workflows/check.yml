@@ -12,13 +12,15 @@ jobs:
         with:
           node-version: 22
       - name: Syntaxe de tous les scripts
-        run: for f in js/*.js sw.js tools/*.js; do node --check "$f" || exit 1; done
+        run: for f in js/*.js js/lang/*.js sw.js tools/*.js; do node --check "$f" || exit 1; done
       - name: Versions cohérentes (index.html, sw.js)
         run: node tools/check-version.js
       - name: Sauvegardes et règles
         run: node tools/test-saves.js
       - name: Contenu (cartes, reliques, vitraux, ennemis, événements)
         run: node tools/test-content.js
+      - name: Traductions complètes (anglais)
+        run: node tools/i18n-check.js en
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
       - name: Fréquence de l'Éclat (cible 40 à 60 pour 100 combats, marge pour le hasard)
@@ -30,5 +32,9 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
           node tools/e2e.js
+      - name: Langues à l'écran (anglais sans texte français, cartes qui tiennent dans les deux langues)
+        run: |
+          node tools/i18n-play.js en
+          node tools/i18n-play.js fr
       - name: Son (rendu hors ligne, niveaux et saturation)
         run: node tools/audio-check.js
