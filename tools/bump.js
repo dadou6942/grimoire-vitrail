@@ -19,3 +19,4 @@ const edit = (file, fn) => {
 edit('index.html', (s) => s.replace(/\?v=\d+\.\d+\.\d+/g, '?v=' + v).replace(/GRIMOIRE_VERSION = '[^']*'/, `GRIMOIRE_VERSION = '${v}'`));
 edit('sw.js', (s) => s.replace(/const VERSION = '[^']*'/, `const VERSION = '${v}'`));
 console.log('Version', v);
+console.log('Avant de publier : node tools/impact.js all 500 (poids des cartes et reliques) et node tools/paliers.js 1000.');

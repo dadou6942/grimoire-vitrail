@@ -1477,9 +1477,10 @@
     wakeRosace() {
       const RS = G.ROSACE || {};
       this.awake = null;
-      // Lame de lumière : de l'Encre dormante à chaque aube
-      if (RS.need && this.p.st.lumiere) {
-        const n = Math.min(this.p.st.lumiere, Math.max(0, (RS.cap || RS.need) - this.dormant));
+      // Lame de lumière, Veine ouverte, Canne du verrier : de l'Encre dormante à chaque aube
+      const dawn = (this.p.st.lumiere || 0) + (this.p.st.veine ? 1 : 0) + R.fxSum('dawn');
+      if (RS.need && dawn) {
+        const n = Math.min(dawn, Math.max(0, (RS.cap || RS.need) - this.dormant));
         if (n > 0) {
           this.dormant += n;
           this.emit({ t: 'dormant', n, total: this.dormant, by: 'lumiere' });
@@ -1492,7 +1493,6 @@
       if (this.awake) {
         this.prism = ['pow'];
         this.emit({ t: 'awake', by: this.awake });
-        if (this.p.st.grimoire) this.draw(this.p.st.grimoire);
       }
     }
     chooseIntents() {
@@ -1513,6 +1513,7 @@
       if (this.over) return;
       if (st.voeu) this.block(st.voeu);
       if (st.coeurVerre) this.heal(st.coeurVerre);
+      if (st.grimoire) this.draw(st.grimoire);
       if (st.riteEcarlate) this.self('force', st.riteEcarlate);
       if (st.encreFeu) for (const e of this.alive()) this.apply('brulure', st.encreFeu, e);
       if (st.rosaceGuerre) {

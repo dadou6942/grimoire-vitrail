@@ -8,6 +8,14 @@ const N = Number(process.argv[2]) || 200;
 const heroes = process.argv.slice(3).length ? process.argv.slice(3) : ['chevalier', 'sorciere', 'saigneur'];
 const MIN = process.env.ECLAT_MIN !== undefined ? Number(process.env.ECLAT_MIN) : null;
 const MAX = process.env.ECLAT_MAX !== undefined ? Number(process.env.ECLAT_MAX) : null;
+// hasard reproductible (SEED=… pour un autre tirage) : la vérification de la CI ne dépend pas de la chance
+let seed = Number(process.env.SEED) || 20261209;
+Math.random = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 let failed = 0;
 for (const hero of heroes) {
   process.argv[3] = hero;

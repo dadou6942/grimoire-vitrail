@@ -260,6 +260,7 @@ tools/balance.js        un bot joue des centaines de parties pour mesurer la dif
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300
 tools/paliers.js        taux de victoire du bot à chaque palier, et chutes de plus de moitié : node tools/paliers.js 1000
+tools/impact.js         poids de chaque carte et relique (le bot en part avec, contre sans) : node tools/impact.js all 500, à chaque version
 tools/skills.js         poids de l'arbre de compétences (bot, nœud par nœud et arbre complet) : node tools/skills.js 600
 tools/make-icons.js     icônes de l’application
 tools/perf.js           fluidité d'un combat au doigt (téléphone simulé, processeur ralenti) : node tools/perf.js [autre version]
@@ -274,5 +275,6 @@ tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés,
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 
-Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 25 à 32 % de ses parties sans passer par le marchand ni boire de fiole.
-Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats, héros par héros (mesures répétées sur 300 parties : de 39 à 50 pour le Chevalier, de 42 à 51 pour la Sorcière, de 54 à 59 pour le Saigneur, contre 7 à 13 avant l'Encre dormante). Le bot ne cherche pas l'Éclat : un joueur qui le vise en obtient davantage.
+Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 21 à 26 % de ses parties sans passer par le marchand ni boire de fiole.
+Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats, héros par héros, à hasard fixé (56 pour le Chevalier, 56 pour la Sorcière, 74 pour le Saigneur, dont la Veine ouverte verse de l'Encre dormante à chaque tour ; 7 à 13 avant l'Encre dormante). La CI exige de 35 à 80. Le bot ne cherche pas l'Éclat : un joueur qui le vise en obtient davantage.
+Objets : `node tools/impact.js all 500` donne au bot une carte de plus dans son paquet de départ (ou une relique ; une relique de gardien au début de l'acte 2, quand on peut l'obtenir) et compare son taux de victoire à la référence. Au-delà de +25 points ou sous −5, l'objet est remesuré sur 2 000 parties ; s'il reste hors norme, il est à reprendre. `IMPACT_ONLY=id,id` ne mesure que ces objets, `IMPACT_ACT=2` donne l'objet au début de l'acte 2 (cartes qui demandent un paquet déjà construit). À relancer à chaque version (`tools/bump.js` le rappelle).

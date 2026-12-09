@@ -463,8 +463,8 @@
     art: 'flame', quote: 'La nef entière devient fournaise.',
   });
   card('pluieFeu', {
-    upB: { name: 'Pluie de feu hâtive', v: { d: 3 }, cost: 2 },
-    hero: SO, name: 'Pluie de feu', type: 'atk', rarity: 'r', cost: 3,
+    upB: { name: 'Pluie de feu hâtive', v: { d: 2 }, cost: 1 },
+    hero: SO, name: 'Pluie de feu', type: 'atk', rarity: 'r', cost: 2,
     v: { d: 4 }, up: { d: 5 }, text: 'Inflige {D} dégâts 5 fois. Applique 1 Brûlure par coup.',
     play: (c, v) => {
       for (let i = 0; i < 5; i++) {
@@ -482,9 +482,9 @@
     art: 'bell', quote: 'Ce que je dis, la voûte le redit.',
   });
   card('phenix', {
-    upB: { name: 'Phénix léger', v: { h: 8, u: 4 }, cost: 1 },
+    upB: { name: 'Phénix léger', v: { h: 6, u: 4 }, cost: 1 },
     hero: SO, name: 'Cendres du phénix', type: 'skl', rarity: 'r', cost: 2, exhaust: true,
-    v: { h: 10, u: 5 }, up: { h: 15, u: 7 }, text: 'Soigne {h} PV. Applique {u} Brûlure. Épuise.',
+    v: { h: 8, u: 5 }, up: { h: 12, u: 7 }, text: 'Soigne {h} PV. Applique {u} Brûlure. Épuise.',
     play: (c, v) => {
       c.heal(v.h);
       c.apply('brulure', v.u);
@@ -516,10 +516,10 @@
     art: 'drop', quote: 'Je te donne mon sang ; tu me donnes le tien.',
   });
   card('morsureSang', {
-    upB: { name: 'Morsure avide', v: { d: 8, H: 2 }, text: 'Inflige {D} dégâts. Rends-toi la moitié des dégâts infligés en PV. Soigne {H} PV.' },
+    upB: { name: 'Morsure avide', v: { d: 8, H: 2 }, text: 'Inflige {D} dégâts. Rends-toi le tiers des dégâts infligés en PV. Soigne {H} PV.' },
     hero: SA, name: 'Morsure', type: 'atk', rarity: 'c', cost: 1,
-    v: { d: 7 }, up: { d: 10 }, text: 'Inflige {D} dégâts. Rends-toi la moitié des dégâts infligés en PV.',
-    play: (c, v) => c.attack(v.d, 1, 0.5),
+    v: { d: 7 }, up: { d: 10 }, text: 'Inflige {D} dégâts. Rends-toi le tiers des dégâts infligés en PV.',
+    play: (c, v) => c.attack(v.d, 1, 1 / 3),
     art: 'skull', quote: 'Le goût du fer, puis la chaleur.',
   });
   card('petitPacte', {
@@ -547,9 +547,9 @@
     art: 'shield', quote: 'Le sang séché fait une armure étonnante.',
   });
   card('frappeAveugle', {
-    upB: { name: 'Frappe sobre', v: { d: 20 }, hp: 2, text: 'Paie 2 PV. Inflige {D} dégâts.' },
-    hero: SA, name: 'Frappe aveugle', type: 'atk', rarity: 'c', cost: 2, hp: 4,
-    v: { d: 20 }, up: { d: 26 }, text: 'Paie 4 PV. Inflige {D} dégâts.',
+    upB: { name: 'Frappe sobre', v: { d: 20 }, hp: 1, text: 'Paie 1 PV. Inflige {D} dégâts.' },
+    hero: SA, name: 'Frappe aveugle', type: 'atk', rarity: 'c', cost: 2, hp: 2,
+    v: { d: 20 }, up: { d: 26 }, text: 'Paie 2 PV. Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'fist', quote: 'Je ne vois plus rien. Je n’en ai pas besoin.',
   });
@@ -588,9 +588,9 @@
     art: 'chalice', quote: 'Chaque goutte versée m’en réclame une autre.',
   });
   card('sacrifice', {
-    upB: { name: 'Sacrifice blindé', v: { A: 6 }, text: 'Paie 6 PV. Gagne 2 Encre et pioche 2 cartes. Gagne {A} Armure.' },
-    hero: SA, name: 'Sacrifice', type: 'skl', rarity: 'u', cost: 1, hp: 6, upHp: 4,
-    v: {}, up: {}, text: 'Paie 6 PV. Gagne 2 Encre et pioche 2 cartes.', textUp: 'Paie 4 PV. Gagne 2 Encre et pioche 2 cartes.',
+    upB: { name: 'Sacrifice blindé', v: { A: 6 }, hp: 4, text: 'Paie 4 PV. Gagne 2 Encre et pioche 2 cartes. Gagne {A} Armure.' },
+    hero: SA, name: 'Sacrifice', type: 'skl', rarity: 'u', cost: 1, hp: 4, upHp: 2,
+    v: {}, up: {}, text: 'Paie 4 PV. Gagne 2 Encre et pioche 2 cartes.', textUp: 'Paie 2 PV. Gagne 2 Encre et pioche 2 cartes.',
     play: (c) => {
       c.gainInk(2);
       c.draw(2);
@@ -598,9 +598,9 @@
     art: 'heart', quote: 'On n’ouvre pas la porte sans s’ouvrir la main.',
   });
   card('etreinte', {
-    upB: { name: 'Étreinte légère', v: { d: 10 }, cost: 1 },
+    upB: { name: 'Étreinte légère', v: { d: 7 }, cost: 1 },
     hero: SA, name: 'Étreinte vampirique', type: 'atk', rarity: 'u', cost: 2, exhaust: true,
-    v: { d: 12 }, up: { d: 17 }, text: 'Inflige {D} dégâts. Rends-toi tous les dégâts infligés en PV. Épuise.',
+    v: { d: 9 }, up: { d: 13 }, text: 'Inflige {D} dégâts. Rends-toi tous les dégâts infligés en PV. Épuise.',
     play: (c, v) => c.attack(v.d, 1, 1),
     art: 'heart', quote: 'Viens plus près.',
   });
@@ -641,8 +641,8 @@
   });
   card('massacre', {
     upB: { name: 'Massacre hâtif', v: { d: 28 }, cost: 2 },
-    hero: SA, name: 'Massacre', type: 'atk', rarity: 'r', cost: 3, hp: 5,
-    v: { d: 32 }, up: { d: 42 }, text: 'Paie 5 PV. Inflige {D} dégâts.',
+    hero: SA, name: 'Massacre', type: 'atk', rarity: 'r', cost: 3, hp: 3,
+    v: { d: 32 }, up: { d: 42 }, text: 'Paie 3 PV. Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'axe', quote: 'Il ne restera que le silence et le rouge.',
   });
@@ -656,10 +656,13 @@
 
   // ---------- Sorcière : nouvelles cartes (lot 3)
   card('souffleBraise', {
-    upB: { name: 'Souffle ardent', v: { d: 4, B: 1 }, text: 'Inflige {D} dégâts à tous les ennemis. Applique {B} Brûlure à la cible.' },
+    upB: { name: 'Souffle ardent', v: { d: 4, u: 2 } },
     hero: SO, name: 'Souffle de braise', type: 'atk', rarity: 'c', cost: 1,
-    v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts à tous les ennemis.',
-    play: (c, v) => c.attackAll(v.d),
+    v: { d: 4, u: 1 }, up: { d: 6, u: 1 }, text: 'Inflige {D} dégâts à tous les ennemis et leur applique {u} Brûlure.',
+    play: (c, v) => {
+      c.attackAll(v.d);
+      c.alive().forEach((e) => c.apply('brulure', v.u, e));
+    },
     art: 'flame', quote: 'Elle souffle, et toute la nef s’éclaire.',
   });
   card('mecheLente', {
@@ -702,14 +705,10 @@
     art: 'flame', quote: 'Il suffit d’un souffle pour que la braise devienne bête.',
   });
   card('bucher', {
-    upB: { name: 'Bûcher léger', v: { d: 5, x: 3 }, cost: 1 },
+    upB: { name: 'Bûcher léger', v: { d: 5, x: 2 }, cost: 1 },
     hero: SO, name: 'Bûcher', type: 'atk', rarity: 'r', cost: 2,
-    v: { d: 6, x: 3 }, up: { d: 8, x: 4 }, text: 'Inflige {D} dégâts, plus {x} par Brûlure de la cible. Consume sa Brûlure.',
-    play: (c, v) => {
-      const t = c.e;
-      c.attack(v.d + v.x * c.burn());
-      t.st.brulure = 0;
-    },
+    v: { d: 6, x: 2 }, up: { d: 8, x: 3 }, text: 'Inflige {D} dégâts, plus {x} par Brûlure de la cible.',
+    play: (c, v) => c.attack(v.d + v.x * c.burn()),
     art: 'sun', quote: 'Tout ce qui brûlait en lui me revient.',
   });
   card('eclipse', {
@@ -792,8 +791,8 @@
   });
   card('hecatombe', {
     upB: { name: 'Hécatombe hâtive', v: { d: 18 }, cost: 2 },
-    hero: SA, name: 'Hécatombe', type: 'atk', rarity: 'r', cost: 3, hp: 6,
-    v: { d: 22 }, up: { d: 28 }, text: 'Paie 6 PV. Inflige {D} dégâts à tous les ennemis.',
+    hero: SA, name: 'Hécatombe', type: 'atk', rarity: 'r', cost: 3, hp: 4,
+    v: { d: 22 }, up: { d: 28 }, text: 'Paie 4 PV. Inflige {D} dégâts à tous les ennemis.',
     play: (c, v) => c.attackAll(v.d),
     art: 'skull', quote: 'Que la nef se taise enfin.',
   });
@@ -815,7 +814,7 @@
   });
   card('rosaceGuerre', {
     upB: { name: 'Rosace d’assaut', v: { d: 6, A: 6 }, text: 'Chaque Éclat inflige {d} dégâts à tous les ennemis. Gagne {A} Armure.' },
-    hero: 'chevalier', name: 'Rosace de guerre', type: 'pow', rarity: 'r', cost: 2,
+    hero: 'chevalier', name: 'Rosace de guerre', type: 'pow', rarity: 'r', cost: 1,
     v: { d: 8 }, up: { d: 12 }, text: 'Chaque Éclat inflige {d} dégâts à tous les ennemis.',
     play: (c, v) => c.self('rosaceGuerre', v.d),
     art: 'rose', quote: 'Chaque couleur réunie est une lame de plus.',
@@ -835,9 +834,9 @@
     art: 'book', quote: 'Un verset en appelle un autre.',
   });
   card('grimoireOuvert', {
-    upB: { name: 'Grimoire entrouvert', v: { q: 1 }, cost: 1, text: 'Chaque tour où ta rosace s’éveille, pioche {q} carte de plus.' },
-    hero: SO, name: 'Grimoire ouvert', type: 'pow', rarity: 'r', cost: 2,
-    v: { q: 2 }, up: { q: 3 }, text: 'Chaque tour où ta rosace s’éveille, pioche {q} cartes de plus.',
+    upB: { name: 'Grimoire entrouvert', v: { q: 1 }, cost: 0, text: 'Chaque Éclat te fait piocher {q} carte.' },
+    hero: SO, name: 'Grimoire ouvert', type: 'pow', rarity: 'r', cost: 1,
+    v: { q: 2 }, up: { q: 3 }, text: 'Chaque Éclat te fait piocher {q} cartes.',
     play: (c, v) => c.self('grimoire', v.q),
     art: 'book', quote: 'Les pages tournent seules quand la rosace chante.',
   });
@@ -849,15 +848,15 @@
     art: 'heart', quote: 'Il bat plus fort quand la lumière le traverse.',
   });
   card('veineOuverte', {
-    upB: { name: 'Veine cuirassée', v: { n: 1, A: 6 }, text: 'Au début de chaque tour, paie {n} PV et pioche 1 carte. Gagne {A} Armure.' },
+    upB: { name: 'Veine cuirassée', v: { n: 1, A: 6 }, text: 'Au début de chaque tour, paie {n} PV, pioche 1 carte et verse 1 Encre dormante dans ta rosace. Gagne {A} Armure.' },
     hero: SA, name: 'Veine ouverte', type: 'pow', rarity: 'u', cost: 1, upCost: 0,
-    v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV et pioche 1 carte.',
+    v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV, pioche 1 carte et verse 1 Encre dormante dans ta rosace.',
     play: (c, v) => c.self('veine', v.n),
     art: 'drop', quote: 'Une goutte pour une page.',
   });
   card('riteEcarlate', {
-    upB: { name: 'Rite hâtif', v: { s: 1 }, cost: 1 },
-    hero: SA, name: 'Rite écarlate', type: 'pow', rarity: 'r', cost: 2,
+    upB: { name: 'Rite hâtif', v: { s: 1 }, cost: 0 },
+    hero: SA, name: 'Rite écarlate', type: 'pow', rarity: 'r', cost: 1,
     v: { s: 1 }, up: { s: 2 }, text: 'Chaque Éclat te donne {s} Force.',
     play: (c, v) => c.self('riteEcarlate', v.s),
     art: 'chalice', quote: 'Trois couleurs, une seule offrande.',
@@ -896,9 +895,9 @@
     art: 'flame', quote: 'Ce qui couvait devient brasier.',
   });
   card('pluieSang', {
-    upB: { name: 'Pluie de sang sobre', v: { d: 8 }, hp: 2, text: 'Paie 2 PV. Inflige {D} dégâts à tous les ennemis.' },
-    hero: 'saigneur', name: 'Pluie de sang', type: 'atk', rarity: 'u', cost: 1, hp: 4, lock: 'hemophile',
-    v: { d: 9 }, up: { d: 13 }, text: 'Paie 4 PV. Inflige {D} dégâts à tous les ennemis.',
+    upB: { name: 'Pluie de sang sobre', v: { d: 9 }, hp: 1, text: 'Paie 1 PV. Inflige {D} dégâts à tous les ennemis.' },
+    hero: 'saigneur', name: 'Pluie de sang', type: 'atk', rarity: 'u', cost: 1, hp: 2, lock: 'hemophile',
+    v: { d: 10 }, up: { d: 14 }, text: 'Paie 2 PV. Inflige {D} dégâts à tous les ennemis.',
     play: (c, v) => c.attackAll(v.d),
     art: 'drop', quote: 'Le ciel de la nef saigne avec moi.',
   });
@@ -966,10 +965,13 @@
     art: 'door', quote: 'Le coup passe, la porte reste.',
   });
   card('balayage', {
-    upB: { name: 'Balayage brûlant', v: { d: 6, B: 2 }, text: 'Inflige {D} dégâts à tous. Applique {B} Brûlure à la cible.' },
-    hero: 'neutre', name: 'Balayage', type: 'atk', rarity: 'u', cost: 2,
-    v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts à tous les ennemis.',
-    play: (c, v) => c.attackAll(v.d),
+    upB: { name: 'Balayage brûlant', v: { d: 4, B: 2 }, text: 'Inflige {D} dégâts à tous. Applique {B} Brûlure à la cible. Pioche 1 carte.' },
+    hero: 'neutre', name: 'Balayage', type: 'atk', rarity: 'u', cost: 1,
+    v: { d: 4 }, up: { d: 7 }, text: 'Inflige {D} dégâts à tous les ennemis. Pioche 1 carte.',
+    play: (c, v) => {
+      c.attackAll(v.d);
+      c.draw(1);
+    },
     art: 'axe', quote: 'On ne choisit pas qui se trouve sur le passage.',
   });
   card('encreNoire', {
@@ -1015,7 +1017,7 @@
   });
   card('rosaceSecrete', {
     upB: { name: 'Rosace généreuse', v: { v: 1, H: 6 }, text: 'Pioche 1 carte de plus à chaque tour. Soigne {H} PV.' },
-    hero: 'neutre', name: 'Rosace secrète', type: 'pow', rarity: 'r', cost: 2, upCost: 1,
+    hero: 'neutre', name: 'Rosace secrète', type: 'pow', rarity: 'r', cost: 1, upCost: 0,
     v: { v: 1 }, up: { v: 1 }, text: 'Pioche 1 carte de plus à chaque tour.',
     play: (c, v) => c.self('vigilance', v.v),
     art: 'rose', quote: 'Il y a toujours une pièce de plus derrière la rosace.',
