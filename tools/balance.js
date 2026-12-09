@@ -77,12 +77,14 @@ function fight(G, enemyId) {
   return c.won;
 }
 
+// préférence simple : rares, puis peu communes, puis attaques fortes
+// à rareté égale, une carte du héros vaut mieux qu'une carte incolore (synergie)
+const rankOf = (G) => (id) => ({ r: 3, u: 2, c: 1 }[G.CARDS[id].rarity] || 0) - (G.CARDS[id].hero === 'neutre' ? 0.5 : 0);
+
 function reward(G, boost) {
   const R = G.Run;
   const ch = R.cardChoices(3, boost || 0);
-  // préférence simple : rares, puis peu communes, puis attaques fortes
-  // à rareté égale, une carte du héros vaut mieux qu'une carte incolore (synergie)
-  const rank = (id) => ({ r: 3, u: 2, c: 1 }[G.CARDS[id].rarity] || 0) - (G.CARDS[id].hero === 'neutre' ? 0.5 : 0);
+  const rank = rankOf(G);
   ch.sort((a, b) => rank(b) - rank(a));
   if (Math.random() < 0.85) R.addCard(ch[0]);
 }
@@ -100,6 +102,8 @@ function runOnce(G) {
   const R = G.Run;
   R.newRun(HERO, Number(process.env.PALIER) || 0, [], { mut: process.env.MUT, build: process.env.BUILD }); // MUT=id : mutateur, BUILD=id : voie de départ
   if (process.env.FORCER) process.env.FORCER.split(',').forEach((id) => R.gainRelic(id)); // FORCER=id,id : relique(s) dès le départ
+  // choix de départ des compétences : comme pour les récompenses
+  while (R.run.prep && R.run.prep.length) R.takePrep(R.run.prep[0].cards.slice().sort((a, b) => rankOf(G)(b) - rankOf(G)(a))[0]);
   if (process.env.FORCEV) {
     R.gainVitrail(process.env.FORCEV);
     if (process.env.LVL) R.run.vitraux[0].lvl = 1;
@@ -143,7 +147,7 @@ function runOnce(G) {
           R.heal(R.run.maxHp);
         }
       } else if (step === 'altar') {
-        if (R.run.hp < R.run.maxHp * 0.7 && !R.has('ostensoir')) R.heal(Math.round(R.run.maxHp * 0.3) + (R.has('sceau') ? 15 : 0));
+        if (R.run.hp < R.run.maxHp * 0.7 && R.altarHeal() > 0) R.heal(R.altarHeal());
         else if (R.run.vitraux.some((v) => !v.lvl)) R.reviveVitrail(R.run.vitraux.findIndex((v) => !v.lvl));
         else R.upgradeRandom(1);
       } else if (step === 'event') {

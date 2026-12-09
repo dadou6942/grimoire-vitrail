@@ -143,6 +143,15 @@
     run.secret = !!run.secret && !run.daily;
     run.trueEnd = !!run.trueEnd;
     run.skills = (run.skills || []).filter((id) => G.SKILL_NODES && G.SKILL_NODES[id]);
+    // choix de départ en attente (compétences « prep ») : 1 à 3 cartes connues par offre
+    run.prep = Array.isArray(run.prep)
+      ? run.prep
+          .filter((o) => o && ['atk', 'skl', 'pow'].includes(o.type) && Array.isArray(o.cards))
+          .map((o) => Object.assign({ type: o.type, cards: o.cards.filter((id, i, a) => G.CARDS[id] && a.indexOf(id) === i).slice(0, 3) }, G.CARDS[o.swap] ? { swap: o.swap } : {}))
+          .filter((o) => o.cards.length)
+          .slice(0, 6)
+      : [];
+    if (!run.prep.length) delete run.prep;
     if (!run.deck.length) return null;
     run.relics = (run.relics || []).filter((id) => G.RELICS[id]);
     run.potions = (run.potions || []).filter((id) => G.POTIONS[id]).slice(0, 3);
@@ -164,6 +173,7 @@
     run.palier = int(run.palier, 0, R.PALIERS.length - 1, 0);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(run.daily || ''))) delete run.daily;
     run.removeCost = int(run.removeCost, 0, 9999, 75);
+    run.rerolls = int(run.rerolls, 0, 9, 0);
     for (const k in run.stats) run.stats[k] = int(run.stats[k], 0, 1e9, 0);
     run.history = run.history.filter((t) => NODE_TYPES.includes(t)).slice(0, 8);
     run.unlocks = (run.unlocks || []).filter((id) => G.HEROES[id]);
@@ -434,7 +444,8 @@
       pacts: (pacts || []).filter((id) => G.PACTS && G.PACTS[id]),
       mut: !daily && opts && G.MUTATORS && G.MUTATORS[opts.mut] ? opts.mut : undefined,
       build: !daily && opts && G.buildOf(heroId, opts.build) ? opts.build : undefined,
-      skills: G.Meta ? G.Meta.hero(heroId).alloc.slice() : [],
+      // la Verrière du jour se joue sans compétences : la même partie pour tous
+      skills: G.Meta && !daily ? G.Meta.hero(heroId).alloc.slice() : [],
       hero: heroId,
       hp: h.hp,
       maxHp: h.hp,
@@ -475,6 +486,9 @@
     if (palier >= 10) R.run.deck.push(newCard('doute'));
     // pactes et compétences qui agissent au départ
     for (const fx of R.effects()) if (fx.runStart) fx.runStart(R.run);
+    R.run.rerolls = R.fxSum('rerolls');
+    const prep = R.prepOffers();
+    if (prep.length) R.run.prep = prep;
     if (G.Meta) {
       G.Meta.seeAll('c', R.run.deck.map((c) => c.id));
       G.Meta.seeAll('r', R.run.relics);
@@ -543,6 +557,15 @@
     if (!pool.length) pool = R.relicPool(['c', 'u', 'r']);
     return pool.length ? pick(pool) : null;
   };
+  /** n reliques différentes tirées comme R.randomRelic (choix d'élite). */
+  R.relicChoices = function (n) {
+    const out = [];
+    for (let guard = 0; out.length < n && guard < 30; guard++) {
+      const id = R.randomRelic();
+      if (id && !out.includes(id)) out.push(id);
+    }
+    return out;
+  };
   R.gainRandomRelic = function () {
     const id = R.randomRelic();
     if (id) {
@@ -572,6 +595,37 @@
       if (!out.includes(id)) out.push(id);
     }
     return out;
+  };
+  /** Compétences « choix de départ » : pour chacune, 3 cartes communes du héros d'un type. */
+  R.prepOffers = function () {
+    const out = [];
+    for (const fx of R.effects()) {
+      if (!fx.prep) continue;
+      const pool = Object.keys(G.CARDS).filter((id) => {
+        const d = G.CARDS[id];
+        return d.hero === R.run.hero && d.type === fx.prep && d.rarity === 'c' && !d.legacy && !(G.Meta && G.Meta.locked(d.lock));
+      });
+      const cards = shuffle(pool).slice(0, 3);
+      // échange : la carte de base de ce type quitte le paquet si l'on en prend une
+      const base = fx.swap ? R.run.deck.find((c) => G.CARDS[c.id].type === fx.prep && G.CARDS[c.id].rarity === 'start') : null;
+      if (fx.swap && !base) continue;
+      if (cards.length) out.push(base ? { type: fx.prep, cards, swap: base.id } : { type: fx.prep, cards });
+    }
+    return out;
+  };
+  /** Prend une carte de la première offre de départ en attente (id null : aucune), puis passe à la suivante. */
+  R.takePrep = function (id) {
+    const o = R.run.prep && R.run.prep[0];
+    if (!o) return false;
+    if (id && o.cards.includes(id)) {
+      const old = o.swap && R.run.deck.find((c) => c.id === o.swap);
+      if (old) R.removeCard(old.uid);
+      R.addCard(id);
+    }
+    R.run.prep.shift();
+    if (!R.run.prep.length) delete R.run.prep;
+    R.save();
+    return true;
   };
   R.gainRandomCard = function (rarity) {
     const id = pick(R.cardPool(rarity));
@@ -762,6 +816,7 @@
     run.hp = run.maxHp;
     run.route = R.makeRoute();
     run.doors = R.makeDoors();
+    run.rerolls = R.fxSum('rerolls'); // relances de récompense : une réserve par acte
     R.autoEquip();
     R.save();
   };
@@ -931,7 +986,7 @@
     if (!R.vitrailPool().length) return null;
     const first = !(R.run.vitraux || []).length;
     if (!(first || type === 'elite' || type === 'boss' || rand() < 0.13)) return null;
-    const ch = R.vitrailChoices(2);
+    const ch = R.vitrailChoices(2 + R.fxSum('vitrailChoices'));
     return ch.length ? ch : null;
   };
   R.vitrailPool = () => Object.keys(G.VITRAUX).filter((id) => G.VITRAUX[id].hero === R.run.hero && !R.hasVitrail(id));

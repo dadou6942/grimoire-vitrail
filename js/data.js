@@ -156,5 +156,11 @@
   G.BUILDS = BUILDS;
   /** Cherche une voie par identifiant parmi celles d'un héros. */
   G.buildOf = (hero, id) => (BUILDS[hero] || []).find((b) => b.id === id) || null;
+  /** Articles d'une carte : « une Égide », « un Trait de cendre », « ma Taille », « mon Égide » (champ masc des cartes). */
+  G.cardArticle = (id) => {
+    const d = (G.CARDS && G.CARDS[id]) || {};
+    const vowel = /^[AEIOUYÉÈÊÂÎÔÛ]/i.test(d.name || '');
+    return { un: d.masc ? 'un' : 'une', mon: d.masc || vowel ? 'mon' : 'ma' };
+  };
   G.STATUS = STATUS;
 })(typeof window !== 'undefined' ? (window.G = window.G || {}) : module.exports);

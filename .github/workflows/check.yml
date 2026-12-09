@@ -23,6 +23,8 @@ jobs:
         run: node tools/balance.js 40 chevalier
       - name: Fréquence de l'Éclat (cible 40 à 60 pour 100 combats, marge pour le hasard)
         run: ECLAT_MIN=35 ECLAT_MAX=65 node tools/eclat.js 300
+      - name: Poids de l'arbre de compétences (cible 10 à 15 points, marge pour le hasard)
+        run: SKILLS_MAX=25 NODES=0 node tools/skills.js 400
       - name: Parcours d'interface (Chromium)
         run: |
           npm install --no-save --no-audit --no-fund playwright

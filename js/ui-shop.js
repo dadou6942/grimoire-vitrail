@@ -105,7 +105,12 @@
     if (type === 'elite') {
       run.stats.elites++;
       reward.gold = R.gainGold(30 + Math.floor(Math.random() * 8) + (group ? 15 : 0));
-      reward.relic = R.gainRandomRelicSilent();
+      // Reliquaire de voyage (compétence) : la relique d'élite se choisit parmi 2
+      const two = R.fxSum('eliteChoice') > 0 ? R.relicChoices(2) : [];
+      if (two.length >= 2) {
+        reward.bossRelics = two;
+        reward.eliteRelics = true;
+      } else reward.relic = R.gainRandomRelicSilent();
     }
     if (type === 'boss') {
       run.stats.bosses++;
@@ -133,6 +138,7 @@
     reward.cards = type === 'boss' ? R.cardChoices(n, 0, 'r') : R.cardChoices(n, boost);
     // parfois une carte proposée est déjà améliorée
     reward.upgraded = reward.cards.map(() => Math.random() < (type === 'elite' ? 0.35 : 0.15));
+    reward.boost = boost;
     // un vitrail à sertir : toujours le premier, les élites et les gardiens, parfois un combat ordinaire
     reward.vitraux = R.vitrailOffer(type) || undefined;
     if (G.Meta) {
@@ -169,18 +175,19 @@
       (rw.bonusRelic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bonusRelic)}"><div><div class="t">${G.RELICS[rw.bonusRelic].name}</div><div class="d">Le reliquaire ouvert à temps. ${G.RELICS[rw.bonusRelic].desc}</div></div></div>` : '') +
       (rw.potion ? `<div class="loot"><img alt="" src="${G.Art.potion(rw.potion)}"><div><div class="t">${G.POTIONS[rw.potion].name}</div><div class="d">${G.POTIONS[rw.potion].desc} Touche-la dans ta ceinture pour la boire.</div></div></div>` : '') +
       (relicStep
-        ? `<div class="shop-sec">Étape 1 sur 2 · choisis une relique de gardien</div><div class="shop-relics boss-relics">${rw.bossRelics
+        ? `<div class="shop-sec">Étape 1 sur 2 · choisis une relique ${rw.eliteRelics ? 'd’élite' : 'de gardien'}</div><div class="shop-relics boss-relics">${rw.bossRelics
             .map((id) => `<button class="shop-relic b-boss" data-id="${id}"><img alt="" src="${G.Art.relic(id)}"><div class="t">${G.RELICS[id].name}</div><div class="d">${G.RELICS[id].desc}</div></button>`)
             .join('')}</div>`
         : (hasBoss
             ? rw.bossChoice
               ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bossChoice)}"><div><div class="t">${G.RELICS[rw.bossChoice].name}</div><div class="d">${G.RELICS[rw.bossChoice].desc}</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
-              : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">Aucune relique de gardien</div><div class="d">Tu as laissé les reliques au gardien.</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
+              : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">Aucune relique ${rw.eliteRelics ? 'd’élite' : 'de gardien'}</div><div class="d">Tu as laissé les reliques ${rw.eliteRelics ? 'sur place' : 'au gardien'}.</div></div><button class="link-btn" id="b-reboss">Changer</button></div>`
             : '') +
           (rw.vitraux && rw.vitraux.length
             ? `<div class="shop-sec">Un vitrail à équiper (facultatif)</div><p class="shop-note">Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
             : '') +
           `<div class="shop-sec">${hasBoss ? 'Étape 2 sur 2 · ' : ''}Ajoute une carte à ton grimoire (une seule)</div>` +
+          (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">Relancer les cartes (${R.run.rerolls} pour cet acte)</button></div>` : '') +
           `<div class="card-row"></div>`) +
       `</div>` +
       (relicStep
@@ -205,6 +212,22 @@
       ok.onclick = () => relicPick && choose(relicPick);
       $('#b-noboss').onclick = () => choose(null);
       return;
+    }
+    // compétence « relance » : de nouvelles cartes, une fois par récompense
+    const rr = $('#b-reroll');
+    if (rr) {
+      rr.onclick = () => {
+        if (!(R.run.rerolls > 0) || rw.rerolled) return;
+        R.run.rerolls--;
+        rw.rerolled = true;
+        const n = rw.cards.length;
+        rw.cards = C.type === 'boss' ? R.cardChoices(n, 0, 'r') : R.cardChoices(n, Number(rw.boost) || 0);
+        rw.upgraded = rw.cards.map(() => Math.random() < (C.type === 'elite' ? 0.35 : 0.15));
+        if (G.Meta) G.Meta.seeAll('c', rw.cards);
+        R.save();
+        R.saveResume({ screen: 'reward', rw, type: C.type });
+        renderReward(rw);
+      };
     }
     const re = $('#b-reboss');
     if (re) {
@@ -254,7 +277,7 @@
     const leave = () => {
       if (left) return;
       if (hasBoss && rw.bossChoice === undefined) {
-        UI.toast('Choisis une relique de gardien, ou « N’en prendre aucune ».');
+        UI.toast('Choisis une relique, ou « N’en prendre aucune ».');
         return;
       }
       left = true;
@@ -279,7 +302,7 @@
         return;
       }
       if (hasBoss && rw.bossChoice === undefined) {
-        UI.toast('Choisis une relique de gardien, ou « N’en prendre aucune ».');
+        UI.toast('Choisis une relique, ou « N’en prendre aucune ».');
         return;
       }
       R.addCard(chosen, chosenUp);
@@ -345,6 +368,7 @@
     const price = (base) => Math.round(base * (0.9 + Math.random() * 0.2) * disc);
     const cards = [];
     const want = ['c', 'c', 'c', 'u', Math.random() < 0.6 ? 'u' : 'r'];
+    for (let i = 0; i < R.fxSum('shopCards'); i++) want.push('u'); // compétence : un étal plus garni
     want.forEach((rar) => {
       let id;
       let guard = 0;

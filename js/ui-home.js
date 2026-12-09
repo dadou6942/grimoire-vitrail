@@ -136,7 +136,7 @@
     else state = `<div class="d-res">Acte ${ROMAN[done.act]}<small>étage ${done.floor}</small></div>`;
     return (
       `<div class="daily"><div class="d-head"><b>Verrière du ${dayLabel(info.key)}</b><span>${d.streak ? `série : ${d.streak} jour${d.streak > 1 ? 's' : ''}` : 'une tentative par jour'}</span></div>` +
-      `<div class="d-body"><img alt="" src="${G.Art.hero(info.hero)}"><div><b>${hn}</b><span>Palier ${info.palier}${fl}</span></div>${state}</div></div>`
+      `<div class="d-body"><img alt="" src="${G.Art.hero(info.hero)}"><div><b>${hn}</b><span>Palier ${info.palier}${fl} · sans compétences</span></div>${state}</div></div>`
     );
   }
 
@@ -545,6 +545,8 @@
     if (reach.length === 1) select(boss ? R.FLOORS : run.step, reach[0].idx);
     R.save();
     tutorial('doors');
+    // compétences « choix de départ » : proposées à l'arrivée sur la carte (et de nouveau après une reprise)
+    if (run.prep && run.prep.length && UI.offerPrep) setTimeout(() => R.run === run && S.current === 'map' && UI.offerPrep(), 450);
   }
 
   let entering = false;

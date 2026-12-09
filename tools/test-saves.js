@@ -332,5 +332,36 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('journal : les pages de gardiens s’ouvrent à la rencontre', !open('g_eveque') && (R.meta.seen.e.eveque = 1, open('g_eveque')));
 }
 
+// audit 6.1 : un arbre de compétences fait de choix (Préparatifs, relances, reliques d'élite), sans effet dans la Verrière du jour
+{
+  const G = boot({});
+  G.Run.loadMeta();
+  const R = G.Run;
+  const M = G.Meta;
+  M.hero('chevalier').alloc = ['ch_a1', 'ch_a2', 'ch_b1'];
+  R.newRun('chevalier', 0, []);
+  const o = R.run.prep && R.run.prep[0];
+  ok('Préparatifs : 3 Techniques communes du héros, à échanger contre une Égide', !!o && o.type === 'skl' && o.swap === 'egide' && o.cards.length === 3 && o.cards.every((id) => G.CARDS[id].hero === 'chevalier' && G.CARDS[id].type === 'skl' && G.CARDS[id].rarity === 'c'), JSON.stringify(o));
+  R.save();
+  ok('Préparatifs : l’offre survit à la sauvegarde', R.load() && !!R.run.prep && R.run.prep[0].cards.join() === o.cards.join() && R.run.prep[0].swap === 'egide');
+  const pick = o.cards[0];
+  R.takePrep(pick);
+  ok('Préparatifs : l’échange garde un paquet de dix cartes', R.run.deck.length === 10 && R.run.deck.filter((c) => c.id === 'egide').length === 3 && R.run.deck.some((c) => c.id === pick) && !R.run.prep);
+  ok('relance : une par acte', R.run.rerolls === 1 && ((R.run.rerolls = 0), R.startNextAct(), R.run.rerolls === 1));
+  const evil = JSON.parse(JSON.stringify(R.run));
+  evil.prep = [{ type: 'skl', cards: ['<img>', 'egide', 'egide'], swap: '<b>' }, { type: 'x', cards: ['taille'] }, 'nope'];
+  evil.rerolls = 1e9;
+  const fixed = R.migrateRun(evil);
+  ok('sauvegarde piégée : offres de départ et relances nettoyées', fixed.prep.length === 1 && fixed.prep[0].cards.join() === 'egide' && !fixed.prep[0].swap && fixed.rerolls === 9, JSON.stringify([fixed.prep, fixed.rerolls]));
+  R.newRun('chevalier', 0, [], { daily: '2026-01-02' });
+  ok('Verrière du jour : sans compétences', R.run.skills.length === 0 && !R.run.prep && R.run.rerolls === 0);
+  M.hero('chevalier').alloc = ['ch_c1', 'ch_c2', 'ch_c3', 'ch_c4'];
+  R.newRun('chevalier', 0, []);
+  const two = R.relicChoices(2);
+  ok('Reliquaire de voyage : deux reliques différentes au choix', R.fxSum('eliteChoice') === 1 && two.length === 2 && two[0] !== two[1]);
+  const big = Object.values(G.SKILL_NODES).filter((n) => /Force|Encre|PV maximum/.test(n.desc) && !/^\+[1-3] PV/.test(n.desc));
+  ok('arbre : plus de Force, d’Encre ni de gros bonus de PV permanents', big.length === 0, big.map((n) => n.name).join(', '));
+}
+
 console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
 process.exit(fails ? 1 : 0);

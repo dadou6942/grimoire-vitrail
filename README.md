@@ -116,6 +116,12 @@ disparaît pour laisser toute la place au jeu.
 - **Compétences** : chaque partie rapporte de l'expérience au héros joué (étages, ennemis, élites, gardiens, victoire).
   Chaque niveau (15 au plus) donne un point à placer dans son arbre : 3 branches de 4 compétences.
   On peut tout réinitialiser gratuitement.
+  L'arbre donne surtout des **choix**, peu de puissance brute : **Préparatifs** (au départ, échanger une carte de base
+  contre une carte commune du héros au choix parmi 3), relance des cartes de récompense une fois par acte, relique d'élite
+  au choix parmi 2, vitraux au choix parmi 3, une carte de plus chez le marchand ou dans les récompenses, or, fiole,
+  et quelques petits bonus (4 Armure en début de combat, 1 Brûlure à tous, +3 PV…).
+  L'arbre complet ajoute de 12 à 15 points de victoire au bot au palier 0 (contre 65 à 75 avant la refonte) ;
+  `node tools/skills.js 600` le mesure, nœud par nœud. Il n'agit pas dans la **Verrière du jour**, la même partie pour tous.
 - **Cartes transformées** : une carte peut être **bénie** (moins chère, conservée en main, plus forte…)
   à l'autel ou chez le marchand, ou **maudite** (bien plus puissante, mais coûteuse en PV ou épuisée) lors d'événements.
 - **Succès** : 24 succès, dont beaucoup débloquent des cartes, des reliques ou des pactes.
@@ -219,6 +225,7 @@ js/ui-end.js            fin de partie, clavier, démarrage
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300
+tools/skills.js         poids de l'arbre de compétences (bot, nœud par nœud et arbre complet) : node tools/skills.js 600
 tools/make-icons.js     icônes de l’application
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées
 tools/mock-supabase.js  faux serveur Supabase pour tester les comptes

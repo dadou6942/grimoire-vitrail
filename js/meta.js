@@ -65,58 +65,79 @@
 
   // ================================================================== arbres de compétences
   // 3 branches de 4 nœuds par héros ; on débloque les nœuds dans l'ordre de la branche.
+  // Depuis l'audit (6.1), l'arbre donne surtout des choix (prep : une carte au choix au départ,
+  // reliques d'élite au choix, récompenses plus larges) et de petits bonus : l'arbre complet
+  // ajoute une quinzaine de points de victoire au bot (palier 0), contre plus de 60 auparavant.
+  // Il est sans effet dans la Verrière du jour. Mesure : node tools/skills.js.
   const N = {};
   const node = (id, name, desc, fx) => (N[id] = Object.assign({ id, name, desc }, fx));
-  // branche commune : le pèlerin (ressources de départ)
+  // « Préparatifs » : au départ, remplacer une carte de base du paquet par une carte du héros au choix parmi 3
+  const TYPE_NAME = { atk: 'une Attaque', skl: 'une Technique', pow: 'un Pouvoir' };
+  const basic = (h, type) => G.HEROES[h].deck.find((id) => G.CARDS[id].type === type && G.CARDS[id].rarity === 'start');
+  const prep = (h, type) => {
+    const id = basic(h, type);
+    const who = G.HEROES[h].name.replace(/^La /, 'de la ').replace(/^Le /, 'du ');
+    return `Au départ de chaque ascension, tu peux remplacer ${G.cardArticle(id).un} ${G.CARDS[id].name} par ${TYPE_NAME[type]} commune ${who} au choix parmi 3.`.replace('un Pouvoir commune', 'un Pouvoir commun');
+  };
+  const prepFx = (type) => ({ prep: type, swap: true });
+  // options sans puissance brute : plus de choix, pas plus de force
+  const opt = {
+    vitraux: (id, name) => node(id, name, 'Les vitraux qui te sont offerts se choisissent parmi 3 au lieu de 2.', { vitrailChoices: 1 }),
+    cartes: (id, name) => node(id, name, 'Les récompenses proposent 1 carte de plus.', { rewardChoices: 1 }),
+    retrait: (id, name) => node(id, name, 'Chez le marchand, effacer une carte coûte 25 or de moins.', { runStart: (run) => (run.removeCost = Math.max(25, run.removeCost - 25)) }),
+    etal: (id, name) => node(id, name, 'Le marchand vend 1 carte de plus (peu commune).', { shopCards: 1 }),
+    relance: (id, name) => node(id, name, 'Une fois par acte, tu peux relancer les cartes proposées après un combat.', { rerolls: 1 }),
+  };
+  // branche commune : le pèlerin (ressources et choix)
   const pilgrim = (h) => [
-    node(h + '_c1', 'Bourse de pèlerin', 'Commence chaque ascension avec 40 or de plus.', { runStart: (run) => (run.gold += 40) }),
+    node(h + '_c1', 'Bourse de pèlerin', 'Commence chaque ascension avec 30 or de plus.', { runStart: (run) => (run.gold += 30) }),
     node(h + '_c2', 'Herboriste', 'Commence chaque ascension avec une fiole de plus.', { runStart: () => R.addPotion() }),
-    node(h + '_c3', 'Prière fervente', 'Les autels soignent 10 PV de plus.', { altarHeal: 10 }),
-    node(h + '_c4', 'Reliquaire de voyage', 'Commence chaque ascension avec une relique commune.', { runStart: () => { const p = R.relicPool(['c']); if (p.length) R.gainRelic(G.pick(p)); } }),
+    node(h + '_c3', 'Prière fervente', 'Les autels soignent 5 PV de plus.', { altarHeal: 5 }),
+    node(h + '_c4', 'Reliquaire de voyage', 'Les élites te laissent choisir leur relique parmi 2.', { eliteChoice: 1 }),
   ];
   const TREES = {
     chevalier: [
       { name: 'Rempart', nodes: [
         node('ch_a1', 'Écu renforcé', 'Gagne 4 Armure au début de chaque combat.', { combatStart: (c) => c.block(4) }),
-        node('ch_a2', 'Cuir épais', '+6 PV maximum.', { runStart: (run) => { run.maxHp += 6; run.hp += 6; } }),
-        node('ch_a3', 'Riposte innée', 'Commence chaque combat avec 2 Épines permanentes.', { combatStart: (c) => c.self('epinesP', 2) }),
-        node('ch_a4', 'Bastion vivant', 'Au début de ton tour, si tu n’as pas d’Armure, gagne 3 Armure.', { turnStart: (c) => c.p.block === 0 && c.block(3) }),
+        node('ch_a2', 'Armurerie', prep('chevalier', 'skl'), prepFx('skl')),
+        node('ch_a3', 'Cuir épais', '+3 PV maximum.', { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
+        opt.vitraux('ch_a4', 'Héraldique'),
       ] },
       { name: 'Lame', nodes: [
-        node('ch_b1', 'Fil aiguisé', 'Commence chaque combat avec 1 Force.', { combatStart: (c) => c.self('force', 1) }),
-        node('ch_b2', 'Élan', '+1 Encre au premier tour de chaque combat.', { turnStart: (c) => c.turn === 1 && c.gainInk(1) }),
-        node('ch_b3', 'Coup de grâce', 'Quand un ennemi tombe, gagne 1 Encre.', { enemyKilled: (c) => !c.over && c.gainInk(1) }),
-        node('ch_b4', 'Maître d’armes', 'Les récompenses proposent 1 carte de plus.', { rewardChoices: 1 }),
+        opt.relance('ch_b1', 'Œil du tacticien'),
+        opt.etal('ch_b2', 'Armurier ami'),
+        opt.cartes('ch_b3', 'Maître d’armes'),
+        opt.retrait('ch_b4', 'Grattoir d’écuyer'),
       ] },
       { name: 'Pèlerin', nodes: pilgrim('ch') },
     ],
     sorciere: [
       { name: 'Cendre', nodes: [
-        node('so_a1', 'Étincelles errantes', 'Au début de chaque combat, applique 2 Brûlure à tous les ennemis.', { combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 2, e)) }),
-        node('so_a2', 'Combustible', 'Au début de ton tour, applique 1 Brûlure à la cible.', { turnStart: (c) => c.apply('brulure', 1) }),
-        node('so_a3', 'Page familière', 'Commence chaque combat avec Page ardente (1).', { combatStart: (c) => c.self('braise', 1) }),
-        node('so_a4', 'Incendie', 'Quand un ennemi tombe, applique 3 Brûlure aux autres.', { enemyKilled: (c) => c.alive().forEach((e) => c.apply('brulure', 3, e)) }),
+        node('so_a1', 'Étincelles errantes', 'Au début de chaque combat, applique 1 Brûlure à tous les ennemis.', { combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 1, e)) }),
+        opt.etal('so_a2', 'Libraire'),
+        opt.relance('so_a3', 'Seconde lecture'),
+        opt.vitraux('so_a4', 'Vitraux de cendre'),
       ] },
       { name: 'Verbe', nodes: [
         node('so_b1', 'Mémoire vive', 'Pioche 1 carte de plus au premier tour.', { turnStart: (c) => c.turn === 1 && c.draw(1) }),
-        node('so_b2', 'Élan', '+1 Encre au premier tour de chaque combat.', { turnStart: (c) => c.turn === 1 && c.gainInk(1) }),
-        node('so_b3', 'Réminiscence', 'Les récompenses proposent 1 carte de plus.', { rewardChoices: 1 }),
-        node('so_b4', 'Litanie sans fin', 'Gagne 1 Encre quand tu joues ta 4e carte d’un tour.', { cardPlayed: (c) => c.stats.playedTurn === 4 && c.gainInk(1) }),
+        node('so_b2', 'Grimoire du verbe', prep('sorciere', 'skl'), prepFx('skl')),
+        opt.cartes('so_b3', 'Réminiscence'),
+        opt.retrait('so_b4', 'Copiste'),
       ] },
       { name: 'Pèlerine', nodes: pilgrim('so') },
     ],
     saigneur: [
       { name: 'Sang', nodes: [
-        node('sa_a1', 'Veines larges', '+8 PV maximum.', { runStart: (run) => { run.maxHp += 8; run.hp += 8; } }),
-        node('sa_a2', 'Cicatrisation', 'Soigne 3 PV après chaque combat.', { combatEnd: () => R.heal(3) }),
-        node('sa_a3', 'Soif innée', 'Commence chaque combat avec Soif (1).', { combatStart: (c) => c.self('soif', 1) }),
-        node('sa_a4', 'Vampire', 'Quand un ennemi tombe, soigne 5 PV.', { enemyKilled: (c) => c.heal(5) }),
+        node('sa_a1', 'Veines larges', '+3 PV maximum.', { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
+        node('sa_a2', 'Rite du calice', prep('saigneur', 'skl'), prepFx('skl')),
+        node('sa_a3', 'Vampire', 'Quand un ennemi tombe, soigne 1 PV.', { enemyKilled: (c) => c.heal(1) }),
+        opt.vitraux('sa_a4', 'Vitrail de sang'),
       ] },
       { name: 'Fureur', nodes: [
-        node('sa_b1', 'Rage froide', 'Commence chaque combat avec 1 Force.', { combatStart: (c) => c.self('force', 1) }),
-        node('sa_b2', 'Élan', '+1 Encre au premier tour de chaque combat.', { turnStart: (c) => c.turn === 1 && c.gainInk(1) }),
-        node('sa_b3', 'Frénésie', 'Sous la moitié de tes PV, +1 Encre à chaque tour.', { turnStart: (c) => c.p.hp * 2 < c.p.maxHp && c.gainInk(1) }),
-        node('sa_b4', 'Goût du sang', 'Les récompenses proposent 1 carte de plus.', { rewardChoices: 1 }),
+        node('sa_b1', 'Cicatrisation', 'Soigne 1 PV après chaque combat.', { combatEnd: () => R.heal(1) }),
+        opt.etal('sa_b2', 'Marché noir'),
+        opt.cartes('sa_b3', 'Goût du sang'),
+        opt.retrait('sa_b4', 'Prix du sang'),
       ] },
       { name: 'Pèlerin', nodes: pilgrim('sa') },
     ],

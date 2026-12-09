@@ -31,7 +31,7 @@
   });
   card('heurt', {
     upB: { name: 'Heurt léger', v: { d: 8, f: 2 }, cost: 1 },
-    hero: 'chevalier', name: 'Heurt du pavois', type: 'atk', rarity: 'start', cost: 2,
+    hero: 'chevalier', name: 'Heurt du pavois', masc: true, type: 'atk', rarity: 'start', cost: 2,
     v: { d: 8, f: 2 }, up: { d: 10, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
     play: (c, v) => {
       c.attack(v.d);
@@ -304,14 +304,14 @@
   const SO = 'sorciere';
   card('trait', {
     upB: { name: 'Trait vif', v: { d: 7, B: 1 }, text: 'Inflige {D} dégâts. Applique {B} Brûlure.' },
-    hero: SO, name: 'Trait de cendre', type: 'atk', rarity: 'start', cost: 1,
+    hero: SO, name: 'Trait de cendre', masc: true, type: 'atk', rarity: 'start', cost: 1,
     v: { d: 6 }, up: { d: 9 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
     art: 'feather', quote: 'La plume trempée dans la braise écrit en lettres de feu.',
   });
   card('voile', {
     upB: { name: 'Voile vif', v: { b: 6, Q: 1 }, text: 'Gagne {b} Armure. Pioche {Q} carte.' },
-    hero: SO, name: 'Voile d’ombre', type: 'skl', rarity: 'start', cost: 1,
+    hero: SO, name: 'Voile d’ombre', masc: true, type: 'skl', rarity: 'start', cost: 1,
     v: { b: 5 }, up: { b: 8 }, text: 'Gagne {b} Armure.',
     play: (c, v) => c.block(v.b),
     art: 'moon', quote: 'La nuit m’habille.',

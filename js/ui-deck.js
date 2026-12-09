@@ -140,6 +140,57 @@
   R.chooseRemove = (cancelable) => UI.pickFromDeck('Effacer une page', () => true, (c) => R.removeCard(c.uid), 'Retirée', cancelable);
   R.chooseUpgrade = (cancelable) => UI.pickFromDeck('Graver une rune', (c) => !c.up && G.CARDS[c.id].type !== 'curse', (c, vb) => R.upgradeCard(c.uid, vb), 'Améliorée', cancelable);
 
+  /** Préparatifs : les compétences « choix de départ » proposent une carte du héros, une offre après l'autre. */
+  const PREP_TYPE = { atk: 'une Attaque', skl: 'une Technique', pow: 'un Pouvoir' };
+  let prepOpen = false;
+  UI.offerPrep = async function () {
+    if (prepOpen) return;
+    prepOpen = true;
+    try {
+      while (R.run && R.run.prep && R.run.prep.length) {
+        const o = R.run.prep[0];
+        if (G.Meta) {
+          G.Meta.seeAll('c', o.cards);
+          G.Meta.flush();
+        }
+        const msg = await new Promise((resolve) => {
+          const ov = $('#pick');
+          const tt = $('#toast');
+          if (tt) tt.classList.remove('show'); // l'annonce de l'acte ne doit pas couvrir les cartes
+          const old = o.swap && G.CARDS[o.swap] ? G.CARDS[o.swap].name : '';
+          const art = G.cardArticle(o.swap);
+          ov.innerHTML =
+            `<div class="inner"><div class="panel-head"><h2>Préparatifs</h2><p>${
+              old
+                ? `Ta compétence te permet d’échanger ${art.un} ${old} contre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour faire l’échange.`
+                : `Ta compétence t’offre ${PREP_TYPE[o.type]} pour cette ascension. Touche une carte pour l’ajouter à ton paquet.`
+            }</p></div>` +
+            `<div class="scroll"><div class="card-row"></div></div>` +
+            `<div class="actions"><button class="btn ghost" id="b-prep-skip">${old ? `Garder ${art.mon} ${old}` : 'Ne rien prendre'}</button></div></div>`;
+          const row = $('.card-row', ov);
+          o.cards.forEach((id) => {
+            const ce = cardEl(G.newCard(id));
+            ce.onclick = () => {
+              R.takePrep(id);
+              ov.classList.remove('show');
+              resolve(old ? `${G.CARDS[id].name} prend la place ${art.un === 'un' ? 'd’un' : 'd’une'} ${old}.` : `${G.CARDS[id].name} rejoint ton grimoire.`);
+            };
+            row.appendChild(ce);
+          });
+          ov.classList.add('show');
+          $('#b-prep-skip').onclick = () => {
+            R.takePrep(null);
+            ov.classList.remove('show');
+            resolve(old ? 'Ton paquet de départ reste tel quel.' : 'Tu pars sans carte de plus.');
+          };
+        });
+        UI.toast(msg);
+      }
+    } finally {
+      prepOpen = false;
+    }
+  };
+
   /** Choisir une carte parmi des propositions (événements). */
   UI.cardReward = function (ids, title) {
     if (G.Meta) {
