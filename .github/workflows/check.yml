@@ -23,6 +23,8 @@ jobs:
         run: node tools/i18n-check.js en
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
+      - name: Pente des paliers (aucun palier ne divise par plus de deux les victoires du précédent)
+        run: PALIERS_CHECK=1 node tools/paliers.js 800
       - name: Fréquence de l'Éclat (cible 40 à 60 pour 100 combats, marge pour le hasard)
         run: ECLAT_MIN=35 ECLAT_MAX=65 node tools/eclat.js 300
       - name: Poids de l'arbre de compétences (cible 10 à 15 points, marge pour le hasard)

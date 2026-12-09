@@ -359,13 +359,13 @@
     { name: T('Chair épaisse'), desc: T('Les ennemis ont 5 % de PV en plus.') },
     { name: T('Élites enragées'), desc: T('Les élites commencent enragées (+1 Force).') },
     { name: T('Doute tenace'), desc: T('Tu commences avec un Doute dans ton paquet.') },
-    { name: T('Autels éteints'), desc: T('Les autels soignent moitié moins, et tu pars sans fiole.') },
-    { name: T('Gardiens cuirassés'), desc: T('Les gardiens ont 20 % de PV en plus et 1 Force.') },
+    { name: T('Autels éteints'), desc: T('Les autels soignent un tiers de moins, et tu pars sans fiole.') },
+    { name: T('Gardiens cuirassés'), desc: T('Les gardiens ont 7 % de PV en plus.') },
     { name: T('Cœurs de plomb'), desc: T('Les ennemis ordinaires commencent avec 4 Armure.') },
-    { name: T('Marchands avides'), desc: T('Tout coûte 20 % de plus chez le marchand.') },
+    { name: T('Marchands avides'), desc: T('Tout coûte 20 % de plus chez le marchand, et les gardiens ont encore 7 % de PV en plus.') },
     { name: T('Plaies mal fermées'), desc: T('Tu commences la partie avec 85 % de tes PV.') },
-    { name: T('Gardiens furieux'), desc: T('À mi-vie, les gardiens gagnent 2 Force de plus.') },
-    { name: T('Dernier verre'), desc: T('Un second Doute dans ton paquet, et 10 % de PV en plus pour les ennemis.') },
+    { name: T('Gardiens furieux'), desc: T('À mi-vie, les gardiens gagnent 1 Force de plus.') },
+    { name: T('Dernier verre'), desc: T('Un second Doute dans ton paquet.') },
   ];
   R.PALIERS = R.FLEAUX.map((f) => f.desc);
   /** Fléaux en vigueur à ce palier (les paliers s'additionnent), du plus ancien au plus récent. */
@@ -851,7 +851,7 @@
   R.altarHeal = function () {
     if (R.has('ostensoir') || R.effects().some((fx) => fx.noAltarHeal)) return 0;
     const run = R.run;
-    return Math.round(run.maxHp * ((run.palier || 0) >= 4 ? 0.15 : 0.3)) + (R.has('sceau') ? 15 : 0) + R.fxSum('altarHeal');
+    return Math.round(run.maxHp * ((run.palier || 0) >= 4 ? G.ALTAR_DIM : 0.3)) + (R.has('sceau') ? 15 : 0) + R.fxSum('altarHeal');
   };
   R.rewardCount = () => Math.max(2, 3 + (R.has('reliquaire') ? 1 : 0) + R.fxSum('rewardChoices'));
   /** Transforme une carte du paquet (bénédiction ou malédiction). */
@@ -1028,6 +1028,11 @@
   // ================================================================== combat
   // Un combat oppose le héros à 1 à 3 ennemis. Les cartes visent la cible courante (this.e) ;
   // pactes, compétences et reliques passent tous par les mêmes « crochets » (R.effects()).
+  // Pente des paliers, réglée avec tools/paliers.js pour qu'aucun palier ne divise par plus de deux le taux de
+  // victoire du précédent (avant : les gardiens prenaient d'un coup 20 % de PV et 1 Force au palier 5, ÷4 à ÷6,5).
+  G.BOSS_HP_STEPS = G.BOSS_HP_STEPS || [[5, 1.07], [7, 1.07]]; // [palier, PV des gardiens ×], cumulés
+  G.BOSS_RAGE = G.BOSS_RAGE !== undefined ? G.BOSS_RAGE : 1; // palier 9 : Force gagnée en plus à mi-vie
+  G.ALTAR_DIM = G.ALTAR_DIM || 0.2; // palier 4 : part des PV max soignée à l'autel (0,3 avant le palier 4)
   const MINION = { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 } };
 
   /**
@@ -1041,10 +1046,10 @@
     hp = Math.round(hp * (G.HP_MUL || 1));
     const pal = run.palier || 0;
     if (pal >= 1) hp = Math.round(hp * 1.05);
-    if (pal >= 10) hp = Math.round(hp * 1.1);
     const cyc = run.cycle || 0;
     if (cyc) hp = Math.round(hp * R.cycleHp(cyc));
-    if (pal >= 5 && def.boss) hp = Math.round(hp * 1.2);
+    // gardiens : le renfort monte par marches (paliers 5, 7 et 9) au lieu d'une falaise au palier 5
+    if (def.boss) for (const [p, mul] of G.BOSS_HP_STEPS) if (pal >= p) hp = Math.round(hp * mul);
     return hp;
   }
   /** Fourchette [min, max] des PV qu'aura l'ennemi `id` derrière une porte (minion : 'pack2', 'pack3', 'escort'). */
@@ -1066,7 +1071,6 @@
     };
     if (mod === 'fervent') e.st.force = (e.st.force || 0) + (scale ? 1 : 2);
     if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 1;
-    if (pal >= 5 && def.boss) e.st.force = (e.st.force || 0) + 1;
     if (cyc) e.st.force = (e.st.force || 0) + R.cycleForce(cyc);
     if (mod === 'cuirasse') e.block = scale ? 5 : 10;
     if (pal >= 6 && !def.boss && !def.elite) e.block += scale ? 2 : 4;
@@ -1305,7 +1309,7 @@
       e.phase2 = true;
       e.p2from = e.turn + 1; // le premier coup de la nouvelle phase est annoncé au tour suivant
       const buff = Object.assign({}, p.buff || {});
-      if ((R.run.palier || 0) >= 9) buff.force = (buff.force || 0) + 2;
+      if ((R.run.palier || 0) >= 9) buff.force = (buff.force || 0) + G.BOSS_RAGE;
       for (const k of Object.keys(buff)) {
         e.st[k] = (e.st[k] || 0) + buff[k];
         this.emit({ t: 'status', who: 'e', uid: e.uid, st: k, n: buff[k] });

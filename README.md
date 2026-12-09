@@ -158,7 +158,8 @@ disparaît pour laisser toute la place au jeu.
 
 ## Profondeur (v2.6)
 
-- **Paliers 6 à 10** : Cœurs de plomb (4 Armure aux ennemis ordinaires), Marchands avides (+20 % de prix), Plaies mal fermées (départ à 85 % des PV), Gardiens furieux (+2 Force à mi-vie), Dernier verre (second Doute, +10 % de PV aux ennemis). `R.FLEAUX` dans `js/engine.js` : un fléau de plus = un palier de plus.
+- **Paliers 6 à 10** : Cœurs de plomb (4 Armure aux ennemis ordinaires), Marchands avides (+20 % de prix, et 7 % de PV de plus aux gardiens), Plaies mal fermées (départ à 85 % des PV), Gardiens furieux (+1 Force à mi-vie), Dernier verre (second Doute ; il ajoutait aussi 10 % de PV aux ennemis, ce qui divisait encore les victoires par deux à quatre). `R.FLEAUX` dans `js/engine.js` : un fléau de plus = un palier de plus.
+- **Pente des paliers** : le renfort des gardiens monte par marches (+7 % de PV aux paliers 5 et 7, +1 Force à mi-vie au palier 9) au lieu de +20 % de PV et 1 Force d'un coup au palier 5, qui divisait les victoires du bot par 4 à 6,5. `node tools/paliers.js 1000` mesure le taux de victoire du bot à chaque palier (hasard reproductible) ; la CI échoue si un palier divise par plus de deux celui du précédent et que la chute dépasse nettement le hasard (z > 3).
 - **Gardiens à deux phases** : à mi-vie, un gardien passe à `phase2` (nouveaux coups et nouvel enchaînement, déclaré dans `js/data-enemies.js` par `phase2: { cry, buff, moves, ai }`). La Mère-Verrière garde son éclatement.
 - **Éclat au choix** : +1 Encre ou +4 Armure (le moteur attend le choix quand `askEclat` est activé ; sans interface, +1 Encre).
 - **Variantes pour toutes les cartes** : chaque carte non maudite a un `upB`. Un test de `tools/test-saves.js` refuse toute carte sans variante ou dont le texte cite une valeur absente.
@@ -249,6 +250,7 @@ js/ui-end.js            fin de partie, clavier, démarrage
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300
+tools/paliers.js        taux de victoire du bot à chaque palier, et chutes de plus de moitié : node tools/paliers.js 1000
 tools/skills.js         poids de l'arbre de compétences (bot, nœud par nœud et arbre complet) : node tools/skills.js 600
 tools/make-icons.js     icônes de l’application
 tools/test-saves.js     vérifie la migration des sauvegardes, le code de transfert et le rejet des données piégées

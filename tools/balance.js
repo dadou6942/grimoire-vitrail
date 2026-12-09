@@ -22,6 +22,10 @@ function load() {
   if (process.env.HPMUL) G.HP_MUL = Number(process.env.HPMUL);
   if (process.env.CYCHP) G.CYCLE_HP = Number(process.env.CYCHP);
   if (process.env.CYCFORCE) G.CYCLE_FORCE = Number(process.env.CYCFORCE);
+  // essais de pente des paliers : BOSS_STEPS="5:1.07,7:1.07" BOSS_RAGE=1 ALTAR_DIM=0.2
+  if (process.env.BOSS_STEPS) G.BOSS_HP_STEPS = process.env.BOSS_STEPS.split(',').map((s) => s.split(':').map(Number));
+  if (process.env.BOSS_RAGE) G.BOSS_RAGE = Number(process.env.BOSS_RAGE);
+  if (process.env.ALTAR_DIM) G.ALTAR_DIM = Number(process.env.ALTAR_DIM);
   return G;
 }
 
