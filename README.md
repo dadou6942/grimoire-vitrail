@@ -23,7 +23,8 @@ Le dossier se publie tel quel sur GitHub Pages (Settings → Pages → branche `
 ## Sur PC
 
 Sur un grand écran, l'interface s'agrandit pour remplir la hauteur de la fenêtre et s'élargit (cartes, portes,
-Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur un ennemi) ou au clavier :
+Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur un ennemi ; clic droit : la lire en grand)
+ou au clavier :
 
 | Touche | Action |
 |---|---|
@@ -31,6 +32,12 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 | Entrée ou Espace | jouer la carte choisie, sinon finir le tour |
 | ← → | changer d'ennemi ciblé |
 | Échap | annuler, fermer une fenêtre, ou ouvrir la pause |
+
+À la souris (écran qui survole, `(hover: hover) and (pointer: fine)`), les consignes disent « Clique » au lieu de
+« Touche » (« Click » au lieu de « Tap » en anglais) : `G.I18N.clickWords` réécrit le texte traduit, la clé ne change
+pas. Au-delà de 1000 px de scène, la main s'étale sur toute la largeur, cartes côte à côte (elles ne se chevauchent
+qu'au-delà de 7 à 8 cartes), et la bulle du premier combat se pose à côté des ennemis au lieu de cacher leur vitrail
+(audit 2.3).
 
 ## Règles
 

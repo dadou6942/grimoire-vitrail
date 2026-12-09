@@ -377,6 +377,50 @@ const check = (ok, label, extra) => {
       G.Platform.clearReports();
     });
     await trial.close();
+
+    // ordinateur (audit 2.3) : consignes « Clique », bulle du guide à côté de l'ennemi, main de 7 cartes côte à côte,
+    // clic droit sur une carte = lecture en grand
+    const desk = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    const dp = await desk.newPage();
+    dp.on('pageerror', (e) => errors.push(e.message));
+    await dp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, map: true, glass: true } })));
+    await dp.goto(base);
+    await dp.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
+    await dp.evaluate(() => {
+      G.Run.meta.guardians = 1;
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.go('combat', () => G.UI.shared.startCombat('goule', 'combat'));
+    });
+    await dp.waitForSelector('#guide.show .guide-bubble', { timeout: 8000 });
+    await dp.waitForTimeout(400);
+    const dg = await dp.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const b = box(document.querySelector('#guide .guide-bubble'));
+      const hit = [...document.querySelectorAll('#combat .foe .window, #combat .foe .intent')].some((el) => {
+        const q = box(el);
+        return b.left < q.right && b.right > q.left && b.top < q.bottom && b.bottom > q.top;
+      });
+      return { text: document.querySelector('#guide .guide-txt').textContent, hit };
+    });
+    check(/^Clique sur une Attaque/.test(dg.text) && !dg.hit, 'ordinateur : le guide dit « Clique » et sa bulle ne cache pas l’ennemi', dg);
+    await dp.evaluate(() => document.querySelector('#guide .guide-skip').click());
+    const dh = await dp.evaluate(async () => {
+      const S = G.UI.shared;
+      const c = S.C.combat;
+      while (c.hand.length < 7) c.hand.push(G.newCard(c.hand[c.hand.length % 3].id));
+      S.renderCombat();
+      await new Promise((r) => setTimeout(r, 800));
+      const rs = c.hand.map((k) => S.handEls.get(k.uid).getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      // cartes à peine inclinées : on tolère quelques pixels de recouvrement dus à la rotation
+      const overlap = Math.max(...rs.slice(1).map((q, i) => rs[i].right - q.left));
+      return { n: rs.length, overlap: Math.round(overlap), inside: rs.every((q) => q.left >= 0 && q.right <= innerWidth) };
+    });
+    check(dh.n === 7 && dh.overlap <= 8 && dh.inside, 'ordinateur : une main de 7 cartes s’étale sans chevauchement', dh);
+    const uid = await dp.evaluate(() => G.UI.C.combat.hand[0].uid);
+    await dp.click(`#combat .hand .card[data-uid="${uid}"]`, { button: 'right' });
+    await dp.waitForTimeout(500);
+    check(await dp.evaluate(() => !!document.querySelector('#cardview.show')), 'ordinateur : le clic droit affiche la carte en grand');
+    await desk.close();
   } catch (e) {
     check(false, 'parcours interrompu : ' + e.message);
   }

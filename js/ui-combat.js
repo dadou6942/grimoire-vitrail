@@ -256,17 +256,30 @@
     guide.shown = key;
     let ring = '';
     let pos = `bottom:${stageH() * 0.5}px`;
+    // sur grand écran, la bulle se pose à côté des ennemis et ne cache rien (audit 2.3) ;
+    // sinon sur le vitrail de l'ennemi : ni la vie, ni l'Encre, ni le bouton de fin de tour ne sont masqués
+    const wins = [...document.querySelectorAll('#combat .foe .window')].map((x) => x.getBoundingClientRect()).filter((q) => q.width > 0);
+    let beside = '';
+    let onFoe = '';
+    if (wins.length) {
+      const top = sx(Math.min(...wins.map((q) => q.top)));
+      const bottom = sx(Math.max(...wins.map((q) => q.bottom)));
+      const left = sx(Math.min(...wins.map((q) => q.left))) - 24;
+      const right = stageW() - sx(Math.max(...wins.map((q) => q.right))) - 24;
+      onFoe = `top:${top + (bottom - top) * 0.28}px`;
+      if (Math.max(left, right) >= 280) {
+        const toLeft = left >= 280 || left >= right;
+        const bw = Math.min(380, (toLeft ? left : right) - 12);
+        const x = toLeft ? left - bw : stageW() - right;
+        beside = `left:${Math.round(x)}px;top:${Math.round(top + (bottom - top) * 0.28)}px;width:${Math.round(bw)}px;transform:none`;
+      }
+    }
     if (target) {
       const b = target.getBoundingClientRect();
       const r = { left: sx(b.left), top: sx(b.top), width: sx(b.width), height: sx(b.height), bottom: sx(b.bottom) };
       ring = `<div class="guide-ring" style="left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px"></div>`;
-      // la bulle se pose sur le vitrail de l'ennemi : ni la vie, ni l'Encre, ni le bouton de fin de tour ne sont masqués
-      const w = $('#combat .foe .window');
-      if (w) {
-        const wr = w.getBoundingClientRect();
-        pos = `top:${sx(wr.top + wr.height * 0.28)}px`;
-      } else pos = r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`;
-    }
+      pos = beside || onFoe || (r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`);
+    } else if (beside) pos = beside;
     g.className = 'show';
     g.innerHTML = ring + `<div class="coach-bubble guide-bubble" data-step="${step}" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : T('Passer')}</button></div>`;
     $('.guide-skip', g).onclick = () => guideStop(true);
@@ -541,22 +554,27 @@
     if (!hand) return;
     const n = c.hand.length;
     const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 110;
+    // grand écran (scène d'au moins 1000 px) : la main s'étale sur toute la largeur, cartes côte à côte,
+    // à peine inclinées ; elles ne se chevauchent que si elles ne tiennent plus (audit 2.3)
+    const roomy = stageW() >= 1000;
     // les cartes des bouts sont inclinées autour de leur bas : leur sommet déborde vers l'extérieur,
     // on réserve de chaque côté la place de ce débord pour que tout reste dans l'écran
-    const step = n > 1 ? Math.min(5, 22 / n) : 0;
+    const step = n > 1 ? (roomy ? Math.min(2, 8 / n) : Math.min(5, 22 / n)) : 0;
     const first = handEls.get(c.hand[0] && c.hand[0].uid);
     const ch = (first && first.offsetHeight) || cw * 1.5;
     const lean = Math.sin((((n - 1) / 2) * step * Math.PI) / 180) * ch;
-    const width = (hand.clientWidth || Math.min(window.innerWidth, 520)) - 2 * (lean + 6);
+    const room = roomy ? Math.min(stageW() - 48, 1500) : hand.clientWidth || Math.min(window.innerWidth, 520);
+    const width = room - 2 * (lean + 6);
     // éventail : toutes les cartes tiennent sur l'écran, elles se chevauchent si la main est grande
-    const spacing = n > 1 ? Math.min(cw * 0.82, (width - cw) / (n - 1)) : 0;
+    const spacing = n > 1 ? Math.min(roomy ? cw + 12 : cw * 0.82, (width - cw) / (n - 1)) : 0;
+    const drop = roomy ? 1 : 2.2;
     c.hand.forEach((card, i) => {
       const el = handEls.get(card.uid);
       if (!el || el.classList.contains('dragging') || el.classList.contains('fly')) return;
       const off = i - (n - 1) / 2;
       const x = off * spacing;
       const rot = off * step;
-      const y = Math.abs(off) ** 1.8 * 2.2;
+      const y = Math.abs(off) ** 1.8 * drop;
       el.dataset.base = `translateX(calc(-50% + ${x}px)) translateY(${y}px) rotate(${rot}deg)`;
       if (card.uid !== S.selectedUid && !(el.matches(':hover') && !S.selectedUid && el.classList.contains('holo'))) holoOff(el);
       el.style.transform = card.uid === S.selectedUid ? raisedPose(el) : el.dataset.base;
@@ -573,6 +591,7 @@
   // appui long = lire en grand. Le suivi du doigt se fait sur la fenêtre, sans capture de
   // pointeur (la capture peut rester bloquée sur iOS, surtout dans une page intégrée).
   let drag = null;
+  let lastPointer = '';
   S.selectedUid = null;
   const LONG_PRESS = 450;
 
@@ -595,8 +614,16 @@
       const i = C.combat.hand.findIndex((k) => k.uid === card.uid);
       el.style.zIndex = 10 + Math.max(0, i);
     });
+    // à la souris, le clic droit lit la carte en grand (l'appui long reste possible)
+    el.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (lastPointer !== 'mouse' || C.busy || C.combat.over) return;
+      cancelDrag();
+      openCardView(card);
+    });
     el.addEventListener('pointerdown', (e) => {
       if (C.busy || C.combat.over) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (drag) cancelDrag();
       e.preventDefault();
       // la carte choisie auparavant redescend dès qu'on en touche une autre
@@ -769,6 +796,7 @@
   document.addEventListener(
     'pointerdown',
     (e) => {
+      lastPointer = e.pointerType;
       if (drag && e.pointerId !== drag.id) cancelDrag();
       if (S.selectedUid && S.current === 'combat' && !e.target.closest('.hand .card') && !e.target.closest('.potion, #tip')) deselect();
     },
