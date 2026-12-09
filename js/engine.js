@@ -62,6 +62,10 @@
   /** Rosace du combat (fréquence de l'Éclat mesurée par tools/eclat.js) :
    * need : gouttes d'Encre dormante qui éveillent la rosace (0 = règle coupée) ; cap : gouttes gardées au plus. */
   G.ROSACE = { need: 2, cap: 2 };
+  /** Fêlure et Faiblesse se comptent en coups, pas en tours : chaque coup d'Attaque en consomme une.
+   * Un coup reçu par une cible fêlée inflige FEL_HIT de plus ; un coup porté par un être affaibli, FAIB_HIT de moins. */
+  G.FEL_HIT = 3;
+  G.FAIB_HIT = 3;
 
   // ---------------------------------------------------------------- stockage durable
   // Les clés ne changent jamais d'une version à l'autre : les sauvegardes existantes restent valides.
@@ -1257,14 +1261,35 @@
     }
 
     // ----- dégâts
-    calcDamage(src, tgt, base, isAttack) {
+    /** Dégâts d'un coup. Pour un aperçu de plusieurs coups, i = rang du coup pour la Faiblesse de la source,
+     * j = rang pour la Fêlure de la cible (les charges partent une à une). */
+    calcDamage(src, tgt, base, isAttack, i, j) {
       let d = Math.round(base * (src.dmgMul || 1)) + (isAttack ? src.st.force || 0 : 0);
-      if (isAttack && src.st.faib) d = Math.floor(d * 0.75);
-      if (tgt.st.fel) d = Math.floor(d * 1.5);
+      if (isAttack) {
+        if ((src.st.faib || 0) > (i || 0)) d -= G.FAIB_HIT;
+        if ((tgt.st.fel || 0) > (j === undefined ? i || 0 : j)) d += G.FEL_HIT;
+      }
       return Math.max(0, d);
+    }
+    /** Dégâts de chacun des coups d'une attaque à venir ; off = charges de Fêlure de la cible déjà promises à d'autres. */
+    hitsOf(src, tgt, base, hits, off) {
+      const out = [];
+      for (let i = 0; i < (hits || 1); i++) out.push(this.calcDamage(src, tgt, base, true, i, (off || 0) + i));
+      return out;
     }
     damage(src, tgt, base, isAttack, idx) {
       const d = this.calcDamage(src, tgt, base, isAttack);
+      if (isAttack) {
+        // une charge par coup : le verre fêlé cède, le bras affaibli se reprend
+        if (src.st.faib) {
+          src.st.faib--;
+          this.emit({ t: 'weakHit', who: src === this.p ? 'p' : 'e', uid: src.uid, idx: idx || 0 });
+        }
+        if (tgt.st.fel) {
+          tgt.st.fel--;
+          this.emit({ t: 'crack', who: tgt === this.p ? 'p' : 'e', uid: tgt.uid, idx: idx || 0 });
+        }
+      }
       this.hit(tgt, d, isAttack, null, idx);
       if (isAttack) {
         const th = (tgt.st.epines || 0) + (tgt.st.epinesP || 0);
@@ -1606,7 +1631,7 @@
       }
       // l'Encre qu'on n'a pas dépensée n'est pas perdue : elle se dépose dans la rosace
       const RS = G.ROSACE || {};
-      if (RS.need && this.ink > 0 && !this.over) {
+      if (RS.need && this.ink > 0 && !this.over && !R.fxSum('noDormant')) {
         const before = this.dormant;
         this.dormant = Math.min(RS.cap || RS.need, this.dormant + this.ink);
         if (this.dormant > before) this.emit({ t: 'dormant', n: this.dormant - before, total: this.dormant });
@@ -1619,11 +1644,8 @@
       this.decay(this.p);
     }
 
-    decay(who) {
-      for (const k of ['faib', 'fel']) {
-        if (who.st[k]) who.st[k] = Math.max(0, who.st[k] - 1);
-      }
-    }
+    /** Fêlure et Faiblesse ne s'usent plus avec les tours : chaque coup en consomme une (voir damage). */
+    decay() {}
 
     enemyTurn() {
       if (this.over) return;
@@ -1744,18 +1766,16 @@
     /** Dégâts que le héros va subir ce tour si l'Armure ne change pas. */
     incoming(extraBlock) {
       if (this.hidden) return 0;
-      let total = 0;
-      for (const e of this.alive()) {
-        const m = e.intent;
-        if (m && m.dmg) total += this.calcDamage(e, this.p, m.dmg, true) * (m.hits || 1);
-      }
-      return Math.max(0, total - this.p.block - (extraBlock || 0));
+      return Math.max(0, this.incomingRaw() - this.p.block - (extraBlock || 0));
     }
     incomingRaw() {
       let total = 0;
+      let off = 0; // les premiers coups consomment la Fêlure du héros, ennemi après ennemi
       for (const e of this.alive()) {
         const m = e.intent;
-        if (m && m.dmg) total += this.calcDamage(e, this.p, m.dmg, true) * (m.hits || 1);
+        if (!m || !m.dmg) continue;
+        for (const d of this.hitsOf(e, this.p, m.dmg, m.hits, off)) total += d;
+        off += m.hits || 1;
       }
       return total;
     }
@@ -1768,8 +1788,17 @@
       const out = { name: m.name, kinds: [] };
       if (m.dmg) {
         out.kinds.push('atk');
-        out.dmg = this.calcDamage(e, this.p, m.dmg, true);
+        // les charges de Fêlure du héros promises aux ennemis qui frappent avant celui-ci
+        let off = 0;
+        for (const o of this.alive()) {
+          if (o === e) break;
+          if (o.intent && o.intent.dmg) off += o.intent.hits || 1;
+        }
+        out.dmgs = this.hitsOf(e, this.p, m.dmg, m.hits, off);
+        out.dmg = out.dmgs[0];
         out.hits = m.hits || 1;
+        out.total = out.dmgs.reduce((a, b) => a + b, 0);
+        out.even = out.dmgs.every((d) => d === out.dmg);
       }
       if (m.block) out.kinds.push('def');
       if (m.buff) out.kinds.push('buff');

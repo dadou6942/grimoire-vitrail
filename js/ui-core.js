@@ -62,8 +62,8 @@
   // mots-clés des cartes, dans la langue du jeu (le texte des cartes est traduit avec le même dictionnaire)
   const KEYWORDS = {
     [T('Armure')]: T('Absorbe les dégâts. Disparaît au début de ton tour.'),
-    [T('Fêlure')]: T('La cible subit 50 % de dégâts en plus.'),
-    [T('Faiblesse')]: T('La cible inflige 25 % de dégâts en moins.'),
+    [T('Fêlure')]: T('Chaque coup reçu inflige 3 dégâts de plus et efface une Fêlure : le verre cède coup après coup.'),
+    [T('Faiblesse')]: T('Chaque coup porté inflige 3 dégâts de moins et efface une Faiblesse.'),
     [T('Épines')]: T('Renvoie des dégâts à chaque coup reçu.'),
     [T('Force')]: T('Ajoute des dégâts à chaque coup.'),
     [T('Encre')]: T('Ressource pour jouer les cartes. 3 par tour.'),

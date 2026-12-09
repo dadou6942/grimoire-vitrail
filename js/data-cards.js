@@ -30,9 +30,9 @@
     art: 'shield', quote: 'Derrière le verre, la lumière ; derrière l’écu, le cœur.',
   });
   card('heurt', {
-    upB: { name: 'Heurt léger', v: { d: 8, f: 2 }, cost: 1 },
+    upB: { name: 'Heurt léger', v: { d: 8, f: 3 }, cost: 1 },
     hero: 'chevalier', name: 'Heurt du pavois', masc: true, type: 'atk', rarity: 'start', cost: 2,
-    v: { d: 8, f: 2 }, up: { d: 10, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
+    v: { d: 8, f: 3 }, up: { d: 10, f: 5 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
     play: (c, v) => {
       c.attack(v.d);
       c.apply('fel', v.f);
@@ -50,14 +50,14 @@
     art: 'swords', quote: 'Frappe-moi, et tu frapperas l’acier.',
   });
   card('doubleTaille', {
-    upB: { name: 'Taille aiguë', v: { d: 5, W: 1 }, text: 'Inflige {D} dégâts deux fois. Applique {W} Faiblesse.' },
+    upB: { name: 'Taille aiguë', v: { d: 5, W: 2 }, text: 'Inflige {D} dégâts deux fois. Applique {W} Faiblesse.' },
     hero: 'chevalier', name: 'Double taille', type: 'atk', rarity: 'c', cost: 1,
     v: { d: 4 }, up: { d: 6 }, text: 'Inflige {D} dégâts deux fois.',
     play: (c, v) => c.attack(v.d, 2),
     art: 'swords', quote: 'L’aller, puis le retour.',
   });
   card('lameVitrail', {
-    upB: { name: 'Lame fine', v: { d: 4, W: 1 }, text: 'Inflige {D} dégâts. Pioche 1 carte. Applique {W} Faiblesse.' },
+    upB: { name: 'Lame fine', v: { d: 4, W: 2 }, text: 'Inflige {D} dégâts. Pioche 1 carte. Applique {W} Faiblesse.' },
     hero: 'chevalier', name: 'Lame de vitrail', type: 'atk', rarity: 'c', cost: 0,
     v: { d: 3 }, up: { d: 5 }, text: 'Inflige {D} dégâts. Pioche 1 carte.',
     play: (c, v) => {
@@ -77,7 +77,7 @@
     art: 'tower', quote: 'Les murs aussi savent attendre.',
   });
   card('pommeau', {
-    upB: { name: 'Pommeau lourd', v: { d: 4, f: 2, F: 1 }, text: 'Inflige {D} dégâts. Applique {f} Faiblesse et {F} Fêlure.' },
+    upB: { name: 'Pommeau lourd', v: { d: 4, f: 2, F: 2 }, text: 'Inflige {D} dégâts. Applique {f} Faiblesse et {F} Fêlure.' },
     hero: 'chevalier', name: 'Coup de pommeau', type: 'atk', rarity: 'c', cost: 0,
     v: { d: 4, f: 1 }, up: { d: 6, f: 2 }, text: 'Inflige {D} dégâts. Applique {f} Faiblesse.',
     play: (c, v) => {
@@ -87,9 +87,9 @@
     art: 'fist', quote: 'La garde est une arme que l’on oublie.',
   });
   card('ordalie', {
-    upB: { name: 'Ordalie vive', v: { d: 9, f: 1, Q: 1 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Pioche {Q} carte.' },
+    upB: { name: 'Ordalie vive', v: { d: 9, f: 2, Q: 1 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Pioche {Q} carte.' },
     hero: 'chevalier', name: 'Ordalie', type: 'atk', rarity: 'c', cost: 1,
-    v: { d: 8, f: 1 }, up: { d: 10, f: 2 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
+    v: { d: 8, f: 2 }, up: { d: 10, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
     play: (c, v) => {
       c.attack(v.d);
       c.apply('fel', v.f);
@@ -127,7 +127,7 @@
     art: 'candle', quote: 'Une flamme pour la nuit, une autre pour l’aube.',
   });
   card('chargeSainte', {
-    upB: { name: 'Charge fendue', v: { d: 16, F: 2 }, text: 'Inflige {D} dégâts. Applique {F} Fêlure.' },
+    upB: { name: 'Charge fendue', v: { d: 16, F: 3 }, text: 'Inflige {D} dégâts. Applique {F} Fêlure.' },
     hero: 'chevalier', name: 'Charge sainte', type: 'atk', rarity: 'c', cost: 2,
     v: { d: 14 }, up: { d: 19 }, text: 'Inflige {D} dégâts.',
     play: (c, v) => c.attack(v.d),
@@ -163,9 +163,9 @@
     art: 'crown', quote: 'Qui me touche se blesse.',
   });
   card('defi', {
-    upB: { name: 'Défi pressant', v: { f: 2, Q: 1 }, text: 'Applique {f} Faiblesse. Pioche {Q} carte. Épuise.' },
+    upB: { name: 'Défi pressant', v: { f: 3, Q: 1 }, text: 'Applique {f} Faiblesse. Pioche {Q} carte. Épuise.' },
     hero: 'chevalier', name: 'Défi', type: 'skl', rarity: 'u', cost: 0, exhaust: true,
-    v: { f: 2 }, up: { f: 3 }, text: 'Applique {f} Faiblesse. Épuise.',
+    v: { f: 3 }, up: { f: 5 }, text: 'Applique {f} Faiblesse. Épuise.',
     play: (c, v) => c.apply('faib', v.f),
     art: 'fist', quote: 'Viens. Je t’attends.',
   });
@@ -201,13 +201,13 @@
     art: 'chalice', quote: 'Le verre se souffle, la grâce aussi.',
   });
   card('frappeVerre', {
-    upB: { name: 'Frappe tranchante', v: { d: 6, F: 1 }, text: 'Inflige {D} dégâts. Applique 2 Fêlure et 1 Faiblesse.' },
+    upB: { name: 'Frappe tranchante', v: { d: 6, F: 1 }, text: 'Inflige {D} dégâts. Applique 3 Fêlure et 2 Faiblesse.' },
     hero: 'chevalier', name: 'Frappe de verre', type: 'atk', rarity: 'u', cost: 1,
-    v: { d: 5 }, up: { d: 8 }, text: 'Inflige {D} dégâts. Applique 1 Fêlure et 1 Faiblesse.',
+    v: { d: 5 }, up: { d: 8 }, text: 'Inflige {D} dégâts. Applique 2 Fêlure et 2 Faiblesse.',
     play: (c, v) => {
       c.attack(v.d);
-      c.apply('fel', 1);
-      c.apply('faib', 1);
+      c.apply('fel', 2);
+      c.apply('faib', 2);
     },
     art: 'shard', quote: 'Le vitrail coupe ceux qui le brisent.',
   });
@@ -235,10 +235,10 @@
   card('jugement', {
     upB: { name: 'Jugement hâtif', v: { d: 20 }, cost: 2 },
     hero: 'chevalier', name: 'Jugement', type: 'atk', rarity: 'r', cost: 3,
-    v: { d: 22 }, up: { d: 30 }, text: 'Inflige {D} dégâts. Applique 3 Fêlure.',
+    v: { d: 22 }, up: { d: 30 }, text: 'Inflige {D} dégâts. Applique 5 Fêlure.',
     play: (c, v) => {
       c.attack(v.d);
-      c.apply('fel', 3);
+      c.apply('fel', 5);
     },
     art: 'eye', quote: 'Rien n’échappe au regard de la rosace.',
   });
@@ -365,12 +365,12 @@
     art: 'eye', quote: 'Les pages tournent toutes seules.',
   });
   card('flecheSoufre', {
-    upB: { name: 'Flèche fêlante', v: { d: 9, F: 1 }, text: 'Inflige {D} dégâts. Applique 1 Faiblesse et {F} Fêlure.' },
+    upB: { name: 'Flèche fêlante', v: { d: 9, F: 2 }, text: 'Inflige {D} dégâts. Applique 2 Faiblesse et {F} Fêlure.' },
     hero: SO, name: 'Flèche de soufre', type: 'atk', rarity: 'c', cost: 1,
-    v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts. Applique 1 Faiblesse.',
+    v: { d: 8 }, up: { d: 11 }, text: 'Inflige {D} dégâts. Applique 2 Faiblesse.',
     play: (c, v) => {
       c.attack(v.d);
-      c.apply('faib', 1);
+      c.apply('faib', 2);
     },
     art: 'lance', quote: 'Elle sent l’œuf pourri et l’enfer.',
   });
@@ -446,9 +446,9 @@
     art: 'star', quote: 'Viens, petite flamme. Et tes sœurs aussi.',
   });
   card('maledictionCendres', {
-    upB: { name: 'Anathème pressant', v: { f: 2, Q: 1 }, text: 'Applique {f} Fêlure et {f} Faiblesse. Pioche {Q} carte. Épuise.' },
+    upB: { name: 'Anathème pressant', v: { f: 3, Q: 1 }, text: 'Applique {f} Fêlure et {f} Faiblesse. Pioche {Q} carte. Épuise.' },
     hero: SO, name: 'Anathème', type: 'skl', rarity: 'u', cost: 1, exhaust: true,
-    v: { f: 2 }, up: { f: 3 }, text: 'Applique {f} Fêlure et {f} Faiblesse. Épuise.',
+    v: { f: 3 }, up: { f: 5 }, text: 'Applique {f} Fêlure et {f} Faiblesse. Épuise.',
     play: (c, v) => {
       c.apply('fel', v.f);
       c.apply('faib', v.f);
@@ -564,16 +564,16 @@
     art: 'chalice', quote: 'Ce qui coule peut aussi remonter.',
   });
   card('griffes', {
-    upB: { name: 'Griffes lacérantes', v: { d: 3, W: 1 }, text: 'Inflige {D} dégâts trois fois. Applique {W} Faiblesse.' },
+    upB: { name: 'Griffes lacérantes', v: { d: 3, W: 2 }, text: 'Inflige {D} dégâts trois fois. Applique {W} Faiblesse.' },
     hero: SA, name: 'Griffes', type: 'atk', rarity: 'c', cost: 1,
     v: { d: 3 }, up: { d: 4 }, text: 'Inflige {D} dégâts trois fois.',
     play: (c, v) => c.attack(v.d, 3),
     art: 'axe', quote: 'Trois sillons, trois souvenirs.',
   });
   card('hemorragie', {
-    upB: { name: 'Hémorragie vive', v: { d: 6, f: 2, Q: 1 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Pioche {Q} carte.' },
+    upB: { name: 'Hémorragie vive', v: { d: 6, f: 3, Q: 1 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure. Pioche {Q} carte.' },
     hero: SA, name: 'Hémorragie', type: 'atk', rarity: 'c', cost: 1,
-    v: { d: 5, f: 2 }, up: { d: 7, f: 3 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
+    v: { d: 5, f: 3 }, up: { d: 7, f: 5 }, text: 'Inflige {D} dégâts. Applique {f} Fêlure.',
     play: (c, v) => {
       c.attack(v.d);
       c.apply('fel', v.f);
@@ -686,9 +686,9 @@
     art: 'feather', quote: 'Chaque rature laisse une cendre.',
   });
   card('ombrePortee', {
-    upB: { name: 'Ombre aiguë', v: { f: 1, b: 5, Q: 1 }, text: 'Applique {f} Faiblesse. Gagne {b} Armure. Pioche {Q} carte.' },
+    upB: { name: 'Ombre aiguë', v: { f: 2, b: 5, Q: 1 }, text: 'Applique {f} Faiblesse. Gagne {b} Armure. Pioche {Q} carte.' },
     hero: SO, name: 'Ombre portée', type: 'skl', rarity: 'u', cost: 1,
-    v: { f: 1, b: 5 }, up: { f: 2, b: 8 }, text: 'Applique {f} Faiblesse. Gagne {b} Armure.',
+    v: { f: 2, b: 5 }, up: { f: 3, b: 8 }, text: 'Applique {f} Faiblesse. Gagne {b} Armure.',
     play: (c, v) => {
       c.apply('faib', v.f);
       c.block(v.b);
@@ -738,7 +738,7 @@
     art: 'skull', quote: 'On ne meurt pas : on s’absente.',
   });
   card('fouetSang', {
-    upB: { name: 'Fouet cinglant', v: { d: 5, W: 1 }, text: 'Paie 2 PV. Inflige {D} dégâts deux fois. Applique {W} Faiblesse.' },
+    upB: { name: 'Fouet cinglant', v: { d: 5, W: 2 }, text: 'Paie 2 PV. Inflige {D} dégâts deux fois. Applique {W} Faiblesse.' },
     hero: SA, name: 'Fouet de sang', type: 'atk', rarity: 'c', cost: 1, hp: 2,
     v: { d: 5 }, up: { d: 7 }, text: 'Paie 2 PV. Inflige {D} dégâts deux fois.',
     play: (c, v) => c.attack(v.d, 2),
@@ -756,9 +756,9 @@
     art: 'axe', quote: 'La moisson est abondante.',
   });
   card('marqueSang', {
-    upB: { name: 'Marque protectrice', v: { f: 2, A: 4 }, text: 'Paie 2 PV. Applique {f} Fêlure. Pioche 1 carte. Gagne {A} Armure.' },
+    upB: { name: 'Marque protectrice', v: { f: 3, A: 4 }, text: 'Paie 2 PV. Applique {f} Fêlure. Pioche 1 carte. Gagne {A} Armure.' },
     hero: SA, name: 'Marque de sang', type: 'skl', rarity: 'u', cost: 0, hp: 2,
-    v: { f: 2 }, up: { f: 3 }, text: 'Paie 2 PV. Applique {f} Fêlure. Pioche 1 carte.',
+    v: { f: 3 }, up: { f: 5 }, text: 'Paie 2 PV. Applique {f} Fêlure. Pioche 1 carte.',
     play: (c, v) => {
       c.apply('fel', v.f);
       c.draw(1);
@@ -918,7 +918,7 @@
 
   // ---------- cartes incolores (proposées aux trois héros)
   card('sonde', {
-    upB: { name: 'Sonde fêlante', v: { d: 6, q: 1, F: 1 }, text: 'Inflige {D} dégâts. Pioche {q} carte. Applique {F} Fêlure.' },
+    upB: { name: 'Sonde fêlante', v: { d: 6, q: 1, F: 2 }, text: 'Inflige {D} dégâts. Pioche {q} carte. Applique {F} Fêlure.' },
     hero: 'neutre', name: 'Coup de sonde', type: 'atk', rarity: 'c', cost: 1,
     v: { d: 6, q: 1 }, up: { d: 8, q: 1 }, text: 'Inflige {D} dégâts. Pioche {q} carte.',
     play: (c, v) => {
@@ -955,7 +955,7 @@
     art: 'hand', quote: 'Aucun mot, et pourtant la nef t’entend.',
   });
   card('pasDeCote', {
-    upB: { name: 'Pas vif', v: { b: 4, q: 1, W: 1 }, text: 'Gagne {b} Armure. Pioche {q} carte. Applique {W} Faiblesse.' },
+    upB: { name: 'Pas vif', v: { b: 4, q: 1, W: 2 }, text: 'Gagne {b} Armure. Pioche {q} carte. Applique {W} Faiblesse.' },
     hero: 'neutre', name: 'Pas de côté', type: 'skl', rarity: 'c', cost: 1,
     v: { b: 4, q: 1 }, up: { b: 6, q: 1 }, text: 'Gagne {b} Armure. Pioche {q} carte.',
     play: (c, v) => {
@@ -985,9 +985,9 @@
     art: 'flask', quote: 'Elle tache ce qu’elle touche, et le rend lisible.',
   });
   card('miroirBrise', {
-    upB: { name: 'Miroir ardent', v: { f: 2, w: 1, B: 3 }, text: 'Applique {f} Fêlure, {w} Faiblesse et {B} Brûlure.' },
+    upB: { name: 'Miroir ardent', v: { f: 3, w: 2, B: 3 }, text: 'Applique {f} Fêlure, {w} Faiblesse et {B} Brûlure.' },
     hero: 'neutre', name: 'Miroir brisé', type: 'skl', rarity: 'u', cost: 1,
-    v: { f: 2, w: 1 }, up: { f: 3, w: 2 }, text: 'Applique {f} Fêlure et {w} Faiblesse.',
+    v: { f: 3, w: 2 }, up: { f: 5, w: 3 }, text: 'Applique {f} Fêlure et {w} Faiblesse.',
     play: (c, v) => {
       c.apply('fel', v.f);
       c.apply('faib', v.w);

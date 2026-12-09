@@ -49,8 +49,13 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
 - Dès que ton doigt se pose sur une carte, les jauges **montrent son effet** : PV retirés à l'ennemi et Armure gagnée.
   La partie claire de ta jauge indique les PV que tu perdras si tu termines ton tour.
 - L'icône au-dessus de l'ennemi annonce **son prochain geste** et ses dégâts exacts.
-- **Armure** : absorbe les dégâts, et disparaît au début de ton tour. **Fêlure** : la cible subit 50 % de dégâts en plus.
-  **Faiblesse** : la cible inflige 25 % de dégâts en moins. **Épines** : renvoient des dégâts à chaque coup reçu.
+- **Armure** : absorbe les dégâts, et disparaît au début de ton tour. **Épines** : renvoient des dégâts à chaque coup reçu.
+- **Fêlure** et **Faiblesse** se comptent en **coups**, pas en tours : chaque coup reçu par une cible fêlée inflige **3 dégâts de plus** et efface une Fêlure ;
+  chaque coup porté par un être affaibli inflige **3 dégâts de moins** et efface une Faiblesse. Rien ne s'use avec le temps : le verre cède coup après coup
+  (« Fêlure +3 » s'affiche à chaque coup qui en profite). Les attaques en plusieurs coups épuisent vite les charges ; l'intention ennemie annonce chaque coup (« 6+9+6 »).
+  Ce sont les deux statuts que le jeu reprenait tels quels de Slay the Spire (+50 % et −25 % pendant des tours) : audit 4.2, avec `G.FEL_HIT` et `G.FAIB_HIT` dans `js/engine.js`.
+  Les cartes et reliques du joueur en appliquent une fois et demie plus qu'avant (calibré au bot : victoires inchangées à 2 ou 3 points près) ;
+  le Sceptre de plomb (+1 Encre) ne donne plus de Force aux ennemis : il te fêle (3 Fêlure au début de chaque combat) et ta rosace ne garde plus l'Encre dormante.
 - Tu portes **3 fioles** au plus à ta ceinture. Touche une fiole pour la boire.
 - Après chaque victoire, tu choisis une carte (parfois déjà améliorée). Les élites donnent une relique, les gardiens une relique puissante (à choisir parmi trois, ou aucune). Le dernier gardien met fin à l'ascension.
   Tu récupères tous tes PV entre deux actes.

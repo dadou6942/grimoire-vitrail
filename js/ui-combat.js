@@ -342,7 +342,9 @@
     const kinds = info.kinds;
     let html = '';
     if (kinds.includes('hidden')) html += icon('eye', 'i-curse') + '<span>?</span>';
-    if (kinds.includes('atk')) html += icon('sword', 'i-atk') + `<span>${info.dmg}${info.hits > 1 ? '×' + info.hits : ''}</span>`;
+    // coups inégaux (Fêlure ou Faiblesse consommées en route) : on les montre un à un, ou leur total
+    const dmgTxt = info.even !== false ? `${info.dmg}${info.hits > 1 ? '×' + info.hits : ''}` : info.hits <= 3 ? info.dmgs.join('+') : `${info.total}`;
+    if (kinds.includes('atk')) html += icon('sword', 'i-atk') + `<span>${dmgTxt}</span>`;
     if (kinds.includes('def')) html += icon('shield', 'i-def');
     if (kinds.includes('buff')) html += icon('up', 'i-buff');
     if (kinds.includes('debuff')) html += icon('crack', 'i-debuff');
@@ -425,7 +427,7 @@
 
   function intentText(m, info) {
     const parts = [];
-    if (m.dmg) parts.push(L`Attaque : ${info.dmg} dégâts${info.hits > 1 ? ` × ${info.hits}` : ''}.`);
+    if (m.dmg) parts.push(info.even !== false ? L`Attaque : ${info.dmg} dégâts${info.hits > 1 ? ` × ${info.hits}` : ''}.` : L`Attaque : ${info.dmgs.join(' + ')} dégâts.`);
     if (m.block) parts.push(L`Se protège (${m.block} Armure).`);
     if (m.buff) parts.push(T('Se renforce : ') + Object.keys(m.buff).map((k) => `${G.STATUS[k].name} +${m.buff[k]}`).join(', ') + '.');
     if (m.debuff) parts.push(T('T’affaiblit : ') + Object.keys(m.debuff).map((k) => `${G.STATUS[k].name} ${m.debuff[k]}`).join(', ') + '.');
@@ -1160,6 +1162,9 @@
       case 'block':
         if (ev.n > 0) A.sfx('armor', { delay: at.delay, foe: ev.who !== 'p' });
         break;
+      case 'crack':
+        A.sfx('crack', at);
+        break;
       case 'status': {
         const s = G.STATUS[ev.st];
         if (!s || !(ev.n > 0)) break;
@@ -1243,6 +1248,17 @@
       case 'enemyDeath':
         setTimeout(() => shatterFoe(ev.uid), Math.max(0, delay) + 120);
         break;
+      // une charge de Fêlure ou de Faiblesse part avec le coup : on le dit à l'endroit du coup
+      case 'crack': {
+        const at = ev.who === 'e' ? pe : pp;
+        floatText(L`Fêlure +${G.FEL_HIT}`, at.x, at.y + 34, 'label bad', delay);
+        break;
+      }
+      case 'weakHit': {
+        const at = ev.who === 'e' ? pe : pp;
+        floatText(L`Faiblesse −${G.FAIB_HIT}`, at.x, at.y + 34, 'label bad', delay);
+        break;
+      }
       case 'hit': {
         const at = ev.who === 'e' ? { x: pe.x, y: pe.y - 10 } : pp;
         if (ev.dmg > 0) floatText(ev.dmg, at.x, at.y, (ev.dmg >= 15 ? 'big ' : '') + (ev.kind === 'burn' ? 'burn' : ''), delay);

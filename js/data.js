@@ -31,8 +31,8 @@
   // ------------------------------------------------------------------ états
   const STATUS = {
     force: { name: 'Force', icon: 'force', good: true, desc: 'Chaque coup inflige {n} dégâts de plus.' },
-    faib: { name: 'Faiblesse', icon: 'faib', good: false, desc: 'Inflige 25 % de dégâts en moins. {n} tour(s).' },
-    fel: { name: 'Fêlure', icon: 'fel', good: false, desc: 'Subit 50 % de dégâts en plus. {n} tour(s).' },
+    faib: { name: 'Faiblesse', icon: 'faib', good: false, desc: 'Faiblesses restantes : {n}. Chaque coup porté inflige 3 dégâts de moins et en efface une.' },
+    fel: { name: 'Fêlure', icon: 'fel', good: false, desc: 'Fêlures restantes : {n}. Chaque coup reçu inflige 3 dégâts de plus et en efface une.' },
     epines: { name: 'Épines', icon: 'epines', good: true, desc: 'Renvoie {n} dégâts à chaque coup reçu ce tour.' },
     epinesP: { name: 'Couronne d’épines', icon: 'epines', good: true, desc: 'Renvoie {n} dégâts à chaque coup reçu.' },
     rempart: { name: 'Rempart', icon: 'rempart', good: true, desc: 'L’Armure ne disparaît plus à la fin du tour.' },

@@ -180,5 +180,39 @@ for (const ev of G.EVENTS) {
   ok(cases > 1000, `${cases} cas de PV annoncés comparés`);
 }
 
+// Fêlure et Faiblesse se comptent en coups (audit 4.2) : chaque coup d'Attaque consomme une charge,
+// et l'aperçu (intention, PV menacés) annonce exactement ce que les coups infligeront.
+{
+  const R = G.Run;
+  R.newRun('chevalier', 0, []);
+  const c = new G.Combat('gargouille');
+  c.start();
+  const e = c.e;
+  e.block = 0;
+  e.st.fel = 2;
+  const hp0 = e.hp;
+  c.attack(5, 3);
+  ok(hp0 - e.hp === 5 + 3 + 5 + 3 + 5 && !e.st.fel, `Fêlure 2 : trois coups de 5 font ${hp0 - e.hp} au lieu de 21, ${e.st.fel || 0} Fêlure restante`);
+  c.p.st.faib = 1;
+  const hp1 = e.hp;
+  c.attack(6, 2);
+  ok(hp1 - e.hp === 3 + 6 && !c.p.st.faib, `Faiblesse 1 : deux coups de 6 font ${hp1 - e.hp} au lieu de 9`);
+  // un ennemi affaibli qui frappe trois fois un héros fêlé : l'aperçu suit les charges coup par coup
+  e.intent = { name: 'essai', dmg: 6, hits: 3 };
+  e.st.faib = 1;
+  c.p.st.fel = 2;
+  c.p.block = 0;
+  const info = c.intentInfo(e);
+  ok(info.dmgs.join(',') === '6,9,6' && info.total === 21 && !info.even, `aperçu : ${info.dmgs.join('+')} au lieu de 6+9+6`);
+  ok(c.incomingRaw() === 21, `PV menacés : ${c.incomingRaw()} au lieu de 21`);
+  const php = c.p.hp;
+  for (let i = 0; i < 3; i++) c.damage(e, c.p, 6, true, i);
+  ok(php - c.p.hp === 21 && !c.p.st.fel && !e.st.faib, `coups réels : ${php - c.p.hp} au lieu des 21 annoncés`);
+  // les charges ne s'usent plus avec les tours
+  e.st.fel = 2;
+  c.endTurn();
+  ok(e.st.fel === 2, `la Fêlure ne doit plus baisser en fin de tour (${e.st.fel})`);
+}
+
 console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
 process.exit(failed ? 1 : 0);
