@@ -113,7 +113,7 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
     })
   );
   await closeOverlays();
-  for (const [label, fn] of [['menu', 'openMenu'], ['glossaire', 'openGlossary'], ['apparence', 'openLook'], ['son', 'openSound'], ['compte', 'openAccount']]) {
+  for (const [label, fn] of [['menu', 'openMenu'], ['glossaire', 'openGlossary'], ['apparence', 'openLook'], ['son', 'openSound'], ['bilans', 'openData'], ['compte', 'openAccount']]) {
     await step(label, () => page.evaluate((f) => G.UI.shared[f](), fn));
     await closeOverlays();
   }
@@ -173,6 +173,20 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
   await step('defaite', async () => {
     await page.evaluate(() => G.UI.shared.endRun(false, 'veuveCire'));
     await page.waitForTimeout(2500);
+  });
+  // édition d'essai (audit 10.2) : écran de fin d'essai, puis fin de l'ascension
+  await step('fin-essai', async () => {
+    await page.goto(base + '?edition=essai');
+    await page.waitForFunction(() => window.G && G.UI && G.UI.shared && G.UI.shared.openTrialEnd && document.querySelector('#title.show'), null, { timeout: 10000 });
+    await page.evaluate(() => {
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.openTrialEnd();
+    });
+    await page.waitForTimeout(1500);
+  });
+  await step('fin-essai-terminee', async () => {
+    await page.click('#b-trial-end');
+    await page.waitForTimeout(2000);
   });
   // chaque carte, normale et améliorée, dans les deux thèmes, à la taille de la collection (la plus petite) :
   // le texte doit tenir dans son cadre et le nom sur sa ligne

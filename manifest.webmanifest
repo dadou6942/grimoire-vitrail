@@ -1,7 +1,7 @@
 {
   "name": "Grimoire de Vitrail",
   "short_name": "Grimoire",
-  "description": "Un jeu de cartes dark fantasy en vitrail.",
+  "description": "Un deckbuilder court, pensé pour le téléphone, où l’on sertit des vitraux pour déclencher des Éclats.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

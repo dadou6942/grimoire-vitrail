@@ -1,2 +1,8 @@
 .DS_Store
 node_modules/
+# enveloppes natives : copies du jeu et fichiers générés (tools/edition.js, Electron, Capacitor)
+desktop/app/
+desktop/dist/
+mobile/www/
+mobile/ios/
+mobile/android/

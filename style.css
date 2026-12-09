@@ -696,6 +696,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 #end { justify-content: center; align-items: center; text-align: center; gap: 16px; }
 #end h2 { font-size: 46px; color: var(--gold-hi); }
 #end p { max-width: 32ch; font-size: 18px; color: var(--parch-dim); margin: 0; line-height: 1.4; }
+#end p.trial-note { font-size: 15px; font-style: italic; }
 .end-stats { display: flex; gap: 18px; font-family: var(--label); }
 .end-stats div { display: flex; flex-direction: column; align-items: center; }
 .end-stats b { font-size: 26px; font-weight: 400; color: var(--parch); }
@@ -1149,6 +1150,15 @@ html.wide .hero-pick { max-width: 190px; }
 .link-btn.armed { color: #fff; background: #6e1a22; border-radius: 10px; text-decoration: none; padding: 8px 12px; }
 /* Profil */
 .profile-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.profile-top > .tile { min-width: 0; }
+.profile-top .tile.wide { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 10px; padding: 10px 14px; }
+.profile-top .tile.wide .s { justify-self: end; }
+/* petits téléphones (iPhone SE, 320 px) : les trois tuiles tiennent sur la largeur */
+@media (max-width: 359px) {
+  .profile-top { gap: 6px; }
+  .profile-top .tile { padding: 10px 4px 8px; }
+  .profile-top .tile .t { font-size: 15px; }
+}
 #title .version { position: static; margin-top: 12px; }
 /* barre d'onglets : médaillons de verre, « Jouer » en grande rosace */
 .tabbar {

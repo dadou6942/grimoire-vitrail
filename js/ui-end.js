@@ -183,7 +183,13 @@
   }
   UI.runPoster = runPoster;
 
-  function endRun(won, killer) {
+  /**
+   * Fin de l'ascension. opts.trial : fin de l'essai ou de la démo, après le gardien de l'acte I
+   * (audit 10.2) ; la partie compte comme une ascension terminée, sans victoire.
+   */
+  function endRun(won, killer, opts) {
+    const trial = !!(opts && opts.trial);
+    const demo = trial && G.Platform && G.Platform.edition() === 'demo';
     const run = R.run;
     const s = run.stats;
     if (won) R.meta.wins++;
@@ -195,6 +201,8 @@
     const newPalier = victory ? R.recordWin() : null;
     R.dailyEnd(run, won);
     R.saveMeta();
+    // bilan anonyme de la partie, seulement si le joueur l'a accepté (audit 10.3)
+    if (G.Platform) G.Platform.report(run, trial ? 'trial' : victory ? 'win' : 'loss', killer);
     // expérience, niveaux, statistiques et succès
     const xp = G.Meta ? G.Meta.recordRun(run, victory, killer) : null;
     R.clear();
@@ -209,15 +217,17 @@
       : '';
     go('end', () => {
       el.innerHTML =
-        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(victory ? 'win' : 'lose', victory ? 'or' : 'nuit', 220)}"></div>` +
-        `<h2>${run.trueEnd ? T('La première rosace est achevée') : run.secret ? T('La fissure se referme') : cycles ? T('La verrière se brise, la rosace reste sauve') : won ? T('La rosace est sauve') : T('Ton vitrail s’est brisé')}</h2>` +
-        `<p>${run.trueEnd ? T('Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.') : run.secret ? T('La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.') : cycles ? L`Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? L`${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : L`Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
+        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(victory || trial ? 'win' : 'lose', victory || trial ? 'or' : 'nuit', 220)}"></div>` +
+        `<h2>${trial ? (demo ? T('Fin de la démo') : T('Fin de l’essai')) : run.trueEnd ? T('La première rosace est achevée') : run.secret ? T('La fissure se referme') : cycles ? T('La verrière se brise, la rosace reste sauve') : won ? T('La rosace est sauve') : T('Ton vitrail s’est brisé')}</h2>` +
+        `<p>${trial ? T('Le gardien de l’acte I est tombé. La suite t’attend dans le jeu complet : deux autres actes, leurs gardiens, puis l’ascension sans fin.') : run.trueEnd ? T('Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.') : run.secret ? T('La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.') : cycles ? L`Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? L`${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : L`Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
         `<div class="end-stats"><div><b>${run.floor}</b><small>${L`Étages`}</small></div><div><b>${s.kills}</b><small>${L`Ennemis`}</small></div><div><b>${s.cards}</b><small>${L`Cartes jouées`}</small></div>${cycles ? `<div><b>${cycles}</b><small>${L`Boucle${cycles > 1 ? 's' : ''}`}</small></div>` : ''}</div>` +
         xpHTML +
         (newPalier ? `<p class="unlock">${L`Palier ${newPalier} débloqué pour ${G.HEROES[run.hero].name.toLowerCase()} : ${R.FLEAUX[newPalier].name}, ${R.PALIERS[newPalier].charAt(0).toLowerCase() + R.PALIERS[newPalier].slice(1)}`}</p>` : '') +
         (run.trueEnd ? `<p class="unlock">${L`Succès « Le Verrier premier » : la Canne du verrier rejoint les reliques possibles.`}</p>` : '') +
         unlocks.map((id) => `<p class="unlock">${L`${G.HEROES[id].name} s’est éveillé${id === 'sorciere' ? 'e' : ''} !`}</p>`).join('') +
-        `<div class="menu"><button class="btn gold" id="b-again">${L`Nouvelle ascension`}</button>` +
+        `<div class="menu">` +
+        (trial ? trialButtons() : '') +
+        `<button class="btn ${trial ? '' : 'gold'}" id="b-again">${L`Nouvelle ascension`}</button>` +
         `<div class="share-row"><button class="btn sm" id="b-share">${L`Partager l’affiche`}</button><button class="btn sm ghost" id="b-copy">${L`Copier le résumé`}</button></div>` +
         (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">${L`Dépenser mes points`}</button>` : '') +
         `<button class="btn ghost" id="b-home">${L`Accueil`}</button></div>`;
@@ -227,8 +237,65 @@
       const sk = $('#b-skills');
       if (sk) sk.onclick = () => openHome('heroes', run.hero);
       $('#b-home').onclick = () => openHome('play');
+      if (trial) bindTrialButtons(() => UI.toast(T('Merci ! Le jeu complet est débloqué : ta prochaine ascension ira jusqu’au bout.')));
     });
   }
+
+  // ------------------------------------------------------------------ fin de l'essai ou de la démo (audit 10.2)
+  // Démo (Steam) : un lien vers la page du jeu. Essai (mobile) : l'achat unique du jeu complet,
+  // et l'ascension reprend là où elle s'est arrêtée.
+  function trialButtons() {
+    const P = G.Platform;
+    const wish = P.edition() === 'demo' && P.wishlistUrl();
+    return (
+      (wish ? `<button class="btn gold" id="b-wish">${L`Ajouter à ma liste de souhaits`}</button>` : '') +
+      (P.canBuy() ? `<button class="btn gold" id="b-buy">${L`Débloquer le jeu complet`}</button><button class="btn sm ghost" id="b-restore">${L`Restaurer un achat`}</button>` : '')
+    );
+  }
+  function bindTrialButtons(onUnlock) {
+    const P = G.Platform;
+    const wish = $('#b-wish');
+    if (wish) wish.onclick = () => P.openUrl(P.wishlistUrl());
+    const tryIt = (btn, fn, fail) => {
+      if (!btn) return;
+      btn.onclick = async () => {
+        btn.disabled = true;
+        const ok = await fn();
+        btn.disabled = false;
+        if (ok) onUnlock();
+        else UI.toast(fail);
+      };
+    };
+    tryIt($('#b-buy'), P.buy, T('Achat annulé ou impossible pour le moment.'));
+    tryIt($('#b-restore'), P.restore, T('Aucun achat à restaurer pour ce compte.'));
+  }
+  function openTrialEnd() {
+    const run = R.run;
+    const P = G.Platform;
+    if (!run) return openHome('play');
+    if (P.actAllowed(run.act + 1)) return S.nextAct(); // jeu débloqué entre-temps : on poursuit
+    R.saveResume({ screen: 'trial' });
+    const demo = P.edition() === 'demo';
+    const el = $('#end');
+    go('end', () => {
+      el.innerHTML =
+        `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace('win', 'or', 220)}"></div>` +
+        `<h2>${demo ? T('Fin de la démo') : T('Fin de l’essai')}</h2>` +
+        `<p>${T('Le gardien de l’acte I est tombé. La suite t’attend dans le jeu complet : deux autres actes, leurs gardiens, puis l’ascension sans fin.')}</p>` +
+        (demo ? '' : `<p class="trial-note">${P.canBuy() ? T('Un achat unique, sans publicité ni abonnement. Ton ascension reprend là où tu l’as laissée.') : T('Le jeu complet se débloque dans l’application, par un achat unique.')}</p>`) +
+        `<div class="menu">` +
+        trialButtons() +
+        `<button class="btn" id="b-trial-end">${L`Terminer l’ascension`}</button>` +
+        `<button class="btn ghost" id="b-home">${L`Accueil`}</button></div>`;
+      bindTrialButtons(() => {
+        UI.toast(T('Merci ! Le jeu complet est débloqué.'));
+        S.nextAct();
+      });
+      $('#b-trial-end').onclick = () => endRun(false, null, { trial: true });
+      $('#b-home').onclick = () => openHome('play');
+    });
+  }
+  S.openTrialEnd = openTrialEnd;
 
   // ------------------------------------------------------------------ clavier (PC)
   // 1 à 9 (0 = 10e) : choisir une carte, la même touche la joue ; Entrée / Espace : fin du tour ;

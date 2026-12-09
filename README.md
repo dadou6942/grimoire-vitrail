@@ -1,5 +1,7 @@
 # Grimoire de Vitrail
 
+**Un deckbuilder court, pensé pour le téléphone, où l'on sertit des vitraux pour déclencher des Éclats.**
+
 Un jeu de cartes en solo, dans un univers dark fantasy, pensé pour iPhone : en portrait, à une main, en parties de 15 à 20 minutes.
 Toutes les images sont des **vitraux générés par le code** : cellules de verre, plomb, grisaille et lumière qui suit le doigt.
 Il n'y a aucune image, aucune dépendance et pas d'étape de build ; les polices sont hébergées dans le dépôt (`fonts/`), rien n'est demandé à un serveur extérieur.
@@ -236,14 +238,31 @@ et recharge la page (la partie en cours est gardée, et un combat reprend là o�
   peut omettre les `{0}` qui ne servent qu'aux accords du français (pluriels, articles), et n'en ajoute pas.
 - `node tools/i18n-check.js en` : chaque texte du code et des données a sa traduction, aux marques correctes (échoue sinon).
   `--todo` écrit les textes manquants, prêts à traduire ; `--keys` les liste tous en JSON.
-- `node tools/i18n-play.js en [dossier]` : parcourt 37 écrans dans Chromium en anglais (titre, onglets, menus, carte, combat, récompense,
-  marchand, autel, événements, gardien, fin de partie) et échoue si un texte français reste visible ou si une clé manque ;
+- `node tools/i18n-play.js en [dossier]` : parcourt 40 écrans dans Chromium en anglais (titre, onglets, menus, carte, combat, récompense,
+  marchand, autel, événements, gardien, fin de partie, fin d’essai) et échoue si un texte français reste visible ou si une clé manque ;
   il pose aussi chaque carte, normale et améliorée, dans les deux thèmes à la taille de la collection et vérifie que son texte tient
   dans le cadre et son nom sur sa ligne (`node tools/i18n-play.js fr` fait cette vérification en français). Avec un dossier, il garde une capture par écran.
 - Les textes des cartes prennent la plus grande taille qui tient (quatre paliers, mesurés sur la police du thème) :
   une langue aux mots plus longs reste lisible sans toucher à la mise en page.
 - Les Nouveautés ne s'affichent dans une autre langue que pour les versions entièrement traduites.
 - La traduction anglaise est un premier jet : elle doit être relue par un joueur natif, habitué au genre.
+
+## Éditions, boutiques et bilans de partie
+
+Le positionnement (pitch), le modèle d'achat et le protocole de tests sont dans [docs/MARCHE.md](docs/MARCHE.md) (audit 10.1 à 10.3).
+
+- **Éditions** (`js/config.js`, `GRIMOIRE_EDITION.kind`) : `complete` par défaut (tout le jeu, comme jusqu'ici) ; `essai` pour les
+  applications mobiles (l'acte I offert, puis un achat unique débloque la suite, et l'ascension reprend là où elle s'était arrêtée) ;
+  `demo` pour Steam (l'acte I, puis un bouton vers la liste de souhaits). `?edition=essai` ou `?edition=demo` dans l'adresse les fait
+  essayer dans le navigateur.
+- `js/platform.js` lit le pont natif `window.GrimoireNative` (achat, restauration, succès Steam, liens) ; sans lui, rien ne change.
+  `node tools/edition.js <complete|essai|demo> <dossier>` prépare une copie du jeu pour une enveloppe.
+- `desktop/` (Electron et Steam) et `mobile/` (Capacitor, achat intégré) : squelettes **non testés**, à lancer sur de vraies machines ;
+  leurs README disent ce qui reste à faire.
+- **Bilans anonymes** (Réglages) : désactivés par défaut. Acceptés, ils notent à la fin de chaque partie le héros, le palier, la salle
+  et l'ennemi de la défaite, les cartes, reliques et vitraux pris, sans rien qui identifie le joueur. Ils restent sur l'appareil
+  (copiables pour les tests filmés) et ne sont envoyés que si `GRIMOIRE_TELEMETRY.url` est réglée. `node tools/reports.js bilans.json`
+  les résume.
 
 ## Structure
 
@@ -261,7 +280,8 @@ js/data-events.js       événements et Nouveautés (`G.NEWS`)
 js/engine.js            partie en cours, carte, vitraux, réputation, règles de combat, sauvegardes et migrations
 js/meta.js              expérience, compétences, pactes, succès, collection, statistiques
 js/cloud.js             comptes en ligne (Supabase) et synchronisation
-js/config.js            adresse et clé publique du projet Supabase (vides = sans compte)
+js/config.js            adresse et clé publique du projet Supabase (vides = sans compte), édition du jeu, adresse des bilans anonymes
+js/platform.js          édition (complète, essai, démo), achat unique, pont natif (Steam, mobile), bilans de partie anonymes
 js/art.js               générateur de vitraux (Voronoï, plomb, grisaille, motifs et figures)
 js/fx.js                éclats de verre (pré-découpés), étincelles, poussières, transition en rosace
 js/audio.js             son : bruitages et musique synthétisés (Web Audio), volumes musique et effets
@@ -287,6 +307,10 @@ tools/e2e.js            parcours d’interface dans Chromium (Playwright) : node
 tools/check-version.js  vérifie que le numéro de version est le même partout et que chaque script est précaché
 tools/i18n-check.js     traductions complètes et marques correctes : node tools/i18n-check.js en (--todo : textes à traduire)
 tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés, cartes qui débordent, variantes B comprises) : node tools/i18n-play.js en
+tools/edition.js        copie du jeu dans une édition donnée, pour une enveloppe native : node tools/edition.js demo desktop/app
+tools/reports.js        résumé des bilans de partie anonymes (tests filmés, serveur) : node tools/reports.js bilans.json
+desktop/, mobile/       enveloppes Steam (Electron) et mobiles (Capacitor), squelettes non testés
+docs/MARCHE.md          pitch, modèle d'achat, protocole de tests filmés, démo de Next Fest
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 

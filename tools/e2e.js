@@ -320,6 +320,46 @@ const check = (ok, label, extra) => {
     const muted = await page.evaluate(() => ({ playing: G.Audio.playing(), saved: JSON.parse(localStorage.getItem('grimoire-vitrail.settings')).music }));
     check(muted.playing === null && muted.saved === 0, 'couper la musique l’arrête et s’enregistre', muted);
     await page.click('#snd-ok');
+
+    // éditions (audit 10.2) : le jeu complet enchaîne l'acte II ; l'essai s'arrête après l'acte I sur son écran de fin,
+    // « Terminer l'ascension » compte la partie, et le bilan anonyme n'est noté qu'avec l'accord du joueur (10.3)
+    await page.evaluate(() => {
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.nextAct();
+    });
+    await page.waitForTimeout(1500); // la transition vers la carte de l'acte II se termine
+    const full = await page.evaluate(() => G.Run.run.act);
+    check(full === 2, 'jeu complet : après le gardien de l’acte I, l’acte II', full);
+    const trial = await ctx.newPage();
+    trial.on('pageerror', (e) => errors.push(e.message));
+    await trial.goto(base + '?edition=essai');
+    await trial.waitForFunction(() => window.G && G.UI && G.UI.shared && G.UI.shared.nextAct && document.querySelector('#title.show'), null, { timeout: 10000 });
+    await trial.evaluate(() => G.UI.shared.openData());
+    await trial.waitForSelector('#dt-seg', { timeout: 3000 });
+    await trial.click('#dt-seg button[data-v="1"]');
+    await trial.waitForTimeout(200);
+    const consent = await trial.evaluate(() => JSON.parse(localStorage.getItem('grimoire-vitrail.settings')).telemetry);
+    await trial.click('#dt-ok');
+    check(consent === true, 'bilans anonymes : l’accord du joueur s’enregistre', consent);
+    await trial.evaluate(() => {
+      G.Platform.clearReports();
+      G.Run.newRun('chevalier', 0, []);
+      G.UI.shared.nextAct();
+    });
+    await trial.waitForSelector('#b-trial-end', { timeout: 5000 });
+    await trial.waitForTimeout(400);
+    const tr = await trial.evaluate(() => ({ title: document.querySelector('#end h2').textContent, act: G.Run.run.act, resume: G.Run.run.resume && G.Run.run.resume.screen, buy: !!document.querySelector('#b-buy') }));
+    check(tr.title === 'Fin de l’essai' && tr.act === 1 && tr.resume === 'trial' && !tr.buy, 'essai : après l’acte I, l’écran de fin d’essai remplace l’acte II (sans boutique, pas de bouton d’achat)', tr);
+    await trial.click('#b-trial-end');
+    await trial.waitForSelector('#b-again', { timeout: 5000 });
+    const te = await trial.evaluate(() => ({ title: document.querySelector('#end h2').textContent, run: !!G.Run.run, reports: G.Platform.reports().map((r) => r.outcome) }));
+    check(te.title === 'Fin de l’essai' && !te.run && te.reports.join() === 'trial', 'essai : « Terminer l’ascension » compte la partie et note un bilan', te);
+    await trial.evaluate(() => {
+      G.UI.settings.telemetry = false;
+      G.UI.shared.saveSettings();
+      G.Platform.clearReports();
+    });
+    await trial.close();
   } catch (e) {
     check(false, 'parcours interrompu : ' + e.message);
   }

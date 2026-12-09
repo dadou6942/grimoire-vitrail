@@ -246,6 +246,7 @@
     }
     if (got.length) {
       R.saveMeta();
+      if (G.Platform) for (const a of got) G.Platform.achievement(a.id); // succès Steam (audit 10.2)
       if (G.UI && G.UI.onAchievements) G.UI.onAchievements(got);
     }
     return got;

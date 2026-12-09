@@ -1,0 +1,25 @@
+{
+  "name": "grimoire-vitrail-desktop",
+  "private": true,
+  "description": "Enveloppe de bureau (Steam) de Grimoire de Vitrail — squelette non testé, voir README.md",
+  "main": "main.js",
+  "scripts": {
+    "game": "node ../tools/edition.js complete app",
+    "game:demo": "node ../tools/edition.js demo app --wishlist=https://store.steampowered.com/app/APP_ID/",
+    "start": "electron .",
+    "dist": "electron-builder --dir"
+  },
+  "dependencies": {
+    "steamworks.js": "latest"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "fr.grimoire-vitrail.desktop",
+    "productName": "Grimoire de Vitrail",
+    "files": ["main.js", "preload.js", "app/**/*"],
+    "directories": { "output": "dist" }
+  }
+}

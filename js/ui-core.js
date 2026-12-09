@@ -651,6 +651,49 @@
     });
   }
 
+  // ---- bilans de partie anonymes (audit 10.3) : désactivés tant que le joueur ne les accepte pas
+  const dataLabel = () => (UI.settings.telemetry ? T('activés') : T('désactivés'));
+  function openData(back) {
+    const ov = $('#menu');
+    const P = G.Platform;
+    const on = !!UI.settings.telemetry;
+    const n = P ? P.reports().length : 0;
+    ov.classList.add('sheet-ov');
+    ov.innerHTML =
+      `<div class="sheet" role="dialog" aria-label="${L`Bilans anonymes`}"><div class="handle"></div>` +
+      `<div class="sheet-head"><h2>${L`Bilans anonymes`}</h2><span>${L`Facultatifs`}</span></div>` +
+      `<div class="look-sheet">` +
+      `<div class="data-text"><p class="foot">${T('Pour aider à équilibrer le jeu, chaque fin de partie peut laisser un court bilan : le héros, le palier, la salle de la défaite, les cartes et les reliques prises, la durée. Rien qui permette de t’identifier : ni nom, ni compte, ni appareil.')}</p>` +
+      `<p class="foot">${P && P.telemetryUrl() ? T('Les bilans sont envoyés aux auteurs du jeu, sans aucun identifiant.') : T('Cette version n’envoie rien : les bilans restent sur ton appareil, et tu peux les copier pour les partager.')}</p></div>` +
+      `<div class="look-row"><div class="lab">${L`Bilans de partie`}</div><div class="seg" id="dt-seg"><button data-v="1" class="${on ? 'on' : ''}">${L`Oui`}</button><button data-v="0" class="${on ? '' : 'on'}">${L`Non`}</button></div></div>` +
+      (n ? `<div class="look-row"><div class="lab">${L`Sur cet appareil : ${n} bilan${n > 1 ? 's' : ''}`}</div><div class="seg"><button id="dt-copy">${L`Copier`}</button><button id="dt-clear">${L`Effacer`}</button></div></div>` : '') +
+      `</div>` +
+      `<button class="btn gold" id="dt-ok">${L`Terminé`}</button></div>`;
+    ov.classList.add('show');
+    const done = () => {
+      ov.classList.remove('show');
+      if (back) back();
+    };
+    $('#dt-ok').onclick = done;
+    ov.onclick = (e) => {
+      if (e.target === ov) done();
+    };
+    ov.querySelectorAll('#dt-seg button').forEach((b) => {
+      b.onclick = () => {
+        UI.settings.telemetry = b.dataset.v === '1';
+        saveSettings();
+        openData(back);
+      };
+    });
+    if ($('#dt-copy')) $('#dt-copy').onclick = () => S.copyText(JSON.stringify(P.reports(), null, 1));
+    if ($('#dt-clear')) {
+      $('#dt-clear').onclick = () => {
+        P.clearReports();
+        openData(back);
+      };
+    }
+  }
+
   // ---- menu de pause
   function openMenu() {
     const ov = $('#menu');
@@ -668,6 +711,7 @@
       tile('m-speed', 'speed', T('Animations'), motionLabel()) +
       tile('m-look', 'rose', T('Apparence'), UI.settings.theme === 'nuit' ? T('Nuit') : T('Jour')) +
       tile('m-sound', 'sound', T('Son'), soundLabel()) +
+      tile('m-data', 'log', T('Bilans anonymes'), dataLabel()) +
       tile('m-gloss', 'bulb', T('Glossaire'), T('règles en bref')) +
       tile('m-news', 'bulb', T('Nouveautés'), T('version ') + (window.GRIMOIRE_VERSION || '')) +
       tile('m-tuto', 'bulb', T('Conseils'), T('les revoir')) +
@@ -704,6 +748,7 @@
     };
     $('#m-look').onclick = () => openLook(() => openMenu());
     $('#m-sound').onclick = () => openSound(() => openMenu());
+    $('#m-data').onclick = () => openData(() => openMenu());
     $('#m-gloss').onclick = () => openGlossary(() => openMenu());
     $('#m-news').onclick = () => openNews(() => openMenu());
     if ($('#m-log')) $('#m-log').onclick = () => S.openLog(() => openMenu());
@@ -899,7 +944,7 @@
     true
   );
 
-  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7 };
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7, telemetry: false };
   const ACCENTS = [
     [T('Rubis'), '#a3202f'],
     [T('Cobalt'), '#2a56b8'],
@@ -967,5 +1012,5 @@
   const cycleTag = (run) => (run && run.cycle ? L`Boucle ${run.cycle + 1} · ` : '');
   const whereText = () => L`${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, TM, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, soundLabel, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, TM, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openData, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, dataLabel, soundLabel, topbar, tutorial, whereText });
 })(window.G = window.G || {});

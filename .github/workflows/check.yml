@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: 22
       - name: Syntaxe de tous les scripts
-        run: for f in js/*.js js/lang/*.js sw.js tools/*.js; do node --check "$f" || exit 1; done
+        run: for f in js/*.js js/lang/*.js sw.js tools/*.js desktop/*.js mobile/*.js; do node --check "$f" || exit 1; done
       - name: Versions cohérentes (index.html, sw.js)
         run: node tools/check-version.js
       - name: Sauvegardes et règles

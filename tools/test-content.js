@@ -340,5 +340,69 @@ for (const ev of G.EVENTS) {
   }
 }
 
-console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
-process.exit(failed ? 1 : 0);
+// Plateformes (audit 10.2 et 10.3) : l'essai et la démo s'arrêtent après l'acte I, l'achat unique passe
+// par le pont natif, les bilans de partie n'existent qu'avec l'accord du joueur et ne portent aucun identifiant.
+async function platformChecks() {
+  const loadPlatform = (edition, native) => {
+    const mem = {};
+    const c = {
+      window: { G, GRIMOIRE_EDITION: edition, GRIMOIRE_TELEMETRY: { url: '' }, GrimoireNative: native, GRIMOIRE_VERSION: 'test' },
+      G, console, Math, JSON, Promise, Object, Array, String, Number, Set,
+      setTimeout: (f) => f(),
+      localStorage: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => (mem[k] = String(v)), removeItem: (k) => delete mem[k] },
+    };
+    vm.createContext(c);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'platform.js'), 'utf8'), c);
+    return { P: G.Platform, mem };
+  };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  let { P } = loadPlatform(undefined, undefined);
+  ok(P.edition() === 'complete' && P.actAllowed(3) && P.unlocked() && !P.canBuy(), 'édition complète par défaut : tout le jeu, rien à acheter');
+  ({ P } = loadPlatform({ kind: 'essai' }, undefined));
+  ok(P.actAllowed(1) && !P.actAllowed(2) && !P.canBuy(), 'essai sans boutique : acte I seulement, pas d’achat');
+  ok((await P.buy()) === false && !P.unlocked(), 'essai sans boutique : l’achat échoue proprement');
+  const got = [];
+  const shop = { owned: async () => false, buy: async () => true, restore: async () => false, achievement: (id) => got.push(id) };
+  let mem;
+  ({ P, mem } = loadPlatform({ kind: 'essai' }, shop));
+  await tick();
+  ok(P.canBuy() && !P.unlocked(), 'essai dans l’application : achat proposé');
+  ok((await P.buy()) === true && P.unlocked() && P.actAllowed(2) && mem['grimoire-vitrail.unlocked'] === '1', 'achat unique : le jeu complet est débloqué et retenu');
+  P.achievement('premier');
+  ok(got.join() === 'premier', 'succès transmis au pont natif (Steam)');
+  ({ P } = loadPlatform({ kind: 'essai' }, { owned: async () => true }));
+  await tick();
+  ok(P.unlocked(), 'essai : un achat déjà fait est retrouvé au lancement');
+  ({ P } = loadPlatform({ kind: 'demo', wishlistUrl: 'https://example.invalid/app' }, shop));
+  ok(!P.actAllowed(2) && !P.canBuy() && P.wishlistUrl() === 'https://example.invalid/app', 'démo : acte I, lien vers la page du jeu, pas d’achat');
+
+  // bilans de partie
+  ({ P, mem } = loadPlatform(undefined, undefined));
+  const prevUI = G.UI;
+  G.UI = Object.assign({}, prevUI, { settings: { telemetry: false } });
+  R.newRun('chevalier', 0, []);
+  R.addCard('estocVerre', true);
+  R.addCard(G.HEROES.chevalier.deck[0]);
+  const taken = P.cardsTaken(R.run);
+  ok(taken.length === 2 && taken.includes('estocVerre+') && taken.includes(G.HEROES.chevalier.deck[0]), `cartes prises : ${taken.join(', ')}`);
+  ok(P.report(R.run, 'loss', 'x') === null && !mem['grimoire-vitrail.reports'], 'bilans refusés par défaut : rien n’est noté');
+  G.UI.settings.telemetry = true;
+  R.run.pending = { type: 'elite' };
+  const rep = P.report(R.run, 'loss', 'gargouille');
+  const FIELDS = 'format version edition lang input hero palier mutator pacts daily outcome act cycle floor room killer minutes taken relics vitraux';
+  ok(rep && Object.keys(rep).join(' ') === FIELDS, `bilan : seulement les champs prévus (${rep && Object.keys(rep).join(' ')})`);
+  ok(rep.room === 'elite' && rep.killer === 'gargouille' && rep.hero === 'chevalier', 'bilan : salle et ennemi de la défaite');
+  const win = P.report(R.run, 'win', 'gargouille');
+  ok(win.room === null && win.killer === null, 'bilan d’une victoire : ni salle ni ennemi de défaite');
+  for (let i = 0; i < 50; i++) P.report(R.run, 'win', null);
+  ok(P.reports().length === 40, `bilans gardés sur l’appareil : 40 au plus (${P.reports().length})`);
+  P.clearReports();
+  ok(P.reports().length === 0, 'bilans effacés');
+  G.UI = prevUI;
+  R.clear();
+}
+
+platformChecks().then(() => {
+  console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
+  process.exit(failed ? 1 : 0);
+});

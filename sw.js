@@ -6,7 +6,7 @@ const VERSION = '2.12.0';
 const CACHE = 'grimoire-vitrail-' + VERSION;
 // tout le nécessaire est mis en cache dès l'installation : le jeu s'ouvre hors ligne dès le premier lancement.
 // Les fichiers versionnés (?v=…) correspondent exactement aux adresses demandées par index.html.
-const VERSIONED = ['style.css', 'theme.css', 'fonts/fonts.css', 'js/i18n.js', 'js/lang/en.js', 'js/data.js', 'js/data-cards.js', 'js/data-enemies.js', 'js/data-world.js', 'js/data-events.js', 'js/engine.js', 'js/config.js', 'js/cloud.js', 'js/meta.js', 'js/art.js', 'js/fx.js', 'js/audio.js', 'js/ui-core.js', 'js/ui-home.js', 'js/ui-combat.js', 'js/ui-shop.js', 'js/ui-deck.js', 'js/ui-end.js'];
+const VERSIONED = ['style.css', 'theme.css', 'fonts/fonts.css', 'js/i18n.js', 'js/lang/en.js', 'js/data.js', 'js/data-cards.js', 'js/data-enemies.js', 'js/data-world.js', 'js/data-events.js', 'js/engine.js', 'js/config.js', 'js/cloud.js', 'js/platform.js', 'js/meta.js', 'js/art.js', 'js/fx.js', 'js/audio.js', 'js/ui-core.js', 'js/ui-home.js', 'js/ui-combat.js', 'js/ui-shop.js', 'js/ui-deck.js', 'js/ui-end.js'];
 const FONTS = ['EBGaramond.woff2', 'EBGaramond-italic.woff2', 'Grenze.woff2', 'GrenzeGotisch.woff2', 'DMSerifDisplay.woff2', 'DMSans.woff2', 'Fraunces.woff2'].map((f) => 'fonts/' + f);
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png']
   .concat(VERSIONED.map((u) => u + '?v=' + VERSION), FONTS);

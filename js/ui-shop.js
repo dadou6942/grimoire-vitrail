@@ -314,6 +314,8 @@
 
   function nextAct() {
     const run = R.run;
+    // édition d'essai ou de démo : l'ascension s'arrête après le gardien de l'acte I (audit 10.2)
+    if (run.act < 3 && G.Platform && !G.Platform.actAllowed(run.act + 1)) return S.openTrialEnd();
     if (run.act >= 3) {
       R.startNextCycle();
       go('map', renderMap).then(() => UI.toast(L`Boucle ${run.cycle + 1} · le vitrail se reforme — PV restaurés`));
@@ -573,5 +575,5 @@
     if (savedResult) showResult(savedResult);
   }
 
-  Object.assign(S, { onCombatWon, renderAltar, renderEvent, renderReward, renderShop });
+  Object.assign(S, { nextAct, onCombatWon, renderAltar, renderEvent, renderReward, renderShop });
 })(window.G = window.G || {});

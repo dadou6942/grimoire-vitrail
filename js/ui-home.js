@@ -274,6 +274,7 @@
       `<button class="tile" id="pf-sound">${icon('sound')}<span class="t">${L`Son`}</span><span class="s">${S.soundLabel()}</span></button>` +
       `<button class="tile" id="pf-gloss">${icon('bulb')}<span class="t">${L`Glossaire`}</span><span class="s">${L`règles en bref`}</span></button>` +
       `<button class="tile" id="pf-tuto">${icon('bulb')}<span class="t">${L`Conseils`}</span><span class="s">${L`les revoir`}</span></button>` +
+      `<button class="tile wide" id="pf-data">${icon('log')}<span class="t">${L`Bilans anonymes`}</span><span class="s">${S.dataLabel()}</span></button>` +
       `</div>` +
       (G.Cloud && G.Cloud.enabled() ? `<div class="foot acc-line">${esc(cloudLine())}</div>` : '') +
       `<div class="stats-body"></div>` +
@@ -285,6 +286,7 @@
     };
     $('#pf-look').onclick = () => openLook(() => renderTitle());
     $('#pf-sound').onclick = () => S.openSound(() => renderTitle());
+    $('#pf-data').onclick = () => S.openData(() => renderTitle());
     $('#pf-gloss').onclick = () => openGlossary(() => renderTitle());
     $('#pf-tuto').onclick = () => {
       UI.settings.tuto = {};
@@ -301,6 +303,7 @@
     const st = run.resume;
     const d = run.pending;
     if (st && st.screen === 'combat' && st.snap) return go('combat', () => S.startCombat(null, st.type, st.mod, st));
+    if (st && st.screen === 'trial') return S.openTrialEnd();
     if (st && st.screen === 'reward') {
       S.C.type = st.type;
       return go('reward', () => S.renderReward(st.rw));

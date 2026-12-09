@@ -1,0 +1,20 @@
+{
+  "name": "grimoire-vitrail-mobile",
+  "private": true,
+  "description": "Applications iPhone et Android de Grimoire de Vitrail (Capacitor) — squelette non testé, voir README.md",
+  "scripts": {
+    "game": "node ../tools/edition.js essai www --native=native.js",
+    "sync": "npm run game && cap sync",
+    "ios": "npm run sync && cap open ios",
+    "android": "npm run sync && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest",
+    "@revenuecat/purchases-capacitor": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}
