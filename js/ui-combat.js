@@ -312,8 +312,11 @@
 
   function setCardWidth() {
     const wide = document.documentElement.classList.contains('wide');
+    const big = document.documentElement.classList.contains('big-text'); // grands textes : cartes plus grandes
     const w = Math.min(stageW(), wide ? 860 : 520);
-    const cw = Math.max(92, Math.min(wide ? 152 : 120, Math.floor(w * (wide ? 0.2 : 0.29))));
+    const cw = big
+      ? Math.max(116, Math.min(wide ? 182 : 140, Math.floor(w * (wide ? 0.23 : 0.34))))
+      : Math.max(92, Math.min(wide ? 152 : 120, Math.floor(w * (wide ? 0.2 : 0.29))));
     document.documentElement.style.setProperty('--cw', cw + 'px');
   }
 
@@ -646,7 +649,16 @@
     const aimed = aim && C.combat.enemies.length > 1 ? C.combat.enemies.find((x) => x.uid === aim) : null;
     hint.textContent = aimed ? T('Relâche pour viser : ') + aimed.name : T('Relâche pour jouer');
     hint.classList.toggle('show', playable);
+    if (playable) placeHint(hint);
     el.style.transform = `translateX(calc(-50% + ${sx(dx) + parseBaseX(el)}px)) translateY(${sx(dy) - 30}px) rotate(${Math.max(-6, Math.min(6, sx(dx) * 0.04))}deg) scale(1.12)`;
+  }
+  /** L'invite de jeu se pose juste au-dessus des barres de vie des ennemis : elle ne cache ni leurs PV ni les tiens. */
+  function placeHint(hint) {
+    const parent = hint.offsetParent;
+    const bars = [...document.querySelectorAll('#combat .foes .e-bar')].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0);
+    if (!parent || !bars.length) return;
+    const y = (Math.min(...bars.map((r) => r.top)) - parent.getBoundingClientRect().top) / UI.S - hint.offsetHeight - 6;
+    hint.style.top = Math.max(8, Math.round(y)) + 'px';
   }
   /** Ennemi vivant sous le point (x, y), avec une marge généreuse pour le doigt. */
   function foeAt(x, y) {
@@ -710,6 +722,7 @@
     if (hint) {
       hint.textContent = C.combat.canPlay(card) ? T('Touche encore pour jouer') : G.cardCost(card) < 0 ? T('Carte injouable') : T('Pas assez d’Encre');
       hint.classList.add('show');
+      placeHint(hint);
     }
   }
 

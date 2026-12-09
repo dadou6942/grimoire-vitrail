@@ -26,6 +26,7 @@
         d.setAttribute('data-theme', s.theme === 'nuit' ? 'nuit' : 'jour');
         if (s.theme === 'nuit') document.querySelector('meta[name=theme-color]').setAttribute('content', '#0b0710');
         if (s.reduce) d.classList.add('reduce-motion');
+        if (s.bigText) d.classList.add('big-text');
         if (s.theme !== 'nuit' && s.accent) d.style.setProperty('--accent', s.accent);
         var f = { dm: "'DM Serif Display', Georgia, serif", fraunces: "'Fraunces', Georgia, serif", gothic: "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif" }[s.titleFont];
         if (f) d.style.setProperty('--display', f);

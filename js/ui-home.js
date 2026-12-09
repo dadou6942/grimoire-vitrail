@@ -536,6 +536,7 @@
       `<p class="cross-hint">${boss ? T('Le gardien t’attend en haut de la nef.') : run.at === null && run.step > 0 ? T('Choisis ta prochaine salle.') : run.step === 0 ? T('Choisis où entrer : la carte montre où chaque chemin mène.') : T('Suis un des chemins lumineux.')}</p>` +
       `<div class="door-detail"></div>`;
     bindTopbar(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => spreadLabels(el)));
     // la légende se pose dans un coin de la carte (elle ne repousse ni les salles ni le bouton « Franchir ») ;
     // ouverte d'elle-même pour qui n'a jamais gagné, elle se replie dès qu'on touche une salle
     const leg = $('.map-legend', el);
@@ -576,6 +577,40 @@
   }
 
   /** Légende repliable de la carte : un pictogramme par type de salle présent dans l'acte. */
+  /** Noms de salles voisines qui se chevauchent (petits écrans) : on les écarte, sans sortir de la carte. */
+  function spreadLabels(el) {
+    const board = $('.map-board', el);
+    if (!board) return;
+    const s = UI.S || 1;
+    const box = board.getBoundingClientRect();
+    const items = [...el.querySelectorAll('.mn-lab')]
+      .map((l) => {
+        l.style.marginLeft = '';
+        return { l, r: l.getBoundingClientRect(), dx: 0 };
+      })
+      .filter((x) => x.r.width > 0)
+      .sort((a, b) => a.r.left - b.r.left);
+    const move = (x, d) => {
+      x.dx += d;
+      x.r = { left: x.r.left + d, right: x.r.right + d, top: x.r.top, bottom: x.r.bottom };
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 1; i < items.length; i++) {
+        const a = items[i - 1];
+        const b = items[i];
+        if (a.r.bottom <= b.r.top || b.r.bottom <= a.r.top) continue; // pas à la même hauteur
+        const over = a.r.right + 4 - b.r.left;
+        if (over <= 0) continue;
+        move(a, -over / 2);
+        move(b, over / 2);
+      }
+      for (const x of items) {
+        if (x.r.left < box.left + 2) move(x, box.left + 2 - x.r.left);
+        if (x.r.right > box.right - 2) move(x, box.right - 2 - x.r.right);
+      }
+    }
+    for (const x of items) if (x.dx) x.l.style.marginLeft = Math.round(x.dx / s) + 'px';
+  }
   function legend(rows) {
     const types = ['combat', 'elite', 'event', 'merchant', 'altar', 'treasure'].filter((t) => rows.some((row) => row.some((n) => n.type === t)));
     types.push('boss');

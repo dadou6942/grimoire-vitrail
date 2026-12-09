@@ -2331,4 +2331,8 @@ window.G.I18N.add('en', {
   "{0} s’est éveillé{1} : un nouveau porteur t’attend !": "{0} has awakened: a new bearer awaits you!",
   "… et {0} autres succès, à retrouver dans l’onglet Succès": "… and {0} other achievements, listed in the Achievements tab",
   "Pendant cette ascension": "During this ascent",
+  "Taille des textes": "Text size",
+  "Normale": "Normal",
+  "Grands textes": "Large text",
+  "cartes et bulles plus grandes": "bigger cards and tips",
 });

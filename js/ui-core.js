@@ -108,20 +108,23 @@
     '#tip',
     '.screen.show .topbar',
     '.screen.show .panel-head',
+    '.screen.show .shop-sec',
     '#combat.show .hand',
     '#combat.show .drop-hint.show',
   ].join(',');
+  // un bandeau évite aussi, ses premières secondes, ce qu'on peut toucher : cartes, choix, boutons
+  const CHOICES = '.screen.show .card, .screen.show .choice, .screen.show button';
   // places possibles : le haut de la boîte, en part de la hauteur de l'écran
   const SPOTS = { toast: [0.34, 0.16, 0.5, 0.64, 0.25, 0.76], ach: [0.13, 0.3, 0.48, 0.64] };
   const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
   /** Pose la boîte à la place la moins couverte ; renvoie la surface qui chevauche encore une consigne. */
-  function placeNote(el, kind) {
+  function placeNote(el, kind, strict) {
     const s = UI.S || 1;
     const W = window.innerWidth / s;
     const H = window.innerHeight / s;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    const rects = [...document.querySelectorAll(BLOCKERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+    const rects = [...document.querySelectorAll(strict ? BLOCKERS + ',' + CHOICES : BLOCKERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
     let best = null;
     for (const f of SPOTS[kind]) {
       const top = Math.round(Math.min(H * f, H - h - 8));
@@ -152,8 +155,10 @@
     if (item.kind === 'ach') el.innerHTML = item.html;
     else el.textContent = item.text;
     el.classList.remove('show');
-    const over = placeNote(el, item.kind);
-    if (over > 0 && (item.kind === 'ach' || Date.now() - item.at < 2500)) {
+    const waited = Date.now() - item.at;
+    const strict = item.kind === 'ach' && waited < 6000;
+    const over = placeNote(el, item.kind, strict);
+    if (over > 0 && (item.kind === 'ach' || waited < 2500)) {
       pumpNotes.wait = setTimeout(pumpNotes, 250);
       return;
     }
@@ -164,7 +169,7 @@
     noteCur = { item, el, since: Date.now() };
     noteCur.timer = setTimeout(endNote, noteDur(item));
     // une consigne apparaît sous la boîte : elle se déplace
-    noteCur.watch = setInterval(() => placeNote(el, item.kind), 300);
+    noteCur.watch = setInterval(() => placeNote(el, item.kind, strict), 300);
   }
   /** Un nouveau message : celui qui est affiché lui cède la place après un court instant. */
   function hurryNote() {
@@ -666,6 +671,7 @@
         : `<div class="look-row"><div class="lab">${L`Couleur d’accent`}</div><div class="swatches" data-key="accent">` +
           ACCENTS.map(([n, c]) => `<button data-v="${c}" aria-label="${n}" title="${n}" class="${(st.accent || ACCENTS[0][1]) === c ? 'on' : ''}" style="background:${c}"></button>`).join('') +
           `</div></div>`) +
+      `<div class="look-row"><div class="lab">${L`Taille des textes`}</div><div class="seg" data-key="bigText"><button data-v="0" class="${st.bigText ? '' : 'on'}">${L`Normale`}</button><button data-v="1" class="${st.bigText ? 'on' : ''}">${L`Grands textes`}<small>${L`cartes et bulles plus grandes`}</small></button></div></div>` +
       `<div class="look-row"><div class="lab">${L`Police des titres`}</div>${seg('titleFont', Object.entries(TITLE_FONTS).map(([k, v]) => [k, v[0]]))}<div class="font-demo">${L`Grimoire de Vitrail`}</div></div>` +
       `<div class="look-row"><div class="lab">${L`Fin de tour automatique`}</div><div class="seg" data-key="autoEnd"><button data-v="1" class="${st.autoEnd !== false ? 'on' : ''}">${L`Oui`}<small>${L`plus de carte jouable`}</small></button><button data-v="0" class="${st.autoEnd === false ? 'on' : ''}">${L`Non`}</button></div></div>` +
       (navigator.vibrate ? `<div class="look-row"><div class="lab">${L`Vibrations`}</div><div class="seg" data-key="vibrate"><button data-v="1" class="${st.vibrate !== false ? 'on' : ''}">${L`Oui`}<small>${L`coups, dégâts`}</small></button><button data-v="0" class="${st.vibrate === false ? 'on' : ''}">${L`Non`}</button></div></div>` : '') +
@@ -683,7 +689,7 @@
     ov.querySelectorAll('[data-key]').forEach((grp) => {
       grp.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          const flag = grp.dataset.key === 'vibrate' || grp.dataset.key === 'autoEnd';
+          const flag = grp.dataset.key === 'vibrate' || grp.dataset.key === 'autoEnd' || grp.dataset.key === 'bigText';
           st[grp.dataset.key] = flag ? b.dataset.v === '1' : b.dataset.v;
           if (grp.dataset.key === 'vibrate') haptic(1);
           saveSettings();
@@ -1037,7 +1043,7 @@
     true
   );
 
-  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7, telemetry: false };
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7, telemetry: false, bigText: false };
   const ACCENTS = [
     [T('Rubis'), '#a3202f'],
     [T('Cobalt'), '#2a56b8'],
@@ -1062,6 +1068,12 @@
     if (f && st.titleFont !== 'dm') root.style.setProperty('--display', f[1]);
     else root.style.removeProperty('--display');
     root.classList.toggle('reduce-motion', !!st.reduce);
+    // grands textes (audit 2.2) : cartes et bulles plus grandes ; la main se recompose
+    if (root.classList.contains('big-text') !== !!st.bigText) {
+      root.classList.toggle('big-text', !!st.bigText);
+      if (S.setCardWidth) S.setCardWidth();
+      if (S.current === 'combat' && S.layoutHand) S.layoutHand();
+    }
     if (G.FX && G.FX.setDust) G.FX.setDust(dustWanted());
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', nuit ? '#0b0710' : '#efe6d4');

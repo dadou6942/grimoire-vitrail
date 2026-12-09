@@ -287,6 +287,23 @@ const check = (ok, label, extra) => {
       check(auto ? t1 > t0 : t1 === t0, auto ? 'plus de carte jouable : le tour se termine seul' : 'fin de tour automatique coupée : le tour reste ouvert', { t0, t1 });
     }
     await page.evaluate(() => (G.UI.settings.autoEnd = true));
+    // grands textes (audit 2.2) : cartes plus grandes, et la main tient toujours à l'écran
+    const big = await page.evaluate(async () => {
+      const cw = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'));
+      const before = cw();
+      G.UI.settings.bigText = true;
+      G.UI.shared.applyLook();
+      await new Promise((r) => setTimeout(r, 700));
+      const after = cw();
+      const inside = [...document.querySelectorAll('#combat .hand .card')].every((c) => {
+        const r = c.getBoundingClientRect();
+        return r.left >= -1 && r.right <= innerWidth + 1;
+      });
+      G.UI.settings.bigText = false;
+      G.UI.shared.applyLook();
+      return { before, after, inside };
+    });
+    check(big.after > big.before && big.inside, 'grands textes : cartes plus grandes, la main tient à l’écran', big);
     // collection : verrière des gardiens et journal
     await page.evaluate(() => G.UI.shared.openHome('collection'));
     await page.waitForSelector('.hub-heroes button[data-c="journal"]', { timeout: 5000 });

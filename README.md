@@ -227,6 +227,14 @@ Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière d
 
 **Lisibilité (2.12)** : en combat, chaque carte de la main porte une puce de valeur clé (épée = dégâts après bonus, bouclier = armure, ×2 pour les coups multiples) visible même quand les cartes se chevauchent ; l'Encre et les piles (Pioche, Défausse) sont nommées ; la carte de l'acte étiquette les salles accessibles ; au premier lancement l'accueil masque Palier, Pactes, Voie et la Verrière du jour jusqu'à la première ascension terminée.
 
+**Taille des textes (audit 2.2)** : aucun texte d'interface sous 13 px (12 px pour les compteurs : PV des ennemis groupés,
+pastilles de nombre). Le texte des cartes suit leur taille : sur un iPhone 14, de 8 à 13 px selon sa longueur dans la main et
+les grilles, un peu plus sur la carte levée (×1,15), en entier sur la carte en grand (appui long). Apparence > **Grands textes**
+agrandit les cartes (main, grilles à deux colonnes, carte en grand), les infobulles, les conseils et les messages : le texte
+des cartes atteint alors 12,5 à 13 px sur un iPhone 14 ; sur un iPhone SE (4,7 pouces), la main reste à 116 px de large
+(11,4 px de texte, 13 px sur la carte levée) pour laisser la place aux ennemis. Sur les petits écrans, les noms des salles
+voisines s'écartent pour ne pas se chevaucher, et l'invite « Touche encore pour jouer » se pose au-dessus des barres de vie.
+
 **Fin de tour automatique** (réglage Apparence, activé par défaut) : après une carte jouée, s’il ne reste aucune carte jouable (plus d’Encre), le tour se termine seul après un court délai. Le bouton « Annuler » reste utilisable pendant ce délai ; la fin de tour n’est jamais automatique au début d’un tour ni pendant le premier combat guidé.
 
 ## Langues
