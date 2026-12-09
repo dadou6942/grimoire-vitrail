@@ -1419,6 +1419,30 @@
    *        cell (taille des cellules), layout ('grid' | 'radial'), shape ('rect' | 'arch' | 'circle'),
    *        light ([x, y] relatif), scale, offsetY
    */
+  /** Ornements des cartes : quelle part du fond prend la seconde teinte. x, y en fractions ; ar = largeur / hauteur. */
+  const ZONES = {
+    // un cadre de petites pièces tout autour
+    cadre: () => (x, y) => x < 0.06 || x > 0.94 || y < 0.085 || y > 0.915,
+    // une fenêtre en ogive : la seconde teinte autour de l'arche
+    arche: (z, ar) => (x, y) => {
+      const top = 0.12;
+      const spring = 0.5;
+      if (x < 0.14 || x > 0.86 || y < top) return true;
+      if (y >= spring) return false;
+      const dy = (spring - y) / (spring - top);
+      const half = 0.36 * Math.sqrt(Math.max(0, 1 - dy * dy * 0.94));
+      return Math.abs(x - 0.5) > half * (1 + 0.05 * ar);
+    },
+    // un nimbe derrière le motif
+    nimbe: (z, ar) => (x, y) => Math.hypot((x - z.x) * ar, y - z.y) < z.r,
+    // une bande en biais
+    bande: (z) => (x, y) => Math.abs(x * 0.7 + y * (z.s || 1) * 0.7 - z.c) < 0.13,
+    // un sol ondulé
+    sol: () => (x, y) => y > 0.8 + Math.sin(x * 9) * 0.035,
+    // des rayons partant du motif
+    rayons: (z, ar) => (x, y) => Math.floor(((Math.atan2(y - z.y, (x - z.x) * ar) + Math.PI) / (Math.PI * 2)) * 12) % 2 === 0 && Math.hypot((x - z.x) * ar, y - z.y) > 0.2,
+  };
+
   function render(o) {
     const W = o.w;
     const H = o.h;
@@ -1433,12 +1457,12 @@
     // calques : une scène (plusieurs motifs / figures) ou un motif seul
     const layers = [];
     if (o.scene) {
-      // [nom, x, y, taille] en fractions de la verrière ; préfixe « F: » = figure
-      for (const [name, fx, fy, fs] of o.scene) {
+      // [nom, x, y, taille, rotation en degrés] en fractions de la verrière ; préfixe « F: » = figure
+      for (const [name, fx, fy, fs, rot] of o.scene) {
         const fig = name.startsWith('F:');
         const mo = (fig ? F : M)[fig ? name.slice(2) : name] || M.rose;
         const k = (fs * H) / (fig ? 120 : 100);
-        layers.push({ mo, k, tx: fx * W - 50 * k, ty: fy * H - (fig ? 60 : 50) * k });
+        layers.push({ mo, k, tx: fx * W - 50 * k, ty: fy * H - (fig ? 60 : 50) * k, rot: ((rot || 0) * Math.PI) / 180, hh: fig ? 60 : 50 });
       }
     } else {
       const lib = o.figure ? F : M;
@@ -1450,10 +1474,18 @@
         ty: o.figure ? H - box * k - H * 0.02 + (o.offsetY || 0) * H : H / 2 - 50 * k + (o.offsetY || 0) * H,
       });
     }
+    // place un calque : rotation autour du centre du motif (les scènes de cartes inclinent parfois le leur)
+    const place = (ctx, L) => {
+      if (L.rot) {
+        ctx.translate(L.tx + 50 * L.k, L.ty + L.hh * L.k);
+        ctx.rotate(L.rot);
+        ctx.translate(-50 * L.k, -L.hh * L.k);
+      } else ctx.translate(L.tx, L.ty);
+      ctx.scale(L.k, L.k);
+    };
     for (const L of layers) {
       mx.save();
-      mx.translate(L.tx, L.ty);
-      mx.scale(L.k, L.k);
+      place(mx, L);
       L.mo.draw(mx);
       mx.restore();
     }
@@ -1478,6 +1510,8 @@
       return true;
     };
 
+    // ---- zone d'ornement (fractions de la verrière)
+    const zone = o.zone ? ZONES[o.zone.kind] && ZONES[o.zone.kind](o.zone, W / H) : null;
     // ---- germes
     const cell = (o.cell || 26) * S;
     const seeds = [];
@@ -1551,11 +1585,15 @@
         const gg = md[i * 4 + 1];
         const bb = md[i * 4 + 2];
         region[i] = rr > 128 && bb > 128 && gg < 128 ? 4 : rr > 128 ? 1 : gg > 128 ? 2 : bb > 128 ? 3 : 0;
+        // ornement : une partie du fond prend la seconde teinte (cadre, arche, nimbe, bande, sol)
+        if (region[i] === 0 && zone && zone(px / W, py / H)) region[i] = 5;
+        // fond uni : une seule pièce de verre, sans plomb, pour que la silhouette se lise (reliques)
+        if (region[i] === 0 && o.plain) cellOf[i] = -1;
       }
     }
 
     // ---- couleurs par (cellule, région)
-    const pals = [PALRGB[o.pal || 'nuit'], PALRGB[o.a || 'os'], PALRGB[o.b || 'or'], PALRGB[o.c || 'braise'], PALRGB.ombre];
+    const pals = [PALRGB[o.pal || 'nuit'], PALRGB[o.a || 'os'], PALRGB[o.b || 'or'], PALRGB[o.c || 'braise'], PALRGB.ombre, PALRGB[o.pal2 || o.pal || 'nuit']];
     const glowPal = o.glow ? PALRGB[o.glow] : null;
     const light = o.light || [0.5, 0.15];
     const lx = light[0] * W;
@@ -1565,6 +1603,13 @@
       const key = ci * 8 + rg;
       let c = colorCache.get(key);
       if (c) return c;
+      if (ci < 0) {
+        // fond uni : la teinte moyenne de la palette
+        const p0 = pals[rg][1];
+        c = [p0[0], p0[1], p0[2], 0.5];
+        colorCache.set(key, c);
+        return c;
+      }
       const s = seeds[ci];
       const h1 = hash(ci, rg, o.seed);
       const p = pals[rg];
@@ -1579,7 +1624,7 @@
         k *= 1 + 0.55 * t;
       }
       if (rg === 4) k = 0.7 + hash(ci, 17, o.seed) * 0.5;
-      if (rg === 0) {
+      if (rg === 0 || rg === 5) {
         // la lumière traverse le vitrail depuis un point
         const d = Math.hypot(s[0] - lx, s[1] - ly) / Math.hypot(W, H);
         k *= 0.55 + 0.75 * Math.exp(-d * d * 7);
@@ -1649,8 +1694,8 @@
       const c = colorFor(cellOf[i], rg);
       const px = i % W;
       const py = (i / W) | 0;
-      // bombé du verre, grain, stries du soufflage
-      const bulge = 1.14 - 0.42 * Math.min(1, dist[i] / cell);
+      // bombé du verre, grain, stries du soufflage (le fond uni s'éclaire en son centre)
+      const bulge = cellOf[i] < 0 ? 1.25 - 0.75 * Math.min(1, Math.hypot(px - W / 2, py - H / 2) / (Math.min(W, H) / 2)) : 1.14 - 0.42 * Math.min(1, dist[i] / cell);
       const grain = 1 + (hash(px, py, 11) - 0.5) * 0.09;
       const streak = 1 + Math.sin((px * 0.7 + py * 0.32) * 0.35 / S + c[3] * 20) * 0.05;
       const k = bulge * grain * streak;
@@ -1675,8 +1720,7 @@
     for (const L of layers) {
       if (!L.mo.paint) continue;
       ox.save();
-      ox.translate(L.tx, L.ty);
-      ox.scale(L.k, L.k);
+      place(ox, L);
       ox.strokeStyle = 'rgba(18,10,6,0.7)';
       ox.fillStyle = 'rgba(18,10,6,0.75)';
       ox.lineWidth = 1.6;
@@ -1865,40 +1909,116 @@
   const DPR = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
 
   /**
-   * Chaque carte a sa composition : son motif principal et, selon ce qu'elle fait (brûler, soigner, piocher…),
-   * un second motif plus petit ; la disposition change d'une carte à l'autre. `def.scene` impose la sienne.
+   * Chaque carte a sa composition, unique dans tout le jeu (audit 8.1) : son motif principal et, selon ce qu'elle fait
+   * (brûler, soigner, piocher…), un second motif ; un cadrage (centré, gros plan, de biais, en blason…) ; un ornement
+   * (cadre, arche, nimbe, bande, sol, rayons) dans une seconde teinte ; et le point d'où vient la lumière.
+   * La couleur de fond reste celle du type et du héros, pour qu'on reconnaisse une Attaque d'un coup d'œil.
+   * `def.scene` impose une scène à la main.
    */
   const ACCENTS = [
     [/Brûlure/, 'flame'], [/Fêlure/, 'shard'], [/Faiblesse/, 'moon'], [/Épines/, 'lance'], [/Armure/, 'shield'], [/Soigne|PV/, 'heart'],
     [/Pioche/, 'book'], [/Encre/, 'flask'], [/Force/, 'fist'], [/tous les ennemis|à tous/, 'axe'], [/Épuise/, 'hourglass'], [/Mort|tomb/, 'skull'],
+    [/rosace|Éclat|pastille/, 'rose'], [/vitrail/, 'key'],
   ];
-  function cardScene(def, id) {
-    if (def.scene) return def.scene;
-    const text = (def.text || '') + ' ' + (def.textUp || '');
-    const acc = ACCENTS.find(([re, m]) => m !== def.art && re.test(text));
-    const layout = seedOf(id) % 3;
-    if (!acc) return layout === 0 ? [[def.art, 0.5, 0.52, 0.86]] : layout === 1 ? [[def.art, 0.5, 0.5, 0.8], ['star', 0.84, 0.2, 0.26]] : [[def.art, 0.5, 0.5, 0.8], ['star', 0.16, 0.22, 0.26]];
-    const m = acc[1];
-    if (layout === 0) return [[def.art, 0.4, 0.52, 0.76], [m, 0.82, 0.3, 0.42]];
-    if (layout === 1) return [[def.art, 0.6, 0.52, 0.76], [m, 0.2, 0.3, 0.42]];
-    return [[m, 0.22, 0.68, 0.38], [def.art, 0.56, 0.5, 0.8]];
+  const SPARE = ['star', 'rose', 'sun', 'moon', 'feather', 'key', 'candle', 'bell'];
+  // cadrages : [motif principal x, y, taille], second motif [x, y, taille], troisième (ou null)
+  const FRAMES = {
+    centre: [[0.5, 0.52, 0.84], [0.84, 0.22, 0.26], null],
+    gros: [[0.57, 0.6, 1.16], [0.15, 0.24, 0.3], null],
+    gauche: [[0.36, 0.52, 0.8], [0.78, 0.36, 0.44], null],
+    droite: [[0.64, 0.52, 0.8], [0.22, 0.36, 0.44], null],
+    biais: [[0.5, 0.5, 0.86], [0.85, 0.76, 0.3], null],
+    blason: [[0.5, 0.56, 0.72], [0.14, 0.3, 0.3], [0.86, 0.3, 0.3]],
+    bas: [[0.5, 0.62, 0.86], [0.18, 0.2, 0.3], [0.82, 0.2, 0.22]],
+  };
+  const ORNS = ['aucun', 'cadre', 'arche', 'nimbe', 'bande', 'sol', 'rayons'];
+  // seconde teinte de l'ornement : pas de verre blanc, qui concurrencerait le motif
+  const SECOND = {
+    rubis: ['or', 'ambre', 'nuit', 'saphir'], saphir: ['or', 'ciel', 'nuit', 'amethyste'], amethyste: ['or', 'nuit', 'ambre', 'saphir'],
+    ambre: ['rubis', 'or', 'nuit', 'amethyste'], nuit: ['rubis', 'amethyste', 'or', 'saphir'], os: ['or', 'ambre', 'saphir', 'nuit'],
+    ciel: ['saphir', 'or', 'nuit', 'amethyste'], or: ['ambre', 'nuit', 'rubis', 'saphir'],
+  };
+  const LIGHTS = [[0.5, 0.0], [0.22, 0.0], [0.78, 0.0], [0.5, 0.3]];
+  /** Palette de fond et couleurs du motif : la lumière de chaque héros (améthyste et ambre pour la Sorcière, rubis et nuit pour le Saigneur). */
+  function cardStyle(def) {
+    let st = TYPE_STYLE[def.type];
+    if (def.hero === 'sorciere') st = Object.assign({}, st, { pal: { atk: 'ambre', skl: 'amethyste', pow: 'nuit' }[def.type] || st.pal, a: def.type === 'pow' ? 'or' : 'os' });
+    if (def.hero === 'neutre') st = Object.assign({}, st, { pal: { atk: 'os', skl: 'ciel', pow: 'or' }[def.type] || st.pal });
+    if (def.hero === 'saigneur') st = Object.assign({}, st, { pal: { atk: 'rubis', skl: 'nuit', pow: 'rubis' }[def.type] || st.pal, c: 'sang' });
+    return st;
+  }
+  // le second motif se lit dans le texte français de la carte : la même illustration dans toutes les langues
+  let rev = null;
+  const frText = (t) => {
+    const d = G.I18N && G.I18N.dict;
+    if (!d || !t) return t || '';
+    if (!rev) {
+      rev = new Map();
+      for (const k in d) if (!rev.has(d[k])) rev.set(d[k], k);
+    }
+    return rev.get(t) || t;
+  };
+  /** Toutes les compositions, tirées une fois : deux cartes au même motif n'ont jamais le même cadrage et le même ornement. */
+  let compositions = null;
+  function composeAll() {
+    const out = {};
+    const used = new Set();
+    const pairs = new Set();
+    for (const id of Object.keys(G.CARDS)) {
+      const def = G.CARDS[id];
+      const st = cardStyle(def);
+      const text = frText(def.text) + ' ' + frText(def.textUp);
+      const seed = seedOf(id);
+      const acc = (ACCENTS.find(([re, m]) => m !== def.art && re.test(text)) || [0, SPARE.filter((m) => m !== def.art)[seed % 7]])[1];
+      const sec = SECOND[st.pal] || ['or', 'os', 'nuit', 'ambre'];
+      const fk = Object.keys(FRAMES);
+      let pick = null;
+      // on parcourt les combinaisons dans un ordre propre à la carte, et on garde la première encore libre
+      for (let t = 0; t < fk.length * ORNS.length * sec.length && !pick; t++) {
+        const frame = fk[(seed + t) % fk.length];
+        const orn = ORNS[(Math.floor(seed / 7) + Math.floor(t / fk.length)) % ORNS.length];
+        const pal2 = sec[(Math.floor(seed / 49) + Math.floor(t / (fk.length * ORNS.length))) % sec.length];
+        const sig = [def.art, acc, frame, orn, pal2].join('|');
+        if (used.has(sig) || pairs.has(def.art + '|' + frame + '|' + orn)) continue;
+        used.add(sig);
+        pairs.add(def.art + '|' + frame + '|' + orn);
+        pick = { frame, orn, pal2 };
+      }
+      pick = pick || { frame: 'centre', orn: 'aucun', pal2: sec[0] };
+      const [m1, m2, m3] = FRAMES[pick.frame];
+      const tilt = pick.frame === 'biais' ? (seed % 2 ? 24 : -24) : pick.frame === 'gros' ? (seed % 2 ? 12 : -12) : 0;
+      const scene = def.scene || [[def.art, m1[0], m1[1], m1[2], tilt], [acc, m2[0], m2[1], m2[2]]].concat(m3 ? [[pick.frame === 'bas' ? 'star' : acc, m3[0], m3[1], m3[2]]] : []);
+      const zone =
+        pick.orn === 'aucun' || pick.orn === 'rayons' && def.scene ? null
+          : pick.orn === 'nimbe' ? { kind: 'nimbe', x: m1[0], y: m1[1] - 0.04, r: 0.36 * Math.min(1.1, m1[2] + 0.2) }
+            : pick.orn === 'bande' ? { kind: 'bande', c: 0.7, s: seed % 2 ? 1 : -1 }
+              : pick.orn === 'rayons' ? { kind: 'rayons', x: m1[0], y: m1[1] }
+                : { kind: pick.orn };
+      out[id] = {
+        scene, zone, pal: st.pal, pal2: pick.pal2, a: st.a, b: st.b, c: st.c, frame: pick.frame, orn: pick.orn, acc,
+        light: LIGHTS[Math.floor(seed / 343) % LIGHTS.length], cell: 30 + (seed % 4) * 3,
+        layout: pick.orn === 'rayons' || pick.frame === 'blason' ? 'radial' : 'grid', center: [m1[0], m1[1]],
+      };
+    }
+    return out;
+  }
+  /** Composition d'une carte (sert aussi aux tests : unicité, motifs connus). */
+  function cardComposition(id) {
+    compositions = compositions || composeAll();
+    return compositions[id];
   }
 
   const Art = {
     PAL,
     render,
     cardArt(id) {
-      const def = G.CARDS[id];
-      let st = TYPE_STYLE[def.type];
-      // chaque héros a sa lumière : améthyste et ambre pour la Sorcière, rubis et nuit pour le Saigneur
-      if (def.hero === 'sorciere') st = Object.assign({}, st, { pal: { atk: 'ambre', skl: 'amethyste', pow: 'nuit' }[def.type] || st.pal, a: def.type === 'pow' ? 'or' : 'os' });
-      if (def.hero === 'neutre') st = Object.assign({}, st, { pal: { atk: 'os', skl: 'ciel', pow: 'or' }[def.type] || st.pal });
-      if (def.hero === 'saigneur') st = Object.assign({}, st, { pal: { atk: 'rubis', skl: 'nuit', pow: 'rubis' }[def.type] || st.pal, c: 'sang' });
+      const k = cardComposition(id);
       return url('card:' + id, {
-        w: Math.round(150 * DPR), h: Math.round(104 * DPR), seed: seedOf(id), motif: def.art, scene: cardScene(def, id),
-        pal: st.pal, a: st.a, b: st.b, c: st.c, cell: 34, layout: 'grid', light: [0.5, 0.0], scale: 1.04,
+        w: Math.round(150 * DPR), h: Math.round(104 * DPR), seed: seedOf(id), motif: G.CARDS[id].art, scene: k.scene, zone: k.zone,
+        pal: k.pal, pal2: k.pal2, a: k.a, b: k.b, c: k.c, cell: k.cell, layout: k.layout, center: k.center, light: k.light, scale: 1.04,
       });
     },
+    cardComposition,
     enemy(id) {
       const def = G.ENEMIES[id];
       // lueur derrière la figure : une teinte claire qui ne se confond pas avec celle du monstre
@@ -1921,10 +2041,13 @@
       });
     },
     relic(id) {
+      // une silhouette claire sur fond uni (audit 8.1) : grandes pièces dans le motif, plomb épais pour le contour
       const r = G.RELICS[id];
+      // les reliques sombres (nuit, saphir, améthyste) se posent sur un fond clair, les autres sur la nuit
+      const dark = r.pal === 'nuit' || r.pal === 'saphir' || r.pal === 'amethyste';
       return url('relic:' + id, {
-        w: Math.round(72 * DPR), h: Math.round(72 * DPR), seed: seedOf(id), motif: r.art,
-        pal: 'nuit', a: r.pal, b: 'or', c: 'braise', cell: 20, layout: 'radial', shape: 'circle', light: [0.4, 0.3], scale: 0.85, leadScale: 1.4,
+        w: Math.round(72 * DPR), h: Math.round(72 * DPR), seed: seedOf(id), motif: r.art, plain: true,
+        pal: dark ? 'os' : 'nuit', a: r.pal, b: 'or', c: 'braise', cell: 40, layout: 'grid', shape: 'circle', light: [0.4, 0.3], scale: 1.02, leadScale: 1.7,
       });
     },
     vitrail(id) {

@@ -84,7 +84,12 @@ Grimoire). On joue à la souris (cliquer deux fois une carte, ou la glisser sur 
     l'**Encre dormante versée à la main** (`c.dormantAdd(n)`, plafonnée comme l'Encre gardée), les effets **après l'Éclat** (`c.eclat` : Serment de lumière, Lumière tranchante, Croc de vitrail…)
     et ceux qui **grandissent avec les vitraux sertis** (`c.vitraux()` : Écu serti, Cendre sertie, Suture de plomb, Veine sertie). Écho de verre double la prochaine Attaque ou Technique du tour (état `echoNext`).
     Mesure (bot, 3000 parties, graine fixe) : avec ces cartes dans le tirage, Chevalier 21,1 % (19,0 sans), Sorcière 24,0 % (27,0 sans), Saigneur 27,1 % (23,2 sans) ; aucune n'est hors norme pour `tools/impact.js`. Le bot joue Écho de verre avant une autre carte, pas en dernier.
-  - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail : motif principal et, selon ce qu'elle fait, un second motif.
+  - **12 cartes incolores** (coup de sonde, balayage, rosace secrète…) sont proposées aux trois héros, au même titre que leurs propres cartes. Chaque carte a sa composition de vitrail, **unique dans tout le jeu** (audit 8.1) : son motif principal, un second motif selon ce qu'elle fait
+    (brûler, soigner, piocher, la rosace…), un cadrage (centré, gros plan incliné, à gauche, à droite, de biais, en blason, sur un sol),
+    un ornement dans une seconde teinte (cadre, arche, nimbe, bande, sol, rayons) et le point d'où vient la lumière. La couleur de fond reste
+    celle du type et du héros. `G.Art.cardComposition(id)` donne la composition ; `tools/test-content.js` vérifie qu'aucune carte n'en partage
+    une autre, et que deux cartes au même motif n'ont jamais le même cadrage avec le même ornement. Les **reliques** sont des silhouettes nettes
+    sur fond uni (grandes pièces, plomb épais ; fond clair pour les reliques sombres).
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
 - **41 ennemis** : 21 ennemis, 9 élites, 10 gardiens (dont un caché) et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
@@ -281,7 +286,7 @@ tools/test-content.js    vérifie que chaque carte, relique, vitrail, ennemi et 
 tools/e2e.js            parcours d’interface dans Chromium (Playwright) : node tools/e2e.js
 tools/check-version.js  vérifie que le numéro de version est le même partout et que chaque script est précaché
 tools/i18n-check.js     traductions complètes et marques correctes : node tools/i18n-check.js en (--todo : textes à traduire)
-tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés, cartes qui débordent) : node tools/i18n-play.js en
+tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés, cartes qui débordent, variantes B comprises) : node tools/i18n-play.js en
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 

@@ -188,12 +188,13 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
       box.innerHTML = '';
       const els = [];
       for (const id of Object.keys(G.CARDS))
-        for (const up of [false, true]) {
+        for (const [up, ub] of [[false, false], [true, false], [true, true]]) {
           if (up && !G.CARDS[id].up) continue;
-          const el = G.UI.cardEl({ id, up, uid: 'fit-' + id + up });
+          if (ub && !G.CARDS[id].upB) continue;
+          const el = G.UI.cardEl({ id, up, ub, uid: 'fit-' + id + up + ub });
           el.style.setProperty('--cw', '104px');
           box.appendChild(el);
-          els.push([id, up, el]);
+          els.push([id, ub ? 'B' : up, el]);
         }
       for (const [id, up, el] of els) {
         const t = el.querySelector('.c-text');
@@ -201,7 +202,7 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
         const why = [];
         if (t.firstElementChild.getBoundingClientRect().height > t.getBoundingClientRect().height + 1) why.push('texte');
         if (nm.scrollWidth > nm.clientWidth + 1 || nm.getBoundingClientRect().height > parseFloat(getComputedStyle(nm).fontSize) * 1.6) why.push('nom');
-        if (why.length) bad.push(`${theme} · ${G.cardName({ id, up })} (${el.className.replace(/card |lit |t-\w+ ?/g, '').trim() || '—'}) : ${why.join(', ')}`);
+        if (why.length) bad.push(`${theme} · ${G.cardName({ id, up: !!up, ub: up === 'B' })} (${el.className.replace(/card |lit |t-\w+ ?/g, '').trim() || '—'}) : ${why.join(', ')}`);
       }
     }
     box.remove();

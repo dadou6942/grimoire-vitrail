@@ -75,7 +75,7 @@
     echoNext: { name: 'Écho de verre', icon: 'bell', good: true, desc: 'Attaques ou Techniques encore jouées deux fois ce tour : {n}.' },
     braiseVeille: { name: 'Braise en veille', icon: 'flame', good: true, desc: 'À la fin de ton tour, s’il te reste de l’Encre, applique {n} Brûlure à tous les ennemis.' },
     ecuSerti: { name: 'Écu serti', icon: 'rempart', good: true, desc: 'Au début de chaque tour, gagne {n} Armure par vitrail serti dans ta rosace.' },
-    sangDormant: { name: 'Sang dormant', icon: 'drop', good: true, desc: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace.' },
+    sangDormant: { name: 'Sang dormant', icon: 'drop', good: true, desc: 'Une fois par tour, quand tu paies des PV, verse {n} Encre dormante dans ta rosace.' },
   };
 
 

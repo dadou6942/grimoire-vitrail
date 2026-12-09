@@ -319,5 +319,26 @@ for (const ev of G.EVENTS) {
   ok(c.e.st.brulure === 2, `Braise en veille : ${c.e.st.brulure || 0} Brûlure`);
 }
 
+// Chaque carte a sa composition de vitrail (audit 8.1) : aucune n'en partage une autre, et deux cartes au même motif
+// n'ont jamais le même cadrage avec le même ornement. art.js se charge dans un bac à sable sans page.
+{
+  const vmod = require('vm');
+  const ctx = { window: { G, devicePixelRatio: 1 }, G, console, Math, Map, Set, Object, Array, JSON, Promise, setTimeout };
+  vmod.createContext(ctx);
+  vmod.runInContext(require('fs').readFileSync(require('path').join(__dirname, '../js/art.js'), 'utf8'), ctx);
+  const seen = new Map();
+  const pairs = new Map();
+  for (const id in G.CARDS) {
+    const k = G.Art.cardComposition(id);
+    const sig = [G.CARDS[id].art, k.acc, k.frame, k.orn, k.pal2].join('|');
+    ok(!seen.has(sig), `carte ${id} : même composition que ${seen.get(sig)}`);
+    seen.set(sig, id);
+    const pair = [G.CARDS[id].art, k.frame, k.orn].join('|');
+    ok(!pairs.has(pair), `carte ${id} : même motif, cadrage et ornement que ${pairs.get(pair)}`);
+    pairs.set(pair, id);
+    for (const layer of k.scene) ok(MOTIFS.has(layer[0]), `carte ${id} : motif de scène « ${layer[0]} » inconnu`);
+  }
+}
+
 console.log(failed ? `\n${failed} problème(s) sur ${checks} vérifications` : `Contenu cohérent : ${checks} vérifications.`);
 process.exit(failed ? 1 : 0);

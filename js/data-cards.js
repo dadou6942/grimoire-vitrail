@@ -848,7 +848,7 @@
     art: 'heart', quote: 'Il bat plus fort quand la lumière le traverse.',
   });
   card('veineOuverte', {
-    upB: { name: 'Veine cuirassée', v: { n: 1, A: 6 }, text: 'Au début de chaque tour, paie {n} PV, pioche 1 carte et verse 1 Encre dormante dans ta rosace. Gagne {A} Armure.' },
+    upB: { name: 'Veine cuirassée', v: { n: 1, A: 6 }, text: 'Au début de chaque tour, paie {n} PV, pioche 1 carte et verse 1 Encre dormante. Gagne {A} Armure.' },
     hero: SA, name: 'Veine ouverte', type: 'pow', rarity: 'u', cost: 1, upCost: 0,
     v: { n: 1 }, up: { n: 1 }, text: 'Au début de chaque tour, paie {n} PV, pioche 1 carte et verse 1 Encre dormante dans ta rosace.',
     play: (c, v) => c.self('veine', v.n),
@@ -1052,9 +1052,9 @@
     art: 'crown', quote: 'La couronne se boit dans la lumière.',
   });
   card('sangDormant', {
-    upB: { name: 'Sang qui veille', v: { n: 1, A: 5 }, text: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace. Gagne {A} Armure.' },
+    upB: { name: 'Sang qui veille', v: { n: 1, A: 5 }, text: 'Une fois par tour, quand tu paies des PV, verse {n} Encre dormante. Gagne {A} Armure.' },
     hero: SA, name: 'Sang dormant', masc: true, type: 'pow', rarity: 'u', cost: 1, upCost: 0,
-    v: { n: 1 }, up: { n: 1 }, text: 'La première fois que tu paies des PV à chaque tour, verse {n} Encre dormante dans ta rosace.',
+    v: { n: 1 }, up: { n: 1 }, text: 'Une fois par tour, quand tu paies des PV, verse {n} Encre dormante dans ta rosace.',
     play: (c, v) => {
       c.self('sangDormant', v.n);
       c.p.st.sangDormantCap = 1;
@@ -1077,12 +1077,12 @@
     art: 'flame', quote: 'La colère allume toutes les couleurs à la fois.',
   });
   card('vitrailSang', {
-    upB: { name: 'Vitrail ardent', v: { A: 6 }, hp: 3, text: 'Paie 3 PV. Pioche 2 cartes. Gagne {A} Armure. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.' },
+    upB: { name: 'Vitrail ardent', v: { q: 3 }, hp: 3, text: 'Paie 3 PV. Pioche {q} cartes. Avec deux pastilles allumées, allume la troisième. Épuise.' },
     hero: SA, name: 'Vitrail de sang', masc: true, type: 'skl', rarity: 'r', cost: 0, hp: 3, upHp: 2, exhaust: true,
     // la pastille qui manque : Attaque, Technique ou Pouvoir, quand les deux autres sont déjà allumées
     prism: (c) => (c.prism.length >= 2 ? ['atk', 'skl', 'pow'] : ['skl']),
-    v: {}, up: {}, text: 'Paie 3 PV. Pioche 2 cartes. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.', textUp: 'Paie 2 PV. Pioche 2 cartes. Si deux pastilles de ta rosace sont allumées, compte comme la troisième. Épuise.',
-    play: (c) => c.draw(2),
+    v: { q: 2 }, up: { q: 2 }, text: 'Paie 3 PV. Pioche {q} cartes. Avec deux pastilles allumées, allume la troisième. Épuise.', textUp: 'Paie 2 PV. Pioche {q} cartes. Avec deux pastilles allumées, allume la troisième. Épuise.',
+    play: (c, v) => c.draw(v.q),
     art: 'rose', quote: 'Il suffit d’une goutte pour que tout s’allume.',
   });
 
