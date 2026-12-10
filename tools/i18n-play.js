@@ -33,7 +33,10 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
 (async () => {
   await new Promise((r) => server.listen(0, r));
   const base = `http://localhost:${server.address().port}/index.html`;
-  const browser = await playwright.chromium.launch();
+  // lettres non calées au pixel, comme dans la plupart des navigateurs des joueurs (macOS, Android, Windows, Linux en
+  // « hintslight ») : sans ce réglage, la machine Ubuntu de la CI arrondit la largeur de chaque lettre, et un nom de
+  // carte mesuré ici à 95 px y prend 102 px ; le verdict changeait d'une machine à l'autre
+  const browser = await playwright.chromium.launch({ args: ['--font-render-hinting=none'] });
   const ctx = await browser.newContext({ ...playwright.devices['iPhone 14'], locale: LANG === 'en' ? 'en-US' : LANG });
   const page = await ctx.newPage();
   const errors = [];

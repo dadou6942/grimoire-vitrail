@@ -355,9 +355,8 @@
     }
     // le nom tient sur une ligne : le thème clair l'empêche de passer à la ligne
     const [base, long, width] = theme === 'jour' ? [1.14, 0.98, 96] : [1.28, 1.04, 92];
-    // marge de 8 % : le nom tient sur une ligne, et certains navigateurs arrondissent la position de chaque lettre au pixel
-    // (Chrome Headless Shell de la CI : un nom de 19 lettres y prend 5 % de plus que sur le canvas)
-    const n = textWidth(name, `400 ${9.8 * base}px ${label}`) * 1.08 <= width ? '' : textWidth(name, `400 ${9.8 * long}px ${label}`) * 1.08 <= width ? 'long' : 'xlong';
+    // marge de 4 % : le nom tient sur une ligne, et un système qui cale chaque lettre au pixel l'élargit un peu
+    const n = textWidth(name, `400 ${9.8 * base}px ${label}`) * 1.04 <= width ? '' : textWidth(name, `400 ${9.8 * long}px ${label}`) * 1.04 <= width ? 'long' : 'xlong';
     const res = [t, n];
     fit.cache.set(key, res);
     return res;
