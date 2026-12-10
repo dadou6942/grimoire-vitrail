@@ -111,12 +111,12 @@
     },
 
     veuveCire: {
-      name: 'La Veuve de cire', act: 1, boss: true, hp: [96, 96], art: 'waxWidow', pal: 'ambre', palB: 'os',
+      name: 'La Veuve de cire', act: 1, boss: true, hp: [82, 82], art: 'waxWidow', pal: 'ambre', palB: 'os',
       quote: 'Elle pleure des cierges. Chacun porte un nom.',
       moves: {
         gouttes: { name: 'Gouttes brûlantes', dmg: 6, hits: 2, debuff: { brulure: 1 } },
         voile: { name: 'Voile de cire', block: 12, buff: { force: 1 } },
-        etreinte: { name: 'Étreinte tiède', dmg: 12, debuff: { faib: 1 } },
+        etreinte: { name: 'Étreinte tiède', dmg: 10, debuff: { faib: 1 } },
         fonte: { name: 'Fonte lente', dmg: 4, hits: 3, debuff: { fel: 1 } },
       },
       ai: (e, t) => ['gouttes', 'voile', 'etreinte', 'fonte'][t % 4],
@@ -124,7 +124,7 @@
         cry: 'La cire se met à couler',
         buff: {},
         moves: {
-          bucher: { name: 'Bûcher de cierges', dmg: 8, hits: 2, debuff: { brulure: 2 } },
+          bucher: { name: 'Bûcher de cierges', dmg: 8, hits: 2, debuff: { brulure: 1 } },
           suaire: { name: 'Suaire', block: 14, curse: 'doute', n: 1 },
         },
         ai: (e, t) => ['bucher', 'suaire', 'etreinte', 'gouttes'][t % 4],
@@ -200,12 +200,12 @@
       ai: (e, t) => ['question', 'sentence', 'aveu', 'sentence'][t % 4],
     },
     choeur: {
-      name: 'Le Chœur Brisé', act: 2, boss: true, hp: [170, 170], art: 'choir', pal: 'or',
+      name: 'Le Chœur Brisé', act: 2, boss: true, hp: [152, 152], art: 'choir', pal: 'or',
       moves: {
         cantique: { name: 'Cantique', dmg: 7, hits: 2 },
         dissonance: { name: 'Dissonance', debuff: { fel: 1, faib: 2 } },
         crescendo: { name: 'Crescendo', block: 16, buff: { force: 2 } },
-        unisson: { name: 'Unisson', dmg: 22 },
+        unisson: { name: 'Unisson', dmg: 20 },
       },
       ai: (e, t) => ['cantique', 'dissonance', 'crescendo', 'unisson', 'cantique'][t % 5],
       phase2: {
@@ -220,7 +220,7 @@
     },
 
     mereVerriere: {
-      name: 'La Mère-Verrière', act: 2, boss: true, hp: [166, 166], art: 'glassMother', pal: 'saphir', palB: 'ciel',
+      name: 'La Mère-Verrière', act: 2, boss: true, hp: [160, 160], art: 'glassMother', pal: 'saphir', palB: 'ciel',
       quote: 'Chaque vitrail de la cathédrale est sorti de ses mains.',
       split: { into: ['eclat', 'eclat'], turns: 3 },
       moves: {
@@ -345,7 +345,7 @@
       ai: (e, t) => ['ailes', 'gloire', 'jugement'][t % 3],
     },
     verrierFou: {
-      name: 'Le Verrier fou', act: 2, boss: true, hp: [160, 160], art: 'glassblower', pal: 'rubis', palB: 'or',
+      name: 'Le Verrier fou', act: 2, boss: true, hp: [154, 154], art: 'glassblower', pal: 'rubis', palB: 'or',
       quote: 'Il souffle dans la braise depuis si longtemps qu’il ne sait plus ce qu’il façonne.',
       moves: {
         souffle: { name: 'Souffle de four', dmg: 10, debuff: { brulure: 1 } },
@@ -365,7 +365,7 @@
       },
     },
     rosaceNoire: {
-      name: 'La Rosace noire', act: 3, boss: true, hp: [195, 195], art: 'blackRose', pal: 'amethyste', palB: 'rubis',
+      name: 'La Rosace noire', act: 3, boss: true, hp: [186, 186], art: 'blackRose', pal: 'amethyste', palB: 'rubis',
       quote: 'Elle regarde la nef depuis l’envers du jour.',
       moves: {
         rayon: { name: 'Rayon noir', dmg: 8, hits: 3 },
@@ -385,22 +385,22 @@
       },
     },
     jugePlomb: {
-      name: 'Le Juge de plomb', act: 3, boss: true, hp: [225, 225], art: 'leadJudge', pal: 'nuit', palB: 'or',
+      name: 'Le Juge de plomb', act: 3, boss: true, hp: [195, 195], art: 'leadJudge', pal: 'nuit', palB: 'or',
       quote: 'La balance penche toujours du côté de la cendre.',
       start: { plomb: 2 },
       moves: {
-        sentence: { name: 'Sentence', dmg: 10, hits: 2 },
+        sentence: { name: 'Sentence', dmg: 9, hits: 2 },
         balance: { name: 'Balance faussée', block: 16, buff: { force: 1 } },
-        verdict: { name: 'Verdict', dmg: 24 },
+        verdict: { name: 'Verdict', dmg: 22 },
         chaines: { name: 'Chaînes de plomb', debuff: { fel: 1, faib: 2 }, curse: 'doute', n: 1 },
       },
-      ai: (e, t) => ['sentence', 'chaines', 'balance', 'verdict', 'sentence'][t % 5],
+      ai: (e, t) => ['sentence', 'chaines', 'balance', 'verdict', 'balance'][t % 5],
       phase2: {
         cry: 'Le plomb fond et le juge se lève',
         buff: {},
         moves: {
           requisitoire: { name: 'Réquisitoire', dmg: 8, hits: 3, debuff: { fel: 1 } },
-          execution: { name: 'Exécution', dmg: 30 },
+          execution: { name: 'Exécution', dmg: 26 },
         },
         ai: (e, t) => ['requisitoire', 'chaines', 'execution', 'balance'][t % 4],
       },
@@ -426,7 +426,7 @@
       },
     },
     eveque: {
-      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [220, 220], art: 'bishop', pal: 'saphir',
+      name: 'Aldric, l’Évêque de verre', act: 3, boss: true, hp: [198, 198], art: 'bishop', pal: 'saphir',
       moves: {
         rosace: { name: 'Rosace', dmg: 7, hits: 3 },
         hostie: { name: 'Hostie noire', debuff: { faib: 2, fel: 1 }, curse: 'doute', n: 1 },

@@ -48,6 +48,9 @@ qu'au-delà de 7 à 8 cartes), et la bulle du premier combat se pose à côté d
   - **Enragé** : l'ennemi commence avec 2 Force. Tu gagnes plus d'or et des cartes plus rares.
   - **Cuirassé** : l'ennemi est plus robuste. Tu gagnes le double d'or.
   - **Dans la brume** : ses intentions sont cachées. Une fiole t'est garantie.
+  - **Meute rude** (2 ou 3 salles par acte, à partir du 3e étage, marquées d'une flamme et d'un halo rouge) : trois ennemis
+    aguerris qui frappent ensemble, un vrai danger (de 17 à 28 % des PV max pour le bot, contre 9 à 21 % pour un combat
+    ordinaire). Plus d'or et des cartes plus rares. Une au plus par étage : il reste toujours un chemin pour l'éviter (audit 4.3).
 - Un combat oppose ton héros à un ennemi, ou à une **meute de 2 ou 3 ennemis** (salle marquée ×2 ou ×3) ; certaines élites viennent **escortées**.
   Pour viser, **fais glisser la carte sur l'ennemi** choisi (ou touche un ennemi pour en faire ta cible).
 - Tu disposes de **3 points d'Encre** par tour et tu pioches 5 cartes.
@@ -345,6 +348,15 @@ docs/MARCHE.md          pitch, modèle d'achat, protocole de tests filmés, dém
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 
-Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 21 à 26 % de ses parties sans passer par le marchand ni boire de fiole.
+Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 21 à 28 % de ses parties sans passer par le marchand ni boire de fiole
+(1 500 parties par héros : Chevalier 21,1 %, Sorcière 23,1 %, Saigneur 27,9 %). Il croise une meute rude par acte, et l'outil affiche
+les **PV perdus par salle** (moyenne, part des PV max, part des salles qui coûtent plus d'un quart des PV max, défaites) pour suivre
+la courbe de tension (audit 4.3) : combat ordinaire 9 à 21 % des PV max, meute rude 17 à 28 %, élite 27 à 36 %, gardien 29 à 57 %.
+**Gardien imposé** : `ONLY=veuveCire node tools/balance.js 1500 chevalier` force ce gardien (ou cet ennemi, cette élite) dans son acte.
+Gardiens d'un même acte (audit 5.3, Chevalier, 1 500 parties par gardien imposé, défaites face au gardien rapportées aux parties
+qui l'atteignent) : acte I, Veuve de cire 3,5 %, Mère des Os 2,3 %, Fossoyeur 0,6 % (la Veuve en causait 12,6 %) ; acte II, de
+30,5 à 34,3 % (le Chœur Brisé en causait 47 %) ; acte III, de 55,6 à 62,6 % (le Juge de plomb en causait 82 %). Réglages : Veuve de cire
+82 PV au lieu de 96, Bûcher à 1 Brûlure, Étreinte à 10 ; Chœur Brisé, Unisson à 20 ; Juge de plomb, une seule Sentence (9 × 2)
+par cycle, Verdict 22, Exécution 26 ; et des gardiens des actes II et III un peu moins solides (de 4 à 10 %), pour compenser les meutes rudes.
 Rosace : `node tools/eclat.js 300` compte les Éclats pour 100 combats et la part des combats qui en ont au moins un, héros par héros, à hasard fixé (avec les cartes de la rosace de l'audit 7.1 : Chevalier 54 Éclats pour 100 combats, 34 % des combats ; Sorcière 56, 41 % ; Saigneur 96, 52 %, dont les PV payés nourrissent la rosace ; 7 à 13 Éclats pour 100 combats avant l'Encre dormante). La CI suit la cible de l'audit (4.1), un Éclat dans 40 à 60 % des combats, avec une marge parce que le bot ne vise pas l'Éclat : de 30 à 65 % des combats, et de 35 à 120 Éclats pour 100 combats. `ECLAT_HIDE=id,id` retire des cartes du tirage pour voir celles qui rendent l'Éclat trop facile.
 Objets : `node tools/impact.js all 500` donne au bot une carte de plus dans son paquet de départ (ou une relique ; une relique de gardien au début de l'acte 2, quand on peut l'obtenir) et compare son taux de victoire à la référence. Au-delà de +25 points ou sous −5, l'objet est remesuré sur 2 000 parties ; s'il reste hors norme, il est à reprendre. `IMPACT_ONLY=id,id` ne mesure que ces objets, `IMPACT_ACT=2` donne l'objet au début de l'acte 2 (cartes qui demandent un paquet déjà construit). À relancer à chaque version (`tools/bump.js` le rappelle).

@@ -2336,4 +2336,9 @@ window.G.I18N.add('en', {
   "Grands textes": "Large text",
   "cartes et bulles plus grandes": "bigger cards and tips",
   "+{0} Encre dormante": "+{0} Dormant Ink",
+  "Meute rude": "Fierce pack",
+  "Trois ennemis aguerris qui frappent ensemble : un vrai danger.": "Three seasoned enemies striking together: a real danger.",
+  "Combat rude": "Fierce fight",
+  "Une meute rude": "A fierce pack",
+  "{0}. ": "{0}. ",
 });

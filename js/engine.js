@@ -651,6 +651,8 @@
     fervent: { name: T('Enragé'), desc: T('L’ennemi commence avec 2 Force.'), reward: T('+50 % d’or, cartes plus rares'), gold: 1.5, rare: 0.15 },
     cuirasse: { name: T('Cuirassé'), desc: T('L’ennemi a plus de PV et commence avec 10 Armure.'), reward: T('Or doublé'), gold: 2 },
     brume: { name: T('Dans la brume'), desc: T('Ses intentions sont cachées.'), reward: T('Une fiole garantie'), potion: true },
+    // jamais tirée au hasard : 2 ou 3 salles de combat par acte, à partir du 3e étage (audit 4.3)
+    rude: { name: T('Meute rude'), desc: T('Trois ennemis aguerris qui frappent ensemble : un vrai danger.'), reward: T('+50 % d’or, cartes plus rares'), gold: 1.5, rare: 0.15, rude: true },
   };
   G.MODS = MODS;
 
@@ -678,7 +680,7 @@
       } while ((used.includes(id) || (!run.daily && id === run.lastEnemy) || (step === 0 && G.ENEMIES[id].pack)) && g++ < 12);
       used.push(id);
       d.enemy = id;
-      if (type === 'combat' && step > 0 && rand() < 0.4) d.mod = pick(Object.keys(MODS));
+      if (type === 'combat' && step > 0 && rand() < 0.4) d.mod = pick(Object.keys(MODS).filter((k) => !MODS[k].rude));
       // meutes (2 ou 3 ennemis plus faibles) et élites escortées
       const packAlways = R.effects().some((fx) => fx.packAlways);
       const loners = pool.normal.filter((x) => !G.ENEMIES[x].pack);
@@ -741,6 +743,17 @@
       const used = [];
       rows.push(types.map((type, i) => Object.assign(makeNode(type, step, used), { col: cols[i], idx: i, next: [] })));
     }
+    // meutes rudes (audit 4.3) : 2 ou 3 salles de combat ordinaires, à partir du 3e étage, deviennent un vrai danger,
+    // signalé sur la carte et mieux payé ; le chemin compte, chaque salle peut coûter cher
+    const pool = G.ACT_POOLS[run.act];
+    const loners = pool.normal.filter((x) => !G.ENEMIES[x].pack);
+    // une au plus par étage : il reste toujours une autre salle pour l'éviter
+    const spots = shuffle(rows.slice(2).map((row) => shuffle(row.filter((n) => n.type === 'combat'))[0]).filter(Boolean));
+    spots.slice(0, rand() < 0.5 ? 2 : 3).forEach((n) => {
+      n.mod = 'rude';
+      n.group = G.ENEMIES[n.enemy].pack ? [n.enemy, n.enemy, n.enemy] : [n.enemy, pick(loners), pick(loners)];
+      n.minion = 'rude3';
+    });
     // chemins : chaque salle mène à ses voisines de l'étage suivant, et toute salle est atteignable
     for (let r = 0; r < rows.length - 1; r++) {
       const A = rows[r];
@@ -1037,7 +1050,9 @@
   G.BOSS_HP_STEPS = G.BOSS_HP_STEPS || [[5, 1.07], [7, 1.07]]; // [palier, PV des gardiens ×], cumulés
   G.BOSS_RAGE = G.BOSS_RAGE !== undefined ? G.BOSS_RAGE : 1; // palier 9 : Force gagnée en plus à mi-vie
   G.ALTAR_DIM = G.ALTAR_DIM || 0.2; // palier 4 : part des PV max soignée à l'autel (0,3 avant le palier 4)
-  const MINION = { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 } };
+  // rude3 : meute rude (audit 4.3), trois ennemis aguerris, nettement plus dangereux qu'une meute ordinaire
+  const MINION = { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 }, rude3: { hp: 0.5, dmg: 0.5 } };
+  G.MINION = MINION;
 
   /**
    * PV d'un ennemi pour un tirage `roll` entre 0 et 1 (variante, meute, palier et boucle compris) :

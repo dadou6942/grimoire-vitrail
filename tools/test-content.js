@@ -340,6 +340,23 @@ for (const ev of G.EVENTS) {
   }
 }
 
+// Meutes rudes (audit 4.3) : 2 ou 3 salles de combat par carte, à partir du 3e étage, trois ennemis aguerris ;
+// la variante « rude » n'est jamais tirée au hasard sur une autre salle.
+{
+  const R = G.Run;
+  let bad = 0;
+  for (let i = 0; i < 300; i++) {
+    R.newRun(['chevalier', 'sorciere', 'saigneur'][i % 3], 0, []);
+    R.run.act = (i % 3) + 1;
+    const rows = R.makeRoute().rows;
+    const rude = rows.flatMap((row, step) => row.filter((n) => n.mod === 'rude').map((n) => ({ n, step })));
+    const fine = rude.length >= 2 && rude.length <= 3 && rude.every(({ n, step }) => step >= 2 && n.type === 'combat' && n.minion === 'rude3' && n.group.length === 3 && n.group.every((id) => G.ENEMIES[id] && !G.ENEMIES[id].boss && !G.ENEMIES[id].elite));
+    if (!fine) bad++;
+  }
+  ok(bad === 0, `meutes rudes : 2 ou 3 par carte, dès le 3e étage, trois ennemis (${bad} cartes fautives sur 300)`);
+  ok(G.MINION.rude3.hp > G.MINION.pack3.hp && G.MODS.rude && G.MODS.rude.gold > 1, 'meute rude : plus solide qu’une meute ordinaire et mieux payée');
+}
+
 // Plateformes (audit 10.2 et 10.3) : l'essai et la démo s'arrêtent après l'acte I, l'achat unique passe
 // par le pont natif, les bilans de partie n'existent qu'avec l'accord du joueur et ne portent aucun identifiant.
 async function platformChecks() {

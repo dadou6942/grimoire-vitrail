@@ -467,15 +467,18 @@
       };
       const named = (id, minion) => L`${G.ENEMIES[id].name} (${hpTxt(id, minion)})`;
       const others = (d.group || []).slice(1).map((id) => named(id, 'escort'));
+      const rude = d.mod === 'rude';
       const groupTxt = !d.group
         ? ''
         : d.minion === 'escort'
           ? L`${hpTxt(d.enemy)}. Escorté par : ${others.join(', ')}. `
-          : L`Une meute : ${d.group.map((id) => named(id, d.minion)).join(', ')}. Chacun est plus faible, mais ils frappent ensemble. `;
+          : rude
+            ? L`${d.group.map((id) => named(id, d.minion)).join(', ')}. `
+            : L`Une meute : ${d.group.map((id) => named(id, d.minion)).join(', ')}. Chacun est plus faible, mais ils frappent ensemble. `;
       return {
-        kicker: d.type === 'boss' ? T('Gardien de l’acte') : d.type === 'elite' ? (d.group ? T('Élite escortée') : T('Élite')) : d.group ? L`Meute ×${d.group.length}` : T('Combat'),
+        kicker: d.type === 'boss' ? T('Gardien de l’acte') : d.type === 'elite' ? (d.group ? T('Élite escortée') : T('Élite')) : rude ? T('Combat rude') : d.group ? L`Meute ×${d.group.length}` : T('Combat'),
         group: d.group ? d.group.length : 0,
-        title: d.group && d.minion !== 'escort' ? T('Meute') : e.name,
+        title: rude ? T('Meute rude') : d.group && d.minion !== 'escort' ? T('Meute') : e.name,
         art: G.Art.enemy(d.enemy),
         portrait: true,
         desc: (mod ? `<b class="mod">${mod.name}</b> ${mod.desc} ` : '') + (groupTxt || hpTxt(d.enemy) + '.'),
@@ -524,8 +527,11 @@
       const done = visited(r, n.idx);
       const cls = ['mn', `t-${n.type}`, can ? 'reach' : '', done ? 'done' : '', r < run.step && !done ? 'past' : '', !can && r >= run.step ? 'far' : ''].filter(Boolean).join(' ');
       const badge = n.group ? `<span class="mn-count">×${n.group.length}</span>` : '';
-      const mod = n.mod ? `<span class="mn-mod" title="${G.MODS[n.mod].name}"></span>` : '';
-      return `<button class="${cls}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${NODE_NAME[n.type]}"><img alt="" src="${G.Art.node(n.type, done)}"><span class="mn-ico">${icon(NODE_ICON[n.type])}</span>${badge}${mod}${can ? `<span class="mn-lab">${NODE_NAME[n.type]}</span>` : ''}</button>`;
+      // meute rude (audit 4.3) : marque plus grande et nom propre, visibles même de loin
+      const rude = n.mod === 'rude';
+      const mod = n.mod ? `<span class="mn-mod${rude ? ' rude' : ''}" title="${G.MODS[n.mod].name}"></span>` : '';
+      const name = rude ? T('Combat rude') : NODE_NAME[n.type];
+      return `<button class="${cls}${rude ? ' rude' : ''}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${name}"><img alt="" src="${G.Art.node(n.type, done)}"><span class="mn-ico">${icon(rude ? 'flame' : NODE_ICON[n.type])}</span>${badge}${mod}${can ? `<span class="mn-lab">${name}</span>` : ''}</button>`;
     };
     rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);
@@ -615,9 +621,12 @@
     const types = ['combat', 'elite', 'event', 'merchant', 'altar', 'treasure'].filter((t) => rows.some((row) => row.some((n) => n.type === t)));
     types.push('boss');
     const open = UI.settings.legend === undefined ? !R.meta.wins : !!UI.settings.legend;
+    const item = (t) => `<span class="t-${t}"><i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>${NODE_NAME[t]}</span>`;
+    // combat rude (audit 4.3) : juste après le combat ordinaire
+    const rude = rows.some((row) => row.some((n) => n.mod === 'rude')) ? `<span class="t-combat rude"><i class="ml-i t-combat rude">${icon('flame')}</i>${T('Combat rude')}</span>` : '';
     return (
       `<details class="map-legend"${open ? ' open' : ''}><summary aria-label="${L`Légende`}">${icon('log')}<span>${L`Légende`}</span></summary>` +
-      `<div class="ml-list">${types.map((t) => `<span class="t-${t}"><i class="ml-i t-${t}">${icon(NODE_ICON[t])}</i>${NODE_NAME[t]}</span>`).join('')}</div></details>`
+      `<div class="ml-list">${types.map((t) => item(t) + (t === 'combat' ? rude : '')).join('')}</div></details>`
     );
   }
 

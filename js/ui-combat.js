@@ -157,7 +157,7 @@
     setTimeout(layoutHand, 620);
     const boss = c.enemies.find((e) => e.def.boss);
     if (boss) setTimeout(() => banner(boss.name), 600);
-    else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? T('Une élite et son escorte') : T('Une meute')), 500);
+    else if (n > 1) setTimeout(() => banner(c.enemies.some((e) => e.def.elite) ? T('Une élite et son escorte') : mod === 'rude' ? T('Une meute rude') : T('Une meute')), 500);
     if (guided) setTimeout(guideStart, 1100);
     else setTimeout(() => tutorial(n > 1 ? 'groups' : 'combat'), 900);
   }
