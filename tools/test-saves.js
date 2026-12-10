@@ -245,7 +245,7 @@ const META = 'grimoire-vitrail.meta.v1';
   G.Run.loadMeta();
   G.Run.newRun('chevalier', 10, []);
   const r = G.Run.run;
-  ok('palier 10 : deux Doutes, PV à 85 %', r.deck.filter((c) => c.id === 'doute').length === 2 && r.hp === Math.round(r.maxHp * 0.85), r.hp + '/' + r.maxHp);
+  ok('palier 10 : deux Doutes, PV à 90 %', r.deck.filter((c) => c.id === 'doute').length === 2 && r.hp === Math.round(r.maxHp * 0.9), r.hp + '/' + r.maxHp);
   // la phase 2 se déclenche à mi-vie et se retrouve après sauvegarde
   const c = new G.Combat('mereOs');
   c.start();

@@ -1452,7 +1452,6 @@ window.G.I18N.add('en', {
   "Les ennemis ordinaires commencent avec 4 Armure.": "Ordinary enemies start with 4 Armor.",
   "Marchands avides": "Greedy Merchants",
   "Plaies mal fermées": "Unhealed Wounds",
-  "Tu commences la partie avec 85 % de tes PV.": "You start the run with 85% of your HP.",
   "Gardiens furieux": "Furious Guardians",
   "Dernier verre": "Last Glass",
   "Améliorées : ": "Upgraded: ",
@@ -2522,7 +2521,8 @@ window.G.I18N.add('en', {
   "Le jeu existe en anglais (Langue, dans le menu).": "The game is now available in English (Language, in the menu).",
   "Clavier et manette dans tous les menus, focus bien visible, libellés pour lecteur d’écran, option Grands textes ; au clavier, E finit le tour.": "Keyboard and gamepad in every menu, clearly visible focus, screen reader labels, a Large text option; on the keyboard, E ends the turn.",
   "Nef de nuit devient le thème par défaut ; Verrière de jour reste dans Apparence.": "Night Nave is now the default theme; Daylight Glass stays in Appearance.",
-  "Équilibrage : Fêlure et Faiblesse comptées en coups, palier 5 adouci, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.": "Balance: Crack and Weak now count hits, Tier 5 is gentler, heroes are closer at every tier, and Armor gained at the start of combat is no longer lost.",
   "Sur le web, le code de transfert t’est proposé après chaque palier gagné ; l’accueil se souvient de ton dernier héros et de son palier.": "On the web, your transfer code is offered after every tier you win; the home screen remembers your last hero and their tier.",
   "Gagne 2 Armure au début des combats d’élite et de gardien.": "Gain 2 Armor at the start of elite and guardian combats.",
+  "Tu commences la partie avec 90 % de tes PV.": "You start the run with 90% of your HP.",
+  "Équilibrage : Fêlure et Faiblesse comptées en coups, paliers 5 et 8 adoucis, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.": "Balance: Crack and Weak now count hits, Tiers 5 and 8 are gentler, heroes are closer at every tier, and Armor gained at the start of combat is no longer lost.",
 });

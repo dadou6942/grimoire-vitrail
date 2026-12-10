@@ -399,7 +399,7 @@
         'Le jeu existe en anglais (Langue, dans le menu).',
         'Clavier et manette dans tous les menus, focus bien visible, libellés pour lecteur d’écran, option Grands textes ; au clavier, E finit le tour.',
         'Nef de nuit devient le thème par défaut ; Verrière de jour reste dans Apparence.',
-        'Équilibrage : Fêlure et Faiblesse comptées en coups, palier 5 adouci, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.',
+        'Équilibrage : Fêlure et Faiblesse comptées en coups, paliers 5 et 8 adoucis, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.',
         'Sur le web, le code de transfert t’est proposé après chaque palier gagné ; l’accueil se souvient de ton dernier héros et de son palier.',
       ],
     },

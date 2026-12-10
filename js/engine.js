@@ -372,7 +372,7 @@
     { name: T('Gardiens cuirassés'), desc: T('Les gardiens ont 7 % de PV en plus.') },
     { name: T('Cœurs de plomb'), desc: T('Les ennemis ordinaires commencent avec 4 Armure.') },
     { name: T('Marchands avides'), desc: T('Tout coûte 20 % de plus chez le marchand, et les gardiens ont encore 7 % de PV en plus.') },
-    { name: T('Plaies mal fermées'), desc: T('Tu commences la partie avec 85 % de tes PV.') },
+    { name: T('Plaies mal fermées'), desc: T('Tu commences la partie avec 90 % de tes PV.') },
     { name: T('Gardiens furieux'), desc: T('À mi-vie, les gardiens gagnent 1 Force de plus.') },
     { name: T('Dernier verre'), desc: T('Un second Doute dans ton paquet.') },
   ];
@@ -493,7 +493,7 @@
     }
     if (palier >= 3) R.run.deck.push(newCard('doute'));
     if (palier >= 4) R.run.potions = [];
-    if (palier >= 8) R.run.hp = Math.round(R.run.maxHp * 0.85);
+    if (palier >= 8) R.run.hp = Math.round(R.run.maxHp * 0.9);
     if (palier >= 10) R.run.deck.push(newCard('doute'));
     // pactes et compétences qui agissent au départ
     for (const fx of R.effects()) if (fx.runStart) fx.runStart(R.run);
