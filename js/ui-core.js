@@ -917,6 +917,14 @@
     const st = { syncing: T('synchronisation…'), ok: T('synchronisé'), offline: T('hors ligne : sera synchronisé plus tard'), error: Cl.message || T('erreur'), idle: '' }[Cl.status] || '';
     return L`Connecté : ${Cl.session.pseudo}${st ? ' · ' + st : ''}`;
   }
+  /** Où la progression est gardée (audit 6.4) : nuage Steam, ou ce navigateur seulement. */
+  function storeNote() {
+    const where = G.Platform ? G.Platform.storage() : 'browser';
+    if (where === 'files') return `<p class="acc-note">${L`Sur Steam, ta progression est aussi copiée dans le nuage Steam : elle te suit d’un ordinateur à l’autre.`}</p>`;
+    if (where === 'browser') return `<p class="acc-note">${L`Pour l’instant, ta progression n’est gardée que dans ce navigateur : effacer ses données l’effacerait aussi.`}</p>`;
+    if (where === 'app') return `<p class="acc-note">${L`Pour l’instant, ta progression n’est gardée que sur cet appareil.`}</p>`;
+    return '';
+  }
   function openAccount(tab) {
     const ov = $('#account');
     const Cl = G.Cloud;
@@ -945,6 +953,7 @@
       `<div class="scroll">` +
       `<div class="shop-sec">${L`Compte en ligne`}</div>${cloud}` +
       `<div class="shop-sec">${L`Transférer ma progression`}</div>` +
+      storeNote() +
       `<p class="acc-note">${L`Un code contient tes héros éveillés, tes paliers et ta partie en cours. Copie-le ici, colle-le sur l’autre appareil.`}</p>` +
       `<div class="actions"><button class="btn sm" id="acc-export">${L`Afficher mon code`}</button><button class="btn sm" id="acc-import">${L`Coller un code`}</button></div>` +
       `<div id="acc-code"></div>` +

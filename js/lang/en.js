@@ -2450,4 +2450,11 @@ window.G.I18N.add('en', {
   "Déblocages · {0}/{1}": "Unlocks · {0}/{1}",
   "Chaque niveau de ce héros ajoute des cartes, des reliques ou des vitraux à sa réserve.": "Each level of this hero adds cards, relics or panes to their pool.",
   "Gagne 2 Armure au début de chaque combat.": "Gain 2 Armor at the start of each combat.",
+  "Sur Steam, ta progression est aussi copiée dans le nuage Steam : elle te suit d’un ordinateur à l’autre.": "On Steam, your progress is also copied to Steam Cloud: it follows you from one computer to another.",
+  "Pour l’instant, ta progression n’est gardée que dans ce navigateur : effacer ses données l’effacerait aussi.": "For now, your progress is kept only in this browser: clearing its data would erase it too.",
+  "Pour l’instant, ta progression n’est gardée que sur cet appareil.": "For now, your progress is kept only on this device.",
+  "Ta progression n’est gardée que sur cet appareil.": "Your progress is kept only on this device.",
+  "Ta progression n’est gardée que dans ce navigateur : effacer ses données l’effacerait aussi.": "Your progress is kept only in this browser: clearing its data would erase it too.",
+  "Ton code de transfert la restaure, ici ou sur un autre appareil : garde-le en lieu sûr.": "Your transfer code restores it, here or on another device: keep it somewhere safe.",
+  "Copier mon code de transfert": "Copy my transfer code",
 });

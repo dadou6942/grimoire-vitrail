@@ -232,6 +232,7 @@
         xpHTML +
         freshHTML +
         unlockList(run, newPalier, unlocks) +
+        backupHTML(newPalier) +
         `<div class="menu">` +
         (trial ? trialButtons() : '') +
         `<button class="btn ${trial ? '' : 'gold'}" id="b-again">${L`Nouvelle ascension`}</button>` +
@@ -242,11 +243,21 @@
       $('#b-again').onclick = () => openHome('play', run.hero);
       $('#b-share').onclick = () => sharePoster(run, victory);
       $('#b-copy').onclick = () => copyText(shareLine(run, victory));
+      const bk = $('#b-backup');
+      if (bk) bk.onclick = () => copyText(R.exportCode());
       const sk = $('#b-skills');
       if (sk) sk.onclick = () => openHome('heroes', run.hero);
       $('#b-home').onclick = () => openHome('play');
       if (trial) bindTrialButtons(() => UI.toast(T('Merci ! Le jeu complet est débloqué : ta prochaine ascension ira jusqu’au bout.')));
     });
+  }
+
+  /** Palier gagné : la progression n'existe que sur cet appareil, on propose le code de transfert (audit 6.4). */
+  function backupHTML(newPalier) {
+    const where = G.Platform ? G.Platform.storage() : 'browser';
+    if (!newPalier || (where !== 'browser' && where !== 'app')) return '';
+    const here = where === 'app' ? T('Ta progression n’est gardée que sur cet appareil.') : T('Ta progression n’est gardée que dans ce navigateur : effacer ses données l’effacerait aussi.');
+    return `<div class="end-backup"><p>${here} ${T('Ton code de transfert la restaure, ici ou sur un autre appareil : garde-le en lieu sûr.')}</p><button class="btn sm" id="b-backup">${L`Copier mon code de transfert`}</button></div>`;
   }
 
   /** Tout ce que l'ascension a débloqué, réuni sur l'écran de fin (audit 1.3) : palier, héros, succès. */
@@ -438,6 +449,8 @@
     applyLook();
     if (G.Audio) G.Audio.init(UI.settings);
     if (G.Cloud) G.Cloud.init();
+    // Steam : la progression est aussi recopiée dans des fichiers synchronisés par le nuage (audit 6.4)
+    if (G.Platform && G.Platform.initSaves) G.Platform.initSaves();
     fitStage();
     setCardWidth();
     window.addEventListener('resize', () => {

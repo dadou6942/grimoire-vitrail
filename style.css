@@ -836,6 +836,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
 .unl.fresh:nth-child(3) { animation-delay: 0.3s; }
 @keyframes unlIn { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 html.reduce-motion .unl.fresh { animation: none; }
+#end .end-backup { display: grid; gap: 8px; justify-items: center; width: min(92vw, 440px); padding: 10px 14px 12px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--gold-lo); }
+#end .end-backup p { max-width: none; font-size: 14px !important; line-height: 1.4; color: var(--parch-dim); }
 #end .end-new { display: grid; gap: 8px; width: min(92vw, 440px); padding: 10px 14px 12px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--gold); }
 #end .end-new .track-grid { grid-template-columns: repeat(auto-fit, minmax(84px, 120px)); justify-content: center; }
 #end .end-new .eu-k { font-family: var(--label); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-hi); }

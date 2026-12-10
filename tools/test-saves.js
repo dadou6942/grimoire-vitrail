@@ -363,5 +363,106 @@ const META = 'grimoire-vitrail.meta.v1';
   ok('arbre : plus de Force, d’Encre ni de gros bonus de PV permanents', big.length === 0, big.map((n) => n.name).join(', '));
 }
 
-console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
-process.exit(fails ? 1 : 0);
+// audit 6.4 : sauvegardes recopiées dans des fichiers pour le nuage automatique de Steam
+function bootNative(store, files, native = true) {
+  const window = {};
+  if (native) {
+    window.GrimoireNative = {
+      platform: 'steam',
+      saveFile: (name, text) => Promise.resolve((files[name] = text), true),
+      loadFile: (name) => Promise.resolve(name in files ? files[name] : null),
+    };
+  }
+  const ctx = {
+    window, Math, JSON, console, Date, Object, Promise, btoa, atob, escape, unescape, navigator: {}, setTimeout, clearTimeout,
+    localStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => (store[k] = String(v)),
+      removeItem: (k) => delete store[k],
+    },
+  };
+  vm.createContext(ctx);
+  for (const f of ['data.js', 'data-cards.js', 'data-enemies.js', 'data-world.js', 'data-events.js', 'engine.js', 'platform.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx);
+  window.G.UI = { toast() {}, inGame: () => false, onCloudPulled() { this.pulled = (this.pulled || 0) + 1; } };
+  window.G.Run.loadMeta();
+  return window.G;
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+(async () => {
+  const files = {};
+  // ordinateur A : premier lancement, rien dans le nuage
+  const storeA = {};
+  let G = bootNative(storeA, files);
+  let P = G.Platform;
+  ok('Steam : sauvegardes en fichiers reconnues', P.fileSaves() && P.storage() === 'files');
+  ok('Steam : rien à reprendre au premier lancement', (await P.initSaves()) === false);
+  await tick();
+  ok('Steam : les deux fichiers sont écrits dès le lancement', !!files.meta && JSON.parse(files.run).none === true);
+  G.Run.newRun('chevalier');
+  G.Run.run.gold = 321;
+  G.Run.save();
+  G.Run.meta.wins = 2;
+  G.Run.saveMeta();
+  ok('Steam : rien n’est écrit avant une seconde (sauvegardes groupées)', JSON.parse(files.run).none === true);
+  P.flushSaves();
+  await tick();
+  ok('Steam : la partie et les acquis sont recopiés', JSON.parse(files.run).gold === 321 && JSON.parse(files.meta).wins === 2);
+  const runA = JSON.parse(storeA[RUN]);
+
+  // ordinateur B : le nuage a apporté les fichiers, le navigateur est vide
+  const storeB = {};
+  G = bootNative(storeB, files);
+  P = G.Platform;
+  ok('Steam : un autre ordinateur reprend tout', (await P.initSaves()) === true && G.Run.load() && G.Run.run.gold === 321 && G.Run.meta.wins === 2 && G.UI.pulled === 1);
+  // la partie se termine sur B
+  G.Run.clear();
+  P.flushSaves();
+  await tick();
+  const tomb = JSON.parse(files.run);
+  ok('Steam : une partie finie laisse la date de sa fin', tomb.none === true && tomb.at >= runA.updatedAt);
+
+  // retour sur A : la partie finie sur B ne revient pas
+  G = bootNative(storeA, files);
+  P = G.Platform;
+  await P.initSaves();
+  ok('Steam : une partie finie ailleurs ne ressuscite pas', !G.Run.hasSave() && G.Run.meta.wins === 2);
+
+  // une partie plus récente sur cet ordinateur l'emporte sur celle du fichier, et le fichier suit
+  const old = JSON.parse(JSON.stringify(runA));
+  old.gold = 5;
+  old.updatedAt = runA.updatedAt - 1000;
+  files.run = JSON.stringify(old);
+  const storeC = { [RUN]: JSON.stringify(Object.assign({}, runA, { gold: 77, updatedAt: runA.updatedAt + 1000 })) };
+  G = bootNative(storeC, files);
+  await G.Platform.initSaves();
+  await tick();
+  ok('Steam : la partie la plus récente l’emporte, puis le fichier est mis à jour', G.Run.load() && G.Run.run.gold === 77 && JSON.parse(files.run).gold === 77);
+
+  // fichier abîmé : on garde la sauvegarde du navigateur, qui le remplace
+  files.meta = '{abîmé';
+  G = bootNative({ [META]: JSON.stringify({ wins: 4, runs: 9 }) }, files);
+  let threw = false;
+  try {
+    await G.Platform.initSaves();
+  } catch {
+    threw = true;
+  }
+  await tick();
+  ok('Steam : un fichier abîmé ne casse rien et il est réécrit', !threw && G.Run.meta.wins === 4 && JSON.parse(files.meta).wins === 4);
+
+  // en pleine partie, seuls les acquis sont fusionnés
+  files.run = JSON.stringify(Object.assign({}, runA, { gold: 999, updatedAt: Date.now() + 5000 }));
+  const storeD = { [RUN]: JSON.stringify(Object.assign({}, runA, { gold: 1 })) };
+  G = bootNative(storeD, files);
+  G.UI.inGame = () => true;
+  await G.Platform.initSaves();
+  ok('Steam : en pleine partie, la partie affichée n’est jamais remplacée', JSON.parse(storeD[RUN]).gold === 1);
+
+  // navigateur : aucune écriture de fichier, la progression est dite locale
+  G = bootNative({}, {}, false);
+  ok('navigateur : pas de fichiers, progression locale', !G.Platform.fileSaves() && G.Platform.storage() === 'browser' && (await G.Platform.initSaves()) === false);
+
+  console.log(fails ? `\n${fails} échec(s)` : '\nToutes les sauvegardes sont préservées.');
+  process.exit(fails ? 1 : 0);
+})();

@@ -4,8 +4,10 @@
  *   Steam : démo de Next Fest). Réglée par config.js ; ?edition=essai ou ?edition=demo la fait
  *   essayer dans le navigateur (ce paramètre ne peut que restreindre le jeu).
  * - Pont natif : les enveloppes desktop/ (Steam) et mobile/ (Capacitor) exposent window.GrimoireNative
- *   { buy, owned, restore, achievement, openUrl } ; chaque fonction est facultative. Sans pont
- *   (le navigateur), ces fonctions ne font rien.
+ *   { buy, owned, restore, achievement, openUrl, saveFile, loadFile } ; chaque fonction est facultative.
+ *   Sans pont (le navigateur), ces fonctions ne font rien.
+ * - Sauvegardes en fichiers (audit 6.4) : avec saveFile et loadFile (Steam), chaque sauvegarde est
+ *   recopiée dans un fichier que le nuage automatique de Steam synchronise.
  * - Bilans de partie anonymes : seulement si le joueur les a acceptés (réglage « Bilans anonymes »,
  *   désactivé par défaut). Ils restent sur l'appareil, et ne sont envoyés que si une adresse est
  *   réglée dans config.js. Aucun identifiant : héros, palier, salle de la défaite, cartes prises. */
@@ -156,6 +158,95 @@
       vitraux: (run.vitraux || []).map((v) => v.id + (v.lvl ? '+' : '')),
     };
   };
+  // ---------------------------------------------------------------- sauvegardes en fichiers (audit 6.4)
+  // Dans l'enveloppe Steam, la progression et la partie en cours sont recopiées dans deux fichiers
+  // (saves/meta.json et saves/run.json) que le nuage automatique de Steam synchronise d'un ordinateur à
+  // l'autre. Au lancement, on relit ces fichiers et on fusionne ce qu'ils ont de plus récent, comme pour le
+  // compte en ligne : les acquis se cumulent, la partie la plus récente l'emporte. Une partie finie
+  // laisse dans run.json la date de sa fin, pour qu'un autre ordinateur ne la fasse pas revivre.
+  P.fileSaves = function () {
+    const n = native();
+    return !!(n && typeof n.saveFile === 'function' && typeof n.loadFile === 'function');
+  };
+  /** Où vit la progression : 'files' (nuage Steam), 'cloud' (compte en ligne), 'app' (application) ou 'browser'. */
+  P.storage = function () {
+    if (P.fileSaves()) return 'files';
+    if (G.Cloud && G.Cloud.enabled() && G.Cloud.loggedIn()) return 'cloud';
+    return native() ? 'app' : 'browser';
+  };
+  const written = {};
+  let saveTimer = null;
+  let clearedAt = 0;
+  const hidden = () => typeof document !== 'undefined' && document.hidden;
+  function writeSaves() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const R = G.Run;
+    if (!P.fileSaves() || !R || !R.meta) return;
+    const snap = R.snapshotAll();
+    const files = { meta: JSON.stringify(snap.meta), run: JSON.stringify(snap.run || { none: true, at: clearedAt }) };
+    for (const name in files) {
+      if (written[name] === files[name]) continue;
+      written[name] = files[name];
+      const retry = () => {
+        if (written[name] === files[name]) delete written[name];
+      };
+      try {
+        Promise.resolve(native().saveFile(name, files[name])).then((ok) => ok === false && retry(), retry);
+      } catch {
+        retry();
+      }
+    }
+  }
+  /** Écrit tout de suite ce qui attendait (fermeture de la fenêtre, tests). */
+  P.flushSaves = () => saveTimer && writeSaves();
+  function onSave(what) {
+    if (what === 'run' && !G.Run.hasSave()) clearedAt = Date.now();
+    clearTimeout(saveTimer);
+    // l'application passe en arrière-plan ou se ferme : on écrit tout de suite
+    if (hidden()) writeSaves();
+    else saveTimer = setTimeout(writeSaves, 1000);
+  }
+  const parse = (txt) => {
+    try {
+      const v = txt ? JSON.parse(txt) : null;
+      return v && typeof v === 'object' ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  /** Au lancement, une fois les acquis du navigateur chargés : relit les fichiers, fusionne, puis
+   *  recopie chaque sauvegarde. Renvoie true si les fichiers ont apporté quelque chose. */
+  P.initSaves = async function () {
+    if (!P.fileSaves()) return false;
+    const R = G.Run;
+    const n = native();
+    let changed = false;
+    try {
+      const [metaTxt, runTxt] = await Promise.all([n.loadFile('meta'), n.loadFile('run')]);
+      const meta = parse(metaTxt);
+      const run = parse(runTxt);
+      // en pleine partie, on ne remplace jamais la partie affichée : seuls les acquis sont fusionnés
+      const inGame = !!(G.UI && G.UI.inGame && G.UI.inGame());
+      const before = JSON.stringify(R.snapshotAll());
+      if (run && run.none) {
+        clearedAt = Number(run.at) || 0;
+        const local = R.snapshotAll().run;
+        // partie finie sur un autre ordinateur après la dernière sauvegarde d'ici : on la referme
+        if (local && !inGame && (local.updatedAt || 0) < clearedAt) R.clear();
+        R.applyRemote(meta, null);
+      } else R.applyRemote(meta, inGame ? null : run);
+      changed = JSON.stringify(R.snapshotAll()) !== before;
+    } catch {
+      /* fichiers absents ou illisibles : la sauvegarde du navigateur les remplacera */
+    }
+    R.listeners.push(onSave);
+    writeSaves();
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', P.flushSaves);
+    if (changed && G.UI && G.UI.onCloudPulled) G.UI.onCloudPulled();
+    return changed;
+  };
+
   /** Fin de partie : garde le bilan sur l'appareil et l'envoie si une adresse est réglée. */
   P.report = function (run, outcome, killer) {
     if (!run || !P.consent()) return null;

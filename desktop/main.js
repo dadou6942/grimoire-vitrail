@@ -8,6 +8,11 @@ const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
+// dossier fixe, quel que soit le nom du paquet : c'est lui que le nuage automatique de Steam surveille
+// (Windows : %APPDATA%/Grimoire de Vitrail ; macOS : ~/Library/Application Support/Grimoire de Vitrail ;
+// Linux : ~/.config/Grimoire de Vitrail)
+app.setPath('userData', path.join(app.getPath('appData'), 'Grimoire de Vitrail'));
+
 let steam = null;
 function initSteam() {
   try {
@@ -64,7 +69,10 @@ ipcMain.handle('save-file', (e, name, text) => {
   const n = safeName(name);
   if (!n || typeof text !== 'string' || text.length > 5e6) return false;
   fs.mkdirSync(saveDir(), { recursive: true });
-  fs.writeFileSync(path.join(saveDir(), n + '.json'), text);
+  // écriture en deux temps : un fichier coupé net par une fermeture brutale ne remplace jamais le bon
+  const f = path.join(saveDir(), n + '.json');
+  fs.writeFileSync(f + '.tmp', text);
+  fs.renameSync(f + '.tmp', f);
   return true;
 });
 ipcMain.handle('load-file', (e, name) => {
