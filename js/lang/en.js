@@ -2448,7 +2448,6 @@ window.G.I18N.add('en', {
   "Nouveau dans ta réserve": "New in your pool",
   "Déblocages · {0}/{1}": "Unlocks · {0}/{1}",
   "Chaque niveau de ce héros ajoute des cartes, des reliques ou des vitraux à sa réserve.": "Each level of this hero adds cards, relics or panes to their pool.",
-  "Gagne 2 Armure au début de chaque combat.": "Gain 2 Armor at the start of each combat.",
   "Sur Steam, ta progression est aussi copiée dans le nuage Steam : elle te suit d’un ordinateur à l’autre.": "On Steam, your progress is also copied to Steam Cloud: it follows you from one computer to another.",
   "Pour l’instant, ta progression n’est gardée que dans ce navigateur : effacer ses données l’effacerait aussi.": "For now, your progress is kept only in this browser: clearing its data would erase it too.",
   "Pour l’instant, ta progression n’est gardée que sur cet appareil.": "For now, your progress is kept only on this device.",
@@ -2525,4 +2524,5 @@ window.G.I18N.add('en', {
   "Nef de nuit devient le thème par défaut ; Verrière de jour reste dans Apparence.": "Night Nave is now the default theme; Daylight Glass stays in Appearance.",
   "Équilibrage : Fêlure et Faiblesse comptées en coups, palier 5 adouci, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.": "Balance: Crack and Weak now count hits, Tier 5 is gentler, heroes are closer at every tier, and Armor gained at the start of combat is no longer lost.",
   "Sur le web, le code de transfert t’est proposé après chaque palier gagné ; l’accueil se souvient de ton dernier héros et de son palier.": "On the web, your transfer code is offered after every tier you win; the home screen remembers your last hero and their tier.",
+  "Gagne 2 Armure au début des combats d’élite et de gardien.": "Gain 2 Armor at the start of elite and guardian combats.",
 });

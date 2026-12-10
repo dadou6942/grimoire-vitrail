@@ -98,7 +98,7 @@
   const TREES = {
     chevalier: [
       { name: T('Rempart'), nodes: [
-        node('ch_a1', T('Écu renforcé'), T('Gagne 2 Armure au début de chaque combat.'), { combatStart: (c) => c.block(2) }),
+        node('ch_a1', T('Écu renforcé'), T('Gagne 2 Armure au début des combats d’élite et de gardien.'), { combatStart: (c) => c.enemies.some((e) => G.ENEMIES[e.id] && (G.ENEMIES[e.id].elite || G.ENEMIES[e.id].boss)) && c.block(2) }),
         node('ch_a2', T('Armurerie'), prep('chevalier', 'skl'), prepFx('skl')),
         node('ch_a3', T('Cuir épais'), T('+3 PV maximum.'), { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
         opt.vitraux('ch_a4', T('Héraldique')),

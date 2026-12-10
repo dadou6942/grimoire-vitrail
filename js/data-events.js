@@ -386,6 +386,24 @@
 
   G.NEWS = [
     {
+      v: '3.0.0',
+      title: 'La grande refonte',
+      items: [
+        'Le jeu a du son : une musique par lieu et un effet pour chaque geste, réglables dans Son.',
+        'L’Éclat devient fréquent : l’Encre non dépensée se dépose dans la rosace et l’éveille au tour suivant, et de nouveaux Pouvoirs y répondent.',
+        'Une piste de déblocage par héros : chaque niveau ouvre des cartes, des reliques (21 reliques de héros) ou des vitraux ; l’arbre de compétences donne des choix plutôt que de la puissance.',
+        '26 cartes de rosace et de vitraux, et un vitrail unique pour chaque carte.',
+        'Neuf ennemis à mécanique, dont une élite par acte : l’Abbesse de cendres, le Maître de chapelle et le Chancelier de verre.',
+        'Meutes rudes, événements qui posent une règle pour tout l’acte, et une réputation qui change leurs suites.',
+        'Carte de l’acte avec pictogrammes et légende ; les portes annoncent les PV en jeu.',
+        'Le jeu existe en anglais (Langue, dans le menu).',
+        'Clavier et manette dans tous les menus, focus bien visible, libellés pour lecteur d’écran, option Grands textes ; au clavier, E finit le tour.',
+        'Nef de nuit devient le thème par défaut ; Verrière de jour reste dans Apparence.',
+        'Équilibrage : Fêlure et Faiblesse comptées en coups, palier 5 adouci, héros plus proches à chaque palier, et l’Armure gagnée en début de combat n’est plus perdue.',
+        'Sur le web, le code de transfert t’est proposé après chaque palier gagné ; l’accueil se souvient de ton dernier héros et de son palier.',
+      ],
+    },
+    {
       v: '2.12.0',
       title: 'Plus de clarté',
       items: [

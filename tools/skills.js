@@ -10,9 +10,20 @@ const N = Number(process.argv[2]) || 600;
 const heroes = process.argv.slice(3).length ? process.argv.slice(3) : ['chevalier', 'sorciere', 'saigneur'];
 const MAX = process.env.SKILLS_MAX !== undefined ? Number(process.env.SKILLS_MAX) : null;
 const detail = process.env.NODES !== '0';
+// hasard reproductible (SEED=… pour un autre tirage), repris au début de chaque héros : la CI donne le même verdict
+// à chaque passage d'un même code, et `node tools/skills.js 400 chevalier` redonne la ligne du Chevalier de la CI
+const SEED = Number(process.env.SEED) || 20261209;
+let seed = SEED;
+Math.random = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 process.env.PALIER = process.env.PALIER || '0';
 let failed = 0;
 for (const hero of heroes) {
+  seed = SEED;
   process.argv[3] = hero;
   delete require.cache[require.resolve('./balance.js')];
   const B = require('./balance.js');
