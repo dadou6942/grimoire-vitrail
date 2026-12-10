@@ -44,11 +44,42 @@
   let selPalier = null;
   const anyPoints = () => G.Meta && Object.keys(G.HEROES).some((h) => R.heroUnlocked(h) && G.Meta.spendable(h));
   const startHero = () => (R.heroUnlocked(selHero) ? selHero : 'chevalier');
+  // dernier héros et dernier palier choisis, retenus d'une session à l'autre dans les réglages (audit 1.5)
+  let restored = false;
+  function restoreChoice() {
+    if (restored) return;
+    restored = true;
+    const st = UI.settings;
+    if (st.lastHero && G.HEROES[st.lastHero]) selHero = st.lastHero;
+    const p = st.palierBy && st.palierBy[selHero];
+    if (Number.isInteger(p) && p >= 0) selPalier = p;
+  }
+  function rememberChoice() {
+    const st = UI.settings;
+    const by = st.palierBy && typeof st.palierBy === 'object' ? st.palierBy : (st.palierBy = {});
+    if (st.lastHero === selHero && (selPalier === null || by[selHero] === selPalier)) return;
+    st.lastHero = selHero;
+    if (selPalier !== null) by[selHero] = selPalier;
+    saveSettings();
+  }
+  /** Un palier vient de s'ouvrir : le sélecteur s'y place pour la prochaine ascension. */
+  S.rememberPalier = (hero, p) => {
+    restoreChoice();
+    const st = UI.settings;
+    (st.palierBy && typeof st.palierBy === 'object' ? st.palierBy : (st.palierBy = {}))[hero] = p;
+    if (selHero === hero) selPalier = p;
+    saveSettings();
+  };
 
   /** Ouvre l'accueil sur un onglet (depuis n'importe quel écran). */
   function openHome(tab, hero) {
     if (tab) homeTab = tab;
-    if (hero) selHero = hero;
+    restoreChoice();
+    if (hero && hero !== selHero) {
+      selHero = hero;
+      const p = UI.settings.palierBy && UI.settings.palierBy[hero];
+      selPalier = Number.isInteger(p) ? p : null;
+    }
     if (S.current === 'title') renderTitle();
     else go('title', renderTitle);
   }
@@ -67,6 +98,7 @@
     }
     const el = $('#title');
     const M = G.Meta;
+    restoreChoice();
     // même onglet redessiné (compétence apprise, palier…) : on garde la position de défilement
     const prevBody = $('.home-body', el);
     const keepScroll = prevBody && prevBody.classList.contains('tab-' + homeTab) && S.current === 'title' ? prevBody.scrollTop : 0;
@@ -175,6 +207,7 @@
     const h = G.HEROES[id];
     const maxP = R.maxPalier(id);
     if (selPalier === null || selPalier > maxP) selPalier = maxP;
+    rememberChoice();
     // premier lancement : pas de jargon (Palier, Pactes, Voie) ni de seconde partie à choisir tant qu'aucune ascension n'est terminée
     const rookie = !((R.meta.stats && R.meta.stats.runs) || R.meta.wins);
     const chips = rookie ? '' : `<div class="chips"><button id="b-palier">${L`Palier`} <b>${selPalier}</b></button><button id="b-pacts">${L`Pactes :`} <b>${S.pactLabel()}</b></button><button id="b-build">${S.buildLabel(id)}</button></div>`;
@@ -217,6 +250,7 @@
     const open = R.heroUnlocked(selHero);
     const maxP = R.maxPalier(selHero);
     if (selPalier === null || selPalier > maxP) selPalier = maxP;
+    rememberChoice();
     const g = R.meta.guardians || 0;
     const lockText = (x) => L`Bats ${x.unlock} gardien${x.unlock > 1 ? 's' : ''} (${Math.min(g, x.unlock)}/${x.unlock})`;
     const wins = (R.meta.winsBy && R.meta.winsBy[selHero]) || 0;
@@ -245,7 +279,8 @@
     $$('.hero-pick', body).forEach((b) => {
       b.onclick = () => {
         selHero = b.dataset.h;
-        selPalier = null;
+        const p = UI.settings.palierBy && UI.settings.palierBy[selHero];
+        selPalier = Number.isInteger(p) ? p : null;
         renderTitle();
       };
     });

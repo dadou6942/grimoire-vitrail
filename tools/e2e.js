@@ -126,6 +126,14 @@ const check = (ok, label, extra) => {
     await page.waitForSelector('#lg-ok', { timeout: 3000 });
     check(true, 'la touche J ouvre le journal');
     await page.click('#lg-ok');
+    // audit 9.2 : libellés pour lecteur d'écran, éléments atteignables au clavier
+    const a11y = await page.evaluate(() => ({
+      card: document.querySelector('#combat .hand .card').getAttribute('aria-label') || '',
+      role: document.querySelector('#combat .hand .card').getAttribute('role'),
+      tab: document.querySelector('#combat .hand .card').tabIndex,
+      foe: document.querySelector('#combat .foe').getAttribute('aria-label') || '',
+    }));
+    check(/Encre/.test(a11y.card) && a11y.role === 'button' && a11y.tab === 0 && /PV sur/.test(a11y.foe), 'lecteur d’écran : cartes et ennemis ont un libellé, les cartes sont atteignables au clavier', a11y);
 
     await page.click('#combat .end-turn', { force: true });
     await page.waitForTimeout(4000);
@@ -156,7 +164,13 @@ const check = (ok, label, extra) => {
         c.hit(c.enemies[0], Math.ceil(c.enemies[0].maxHp / 2), true);
       });
       await page.waitForTimeout(1200);
-      await page.keyboard.press('Enter');
+      // fin du tour au clavier (audit 2.4) : E, et un second appui s'il reste une carte jouable
+      const t0 = await page.evaluate(() => G.UI.C.combat.turn);
+      await page.keyboard.press('e');
+      await page.waitForTimeout(300);
+      const armed = await page.evaluate(() => ({ turn: G.UI.C.combat.turn, busy: G.UI.C.busy, arm: !!document.querySelector('#combat .end-turn.arm') }));
+      if (id === 'veuveCire') check(armed.turn === t0 && !armed.busy && armed.arm, 'E avec une carte jouable : un second appui est demandé', armed);
+      await page.keyboard.press('e');
       await page.waitForTimeout(3500);
       const st = await page.evaluate(() => ({ p2: G.UI.C.combat.enemies[0].phase2, hp: G.Run.run.hp }));
       check(st.p2 === true && st.hp > 0, `gardien ${name} : seconde phase et tour ennemi`, st);

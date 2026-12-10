@@ -161,7 +161,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap
   color: var(--parch-dim);
 }
 .btn:disabled { filter: var(--shadow) grayscale(0.8) brightness(0.6); }
-.btn:focus-visible, .card:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+/* focus visible partout, au clavier comme à la manette (audit 9.2) */
+:focus-visible, html.pad :focus { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+html.pad .hand .card.selected:focus { outline: none; }
+[role='button'] { cursor: pointer; }
+/* fin du tour demandée alors qu'une carte reste jouable : le bouton attend un second appui (audit 2.4) */
+.end-turn.arm { animation: endArm 0.5s ease-in-out 3; }
+@keyframes endArm { 50% { box-shadow: 0 0 0 3px var(--gold-hi), 0 0 18px var(--gold); } }
+html.reduce-motion .end-turn.arm { animation: none; box-shadow: 0 0 0 3px var(--gold-hi); }
 
 /* ------------------------------------------------------------ barre du haut */
 .topbar {

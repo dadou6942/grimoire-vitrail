@@ -122,11 +122,11 @@
       `<div class="controls">` +
       `<div class="ink" aria-label="${L`Encre`}" data-label="${L`Encre`}"></div>` +
       `<div class="player-zone">` +
-      `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
+      `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar" role="img"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
       `<div class="statuses p-st"></div>` +
       `<div class="piles"><button class="pile b-draw" aria-label="${L`Pioche : les cartes que tu vas tirer`}"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span><small>${L`Pioche`}</small></button><button class="pile b-disc" aria-label="${L`Défausse : les cartes déjà jouées`}"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span><small>${L`Défausse`}</small></button><button class="pile b-undo" hidden aria-label="${L`Annuler la dernière carte jouée`}"><span aria-hidden="true">↶</span></button></div>` +
       `</div>` +
-      `<button class="btn gold end-turn">${L`Fin du tour`}</button>` +
+      `<button class="btn gold end-turn" aria-keyshortcuts="E" title="${L`Fin du tour (touche E)`}">${L`Fin du tour`}</button>` +
       `</div>` +
       `<div class="hand"></div><div class="drop-hint">${L`Relâche pour jouer`}</div>`;
     bindTopbar(el);
@@ -349,7 +349,7 @@
       .map((k) => {
         const s = G.STATUS[k];
         const val = ['rempart'].includes(k) ? '' : st[k];
-        return `<div class="st ${s.good ? '' : 'bad'}" data-tip="st:${k}" data-n="${st[k]}">${icon(ST_ICON[k] || 'up')}${val}</div>`;
+        return `<div class="st ${s.good ? '' : 'bad'}" data-tip="st:${k}" data-n="${st[k]}" aria-label="${s.name} ${st[k]}">${icon(ST_ICON[k] || 'up')}${val}</div>`;
       })
       .join('');
   }
@@ -391,12 +391,17 @@
         it.style.visibility = '';
         it.dataset.title = info.name;
         it.dataset.text = info.kinds.includes('hidden') ? T('La brume cache ce que prépare l’ennemi.') : intentText(e.intent, info);
+        it.setAttribute('aria-label', L`Intention : ${info.name}. ${it.dataset.text}`);
       } else it.style.visibility = 'hidden';
+      // ce que lit un lecteur d'écran sur l'ennemi : PV, Armure, effets et intention (audit 9.2)
+      const sts = Object.keys(e.st).filter((k) => e.st[k] > 0 && G.STATUS[k]).map((k) => `${G.STATUS[k].name} ${e.st[k]}`);
+      f.setAttribute('aria-label', `${e.name}${multi && e === target ? T(' (cible)') : ''}. ${L`${e.hp} PV sur ${e.maxHp}`}${e.block ? ', ' + L`${e.block} Armure` : ''}${sts.length ? ', ' + sts.join(', ') : ''}.${info && !c.over ? ' ' + it.getAttribute('aria-label') : ''}`);
       barUpdate($('.e-bar', f), e.hp, e.maxHp, e.block);
       barPreview($('.e-bar', f), e.hp, e.maxHp, e.block, 0);
       $('.e-st', f).innerHTML = statusHTML(e.st);
     }
     barUpdate($('.p-bar', el), c.p.hp, c.p.maxHp, c.p.block);
+    $('.p-bar', el).setAttribute('aria-label', `${L`${c.p.hp} PV sur ${c.p.maxHp}`}${c.p.block ? ', ' + L`${c.p.block} Armure` : ''}`);
     // dégâts que tu vas subir si tu finis ton tour maintenant
     barPreview($('.p-bar', el), c.p.hp, c.p.maxHp, 0, c.over ? 0 : c.incoming());
     $('.p-bar', el).dataset.incoming = c.over ? 0 : c.incoming();
@@ -497,6 +502,7 @@
         setTimeout(() => el.classList.remove('drawn'), 600 + delay);
       } else {
         $('.c-text span', el).innerHTML = cardText(card, c);
+        S.cardAria(el, card, c);
       }
       el.classList.toggle('unplayable', !c.canPlay(card));
       let key = $('.c-key', el);

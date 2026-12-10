@@ -29,9 +29,24 @@ ou au clavier :
 | Touche | Action |
 |---|---|
 | 1 à 9 (0 = 10e carte) | choisir une carte ; la même touche la joue |
-| Entrée ou Espace | jouer la carte choisie, sinon finir le tour |
+| Entrée ou Espace | jouer la carte choisie ; sans carte choisie, choisir la première jouable |
+| E | finir le tour ; s'il reste une carte jouable, un second appui est demandé (audit 2.4) |
 | ← → | changer d'ennemi ciblé |
+| J | ouvrir le journal du combat |
 | Échap | annuler, fermer une fenêtre, ou ouvrir la pause |
+| Tab, flèches, Entrée (menus) | se déplacer d'un élément à l'autre (cadre doré), valider |
+
+À la **manette** (API Gamepad, disposition standard) : en combat, la croix ou le stick parcourent la main, A (ou ↑)
+joue la carte choisie, B (ou ↓) la repose, Y finit le tour (second appui s'il reste une carte jouable), LB et RB
+changent de cible, X lit la carte en grand, Select ouvre le journal, Start met en pause ; dans les menus, la croix
+déplace le focus vers l'élément le plus proche, A valide, B revient. Ces commandes sont rappelées dans le Glossaire.
+
+**Accessibilité (audit 9.2)** : tout ce qui se touche est atteignable au clavier (les éléments cliquables qui ne sont
+pas des boutons reçoivent `tabindex` et le rôle `button` dès qu'ils apparaissent), Tab reste dans la fenêtre ouverte,
+le focus est encadré d'or (d'accent en thème clair) ; cartes, ennemis (PV, Armure, effets, intention), intentions,
+effets et jauge de PV ont un libellé pour les lecteurs d'écran. Au premier lancement, la préférence système
+« réduire les animations » (`prefers-reduced-motion`) règle les animations sur « réduites ». Option « Grands textes »
+dans Apparence (audit 2.2).
 
 À la souris (écran qui survole, `(hover: hover) and (pointer: fine)`), les consignes disent « Clique » au lieu de
 « Touche » (« Click » au lieu de « Tap » en anglais) : `G.I18N.clickWords` réécrit le texte traduit, la clé ne change
@@ -224,7 +239,8 @@ disparaît pour laisser toute la place au jeu.
 - **Sertissage** : le vitrail qu'on glisse dans la rosace s'allume (éclat, halo, anneau, vibration) ; retirer ne joue rien.
 - **Carte holographique** : au survol (souris) ou au toucher, un reflet irisé et une légère inclinaison suivent le pointeur sur la carte levée. Désactivé par « Animations réduites ».
 - **Verrières d'événements** : `SCENES` dans `art.js` associe à chaque événement une composition de motifs et de figures (`[nom, x, y, taille]`, préfixe `F:` pour une figure). `render` accepte `o.scene`.
-- **Introduction** : trois écrans au tout premier lancement (`UI.maybeNews` → `openIntro`), drapeau `settings.intro` ; revoir via Menu → Introduction.
+- **Introduction** : trois écrans au tout premier lancement (`UI.maybeNews` → `openIntro`), drapeau `settings.intro` ; revoir via Menu → Introduction. « Déjà vu » (`settings.seen`) n'est noté qu'à la fin de l'introduction ou sur « Passer » : coupée par un rechargement, elle revient (audit 1.4).
+- **Dernier choix retenu** : l'accueil rouvre sur le dernier héros choisi et sur le palier choisi pour chacun (`settings.lastHero`, `settings.palierBy`) ; un palier qui vient de s'ouvrir devient le choix suivant (audit 1.5).
 
 ## Animations et retours
 
@@ -350,7 +366,7 @@ js/ui-home.js           accueil et onglets, vitraux, carte des portes
 js/ui-combat.js         combat : main en éventail, gestes, tour des ennemis
 js/ui-shop.js           récompenses, autel, marchand, événements
 js/ui-deck.js           paquet, choix de carte, forge
-js/ui-end.js            fin de partie, clavier, démarrage
+js/ui-end.js            fin de partie, clavier et manette, démarrage
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300

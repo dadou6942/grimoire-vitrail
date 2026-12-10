@@ -199,6 +199,8 @@
     const victory = won || cycles > 0;
     if (cycles && !won) R.meta.wins++;
     const newPalier = victory ? R.recordWin() : null;
+    // le palier ouvert devient le choix par défaut de la prochaine ascension (audit 1.5)
+    if (newPalier && S.rememberPalier) S.rememberPalier(run.hero, newPalier);
     R.dailyEnd(run, won);
     R.saveMeta();
     // bilan anonyme de la partie, seulement si le joueur l'a accepté (audit 10.3)
@@ -330,36 +332,187 @@
   }
   S.openTrialEnd = openTrialEnd;
 
-  // ------------------------------------------------------------------ clavier (PC)
-  // 1 à 9 (0 = 10e) : choisir une carte, la même touche la joue ; Entrée / Espace : fin du tour ;
-  // ← → : changer de cible ; Échap : annuler, fermer, ou ouvrir la pause.
+  // ------------------------------------------------------------------ clavier et manette
+  // Combat, au clavier : 1 à 9 (0 = 10e) choisissent une carte, la même touche la joue ; Entrée ou
+  // Espace jouent la carte choisie ; E finit le tour, en deux appuis s'il reste une carte jouable
+  // (audit 2.4) ; ← → changent de cible ; J ouvre le journal ; Échap annule, ferme ou met en pause.
+  // Partout (audit 9.2) : Tab ou les flèches déplacent le focus, bien visible ; Entrée ou Espace
+  // valident ; Échap revient. À la manette : la croix (ou le stick) déplace, A valide, B revient,
+  // Start met en pause ; en combat, la croix parcourt la main, A (ou haut) joue la carte, B (ou bas)
+  // la repose, Y finit le tour, LB et RB changent de cible, X lit la carte en grand, Select ouvre le journal.
   const CLOSERS = { deck: '#b-deck-close', account: '#acc-close', pick: '#b-pick-cancel', menu: '#m-resume' };
-  function onKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
-    const coach = $('#coach.show');
-    if (coach) {
-      if (['Enter', ' ', 'Escape'].includes(e.key)) {
-        e.preventDefault();
-        coach.click();
-      }
-      return;
+  const NATIVE = 'button, a[href], input, select, textarea, [tabindex]';
+  const CLICKY = '.foe, [data-tip], .hand .card';
+  const SKIP = '.overlay, .screen, #coach, #tip, #stage';
+  const DIRS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+
+  /** Rend atteignable ce qu'on touche sans que ce soit un bouton : cartes, reliques, ennemis, effets… */
+  function markFocusable(root) {
+    if (!root || root.nodeType !== 1) return;
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (el.matches(NATIVE) || el.matches(SKIP) || !(el.onclick || el.matches(CLICKY))) continue;
+      el.tabIndex = 0;
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
     }
+  }
+  /** Ce qui reçoit le clavier : la bulle d'aide, la fenêtre ouverte, le choix de l'Éclat, sinon l'écran. */
+  function activeLayer() {
+    const top = $('#coach.show') || [...$$('.overlay.show')].pop();
+    if (top) return top;
+    if (S.current === 'combat' && $('#combat .eclat-pick')) return $('#combat .eclat-pick');
+    return (S.current && $('#' + S.current)) || document.body;
+  }
+  function visible(el) {
+    if (el.disabled || el.closest('[hidden], [aria-hidden="true"]')) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    const cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+  }
+  function focusables(layer) {
+    markFocusable(layer);
+    return [...layer.querySelectorAll(NATIVE)].filter((el) => el.tabIndex >= 0 && visible(el));
+  }
+  const focusEl = (el) => {
+    el.focus();
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  /** Le focus va à l'élément le plus proche dans la direction voulue (ou, faute de focus, au bouton principal). */
+  function moveFocus(dir) {
+    const items = focusables(activeLayer());
+    if (!items.length) return false;
+    const cur = document.activeElement;
+    if (!items.includes(cur)) {
+      focusEl(items.find((b) => b.matches('.btn.gold')) || items[0]);
+      return true;
+    }
+    const a = cur.getBoundingClientRect();
+    const ax = a.left + a.width / 2;
+    const ay = a.top + a.height / 2;
+    let best = null;
+    let bestScore = Infinity;
+    for (const el of items) {
+      if (el === cur) continue;
+      const r = el.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - ax;
+      const dy = r.top + r.height / 2 - ay;
+      const main = dir === 'left' ? -dx : dir === 'right' ? dx : dir === 'up' ? -dy : dy;
+      const side = dir === 'left' || dir === 'right' ? Math.abs(dy) : Math.abs(dx);
+      if (main <= 4) continue;
+      const score = main + side * 2.5;
+      if (score < bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+    if (best) focusEl(best);
+    return true;
+  }
+  /** Tab reste dans la fenêtre ouverte : on boucle de son dernier élément au premier. */
+  function trapTab(e) {
+    const layer = activeLayer();
+    const items = focusables(layer);
+    if (!items.length) return;
+    const i = items.indexOf(document.activeElement);
+    if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === items.length - 1)) {
+      e.preventDefault();
+      focusEl(e.shiftKey ? items[items.length - 1] : items[0]);
+    }
+  }
+  /** Échap : ferme la fenêtre du dessus ; en combat, repose la carte choisie ou met en pause. */
+  function goBack() {
+    const coach = $('#coach.show');
+    if (coach) return coach.click();
     const ov = [...$$('.overlay.show')].pop();
     if (ov) {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
       const btn = CLOSERS[ov.id] && $(CLOSERS[ov.id]);
       if (btn) btn.click();
       else if (ov.id === 'cardview' || ov.id === 'deck') ov.classList.remove('show');
       return;
     }
     if (S.current !== 'combat' || !C.combat) return;
+    if (S.selectedUid) deselect();
+    else if (!C.busy) openMenu();
+  }
+  /** Fin du tour au clavier ou à la manette : un second appui est demandé s'il reste une carte jouable. */
+  let endArmed = 0;
+  function endTurnKey() {
     const c = C.combat;
+    if (!c || C.busy || c.over) return;
+    if (c.hand.some((k) => c.canPlay(k)) && performance.now() - endArmed > 2500) {
+      endArmed = performance.now();
+      UI.toast(T('Il te reste de l’Encre et des cartes jouables : appuie encore pour finir le tour.'));
+      const b = $('#combat .end-turn');
+      if (b) {
+        b.classList.remove('arm');
+        void b.offsetWidth;
+        b.classList.add('arm');
+      }
+      return;
+    }
+    endArmed = 0;
+    endTurn();
+  }
+  /** Carte choisie dans la main, ou -1. */
+  const selIndex = (c) => c.hand.findIndex((k) => k.uid === S.selectedUid);
+  function pickCard(c, card) {
+    const el = card && handEls.get(card.uid);
+    if (!el) return;
+    if (S.selectedUid === card.uid) tryPlay(card, el);
+    else select(card, el);
+  }
+  function retarget(c, step) {
+    const alive = c.alive();
+    if (alive.length < 2) return;
+    const i = alive.indexOf(c.e);
+    c.setTarget(alive[(i + step + alive.length) % alive.length].uid);
+    renderCombat();
+    if (S.selectedUid) {
+      const card = c.hand.find((k) => k.uid === S.selectedUid);
+      if (card) showPlayPreview(card);
+    }
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+    document.documentElement.classList.remove('pad');
+    const dir = DIRS[e.key];
+    const c = S.current === 'combat' && C.combat;
+    const layer = activeLayer();
+    // le choix de l'Éclat garde ses touches (1, 2, Entrée) ; à la manette, on s'y déplace comme dans un menu
+    const inCombat = c && (layer === $('#combat') || layer.classList.contains('eclat-pick'));
+    if (e.repeat && !(dir && !inCombat)) return;
+    if (e.key === 'Tab') return trapTab(e);
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (S.selectedUid) deselect();
-      else if (!C.busy) openMenu();
+      return goBack();
+    }
+    // un élément choisi au clavier (cadre visible) : Entrée ou Espace le valident
+    const fe = document.activeElement;
+    const kb = fe && fe !== document.body && layer.contains(fe) && fe.matches(':focus-visible');
+    if ((e.key === 'Enter' || e.key === ' ') && kb) {
+      const hc = inCombat && fe.closest('.hand .card');
+      if (hc) {
+        e.preventDefault();
+        if (!C.busy && !c.over) pickCard(c, c.hand.find((k) => k.uid === hc.dataset.uid));
+        return;
+      }
+      if (!fe.matches('button, a[href]')) {
+        e.preventDefault();
+        fe.click();
+      }
+      return;
+    }
+    if (!inCombat) {
+      const coach = $('#coach.show');
+      if (coach && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        coach.click();
+      } else if (dir) {
+        e.preventDefault();
+        moveFocus(dir);
+      }
       return;
     }
     if (e.key === 'j' || e.key === 'J') {
@@ -375,37 +528,112 @@
       return;
     }
     if (C.busy || c.over) return;
+    if (e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+      return endTurnKey();
+    }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (S.selectedUid) {
-        const card = c.hand.find((k) => k.uid === S.selectedUid);
-        if (card) return tryPlay(card, handEls.get(card.uid));
-      }
-      return endTurn();
-    }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      const alive = c.alive();
-      if (alive.length < 2) return;
-      e.preventDefault();
-      const i = alive.indexOf(c.e);
-      const next = alive[(i + (e.key === 'ArrowRight' ? 1 : alive.length - 1)) % alive.length];
-      c.setTarget(next.uid);
-      renderCombat();
-      if (S.selectedUid) {
-        const card = c.hand.find((k) => k.uid === S.selectedUid);
-        if (card) showPlayPreview(card);
-      }
+      // Entrée joue la carte choisie ; sans carte choisie, elle choisit la première jouable (audit 2.4)
+      const i = selIndex(c);
+      if (i >= 0) return pickCard(c, c.hand[i]);
+      const card = c.hand.find((k) => c.canPlay(k));
+      if (card) return pickCard(c, card);
+      UI.toast(T('Aucune carte jouable : appuie sur E pour finir le tour.'));
       return;
     }
-    if (/^[0-9]$/.test(e.key)) {
-      const idx = e.key === '0' ? 9 : +e.key - 1;
-      const card = c.hand[idx];
-      const el = card && handEls.get(card.uid);
-      if (!el) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      if (S.selectedUid === card.uid) tryPlay(card, el);
-      else select(card, el);
+      return retarget(c, e.key === 'ArrowRight' ? 1 : -1);
     }
+    if (/^[0-9]$/.test(e.key)) {
+      const card = c.hand[e.key === '0' ? 9 : +e.key - 1];
+      if (!card) return;
+      e.preventDefault();
+      pickCard(c, card);
+    }
+  }
+
+  // ---- manette (API Gamepad) : lue à chaque image tant qu'une manette est branchée
+  const pad = { held: {}, raf: 0 };
+  const PAD_DIRS = ['up', 'down', 'left', 'right'];
+  function padLoop() {
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+    if (!gp) {
+      pad.raf = 0;
+      pad.held = {};
+      return;
+    }
+    const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const ax = gp.axes[0] || 0;
+    const ay = gp.axes[1] || 0;
+    const state = {
+      a: b(0), b: b(1), x: b(2), y: b(3), lb: b(4), rb: b(5), back: b(8), start: b(9),
+      up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6,
+    };
+    const now = performance.now();
+    for (const k in state) {
+      const h = pad.held[k];
+      if (!state[k]) delete pad.held[k];
+      else if (!h) {
+        pad.held[k] = { next: now + 380 };
+        padPress(k);
+      } else if (PAD_DIRS.includes(k) && now >= h.next) {
+        h.next = now + 140;
+        padPress(k);
+      }
+    }
+    pad.raf = requestAnimationFrame(padLoop);
+  }
+  function padPress(k) {
+    document.documentElement.classList.add('pad');
+    if (G.UI.hideTip) G.UI.hideTip();
+    const c = S.current === 'combat' && C.combat;
+    const layer = activeLayer();
+    if (c && layer === $('#combat')) return padCombat(k, c);
+    if (PAD_DIRS.includes(k)) return moveFocus(k);
+    if (k === 'a') {
+      const fe = document.activeElement;
+      if (fe && fe !== document.body && layer.contains(fe) && focusables(layer).includes(fe)) fe.click();
+      else if ($('#coach.show')) $('#coach.show').click();
+      else moveFocus('down');
+    } else if (k === 'b') goBack();
+    else if (k === 'start') {
+      if (layer.id === 'menu') goBack();
+      else if (R.run && ['map', 'combat', 'shop', 'event', 'rest', 'reward'].includes(S.current) && !$$('.overlay.show').length) openMenu();
+    }
+  }
+  function padCombat(k, c) {
+    if (k === 'start') return goBack();
+    if (k === 'back') return !C.busy && S.openLog(null);
+    if (C.busy || c.over) return;
+    const i = selIndex(c);
+    if (k === 'left' || k === 'right') {
+      const n = c.hand.length;
+      if (!n) return;
+      const j = i < 0 ? (k === 'right' ? 0 : n - 1) : (i + (k === 'right' ? 1 : n - 1)) % n;
+      const card = c.hand[j];
+      if (handEls.get(card.uid)) select(card, handEls.get(card.uid));
+    } else if (k === 'a' || k === 'up') {
+      const card = i >= 0 ? c.hand[i] : c.hand.find((x) => c.canPlay(x)) || c.hand[0];
+      if (card) pickCard(c, card);
+    } else if (k === 'b' || k === 'down') {
+      if (i >= 0) deselect();
+    } else if (k === 'y') endTurnKey();
+    else if (k === 'lb' || k === 'rb') retarget(c, k === 'rb' ? 1 : -1);
+    else if (k === 'x' && i >= 0) S.openCardView(c.hand[i]);
+  }
+  function initInput() {
+    window.addEventListener('keydown', onKey);
+    // ce qu'on ajoute à l'écran devient atteignable au clavier et lisible par un lecteur d'écran
+    markFocusable(document.body);
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1) markFocusable(n);
+    }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('pointerdown', () => document.documentElement.classList.remove('pad'), true);
+    window.addEventListener('gamepadconnected', () => {
+      if (!pad.raf) pad.raf = requestAnimationFrame(padLoop);
+    });
   }
 
   // ------------------------------------------------------------------ démarrage
@@ -442,7 +670,7 @@
     } else go();
   };
   function boot() {
-    window.addEventListener('keydown', onKey);
+    initInput();
     R.loadMeta();
     R.askPersistence();
     loadSettings();

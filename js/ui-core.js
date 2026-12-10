@@ -261,6 +261,7 @@
   function hideTip() {
     $('#tip').style.display = 'none';
   }
+  UI.hideTip = hideTip;
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('[data-tip], #tip')) hideTip();
   });
@@ -364,6 +365,12 @@
     if (!Array.isArray(def.prism)) return TYPE_NAME[def.type];
     return def.prism.length >= 3 ? T('Trois couleurs') : def.prism.map((t) => TYPE_NAME[t]).join(' · ');
   }
+  /** Libellé lu par les lecteurs d'écran (audit 9.2) : nom, coût, type et effet, sans les icônes. */
+  const plain = (html) => String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  function cardAria(el, card, combat) {
+    const cost = G.cardCost(card);
+    el.setAttribute('aria-label', `${G.cardName(card)}. ${cost >= 0 ? L`${cost} Encre` : T('Injouable')}, ${plain(typeLabel(G.CARDS[card.id]))}. ${plain(cardText(card, combat))}`);
+  }
   function cardEl(card, combat) {
     const def = G.CARDS[card.id];
     const el = document.createElement('div');
@@ -375,6 +382,7 @@
     if (def.name.length > 15) el.classList.add('longname');
     const ench = card.ench && G.ENCH[card.ench];
     if (ench) el.classList.add('ench', 'ench-' + ench.kind);
+    cardAria(el, card, combat);
     el.innerHTML =
       `<div class="c-art"><img alt="" src="${G.Art.cardArt(card.id)}"><div class="c-light"></div></div>` +
       (cost >= 0 ? `<div class="c-cost">${cost}</div>` : '') +
@@ -558,6 +566,8 @@
       `<div class="gl-rules"><b>${L`Rosace du tour`}</b> ${L`: les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, au choix +1 Encre ou +4 Armure ; certains Pouvoirs y répondent.`}</div>` +
       `<div class="gl-rules"><b>${L`Encre dormante`}</b> ${L`: l’Encre que tu ne dépenses pas n’est pas perdue, elle se dépose dans la rosace (les gouttes sous ton Encre). Deux gouttes l’<b>éveillent</b> au début du tour suivant : sa pastille Pouvoir est déjà allumée, il te reste à jouer une Attaque et une Technique pour l’Éclat.`}</div>` +
       `<div class="gl-rules"><b>${L`L’ennemi`}</b> ${L`annonce son prochain coup au-dessus de sa verrière. La barre de ta Vie montre en clair ce que tu perdras si tu termines ton tour maintenant.`}</div>` +
+      `<div class="gl-rules"><b>${L`Au clavier`}</b> ${L`: 1 à 9 choisissent une carte (la même touche la joue), Entrée joue la carte choisie, E finit le tour, ← → changent de cible, J ouvre le journal, Échap met en pause. Dans les menus : Tab ou les flèches, puis Entrée.`}</div>` +
+      `<div class="gl-rules"><b>${L`À la manette`}</b> ${L`: la croix parcourt ta main, A joue la carte, B la repose, Y finit le tour, LB et RB changent de cible, X lit la carte en grand, Start met en pause. Dans les menus : la croix, A pour valider, B pour revenir.`}</div>` +
       `<div class="look-row"><div class="lab">${L`Mots-clés`}</div>${words}</div>` +
       `<div class="look-row"><div class="lab">${L`États`}</div>${states}</div>` +
       `</div>` +
@@ -609,7 +619,9 @@
     let i = 0;
     ov.classList.add('sheet-ov', 'intro-ov');
     const finish = () => {
+      // « déjà vu » n'est noté qu'ici, à la fin ou sur « Passer » (audit 1.4) : coupée avant, elle revient
       UI.settings.intro = true;
+      if (!UI.settings.seen) UI.settings.seen = window.GRIMOIRE_VERSION;
       saveSettings();
       ov.classList.toggle('show', false);
       ov.classList.remove('intro-ov');
@@ -640,10 +652,13 @@
     const ver = window.GRIMOIRE_VERSION;
     const returning = UI.settings.seen || (R.meta && R.meta.stats && R.meta.stats.runs > 0);
     if (!returning && !UI.settings.intro) {
-      UI.settings.seen = ver;
-      saveSettings();
       setTimeout(() => {
         if (S.current === 'title' && !$('#menu').classList.contains('show')) openIntro();
+        else {
+          // partie lancée tout de suite : pas d'introduction, ni de nouveautés à la session suivante
+          UI.settings.seen = ver;
+          saveSettings();
+        }
       }, 700);
       return;
     }
@@ -1113,11 +1128,15 @@
     navigator.vibrate(tier >= 2 ? [30, 30, 50] : tier === 1 ? 20 : 10);
   }
   function loadSettings() {
+    let raw = null;
     try {
-      Object.assign(UI.settings, JSON.parse(localStorage.getItem('grimoire-vitrail.settings') || '{}'));
+      raw = localStorage.getItem('grimoire-vitrail.settings');
+      Object.assign(UI.settings, JSON.parse(raw || '{}'));
     } catch {
       /* ignoré */
     }
+    // premier lancement : on suit la préférence du système (« réduire les animations », audit 9.2)
+    if (!raw && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) UI.settings.reduce = true;
   }
   function saveSettings() {
     try {
@@ -1132,5 +1151,5 @@
   const cycleTag = (run) => (run && run.cycle ? L`Boucle ${run.cycle + 1} · ` : '');
   const whereText = () => L`${cycleTag(R.run)}Acte ${ROMAN[R.run.act]} · ${G.ACT_POOLS[R.run.act].name}`;
 
-  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, TM, applyLook, cycleTag, bindTopbar, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openData, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, dataLabel, soundLabel, topbar, tutorial, whereText });
+  Object.assign(S, { $, $$, wait, esc, R, ROMAN, ST_ICON, TM, applyLook, cycleTag, bindTopbar, cardAria, cardEl, cardText, cloudLine, cycleMotion, go, haptic, icon, loadSettings, motionLabel, openAccount, openCardView, openData, openGlossary, openIntro, openLook, openMenu, openSound, refreshTopbar, saveSettings, show, dataLabel, soundLabel, topbar, tutorial, whereText });
 })(window.G = window.G || {});

@@ -81,7 +81,7 @@ html[data-theme='jour'] .btn.ghost::after { inset: 1.5px; }
 html[data-theme='jour'] .btn.waiting { --fill: #6b6475; color: #fff; }
 html[data-theme='jour'] .btn.chosen { --shadow: drop-shadow(0 0 0 transparent); box-shadow: 0 0 0 3px var(--accent); }
 html[data-theme='jour'] .btn:disabled { filter: var(--shadow) grayscale(0.9) opacity(0.5); }
-html[data-theme='jour'] .btn:focus-visible, html[data-theme='jour'] .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+html[data-theme='jour'] :focus-visible, html[data-theme='jour'].pad :focus { outline: 2px solid var(--accent); outline-offset: 3px; }
 html[data-theme='jour'] .btn.sm { min-height: 40px; }
 html[data-theme='jour'] .icon-btn { width: 44px; height: 44px; --c: 0px; filter: drop-shadow(0 3px 6px rgba(60, 38, 8, 0.2)); }
 html[data-theme='jour'] .icon-btn::before, html[data-theme='jour'] .icon-btn::after { clip-path: none; border-radius: 14px; }
