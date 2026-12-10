@@ -1411,6 +1411,210 @@
     paint: (x) => { line(x, [50, 60, 50, 112]); line(x, [79, 40, 79, 110]); line(x, [70, 24, 88, 24]); },
   };
 
+  // ---- ennemis de la version 3.0 (audit 7.3) : une élite et deux ennemis à mécanique de plus par acte
+  // La Ronce du cloître : un tronc tordu, des branches hérissées d'épines, deux yeux dans le fourré
+  F.bramble = {
+    draw: (x) => {
+      poly(x, [40, 118, 46, 70, 38, 40, 50, 24, 62, 40, 54, 70, 60, 118], D);
+      poly(x, [45, 116, 49, 72, 43, 44, 50, 32, 57, 44, 51, 72, 55, 116], A);
+      for (const [bx, by, tx, ty] of [[46, 60, 8, 34], [54, 56, 94, 30], [44, 84, 6, 78], [56, 82, 96, 74], [50, 34, 34, 2], [52, 36, 70, 4]]) {
+        horn(x, bx, by, tx, ty, 4.2, D, 1.4);
+        horn(x, bx, by, tx, ty, 2.4, A, 1.4);
+        for (let i = 1; i < 4; i++) {
+          const px = bx + (tx - bx) * (i / 4);
+          const py = by + (ty - by) * (i / 4);
+          poly(x, [px - 2.5, py, px + 2.5, py, px, py - 7], B);
+        }
+      }
+      circ(x, 50, 46, 9, D);
+      eyes(x, 50, 46, 4, 2.4, C);
+      for (const [cx, cy] of [[20, 44], [80, 40], [26, 80]]) {
+        circ(x, cx, cy, 5, B);
+        circ(x, cx, cy, 2.2, C);
+      }
+    },
+    paint: (x) => { line(x, [48, 112, 48, 74]); line(x, [52, 70, 52, 50]); },
+  };
+  // La Pleureuse des cryptes : voilée, les mains sur le visage, des larmes de lumière
+  F.mourner = {
+    draw: (x) => {
+      robe(x, 50, 40, 118, 20, 40, D);
+      robe(x, 50, 48, 116, 14, 30, A);
+      hood(x, 50, 32, 19, B);
+      hood(x, 50, 34, 15, D);
+      ell(x, 50, 38, 9.5, 12, A);
+      slits(x, 50, 36, 4, 2.6, C);
+      poly(x, [36, 48, 46, 38, 50, 44, 42, 56], B);
+      poly(x, [64, 48, 54, 38, 50, 44, 58, 56], B);
+      for (const [cx, cy] of [[44, 52], [56, 52], [42, 64], [58, 66], [46, 76]]) poly(x, [cx, cy - 3.5, cx + 2.2, cy + 1.5, cx, cy + 3.5, cx - 2.2, cy + 1.5], C);
+      for (let i = 0; i < 5; i++) poly(x, [30 + i * 10, 100, 34 + i * 10, 100, 32 + i * 10, 116], B);
+    },
+    paint: (x) => { line(x, [42, 60, 36, 112]); line(x, [58, 60, 64, 112]); },
+  };
+  // L'Abbesse de cendres : guimpe claire, coiffe haute, encensoir ardent au bout d'une chaîne
+  F.abbess = {
+    draw: (x) => {
+      poly(x, [32, 36, 50, 4, 68, 36], D);
+      poly(x, [38, 34, 50, 12, 62, 34], A);
+      robe(x, 50, 44, 118, 24, 42, D);
+      robe(x, 50, 52, 116, 16, 32, A);
+      ell(x, 50, 46, 15, 9, B);
+      ell(x, 50, 38, 10, 12, B);
+      ell(x, 50, 39, 7.5, 9.5, D);
+      slits(x, 50, 38, 3.6, 2.4, C);
+      poly(x, [66, 58, 84, 50, 86, 56, 68, 66], A);
+      rect(x, 84.5, 54, 1.6, 26, B);
+      circ(x, 85, 86, 9, D);
+      circ(x, 85, 86, 6.5, B);
+      for (let i = 0; i < 3; i++) poly(x, [80 + i * 5, 80, 83 + i * 5, 66 - i * 3, 86 + i * 5, 80], C);
+      poly(x, [32, 58, 18, 82, 26, 86, 38, 68], A);
+      rect(x, 48, 62, 4, 30, B);
+      rect(x, 42, 70, 16, 4, B);
+    },
+    paint: (x) => { line(x, [50, 96, 50, 114]); line(x, [85, 30, 85, 54]); },
+  };
+  // Le Bedeau de plomb : épaules massives, chapeau plat, bâton de procession à pommeau
+  F.beadle = {
+    draw: (x) => {
+      robe(x, 50, 44, 118, 30, 40, D);
+      robe(x, 50, 50, 116, 22, 30, A);
+      rr(x, 22, 42, 56, 16, 7, D);
+      rr(x, 26, 44, 48, 11, 5, B);
+      ell(x, 50, 32, 11, 12, D);
+      ell(x, 50, 33, 8.5, 9.5, A);
+      slits(x, 50, 33, 3.8, 2.4, C);
+      rr(x, 34, 18, 32, 6, 3, D);
+      rr(x, 42, 8, 16, 12, 4, D);
+      rect(x, 82, 14, 4, 104, D);
+      rect(x, 83, 16, 2, 100, B);
+      circ(x, 84, 12, 8, D);
+      circ(x, 84, 12, 5, C);
+      poly(x, [72, 56, 86, 50, 86, 58, 74, 66], A);
+      for (let i = 0; i < 4; i++) rect(x, 36 + i * 8, 70, 4, 4, B);
+    },
+    paint: (x) => { line(x, [50, 60, 50, 112]); line(x, [28, 50, 72, 50]); },
+  };
+  // La Quêteuse aux mains vides : courbée, capuche basse, une sébile tendue où brillent des pièces
+  F.almoner = {
+    draw: (x) => {
+      path(x, D, () => {
+        x.moveTo(30, 118);
+        x.quadraticCurveTo(26, 64, 46, 38);
+        x.quadraticCurveTo(70, 30, 76, 60);
+        x.lineTo(80, 118);
+      });
+      path(x, A, () => {
+        x.moveTo(36, 116);
+        x.quadraticCurveTo(34, 68, 48, 46);
+        x.quadraticCurveTo(66, 40, 70, 64);
+        x.lineTo(74, 116);
+      });
+      hood(x, 52, 36, 15, D);
+      hood(x, 52, 38, 11, A);
+      ell(x, 54, 42, 6.5, 7.5, D);
+      slits(x, 54, 41, 2.8, 2, C);
+      poly(x, [60, 56, 80, 64, 78, 70, 58, 64], A);
+      ell(x, 84, 68, 11, 5, D);
+      ell(x, 84, 66, 9, 3.4, B);
+      for (const [cx, cy] of [[80, 63], [86, 62], [84, 60]]) circ(x, cx, cy, 2.2, C);
+      talons(x, 74, 66, 0, 3, 6, B);
+    },
+    paint: (x) => { line(x, [46, 70, 44, 112]); line(x, [62, 72, 64, 112]); },
+  };
+  // Le Maître de chapelle : bras levés, baguette dressée, partition ouverte et bouche qui chante
+  F.choirmaster = {
+    draw: (x) => {
+      robe(x, 50, 46, 118, 22, 40, D);
+      robe(x, 50, 54, 116, 16, 30, A);
+      ell(x, 50, 46, 16, 7, B);
+      ell(x, 50, 34, 11, 13, D);
+      ell(x, 50, 35, 8.5, 10, A);
+      slits(x, 50, 32, 3.8, 2.2, C);
+      ell(x, 50, 40, 3, 4, D);
+      poly(x, [36, 52, 16, 24, 22, 20, 42, 46], A);
+      poly(x, [64, 52, 84, 24, 78, 20, 58, 46], A);
+      poly(x, [16, 22, 6, 2, 9, 1, 20, 20], B);
+      circ(x, 81, 20, 4, B);
+      rr(x, 34, 66, 32, 20, 2, B);
+      rect(x, 49, 66, 2, 20, D);
+      for (let i = 0; i < 3; i++) {
+        rect(x, 37, 70 + i * 5, 10, 1.2, D);
+        rect(x, 53, 70 + i * 5, 10, 1.2, D);
+      }
+      for (const [cx, cy] of [[30, 8], [70, 6], [88, 40]]) {
+        circ(x, cx, cy, 2.6, C);
+        rect(x, cx + 2, cy - 8, 1.2, 8, C);
+      }
+    },
+    paint: (x) => { line(x, [42, 90, 38, 112]); line(x, [58, 90, 62, 112]); },
+  };
+  // L'Encenseur du sanctuaire : un grand encensoir suspendu, ses chaînes, la fumée et un regard dans les braises
+  F.censer = {
+    draw: (x) => {
+      for (const cx of [38, 50, 62]) rect(x, cx - 0.8, 0, 1.6, 40, B);
+      circ(x, 50, 4, 5, B);
+      path(x, D, () => {
+        x.moveTo(26, 52);
+        x.quadraticCurveTo(50, 28, 74, 52);
+        x.lineTo(70, 92);
+        x.quadraticCurveTo(50, 104, 30, 92);
+      });
+      path(x, A, () => {
+        x.moveTo(32, 54);
+        x.quadraticCurveTo(50, 36, 68, 54);
+        x.lineTo(65, 88);
+        x.quadraticCurveTo(50, 98, 35, 88);
+      });
+      for (let i = 0; i < 5; i++) poly(x, [33 + i * 8, 62, 37 + i * 8, 62, 35 + i * 8, 76], D);
+      rect(x, 28, 50, 44, 4, B);
+      rect(x, 30, 86, 40, 4, B);
+      eyes(x, 50, 70, 8, 3, C);
+      for (const [cx, cy, s] of [[18, 40, 7], [12, 60, 5], [84, 36, 8], [90, 58, 5], [20, 100, 6], [82, 100, 6]]) circ(x, cx, cy, s, D);
+      rect(x, 46, 98, 8, 14, D);
+      poly(x, [40, 112, 60, 112, 56, 118, 44, 118], B);
+    },
+    paint: (x) => { line(x, [50, 40, 50, 52]); line(x, [34, 70, 66, 70]); },
+  };
+  // La Statue-colonne : un saint pris dans le fût, chapiteau sculpté, base fendue
+  F.pillar = {
+    draw: (x) => {
+      rect(x, 22, 6, 56, 12, D);
+      rect(x, 26, 8, 48, 8, B);
+      for (let i = 0; i < 4; i++) circ(x, 30 + i * 13.3, 12, 3, D);
+      rect(x, 30, 18, 40, 86, D);
+      rect(x, 34, 18, 32, 86, A);
+      ell(x, 50, 34, 10, 12, D);
+      ell(x, 50, 35, 7.5, 9.5, B);
+      slits(x, 50, 34, 3.4, 2.2, C);
+      poly(x, [38, 50, 62, 50, 58, 92, 42, 92], B);
+      poly(x, [44, 56, 56, 56, 54, 88, 46, 88], D);
+      rect(x, 20, 104, 60, 14, D);
+      rect(x, 24, 106, 52, 10, B);
+      poly(x, [60, 106, 66, 112, 62, 112, 70, 118, 58, 112], D);
+      poly(x, [36, 24, 40, 40, 37, 52], D);
+    },
+    paint: (x) => { line(x, [50, 92, 50, 104]); line(x, [34, 20, 34, 102]); line(x, [66, 20, 66, 102]); },
+  };
+  // Le Chancelier de verre : coiffe à deux pointes, grand sceau de verre sur la poitrine, manteau à pans
+  F.chancellor = {
+    draw: (x) => {
+      poly(x, [34, 30, 38, 2, 50, 18, 62, 2, 66, 30], D);
+      poly(x, [38, 28, 41, 10, 50, 22, 59, 10, 62, 28], A);
+      robe(x, 50, 44, 118, 28, 46, D);
+      for (let i = 0; i < 4; i++) robe(x, 50, 52 + i * 6, 116, 18 - i * 3, 34 - i * 6, i % 2 ? B : A);
+      ell(x, 50, 38, 11, 12, D);
+      ell(x, 50, 39, 8.5, 9.5, B);
+      slits(x, 50, 38, 3.8, 2.4, C);
+      circ(x, 50, 70, 14, D);
+      circ(x, 50, 70, 11, C);
+      poly(x, [50, 60, 53, 67, 60, 70, 53, 73, 50, 80, 47, 73, 40, 70, 47, 67], B);
+      poly(x, [24, 56, 8, 86, 18, 90, 34, 66], A);
+      poly(x, [76, 56, 92, 86, 82, 90, 66, 66], A);
+      rr(x, 4, 88, 16, 10, 2, B);
+    },
+    paint: (x) => { line(x, [50, 84, 50, 114]); line(x, [36, 70, 64, 70]); },
+  };
+
   // ------------------------------------------------------------------ rendu
   const cache = {};
 

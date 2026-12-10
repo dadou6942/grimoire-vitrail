@@ -504,7 +504,7 @@ for (const ev of G.EVENTS) {
     encrierBraise: () => { const c = fight('sorciere', 'encrierBraise'); const b = burnAll(c)[0]; wake(c); return burnAll(c)[0] === b + 2; },
     lutrin: () => { const c = fight('sorciere', 'lutrin'); c.ink = 9; for (let i = 0; i < 4; i++) { const k = G.newCard('mecheLente'); c.hand.push(k); c.play(k); } return c.stats.lutrin === 4 && c.ink === 9 - 4 + 1; },
     oeilBraise: () => { const prep = () => { R.gainVitrail('pageArdente'); R.run.vitraux[0].lvl = 1; }; return burnAll(fight('sorciere', 'oeilBraise', prep))[0] === burnAll(fight('sorciere', null, prep))[0] + 3; },
-    garrot: () => { R.newRun('saigneur', 0, []); R.gainRelic('garrot'); R.run.hp = 10; for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(R.run); return R.run.hp === 17 + (R.has('calice') ? 9 : 0); },
+    garrot: () => { R.newRun('saigneur', 0, []); R.gainRelic('garrot'); R.run.hp = 10; for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(R.run); return R.run.hp === 17 + (R.has('calice') ? 7 : 0); },
     lancette: () => { const c = fight('saigneur', 'lancette'); const ink = c.ink; c.payHp(1); c.payHp(1); return c.ink === ink + 1; },
     veinePlomb: () => (fight('saigneur', 'veinePlomb', () => { R.run.act = 2; R.gainVitrail('soif'); R.gainVitrail('furie'); }).p.st.force || 0) === 1,
     cilice: () => { const c = fight('saigneur', 'cilice'); const b = c.p.block; c.payHp(2); return c.p.block === b + 2; },

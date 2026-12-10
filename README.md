@@ -119,8 +119,16 @@ qu'au-delà de 7 à 8 cartes), et la bulle du premier combat se pose à côté d
     sur fond uni (grandes pièces, plomb épais ; fond clair pour les reliques sombres).
 - **Progression entre les parties** : la Sorcière s'éveille après ton premier gardien vaincu, le Saigneur après le troisième.
   Chaque victoire débloque le **palier** suivant (10 paliers de difficulté cumulables, chacun avec un fléau nommé ; les paliers 1 à 3 sont volontairement doux) pour le héros qui l'a remportée.
-- **41 ennemis** : 21 ennemis, 9 élites, 10 gardiens (dont un caché) et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
+- **50 ennemis** : 27 ennemis ordinaires, 12 élites, 10 gardiens (dont un caché) et l'Éclat de la Mère, du Rat-moine voleur à Aldric, l'Évêque de verre. Parmi eux :
   - **le Lecteur sans yeux** recopie ta dernière attaque ; **l'Essaim de cierges** vient toujours à trois et te brûle ;
+  - nouveaux en 3.0 (audit 7.3), deux ennemis et une élite par acte : acte I, **la Ronce du cloître** (épines : chaque coup
+    reçu te blesse), **la Pleureuse des cryptes** (sous la moitié de ses PV, elle se lamente puis frappe fort : à achever
+    d'un coup) et **l'Abbesse de cendres** (élite qui te brûle, à travers l'Armure) ; acte II, **le Bedeau de plomb** (se
+    cuirasse à chaque coup reçu), **la Quêteuse aux mains vides** (vole ton or et se protège quand elle est blessée) et
+    **le Maître de chapelle** (élite qui gagne 1 Force à chaque tour) ; acte III, **l'Encenseur** (glisse des Doutes dans ta
+    pioche et brûle), **la Statue-colonne** (cuirassée, annonce un Effondrement) et **le Chancelier de verre** (élite qui
+    glisse des Doutes dans ta pioche et, à mi-vie, brise ses sceaux : +3 Force et une couronne d'épines). Chacun a été
+    réglé pour coûter au bot autant de PV que les ennemis de son rang (`tools/enemies.js`) ;
   - **la Cloche-qui-pleure** glisse des « Échos » injouables dans ta pioche ;
   - **le Reliquaire ambulant** vole ton or, mais rend une relique de plus s'il tombe vite ;
   - **l'Ange de plomb** se cuirasse à chaque coup reçu ;

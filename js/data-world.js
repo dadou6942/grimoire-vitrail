@@ -10,7 +10,7 @@
   // hooks : combatStart(c), turnStart(c), combatEnd(run), cardPlayed(c, card), hpLow(c)
   const RELICS = {
     cendrier: { name: 'Cendrier ardent', rarity: 'start', art: 'flame', pal: 'amethyste', desc: 'Au début de chaque combat, applique 3 Brûlure à tous les ennemis.', combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 3, e)) },
-    calice: { name: 'Calice de sang', rarity: 'start', art: 'chalice', pal: 'rubis', desc: 'Après chaque combat, soigne 9 PV.', combatEnd: () => G.Run.heal(9) },
+    calice: { name: 'Calice de sang', rarity: 'start', art: 'chalice', pal: 'rubis', desc: 'Après chaque combat, soigne 7 PV.', combatEnd: () => G.Run.heal(7) },
     vitrailSaint: { name: 'Vitrail saint', rarity: 'c', lock: 'gardien', art: 'sun', pal: 'saphir', desc: 'Au début de chaque combat, soigne 3 PV.', combatStart: (c) => c.heal(3) },
     aureole: { name: 'Auréole ternie', rarity: 'u', lock: 'intouchable', art: 'crown', pal: 'or', desc: 'Élites et gardiens commencent chaque combat avec 2 Faiblesse.', combatStart: (c) => c.enemies.forEach((e) => (e.def.elite || e.def.boss) && c.apply('faib', 2, e)) },
     cannePremiere: { name: 'Canne du verrier', rarity: 'r', lock: 'vraiefin', art: 'sun', pal: 'ambre', desc: 'Au début de chaque combat, gagne 5 Armure et ta rosace s’éveille. Ensuite, elle reçoit 1 Encre dormante à chaque tour.', dawn: 1, combatStart: (c) => { c.block(5); c.dormant = Math.max(c.dormant || 0, (G.ROSACE && G.ROSACE.need) || 0); } },

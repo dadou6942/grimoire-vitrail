@@ -50,6 +50,35 @@
       },
       ai: (e, t) => (t % 2 ? 'flamme' : 'cire'),
     },
+    // ---- audit 7.3 : deux ennemis à mécanique et une élite de plus par acte
+    ronce: {
+      name: 'Ronce du cloître', act: 1, hp: [38, 42], art: 'bramble', pal: 'emeraude', palB: 'os', start: { epinesP: 2 },
+      quote: 'Elle a poussé entre les dalles, puis entre les os.',
+      moves: { lacere: { name: 'Lacération', dmg: 7 }, enlace: { name: 'Enlacer', block: 6, debuff: { faib: 1 } } },
+      ai: (e, t) => (t % 3 === 1 ? 'enlace' : 'lacere'),
+    },
+    pleureuse: {
+      name: 'Pleureuse des cryptes', act: 1, hp: [40, 44], art: 'mourner', pal: 'os', palB: 'amethyste',
+      quote: 'Ses larmes ont creusé la pierre. Sa colère, plus encore.',
+      moves: {
+        sanglot: { name: 'Sanglot', dmg: 6, debuff: { faib: 1 } },
+        voile: { name: 'Voile de deuil', block: 9 },
+        lamento: { name: 'Lamento', block: 10, buff: { force: 3 } },
+        cri: { name: 'Cri de deuil', dmg: 12 },
+      },
+      // sous la moitié de ses PV, elle se lamente (+3 Force) puis frappe fort : mieux vaut l'achever d'un coup
+      ai: (e, t) => (e.hp * 2 <= e.maxHp ? ((e.st.force || 0) < 3 ? 'lamento' : 'cri') : t % 2 ? 'voile' : 'sanglot'),
+    },
+    abbesse: {
+      name: 'L’Abbesse de cendres', act: 1, elite: true, hp: [70, 74], art: 'abbess', pal: 'rubis', palB: 'or',
+      quote: 'Elle a béni le premier bûcher. Elle veille encore sur ses braises.',
+      moves: {
+        encensoir: { name: 'Encensoir ardent', dmg: 7, debuff: { brulure: 2 } },
+        cendres: { name: 'Pluie de cendres', dmg: 4, hits: 2, debuff: { brulure: 1 } },
+        bucher: { name: 'Bûcher', block: 12, buff: { force: 1 } },
+      },
+      ai: (e, t) => ['encensoir', 'cendres', 'bucher'][t % 3],
+    },
     sentinelle: {
       name: 'Sentinelle d’ossements', act: 1, elite: true, hp: [68, 72], art: 'skeleton', pal: 'os',
       moves: {
@@ -170,6 +199,33 @@
         glas: { name: 'Glas funèbre', block: 8, curse: 'glasEcho', n: 2, curseTo: 'pile' },
       },
       ai: (e, t) => ['sanglot', 'battant', 'glas'][t % 3],
+    },
+    bedeau: {
+      name: 'Bedeau de plomb', act: 2, hp: [52, 56], art: 'beadle', pal: 'nuit', palB: 'or', start: { plomb: 2 },
+      quote: 'Il garde la nef. Chaque coup l’alourdit un peu plus.',
+      moves: { baton: { name: 'Bâton de procession', dmg: 11 }, ronde: { name: 'Ronde', block: 9, debuff: { fel: 1 } } },
+      ai: (e, t) => (t % 3 === 2 ? 'ronde' : 'baton'),
+    },
+    queteuse: {
+      name: 'Quêteuse aux mains vides', act: 2, hp: [46, 50], art: 'almoner', pal: 'ambre', palB: 'os',
+      quote: 'Elle tend la main. Elle ne la retire jamais vide.',
+      moves: {
+        quete: { name: 'Quête', dmg: 6, steal: 15 },
+        aumone: { name: 'Aumône forcée', dmg: 9, debuff: { faib: 1 } },
+        repli: { name: 'Repli', block: 16 },
+      },
+      // blessée, elle se protège un tour sur deux : il faut la finir vite pour reprendre ton or
+      ai: (e, t) => (e.hp * 2 <= e.maxHp && t % 2 === 0 ? 'repli' : t % 2 ? 'aumone' : 'quete'),
+    },
+    maitreChapelle: {
+      name: 'Le Maître de chapelle', act: 2, elite: true, hp: [86, 92], art: 'choirmaster', pal: 'or', palB: 'amethyste', start: { rituel: 1 },
+      quote: 'Il bat la mesure. À chaque temps, la nef chante plus fort.',
+      moves: {
+        baguette: { name: 'Baguette', dmg: 4, hits: 2 },
+        mesure: { name: 'Battre la mesure', block: 10 },
+        fortissimo: { name: 'Fortissimo', dmg: 12, debuff: { faib: 1 } },
+      },
+      ai: (e, t) => ['baguette', 'mesure', 'fortissimo'][t % 3],
     },
     reliquaireAmb: {
       name: 'Le Reliquaire ambulant', act: 2, elite: true, hp: [100, 106], art: 'reliquary', pal: 'ambre', start: { scelle: 4 }, quickRelic: true,
@@ -335,6 +391,38 @@
       },
       ai: (e, t) => ['glaive', 'ailes', 'glaive', 'jugement'][t % 4],
     },
+    encenseur: {
+      name: 'Encenseur du sanctuaire', act: 3, hp: [62, 66], art: 'censer', pal: 'amethyste', palB: 'or',
+      quote: 'Sa fumée entre dans les pages et y laisse le doute.',
+      moves: {
+        balancier: { name: 'Balancier', dmg: 8, hits: 2 },
+        fumee: { name: 'Fumée lourde', debuff: { faib: 2 }, curse: 'doute', n: 1, curseTo: 'pile' },
+        braises: { name: 'Braises d’encens', dmg: 6, debuff: { brulure: 3 } },
+      },
+      ai: (e, t) => ['balancier', 'fumee', 'braises'][t % 3],
+    },
+    colonne: {
+      name: 'Statue-colonne', act: 3, hp: [76, 82], art: 'pillar', pal: 'os', palB: 'saphir', start: { plomb: 2 },
+      quote: 'Un saint pris dans la pierre, qui porte la voûte depuis mille ans.',
+      moves: {
+        eclats: { name: 'Éclats de pierre', dmg: 9, debuff: { fel: 1 } },
+        ebranle: { name: 'Ébranlement', block: 12 },
+        effondre: { name: 'Effondrement', dmg: 21 },
+      },
+      ai: (e, t) => ['eclats', 'ebranle', 'effondre'][t % 3],
+    },
+    chancelier: {
+      name: 'Le Chancelier de verre', act: 3, elite: true, hp: [120, 126], art: 'chancellor', pal: 'ciel', palB: 'or',
+      quote: 'Il scelle les décrets de l’Évêque. Brisé, il en tranche lui-même.',
+      moves: {
+        verdict: { name: 'Verdict', dmg: 8, hits: 2 },
+        decret: { name: 'Décret', dmg: 12, curse: 'doute', n: 1, curseTo: 'pile' },
+        sceau: { name: 'Sceau de verre', block: 18, buff: { force: 1 } },
+        bris: { name: 'Bris des sceaux', buff: { force: 3, epinesP: 2 } },
+      },
+      // sous la moitié de ses PV, il brise ses sceaux une fois : +3 Force et une couronne d'épines
+      ai: (e, t) => (e.hp * 2 <= e.maxHp && !e.st.epinesP ? 'bris' : ['verdict', 'decret', 'sceau'][t % 3]),
+    },
     seraphin: {
       name: 'Séraphin noir', act: 3, elite: true, hp: [124, 130], art: 'seraph', pal: 'nuit',
       moves: {
@@ -447,9 +535,9 @@
   };
 
   const ACT_POOLS = {
-    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges'], elite: ['chevalierCreux', 'sentinelle'], boss: 'mereOs', bosses: ['mereOs', 'fossoyeur', 'veuveCire'], name: 'Les Cryptes', pal: 'emeraude' },
-    2: { normal: ['penitent', 'vitrailPossede', 'soeur', 'chien', 'cierge', 'clochePleure'], elite: ['inquisiteur', 'bourreau', 'reliquaireAmb'], boss: 'choeur', bosses: ['choeur', 'mereVerriere', 'verrierFou'], name: 'La Nef', pal: 'rubis' },
-    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut', 'cantor', 'ostensoir', 'confessionnal'], elite: ['seraphin', 'reflet', 'angePlomb', 'orgue'], boss: 'eveque', bosses: ['eveque', 'rosaceNoire', 'jugePlomb'], name: 'Le Sanctuaire', pal: 'saphir' },
+    1: { normal: ['goule', 'acolyte', 'essaim', 'gargouille', 'ratMoine', 'lecteur', 'cierges', 'ronce', 'pleureuse'], elite: ['chevalierCreux', 'sentinelle', 'abbesse'], boss: 'mereOs', bosses: ['mereOs', 'fossoyeur', 'veuveCire'], name: 'Les Cryptes', pal: 'emeraude' },
+    2: { normal: ['penitent', 'vitrailPossede', 'soeur', 'chien', 'cierge', 'clochePleure', 'bedeau', 'queteuse'], elite: ['inquisiteur', 'bourreau', 'reliquaireAmb', 'maitreChapelle'], boss: 'choeur', bosses: ['choeur', 'mereVerriere', 'verrierFou'], name: 'La Nef', pal: 'rubis' },
+    3: { normal: ['angeDechu', 'cloche', 'scribe', 'gisant', 'heraut', 'cantor', 'ostensoir', 'confessionnal', 'encenseur', 'colonne'], elite: ['seraphin', 'reflet', 'angePlomb', 'orgue', 'chancelier'], boss: 'eveque', bosses: ['eveque', 'rosaceNoire', 'jugePlomb'], name: 'Le Sanctuaire', pal: 'saphir' },
   };
 
   G.ENEMIES = ENEMIES;
