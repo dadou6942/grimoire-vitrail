@@ -25,7 +25,7 @@ jobs:
         run: node tools/balance.js 40 chevalier
       - name: Pente des paliers (aucun palier ne divise par plus de deux les victoires du précédent)
         run: PALIERS_CHECK=1 node tools/paliers.js 800
-      - name: Fréquence de l'Éclat (cible de l'audit 4.1 : un Éclat dans 40 à 60 % des combats ; marge pour le bot, qui ne le vise pas)
+      - name: "Fréquence de l'Éclat (cible de l'audit 4.1 : un Éclat dans 40 à 60 % des combats ; marge pour le bot, qui ne le vise pas)"
         run: ECLAT_SHARE_MIN=30 ECLAT_SHARE_MAX=65 ECLAT_MIN=35 ECLAT_MAX=120 node tools/eclat.js 300
       - name: Poids de l'arbre de compétences (cible 10 à 15 points, marge pour le hasard ; 1 200 parties par cas, ±4 points)
         run: SKILLS_MAX=25 NODES=0 node tools/skills.js 1200
