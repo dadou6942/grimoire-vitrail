@@ -357,6 +357,67 @@ for (const ev of G.EVENTS) {
   ok(G.MINION.rude3.hp > G.MINION.pack3.hp && G.MODS.rude && G.MODS.rude.gold > 1, 'meute rude : plus solide qu’une meute ordinaire et mieux payée');
 }
 
+// Règles de l'acte (audit 4.4) : 9 événements en posent une ; chacune agit dans le combat, et tombe à l'acte suivant.
+{
+  const R = G.Run;
+  const setters = G.EVENTS.filter((e) => e.choices.some((ch) => /addActRule/.test(String(ch.act))));
+  ok(setters.length >= 8 && setters.length <= 10, `règles de l'acte : ${setters.length} événements en posent une (8 à 10 attendus)`);
+  const fresh = (id, enemy) => {
+    R.newRun('chevalier', 0, []);
+    R.run.act = 1;
+    if (id) R.addActRule(id);
+    const c = new G.Combat(enemy || 'gargouille');
+    c.start();
+    return c;
+  };
+  const base = fresh(null);
+  const seen = {};
+  const probe = {
+    carillon: (c) => c.hand.length === base.hand.length + 1 && c.pile.concat(c.hand).some((k) => k.id === 'doute'),
+    trempe: (c) => c.p.st.force === 1 && c.p.st.fel === 2,
+    reflets: (c) => c.enemies.every((e) => e.block >= 5) && R.fxSum('rewardChoices') === 1,
+    cartographe: (c) => c.enemies.every((e) => (e.st.force || 0) >= 1) && R.fxSum('eliteChoice') === 1,
+    veillee: (c) => c.enemies.every((e) => e.st.brulure >= 2) && c.p.hp === R.run.hp - 1, // ta Brûlure brûle dès ton premier tour
+    habits: (c) => c.p.block >= 6 && R.fxSum('goldMul') < 0,
+    rosaceFelee: () => R.fxSum('eclatBoth') === 1 && R.fxSum('noDormant') === 1,
+    revenant: (c) => c.p.hp === R.run.hp - 3,
+    silence: (c) => c.ink === base.ink + 1 && R.altarHeal() === 0,
+  };
+  for (const id in G.ACT_RULES) {
+    const c = fresh(id, id === 'cartographe' ? 'chevalierCreux' : null);
+    seen[id] = true;
+    ok(probe[id] && probe[id](c), `règle de l'acte ${id} : sans effet visible en combat`);
+    ok(R.actRules().join() === id, `règle de l'acte ${id} : active pendant l'acte`);
+    R.run.act = 2;
+    ok(R.actRules().length === 0, `règle de l'acte ${id} : tombe à l'acte suivant`);
+  }
+  ok(Object.keys(probe).every((k) => seen[k]), 'règles de l’acte : chaque règle testée existe');
+  // l'Éclat de la Rosace fêlée : +1 Encre et +4 Armure d'un coup, sans question
+  {
+    const c = fresh('rosaceFelee');
+    c.askEclat = true;
+    c.ink = 9;
+    const blk = c.p.block;
+    for (const t of ['atk', 'skl', 'pow']) {
+      const id = Object.keys(G.CARDS).find((x) => G.CARDS[x].type === t && G.CARDS[x].hero === 'chevalier' && G.cardCost(G.newCard(x)) >= 0 && !G.cardHp(G.newCard(x)));
+      const card = G.newCard(id);
+      c.hand.push(card);
+      c.play(card);
+    }
+    ok(c.eclat && !c.eclatPending && c.p.block >= blk + 4, 'Rosace fêlée : l’Éclat donne +1 Encre et +4 Armure sans question', { eclat: c.eclat, pending: c.eclatPending });
+  }
+  // les suites : une issue réservée à la Lumière ou à l'Ombre
+  const follow = ['pelerinGratitude', 'pelerinTraque', 'creancier', 'reclusLibere'].map((id) => G.EVENTS.find((e) => e.id === id));
+  ok(follow.every((e) => e && e.choices.some((ch) => ch.cond && /rep/.test(String(ch.cond)))), 'suites : chacune a une issue liée à la réputation');
+  R.newRun('chevalier', 0, []);
+  R.run.rep = 2;
+  const light = follow[0].choices.find((ch) => /rep/.test(String(ch.cond)));
+  R.run.rep = 0;
+  ok(!light.cond(R), 'suite de Lumière fermée sans Lumière');
+  R.run.rep = 3;
+  ok(light.cond(R), 'suite de Lumière ouverte avec 3 de Lumière');
+}
+
 // Plateformes (audit 10.2 et 10.3) : l'essai et la démo s'arrêtent après l'acte I, l'achat unique passe
 // par le pont natif, les bilans de partie n'existent qu'avec l'accord du joueur et ne portent aucun identifiant.
 async function platformChecks() {

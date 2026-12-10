@@ -87,7 +87,7 @@
     }
   };
   /** Racines des données traduites au chargement (après les fichiers de données, avant le moteur). */
-  I.roots = () => ({ CARDS: G.CARDS, ENEMIES: G.ENEMIES, ACT_POOLS: G.ACT_POOLS, JOURNAL: G.JOURNAL, EVENTS: G.EVENTS, POTIONS: G.POTIONS, VITRAUX: G.VITRAUX, RELICS: G.RELICS, ENCH: G.ENCH, HEROES: G.HEROES, BUILDS: G.BUILDS, STATUS: G.STATUS });
+  I.roots = () => ({ CARDS: G.CARDS, ENEMIES: G.ENEMIES, ACT_POOLS: G.ACT_POOLS, JOURNAL: G.JOURNAL, EVENTS: G.EVENTS, ACT_RULES: G.ACT_RULES, POTIONS: G.POTIONS, VITRAUX: G.VITRAUX, RELICS: G.RELICS, ENCH: G.ENCH, HEROES: G.HEROES, BUILDS: G.BUILDS, STATUS: G.STATUS });
   I.applyData = function () {
     const d = I.dict;
     if (!d || I.applied) return;

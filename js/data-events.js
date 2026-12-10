@@ -3,6 +3,23 @@
   'use strict';
   const { T, L } = G;
 
+  // ------------------------------------------------------------------ règles de l'acte (audit 4.4)
+  // Posées par un choix d'événement, elles valent jusqu'à la fin de l'acte : un gain et un prix, qui changent la façon
+  // de jouer chaque combat. Mêmes crochets que les reliques (combatStart, turnStart, enemyKilled, drawMod, goldMul…).
+  const foes = (c, f) => c.alive().forEach(f);
+  const ACT_RULES = {
+    carillon: { name: 'Carillon', desc: 'Tu pioches 1 carte de plus par tour. Chaque combat glisse un Doute dans ta pioche.', drawMod: 1, combatStart: (c) => c.pile.splice(Math.floor(c.rng() * (c.pile.length + 1)), 0, G.newCard('doute')) },
+    trempe: { name: 'Trempe du verre', desc: 'Chaque combat commence avec 1 Force et 2 Fêlures sur toi.', combatStart: (c) => (c.self('force', 1), c.self('fel', 2)) },
+    reflets: { name: 'Reflets', desc: 'Chaque récompense de carte propose 1 choix de plus. Les ennemis commencent chaque combat avec 5 Armure.', rewardChoices: 1, combatStart: (c) => foes(c, (e) => (e.block += 5)) },
+    cartographe: { name: 'La carte du cartographe', desc: 'Les élites te laissent choisir leur relique parmi 2, mais commencent avec 1 Force de plus.', eliteChoice: 1, combatStart: (c) => foes(c, (e) => e.def.elite && (e.st.force = (e.st.force || 0) + 1)) },
+    veillee: { name: 'Veillée des cierges', desc: 'Chaque combat commence avec 2 Brûlures sur chaque ennemi, et 1 sur toi.', combatStart: (c) => (foes(c, (e) => (e.st.brulure = (e.st.brulure || 0) + 2)), c.self('brulure', 1)) },
+    habits: { name: 'Habits sacrés', desc: 'Chaque combat commence avec 6 Armure. Tu gagnes 25 % d’or en moins.', goldMul: -0.25, turnStart: (c) => c.turn === 1 && c.block(6) },
+    rosaceFelee: { name: 'Rosace fêlée', desc: 'L’Éclat donne à la fois +1 Encre et +4 Armure. L’Encre dormante ne se dépose plus.', eclatBoth: 1, noDormant: 1 },
+    revenant: { name: 'Promesse du revenant', desc: 'Chaque ennemi vaincu te soigne 3 PV. Chaque combat commence par une perte de 3 PV.', enemyKilled: (c) => c.heal(3), combatStart: (c) => c.p.hp > 3 && c.payHp(3) },
+    silence: { name: 'Vœu de silence', desc: '+1 Encre au premier tour de chaque combat. Les autels ne soignent plus.', noAltarHeal: true, turnStart: (c) => c.turn === 1 && c.gainInk(1) },
+  };
+  G.ACT_RULES = ACT_RULES;
+
   // ------------------------------------------------------------------ événements
   // Chaque choix coûte quelque chose et rapporte quelque chose : plus aucune sortie « il ne se passe rien ».
   // rep : +1 = geste de Lumière, -1 = geste d'Ombre (la réputation change ce que le monde t'offre).
@@ -78,6 +95,7 @@
       choices: [
         { label: 'Tirer la corde d’or', detail: '50 % : une relique. 50 % : perds 12 PV.', act: (R) => (Math.random() < 0.5 ? (R.gainRandomRelic(), T('Un tintement clair. Quelque chose tombe à tes pieds.')) : (R.hurt(12), T('Le bourdon s’abat. Tes oreilles saignent.'))) },
         { label: 'Tirer une corde ordinaire', detail: 'Gagne 20 or, sans risque.', act: (R) => (R.gainGold(20), T('Une cloche sourde, et quelques pièces dans le creux de la corde.')) },
+        { label: 'Sonner le carillon entier', detail: 'Jusqu’à la fin de l’acte, tu pioches 1 carte de plus par tour, mais chaque combat glisse un Doute dans ta pioche.', act: (R) => R.addActRule('carillon') },
       ],
     },
     {
@@ -102,6 +120,7 @@
       choices: [
         { label: 'Retremper une carte', detail: 'Améliore une carte de ton choix.', act: (R) => R.chooseUpgrade() },
         { label: 'Se réchauffer', detail: 'Soigne 10 PV.', act: (R) => R.heal(10) && T('Le feu chasse le froid des cryptes.') },
+        { label: 'Tremper tout ton paquet', detail: 'Jusqu’à la fin de l’acte, chaque combat commence avec 1 Force et 2 Fêlures sur toi.', act: (R) => R.addActRule('trempe') },
       ],
     },
     {
@@ -110,6 +129,7 @@
       choices: [
         { label: 'Se regarder', detail: 'Perds 8 PV. Duplique une carte de ton choix.', cond: (R) => R.run.hp > 8, act: (R) => (R.hurt(8), R.chooseCopy()) },
         { label: 'Briser le miroir', detail: 'Gagne 45 or. Ajoute une Plaie à ton paquet.', rep: -1, act: (R) => (R.gainGold(45), R.addCard('blessure'), T('Sept ans de malchance, peut-être. Tu empoches les éclats d’argent.')) },
+        { label: 'Passer de l’autre côté', detail: 'Jusqu’à la fin de l’acte, chaque récompense de carte propose 1 choix de plus, mais les ennemis commencent chaque combat avec 5 Armure.', act: (R) => R.addActRule('reflets') },
       ],
     },
     {
@@ -173,6 +193,7 @@
       choices: [
         { label: 'Prendre l’éclat vibrant', detail: 'Gagne un vitrail au hasard. Perds 8 PV.', rep: -1, act: (R) => (R.hurt(8), R.gainRandomVitrail()) },
         { label: 'Réparer la rosace', detail: 'Paie 40 or. Soigne 12 PV, et +1 Lumière.', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.gainGold(-40), R.heal(12), T('Le verre se ressoude sous tes doigts. Une chaleur douce te traverse.')) },
+        { label: 'Sertir l’éclat dans ta rosace', detail: 'Jusqu’à la fin de l’acte, l’Éclat donne à la fois +1 Encre et +4 Armure, mais l’Encre dormante ne se dépose plus.', act: (R) => R.addActRule('rosaceFelee') },
       ],
     },
     {
@@ -190,6 +211,7 @@
       choices: [
         { label: 'Prendre une fiole', detail: 'Gagne une Brume d’argent (ou 20 or si ta ceinture est pleine).', act: (R) => (R.addPotion('brume') ? T('Le flacon est tiède, comme tenu longtemps dans une main.') : (R.gainGold(20), T('Ta ceinture est pleine : tu emportes plutôt quelques pièces oubliées.'))) },
         { label: 'Prendre l’argenterie', detail: 'Gagne 45 or. Perds 5 PV : l’alarme sonne.', rep: -1, act: (R) => (R.gainGold(45), R.hurt(5), T('Une cloche s’éveille derrière le mur. Tu cours, les poches lourdes.')) },
+        { label: 'Revêtir les habits sacrés', detail: 'Jusqu’à la fin de l’acte, chaque combat commence avec 6 Armure, mais tu gagnes 25 % d’or en moins.', rep: 1, act: (R) => R.addActRule('habits') },
       ],
     },
     {
@@ -206,6 +228,7 @@
       choices: [
         { label: 'Allumer toutes les bougies', detail: 'Gagne 20 or (les fidèles laissent des offrandes) et soigne 6 PV.', rep: 1, act: (R) => (R.gainGold(20), R.heal(6), T('La nef entière s’éclaire. Des pièces tintent dans le tronc.')) },
         { label: 'Souffler la plus vive', detail: 'Perds 4 PV. Améliore 1 carte au hasard.', act: (R) => (R.hurt(4), R.upgradeRandom(1)) },
+        { label: 'Rallumer la veillée', detail: 'Jusqu’à la fin de l’acte, chaque combat commence avec 2 Brûlures sur chaque ennemi, et 1 sur toi.', act: (R) => R.addActRule('veillee') },
       ],
     },
     {
@@ -214,6 +237,7 @@
       choices: [
         { label: 'Crier ton nom', detail: 'Perds 6 PV. Choisis 1 carte parmi 3.', act: (R) => (R.hurt(6), R.chooseCard(3)) },
         { label: 'Murmurer une prière', detail: 'Soigne 9 PV.', rep: 1, act: (R) => R.heal(9) && T('La voûte te la rend, mille fois plus douce.') },
+        { label: 'Faire vœu de silence', detail: 'Jusqu’à la fin de l’acte, +1 Encre au premier tour de chaque combat, mais les autels ne soignent plus.', rep: 1, act: (R) => R.addActRule('silence') },
       ],
     },
     {
@@ -248,6 +272,7 @@
       choices: [
         { label: 'Étudier ses cartes', detail: 'Perds 6 PV. Améliore 1 carte de ton choix.', act: (R) => (R.hurt(6), R.chooseUpgrade()) },
         { label: 'Dessiner à ses côtés', detail: 'Soigne 8 PV. Gagne 20 or.', rep: 1, act: (R) => (R.heal(8), R.gainGold(20), T('Il corrige ton trait sans te voir. Il vend le dessin, et partage.')) },
+        { label: 'Acheter sa carte', detail: 'Paie 20 or. Jusqu’à la fin de l’acte, les élites te laissent choisir leur relique parmi 2, mais commencent avec 1 Force de plus.', cond: (R) => R.run.gold >= 20, act: (R) => (R.gainGold(-20), R.addActRule('cartographe')) },
       ],
     },
     {
@@ -256,6 +281,7 @@
       choices: [
         { label: 'Graver ton nom', detail: 'Perds 6 PV. Bénis une carte de ton choix.', rep: 1, act: (R) => (R.hurt(6), R.chooseEnchant('bless')) },
         { label: 'Piller l’offrande', detail: 'Gagne 50 or. Ajoute un Doute à ton paquet.', rep: -1, act: (R) => (R.gainGold(50), R.addCard('doute'), T('L’or est lourd, et froid, et il pèse plus à chaque pas.')) },
+        { label: 'Promettre de revenir', detail: 'Jusqu’à la fin de l’acte, chaque ennemi vaincu te soigne 3 PV, mais chaque combat commence par une perte de 3 PV.', act: (R) => R.addActRule('revenant') },
       ],
     },
     {
@@ -292,6 +318,7 @@
       choices: [
         { label: 'Accepter son présent', detail: 'Choisis 1 vitrail parmi 2 (ou une relique, s’il n’en reste plus).', rep: 1, act: (R) => (R.clearFlag('pelerin'), R.vitrailPool().length ? R.chooseVitrail(2, T('Le présent du Pèlerin')) : (R.gainRandomRelic(), T('Il te tend une relique, sans un mot.'))) },
         { label: 'Lui demander la route', detail: 'Soigne 15 PV. Gagne 30 or.', act: (R) => (R.clearFlag('pelerin'), R.heal(15), R.gainGold(30), T('Il te dit où dormir, où payer, où ne pas aller.')) },
+        { label: 'Marcher avec lui jusqu’à l’aube', detail: 'Lumière 2 ou plus : soigne tous tes PV.', cond: (R) => (R.run.rep || 0) >= 2, rep: 1, act: (R) => (R.clearFlag('pelerin'), R.heal(R.run.maxHp), T('Il connaît des chemins que seule ta lumière éclaire. Au matin, tu n’as plus mal nulle part.')) },
       ],
     },
     {
@@ -301,6 +328,7 @@
       choices: [
         { label: 'Les affronter', detail: 'Perds 14 PV. Gagne 60 or sur leurs corps.', rep: -1, act: (R) => (R.clearFlag('pelerin'), R.hurt(14), R.gainGold(60), T('Ce fut sale et bref. Leurs bourses sont lourdes.')) },
         { label: 'Rendre la bourse et s’excuser', detail: 'Paie 40 or. Soigne 10 PV (ils partagent leur pain).', cond: (R) => R.run.gold >= 40, rep: 1, act: (R) => (R.clearFlag('pelerin'), R.gainGold(-40), R.heal(10), T('Ils comptent les pièces, soupirent, et te laissent passer.')) },
+        { label: 'Soutenir leur regard', detail: 'Ombre 2 ou plus : ils reconnaissent l’un des leurs. Gagne 50 or et une fiole, sans combat.', cond: (R) => (R.run.rep || 0) <= -2, rep: -1, act: (R) => (R.clearFlag('pelerin'), R.gainGold(50), R.addPotion() ? T('Le plus grand baisse les yeux le premier. Ils te laissent leur butin, et la route.') : T('Le plus grand baisse les yeux le premier. Ils te laissent leur or, et la route.')) },
       ],
     },
     {
@@ -311,6 +339,7 @@
         { label: 'Payer 60 or', detail: 'La dette est soldée.', cond: (R) => R.run.gold >= 60, rep: 1, act: (R) => (R.clearFlag('pacte'), R.gainGold(-60), T('Il déchire le parchemin avec un soin presque tendre.')) },
         { label: 'Payer en sang', detail: 'Perds 12 PV. Retire une carte de ton paquet.', act: (R) => (R.clearFlag('pacte'), R.hurt(12), R.chooseRemove()) },
         { label: 'Refuser de payer', detail: 'Ajoute un Doute à ton paquet. Gagne 40 or (il n’emporte rien de ta bourse).', rep: -1, act: (R) => (R.clearFlag('pacte'), R.addCard('doute'), R.gainGold(40), T('Il sourit. « Alors la dette te suivra. » Il te laisse pourtant une bourse, pour la route.')) },
+        { label: 'Lui montrer ta lumière', detail: 'Lumière 2 ou plus : la signature s’efface d’elle-même. Soigne 10 PV.', cond: (R) => (R.run.rep || 0) >= 2, rep: 1, act: (R) => (R.clearFlag('pacte'), R.heal(10), T('L’encre de ton nom pâlit, puis disparaît. Il range le parchemin vierge sans un mot.')) },
       ],
     },
     {
@@ -320,6 +349,7 @@
       choices: [
         { label: 'Prendre son livre', detail: 'Choisis 1 carte parmi 4.', act: (R) => (R.clearFlag('reclus'), R.chooseCard(4)) },
         { label: 'Recevoir sa bénédiction', detail: 'Bénis une carte, sans contrepartie.', rep: 1, act: (R) => (R.clearFlag('reclus'), R.chooseEnchant('bless')) },
+        { label: 'Exiger davantage', detail: 'Ombre 2 ou plus : il te cède sa dernière relique, en tremblant.', cond: (R) => (R.run.rep || 0) <= -2, rep: -1, act: (R) => (R.clearFlag('reclus'), R.gainRandomRelic(), T('Il fouille sous sa paillasse et te tend un objet enveloppé de lin. Il ne te regarde plus.')) },
       ],
     },
   ];

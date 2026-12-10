@@ -119,6 +119,15 @@ qu'au-delà de 7 à 8 cartes), et la bulle du premier combat se pose à côté d
 - **Réputation** : tes gestes de **Lumière** (aider, avouer, prier) et d'**Ombre** (voler, piller, mentir) remplissent une jauge de -6 à +6 qui change ce que le monde t'offre
   (Lumière : autels plus généreux, marchand moins cher ; Ombre : plus d'or, une Force de départ).
 - **Événements** : plus aucun choix « sans conséquence » ; certains **se répondent** quelques étages plus tard (le pèlerin que tu as aidé ou volé, le pacte signé, le reclus libéré).
+  Chaque suite a une issue réservée à ta réputation (2 de Lumière ou 2 d'Ombre), fermée sinon.
+- **Règles de l'acte** (audit 4.4) : neuf événements proposent un choix qui change une règle **jusqu'à la fin de l'acte**,
+  avec un gain et un prix : Carillon (1 carte de plus par tour, un Doute glissé dans la pioche à chaque combat), Trempe du
+  verre (1 Force et 2 Fêlures sur toi), Reflets (1 choix de carte de plus, ennemis à 5 Armure), La carte du cartographe
+  (relique d'élite au choix parmi 2, élites à 1 Force de plus), Veillée des cierges (2 Brûlures sur chaque ennemi, 1 sur toi),
+  Habits sacrés (6 Armure au premier tour, 25 % d'or en moins), Rosace fêlée (l'Éclat donne +1 Encre et +4 Armure, plus
+  d'Encre dormante), Promesse du revenant (3 PV par ennemi vaincu, 3 PV payés à chaque combat), Vœu de silence (+1 Encre au
+  premier tour, plus de soin à l'autel). Un drapeau parmi les reliques rappelle la règle en cours (`G.ACT_RULES`,
+  `R.addActRule`, `R.actRules`).
 - **45 reliques** (dont 10 réservées aux gardiens), **21 vitraux**, **12 fioles** et **37 événements**.
 
 ## Progression (Grimoire)

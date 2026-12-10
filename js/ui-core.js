@@ -280,6 +280,8 @@
       showTip(el, s.name, s.desc.replace('{n}', n));
     } else if (kind === 'intent') {
       showTip(el, el.dataset.title, el.dataset.text);
+    } else if (kind === 'rule' && G.ACT_RULES[id]) {
+      showTip(el, G.ACT_RULES[id].name, `${G.ACT_RULES[id].desc} ${T('Jusqu’à la fin de l’acte.')}`);
     }
   });
 
@@ -410,7 +412,9 @@
   function relicsHTML() {
     return (
       R.run.relics.map((id) => `<div class="relic" data-tip="relic:${id}" data-relic="${id}"><img alt="${G.RELICS[id].name}" src="${G.Art.relic(id)}"></div>`).join('') +
-      R.equippedVitraux().map((v) => `<div class="relic vit" data-tip="vitrail:${v.id}" data-relic="v:${v.id}"><img alt="${G.VITRAUX[v.id].name}" src="${G.Art.vitrail(v.id)}"></div>`).join('')
+      R.equippedVitraux().map((v) => `<div class="relic vit" data-tip="vitrail:${v.id}" data-relic="v:${v.id}"><img alt="${G.VITRAUX[v.id].name}" src="${G.Art.vitrail(v.id)}"></div>`).join('') +
+      // règles de l'acte posées par un événement (audit 4.4)
+      R.actRules().map((id) => `<div class="relic rule" data-tip="rule:${id}" role="img" aria-label="${G.ACT_RULES[id].name}">${icon('flag')}</div>`).join('')
     );
   }
   function potionsHTML() {
@@ -482,7 +486,7 @@
     const badge = $('.b-deck .badge', root);
     if (badge) badge.textContent = run.deck.length;
     const rel = $('.relics', root);
-    if (rel && rel.children.length !== run.relics.length + R.equippedVitraux().length) rel.innerHTML = relicsHTML();
+    if (rel && rel.children.length !== run.relics.length + R.equippedVitraux().length + R.actRules().length) rel.innerHTML = relicsHTML();
     const pots = $('.potions', root);
     if (pots && pots.dataset.key !== run.potions.join(',')) {
       pots.dataset.key = run.potions.join(',');

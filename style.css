@@ -1268,6 +1268,9 @@ html.wide .tab-heroes .hero-pick { max-width: 150px; }
 .ml-list span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--parch); }
 .mn-mod { position: absolute; left: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 0 1.5px var(--lead), 0 0 6px var(--ruby-hi); }
 /* combat rude (audit 4.3) : marque plus grande, halo rouge autour du médaillon */
+/* règle de l'acte (audit 4.4) : un drapeau parmi les reliques */
+.relic.rule { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--gold-hi), var(--gold)); }
+.relic.rule svg { width: 62%; height: 62%; fill: #2a1d0c; }
 .mn-mod.rude { width: 16px; height: 16px; left: -4px; top: -4px; box-shadow: 0 0 0 2px var(--lead), 0 0 10px var(--ruby-hi); }
 .mn.rude img { filter: drop-shadow(0 0 5px var(--ruby-hi)); }
 .door-detail .dd-art { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; }

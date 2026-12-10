@@ -219,6 +219,11 @@
       }
     }
     run.flags = flags;
+    // règles de l'acte posées par un événement (audit 4.4) : seulement les connues, au plus 6
+    run.actRules = (Array.isArray(run.actRules) ? run.actRules : [])
+      .filter((r) => r && G.ACT_RULES && G.ACT_RULES[r.id])
+      .slice(0, 6)
+      .map((r) => ({ id: r.id, act: int(r.act, 1, 3, 1), cycle: int(r.cycle, 0, 99, 0) }));
     run.at = run.at === null || run.at === undefined ? null : int(run.at, 0, 4, 0);
     run.path = (Array.isArray(run.path) ? run.path : []).slice(0, R.FLOORS).map((n) => int(n, -1, 4, -1));
     // la carte de l'acte (nouvelle en version 2) : si elle manque ou semble abîmée, on en trace une nouvelle
@@ -953,6 +958,7 @@
         },
       });
     }
+    for (const r of R.actRules()) out.push(Object.assign({ rule: r }, G.ACT_RULES[r]));
     // réputation : la Lumière apaise, l'Ombre rapporte
     const rep = run.rep || 0;
     if (rep >= 2) out.push({ altarHeal: 6 });
@@ -1018,6 +1024,22 @@
 
   // ---------------------------------------------------------------- réputation et suites d'événements
   R.REP_MAX = 6;
+  /** Règles de l'acte en cours (audit 4.4) : posées par un événement, elles tombent à la fin de l'acte. */
+  R.actRules = function () {
+    const run = R.run;
+    if (!run || !Array.isArray(run.actRules)) return [];
+    return run.actRules.filter((r) => r.act === run.act && (r.cycle || 0) === (run.cycle || 0) && G.ACT_RULES[r.id]).map((r) => r.id);
+  };
+  R.addActRule = function (id) {
+    const run = R.run;
+    const def = G.ACT_RULES[id];
+    if (!def) return '';
+    const now = R.actRules();
+    run.actRules = now.filter((x) => x !== id).map((x) => ({ id: x, act: run.act, cycle: run.cycle || 0 }));
+    run.actRules.push({ id, act: run.act, cycle: run.cycle || 0 });
+    R.save();
+    return L`Règle de l’acte : ${def.name}. ${def.desc}`;
+  };
   R.repName = (n) => (n >= 2 ? T('Lumière') : n <= -2 ? T('Ombre') : T('Équilibre'));
   R.addRep = function (n) {
     const run = R.run;
@@ -1643,7 +1665,10 @@
         if (this.prism.length === 3 && !this.eclat && !this.over) {
           this.eclat = true;
           // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
-          if (this.askEclat) this.eclatPending = true;
+          if (R.fxSum('eclatBoth')) {
+            this.gainInk(1);
+            this.block(4);
+          } else if (this.askEclat) this.eclatPending = true;
           else this.gainInk(1);
           this.emit({ t: 'eclat' });
           this.onEclat();
