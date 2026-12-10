@@ -347,14 +347,16 @@
     let t = TEXT_FIT[TEXT_FIT.length - 1][0];
     for (const [cls, em, lh, h] of TEXT_FIT) {
       const px = 9.8 * em;
-      if (wrapLines(text, `500 ${px}px ${body}`, 86) * px * lh <= h + 0.5) {
+      // 83 unités au lieu des 86 du cadre : marge pour les écarts de rendu d'un navigateur à l'autre (la CI débordait de peu)
+      if (wrapLines(text, `500 ${px}px ${body}`, 83) * px * lh <= h + 0.5) {
         t = cls;
         break;
       }
     }
     // le nom tient sur une ligne : le thème clair l'empêche de passer à la ligne
     const [base, long, width] = theme === 'jour' ? [1.14, 0.98, 96] : [1.28, 1.04, 92];
-    const n = textWidth(name, `400 ${9.8 * base}px ${label}`) <= width ? '' : textWidth(name, `400 ${9.8 * long}px ${label}`) <= width ? 'long' : 'xlong';
+    // marge de 4 % : le nom remplit presque toute la largeur, et le rendu varie un peu d'une machine à l'autre
+    const n = textWidth(name, `400 ${9.8 * base}px ${label}`) * 1.04 <= width ? '' : textWidth(name, `400 ${9.8 * long}px ${label}`) * 1.04 <= width ? 'long' : 'xlong';
     const res = [t, n];
     fit.cache.set(key, res);
     return res;
