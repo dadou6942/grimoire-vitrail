@@ -98,7 +98,7 @@
   const TREES = {
     chevalier: [
       { name: T('Rempart'), nodes: [
-        node('ch_a1', T('Écu renforcé'), T('Gagne 4 Armure au début de chaque combat.'), { combatStart: (c) => c.block(4) }),
+        node('ch_a1', T('Écu renforcé'), T('Gagne 2 Armure au début de chaque combat.'), { combatStart: (c) => c.block(2) }),
         node('ch_a2', T('Armurerie'), prep('chevalier', 'skl'), prepFx('skl')),
         node('ch_a3', T('Cuir épais'), T('+3 PV maximum.'), { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
         opt.vitraux('ch_a4', T('Héraldique')),
@@ -163,6 +163,8 @@
     return { level: lvl, into: rest, next: lvl < M.MAX_LEVEL ? M.need(lvl) : 0 };
   };
   M.points = (h) => M.levelOf(M.hero(h).xp).level - M.hero(h).alloc.length;
+  /** Un point ET une compétence à apprendre (audit 6.2) : un arbre complet n'allume plus de pastille. */
+  M.spendable = (h) => M.points(h) > 0 && TREES[h].some((br) => br.nodes.some((n) => M.canLearn(h, n.id)));
   M.canLearn = function (h, id) {
     const st = M.hero(h);
     if (st.alloc.includes(id) || M.points(h) <= 0) return false;
@@ -188,6 +190,77 @@
     const base = (run.floor || 0) * 8 + (s.kills || 0) * 4 + (s.elites || 0) * 12 + (s.bosses || 0) * 35 + (won ? 80 : 0);
     const mul = 1 + M.pactXp(run.pacts) + M.mutXp(run.mut) + (run.palier || 0) * 0.1 + (run.cycle || 0) * 0.1;
     return Math.round(base * mul);
+  };
+
+  // ================================================================== pistes de déblocage (audit 6.3)
+  // Chaque niveau d'un héros ouvre des cartes, des reliques et des vitraux de sa réserve : la progression
+  // apporte des options plutôt que de la puissance brute. Tout se lit dans l'expérience : rien à migrer,
+  // et un héros déjà avancé trouve sa piste ouverte d'emblée.
+  const TRACK_SPEC = {
+    chevalier: [
+      [1, 'card:ferContreFer', 'relic:gorgerin'], [2, 'card:paradeParfaite', 'vitrail:banniere'], [3, 'card:contreCoup', 'relic:fourreau'],
+      [4, 'card:coupEcu', 'relic:etrier'], [5, 'card:execution', 'card:assaut'], [6, 'relic:heaume', 'card:ecuSerti'],
+      [7, 'card:sermentLumiere'], [8, 'relic:clouVerre'], [9, 'card:lancePrisme'], [10, 'vitrail:croisade'], [11, 'card:voeuVerre'],
+      [12, 'relic:fanal'], [13, 'card:lumiereTranchante'], [14, 'relic:sceauGuet'], [15, 'card:rosaceGuerre'],
+    ],
+    sorciere: [
+      [1, 'card:plumeFeu', 'relic:soufflet'], [2, 'card:attiser', 'vitrail:lentille'], [3, 'card:litanie', 'relic:chandelle'],
+      [4, 'card:evocation', 'relic:mecheSoufre'], [5, 'card:goutteCire', 'card:versetVif'], [6, 'relic:prismeCendre', 'card:cendreSertie'],
+      [7, 'card:encreFeu'], [8, 'relic:encrierBraise'], [9, 'card:prismeArdent'], [10, 'vitrail:echoInterdit'], [11, 'card:echoVerre'],
+      [12, 'relic:lutrin'], [13, 'card:constellation'], [14, 'relic:oeilBraise'], [15, 'card:grimoireOuvert'],
+    ],
+    saigneur: [
+      [1, 'card:fouetSang', 'relic:garrot'], [2, 'card:communion', 'vitrail:hemorragie'], [3, 'card:lameEcarlate', 'relic:lancette'],
+      [4, 'card:cicatrices', 'relic:cilice'], [5, 'card:crocVitrail', 'card:sacreEcarlate'], [6, 'relic:veinePlomb', 'card:suturePlomb'],
+      [7, 'card:calicePrisme'], [8, 'relic:coupeVeilles'], [9, 'card:veineSertie'], [10, 'vitrail:transe'], [11, 'card:offrande'],
+      [12, 'relic:osselet'], [13, 'card:furieVerre'], [14, 'relic:rosaceSang'], [15, 'card:vitrailSang'],
+    ],
+  };
+  const TRACKS = {};
+  const TRACK_OF = {};
+  for (const h in TRACK_SPEC) {
+    TRACKS[h] = [];
+    for (const [lv, ...items] of TRACK_SPEC[h]) {
+      for (const it of items) {
+        const [kind, id] = it.split(':');
+        TRACKS[h].push({ lv, kind, id });
+        TRACK_OF[it] = { hero: h, lv };
+      }
+    }
+  }
+  G.TRACKS = TRACKS;
+  M.defOf = (kind, id) => (kind === 'card' ? G.CARDS[id] : kind === 'relic' ? G.RELICS[id] : G.VITRAUX[id]);
+  M.trackOf = (kind, id) => TRACK_OF[kind + ':' + id] || null;
+  M.heroLevel = (h) => M.levelOf(M.hero(h).xp).level;
+  /** Niveau atteint sur la piste ? (M.noTrack : les outils d'équilibrage jouent en vétéran, toute la réserve ouverte.) */
+  M.trackOpen = (h, lv) => !!M.noTrack || M.heroLevel(h) >= lv;
+  /** Contenu scellé : succès pas encore obtenu, ou niveau du héros pas encore atteint.
+   * La Verrière du jour ouvre tout : même graine, même réserve pour tout le monde. */
+  M.lockedItem = function (kind, id) {
+    if (R.run && R.run.daily) return false;
+    const def = M.defOf(kind, id);
+    if (def && def.lock && !M.hasAch(def.lock)) return true;
+    const t = TRACK_OF[kind + ':' + id];
+    return !!t && !M.trackOpen(t.hero, t.lv);
+  };
+  /** Ce que la piste du héros ouvre entre deux niveaux (écran de fin). */
+  M.trackBetween = (h, from, to) => (TRACKS[h] || []).filter((x) => x.lv > from && x.lv <= to);
+  /** Prochain palier de la piste : { lv, items } ou null quand tout est ouvert. */
+  M.trackNext = function (h) {
+    const lv = M.heroLevel(h);
+    const nx = (TRACKS[h] || []).find((x) => x.lv > lv);
+    return nx ? { lv: nx.lv, items: TRACKS[h].filter((x) => x.lv === nx.lv) } : null;
+  };
+  M.trackCount = (h) => ({ open: (TRACKS[h] || []).filter((x) => M.trackOpen(h, x.lv)).length, total: (TRACKS[h] || []).length });
+  M.kindName = (k) => ({ card: T('Carte'), relic: T('Relique'), vitrail: T('Vitrail') })[k];
+  /** « une carte et une relique » : ce qu'un niveau ouvre, sans le dévoiler. */
+  M.kindsText = function (items) {
+    const n = (k) => items.filter((x) => x.kind === k).length;
+    const parts = [];
+    if (n('card')) parts.push(n('card') > 1 ? L`${n('card')} cartes` : T('une carte'));
+    if (n('relic')) parts.push(n('relic') > 1 ? L`${n('relic')} reliques` : T('une relique'));
+    if (n('vitrail')) parts.push(n('vitrail') > 1 ? L`${n('vitrail')} vitraux` : T('un vitrail'));
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + T(' et ') + parts[parts.length - 1] : parts[0] || '';
   };
 
   // ================================================================== succès

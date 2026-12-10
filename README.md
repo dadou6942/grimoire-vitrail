@@ -128,14 +128,22 @@ qu'au-delà de 7 à 8 cartes), et la bulle du premier combat se pose à côté d
   d'Encre dormante), Promesse du revenant (3 PV par ennemi vaincu, 3 PV payés à chaque combat), Vœu de silence (+1 Encre au
   premier tour, plus de soin à l'autel). Un drapeau parmi les reliques rappelle la règle en cours (`G.ACT_RULES`,
   `R.addActRule`, `R.actRules`).
-- **45 reliques** (dont 10 réservées aux gardiens), **21 vitraux**, **12 fioles** et **37 événements**.
+- **66 reliques** (dont 10 réservées aux gardiens et 21 propres à un héros), **21 vitraux**, **12 fioles** et **37 événements**.
+- **Reliques des héros** (audit 7.2) : 7 par héros, qui ne sortent que pour lui ; 14 sur 21 jouent avec les vitraux sertis,
+  la rosace ou l'Éclat. Chevalier : Gorgerin serti (3 Armure par vitrail serti), Fourreau d'or, Étrier d'argent (pastille
+  Technique allumée au premier tour), Heaume fendu, Clou de verrier (l'Éclat double ton Armure, au plus +10), Fanal du guet
+  (5 Armure quand la rosace s'éveille), Sceau du guet (1 Encre par vitrail ravivé). Sorcière : Soufflet de forge, Chandelle
+  d'ambre (1 Encre dormante d'emblée), Mèche de soufre (2 Brûlures à tous par vitrail serti), Prisme de cendre (l'Éclat double
+  la Brûlure de la cible), Encrier de braise, Lutrin calciné, Œil de braise. Saigneur : Garrot, Lancette d'argent, Veine de
+  plomb, Cilice, Coupe des veilles, Osselet du martyr, Rosace sanglante. Trois nouveaux points d'accroche les portent :
+  `eclat` (l'Éclat jaillit), `awake` (la rosace s'éveille), `paid` (tu paies des PV).
 
 ## Progression (Grimoire)
 
 Entre deux ascensions, cinq médaillons de verre en bas de l'écran donnent accès à tout :
 
 - **Collection** : cartes, reliques, vitraux, ennemis et fioles rencontrés ;
-- **Héros** : choix du porteur, palier, pactes et arbre de compétences ;
+- **Héros** : choix du porteur, palier, pactes, arbre de compétences et piste de déblocages ;
 - **Jouer** (la grande rosace du milieu) : la fiche de l'ascension en cours (acte, étage, PV, or) et « Continuer »,
   ou le porteur choisi et « Nouvelle ascension » ;
 - **Succès** ;
@@ -149,14 +157,23 @@ disparaît pour laisser toute la place au jeu.
 - **Mutateurs** : un seul par ascension, 8 en tout (Verre fin, Main de maître, Banquier, Armée de verre, Paquet épuré, Veillée sanglante, Collectionneur, Sablier pressé). Une règle du jeu change, avec du bon et du moins bon ; chacun rapporte de l'expérience et sa première victoire est un défi coché dans la liste. Les mutateurs se débloquent par des succès.
 - **Ascension sans fin** : après le dernier gardien, on peut s'arrêter sur la victoire ou « descendre plus bas » : l'acte I se reforme (PV ×1,4 par boucle, +1 Force par boucle, trois alvéoles de vitraux d'emblée), avec ce qu'on a déjà. La partie ne s'arrête qu'à la défaite ; la victoire est acquise dès la première boucle, et chaque boucle ajoute 10 % d'expérience. Le profil retient la meilleure boucle.
 - **Le gardien caché** : rosace complète (trois vitraux sertis dont deux éveillés) au moment de vaincre le dernier gardien, et une fissure s'ouvre sur le **Verrier premier** (300 PV, deux phases). Le vaincre donne la **vraie fin** et débloque la Canne du verrier. Le perdre ne retire pas la victoire. Ni la Verrière du jour ni les boucles n'y mènent.
+- **Déblocages** (audit 6.3) : chaque héros a sa piste de 21 déblocages, du niveau 1 au niveau 15 (12 cartes, 7 reliques,
+  2 vitraux). Un profil neuf commence avec une réserve plus courte et plus lisible ; chaque niveau y ajoute une ou deux
+  pièces. L'écran de fin les montre (« Nouveau dans ta réserve ») et annonce le prochain palier sans le dévoiler (« Prochain
+  déblocage au niveau 6 : une carte et une relique ») ; l'onglet Héros affiche toute la piste, la collection dit quel
+  niveau ouvre une pièce scellée. Tout se lit dans l'expérience : un héros déjà avancé trouve sa piste ouverte, sans
+  migration. La Verrière du jour ouvre toute la réserve (même graine, même contenu pour tous). `G.TRACKS`,
+  `Meta.lockedItem`, `Meta.trackNext`.
 - **Compétences** : chaque partie rapporte de l'expérience au héros joué (étages, ennemis, élites, gardiens, victoire).
-  Chaque niveau (15 au plus) donne un point à placer dans son arbre : 3 branches de 4 compétences.
+  Chaque niveau (15 au plus) donne un point à placer dans son arbre : 3 branches de 4 compétences. Arbre complet, la
+  pastille rouge s'éteint même s'il reste des points (audit 6.2) : les niveaux 13 à 15 n'ouvrent plus que des déblocages.
   On peut tout réinitialiser gratuitement.
   L'arbre donne surtout des **choix**, peu de puissance brute : **Préparatifs** (au départ, échanger une carte de base
   contre une carte commune du héros au choix parmi 3), relance des cartes de récompense une fois par acte, relique d'élite
   au choix parmi 2, vitraux au choix parmi 3, une carte de plus chez le marchand ou dans les récompenses, or, fiole,
-  et quelques petits bonus (4 Armure en début de combat, 1 Brûlure à tous, +3 PV…).
-  L'arbre complet ajoute de 12 à 15 points de victoire au bot au palier 0 (contre 65 à 75 avant la refonte) ;
+  et quelques petits bonus (2 Armure en début de combat, 1 Brûlure à tous, +3 PV…).
+  L'arbre complet ajoute de 17 à 22 points de victoire au bot au palier 0 (contre 65 à 75 avant la refonte ; la cible de
+  l'audit 6.1 est de 10 à 15, et le correctif de l'Armure de début de combat a rendu Écu renforcé effectif, ramené à 2 Armure) ;
   `node tools/skills.js 600` le mesure, nœud par nœud. Il n'agit pas dans la **Verrière du jour**, la même partie pour tous.
 - **Cartes transformées** : une carte peut être **bénie** (moins chère, conservée en main, plus forte…)
   à l'autel ou chez le marchand, ou **maudite** (bien plus puissante, mais coûteuse en PV ou épuisée) lors d'événements.
@@ -254,7 +271,7 @@ Musique et bruitages sont **synthétisés par le jeu** (Web Audio) : aucun fichi
 
 ## Apparence
 
-Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Verrière de jour** (claire, par défaut) ou **Nef de nuit** (sombre), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
+Réglages > **Apparence** (menu pause ou onglet Profil) : ambiance **Nef de nuit** (sombre, à la bougie : par défaut depuis la 3.0, audit 8.2, et base des captures de boutique) ou **Verrière de jour** (claire, option de confort ; les joueurs qui l'avaient la gardent), couleur d’accent du thème de jour (rubis, cobalt, émeraude, améthyste, ambre) et police des titres (DM Serif, Fraunces, Gothique). Les choix sont gardés sur l’appareil.
 
 **Lisibilité (2.12)** : en combat, chaque carte de la main porte une puce de valeur clé (épée = dégâts après bonus, bouclier = armure, ×2 pour les coups multiples) visible même quand les cartes se chevauchent ; l'Encre et les piles (Pioche, Défausse) sont nommées ; la carte de l'acte étiquette les salles accessibles ; au premier lancement l'accueil masque Palier, Pactes, Voie et la Verrière du jour jusqu'à la première ascension terminée.
 
@@ -310,8 +327,8 @@ Le positionnement (pitch), le modèle d'achat et le protocole de tests sont dans
 ## Structure
 
 ```
-index.html, style.css   écrans et style (thème Nuit = style.css seul)
-theme.css               thème « Verrière de jour » (par défaut), activé par html[data-theme='jour']
+index.html, style.css   écrans et style (thème Nuit, par défaut = style.css seul)
+theme.css               thème « Verrière de jour » (au choix), activé par html[data-theme='jour']
 fonts/                  polices (DM Serif Display, DM Sans, Fraunces, EB Garamond, Grenze, Grenze Gotisch), hébergées ici
 js/i18n.js              langues : détection, T() et L`…`, traduction des données au chargement
 js/lang/en.js           dictionnaire anglais (texte français → texte anglais)
@@ -357,8 +374,14 @@ docs/MARCHE.md          pitch, modèle d'achat, protocole de tests filmés, dém
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)
 ```
 
-Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 21 à 28 % de ses parties sans passer par le marchand ni boire de fiole
-(1 500 parties par héros : Chevalier 21,1 %, Sorcière 23,1 %, Saigneur 27,9 %). Il croise une meute rude par acte, et l'outil affiche
+Équilibrage : `node tools/balance.js 500 chevalier` (ou `sorciere`, `saigneur`). Le bot simple gagne de 23 à 32 % de ses parties sans passer par le marchand ni boire de fiole.
+Il joue par défaut en **vétéran** (toute la piste de déblocages ouverte) ; `NEWBIE=1` le fait jouer avec un profil neuf. Sur 1 500 parties
+par héros : vétéran, Chevalier 26,5 %, Sorcière 23,7 %, Saigneur 31,3 % ; profil neuf, Chevalier 28,7 %, Sorcière 34,9 %, Saigneur 23,3 %.
+La Sorcière neuve gagne plus que la vétérane parce que ses trois rares scellées (Écho de verre, Grimoire ouvert, Constellation)
+desservent le bot, qui prend toujours la carte la plus rare ; ces trois rares sont à revoir. Correctif de la 3.0 : l'Armure gagnée au
+début du combat (Écu de saphir, Écu renforcé, Gourde du verrier, Canne du verrier) disparaissait dès le premier tour ; elle tient
+désormais jusqu'au premier coup ennemi. L'Écu de saphir passe de 6 à 4 Armure et le Chevalier de 96 à 92 PV pour compenser
+(avec 6 Armure et 96 PV, il montait à 37 %). Le bot croise une meute rude par acte, et l'outil affiche
 les **PV perdus par salle** (moyenne, part des PV max, part des salles qui coûtent plus d'un quart des PV max, défaites) pour suivre
 la courbe de tension (audit 4.3) : combat ordinaire 9 à 21 % des PV max, meute rude 17 à 28 %, élite 27 à 36 %, gardien 29 à 57 %.
 **Gardien imposé** : `ONLY=veuveCire node tools/balance.js 1500 chevalier` force ce gardien (ou cet ennemi, cette élite) dans son acte.

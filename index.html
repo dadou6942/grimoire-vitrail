@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#efe6d4">
+  <meta name="theme-color" content="#0b0710">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <style>html{background:#efe6d4}html[data-theme='nuit']{background:#0b0710}</style>
+  <style>html{background:#0b0710}html[data-theme='jour']{background:#efe6d4}</style>
   <link rel="stylesheet" href="fonts/fonts.css?v=2.12.0">
   <link rel="stylesheet" href="style.css?v=2.12.0">
   <link rel="stylesheet" href="theme.css?v=2.12.0">
@@ -23,15 +23,16 @@
       var d = document.documentElement;
       try {
         var s = JSON.parse(localStorage.getItem('grimoire-vitrail.settings') || '{}');
-        d.setAttribute('data-theme', s.theme === 'nuit' ? 'nuit' : 'jour');
-        if (s.theme === 'nuit') document.querySelector('meta[name=theme-color]').setAttribute('content', '#0b0710');
+        /* la Nef de nuit est l'ambiance par défaut (audit 8.2) ; la Verrière de jour reste au choix */
+        d.setAttribute('data-theme', s.theme === 'jour' ? 'jour' : 'nuit');
+        if (s.theme === 'jour') document.querySelector('meta[name=theme-color]').setAttribute('content', '#efe6d4');
         if (s.reduce) d.classList.add('reduce-motion');
         if (s.bigText) d.classList.add('big-text');
-        if (s.theme !== 'nuit' && s.accent) d.style.setProperty('--accent', s.accent);
+        if (s.theme === 'jour' && s.accent) d.style.setProperty('--accent', s.accent);
         var f = { dm: "'DM Serif Display', Georgia, serif", fraunces: "'Fraunces', Georgia, serif", gothic: "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif" }[s.titleFont];
         if (f) d.style.setProperty('--display', f);
       } catch (e) {
-        d.setAttribute('data-theme', 'jour');
+        d.setAttribute('data-theme', 'nuit');
       }
     })();
   </script>

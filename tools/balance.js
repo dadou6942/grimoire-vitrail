@@ -2,7 +2,8 @@
 /* Équilibrage : un bot simple joue des parties complètes (3 actes) et mesure
  * le taux de victoire, l'acte où il meurt et les PV perdus par salle (courbe de tension, audit 4.3).
  * Usage : node tools/balance.js [parties] [héros]
- * ONLY=id force cet ennemi, cette élite ou ce gardien (« gardien imposé ») quand il appartient à l'acte. */
+ * ONLY=id force cet ennemi, cette élite ou ce gardien (« gardien imposé ») quand il appartient à l'acte.
+ * NEWBIE=1 joue avec un profil neuf : la piste de déblocage des héros reste scellée (sinon : profil vétéran). */
 'use strict';
 const HERO = process.argv[3] || 'chevalier';
 const GROUPS = process.env.NOGROUPS ? 0 : 1;
@@ -21,6 +22,8 @@ function load() {
   for (const f of ['data.js', 'data-cards.js', 'data-enemies.js', 'data-world.js', 'data-events.js', 'engine.js', 'meta.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx);
   const G = window.G;
   G.UI = { toast() {} };
+  // profil vétéran par défaut : toute la piste de déblocage est ouverte (audit 6.3) ; NEWBIE=1 : profil neuf, piste scellée
+  if (G.Meta && !process.env.NEWBIE) G.Meta.noTrack = true;
   if (process.env.HPMUL) G.HP_MUL = Number(process.env.HPMUL);
   if (process.env.CYCHP) G.CYCLE_HP = Number(process.env.CYCHP);
   if (process.env.CYCFORCE) G.CYCLE_FORCE = Number(process.env.CYCFORCE);

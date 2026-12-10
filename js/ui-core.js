@@ -272,8 +272,10 @@
       const r = G.RELICS[id];
       showTip(el, r.name, r.desc);
     } else if (kind === 'vitrail') {
-      const v = R.run.vitraux.find((x) => x.id === id);
-      if (v) showTip(el, `${G.VITRAUX[id].name}${v.lvl ? T(' · ravivé') : ''}`, R.vitrailLv(v).desc);
+      const v = R.run && (R.run.vitraux || []).find((x) => x.id === id);
+      const def = G.VITRAUX[id];
+      if (v) showTip(el, `${def.name}${v.lvl ? T(' · ravivé') : ''}`, R.vitrailLv(v).desc);
+      else if (def) showTip(el, def.name, `${def.lv[0].desc} ${L`Raviver : ${def.lv[1].desc}`}`);
     } else if (kind === 'st') {
       const n = Number(el.dataset.n);
       const s = G.STATUS[id];
@@ -669,7 +671,7 @@
       `<div class="sheet" role="dialog" aria-label="${L`Apparence`}"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>${L`Apparence`}</h2><span>${L`Réglages enregistrés sur cet appareil`}</span></div>` +
       `<div class="look-sheet">` +
-      `<div class="look-row"><div class="lab">${L`Ambiance`}</div>${seg('theme', [['jour', T('Verrière de jour'), T('claire, lumineuse')], ['nuit', T('Nef de nuit'), T('sombre, à la bougie')]])}</div>` +
+      `<div class="look-row"><div class="lab">${L`Ambiance`}</div>${seg('theme', [['nuit', T('Nef de nuit'), T('sombre, à la bougie')], ['jour', T('Verrière de jour'), T('claire, lumineuse')]])}</div>` +
       (nuit
         ? ''
         : `<div class="look-row"><div class="lab">${L`Couleur d’accent`}</div><div class="swatches" data-key="accent">` +
@@ -1047,7 +1049,7 @@
     true
   );
 
-  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'jour', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7, telemetry: false, bigText: false };
+  UI.settings = { fast: false, intro: false, reduce: false, vibrate: true, autoEnd: true, tuto: {}, theme: 'nuit', accent: '', titleFont: 'dm', music: 0.7, sfx: 0.7, telemetry: false, bigText: false };
   const ACCENTS = [
     [T('Rubis'), '#a3202f'],
     [T('Cobalt'), '#2a56b8'],

@@ -295,6 +295,13 @@
   S.hubHero = 'chevalier';
   let colTab = 'cards';
 
+  /** « Prochain déblocage au niveau 4 : une carte et une relique » (audit 6.3). */
+  function nextUnlockHTML(h) {
+    const nx = G.Meta.trackNext(h);
+    return nx ? `<div class="lvl-next">${L`Prochain déblocage au niveau ${nx.lv} : ${G.Meta.kindsText(nx.items)}.`}</div>` : `<div class="lvl-next">${T('Toute la piste de déblocages est ouverte.')}</div>`;
+  }
+  S.nextUnlockHTML = nextUnlockHTML;
+
   // ---- compétences
   function hubSkills(body) {
     const M = G.Meta;
@@ -304,10 +311,12 @@
     const pts = M.points(h);
     const heroes = Object.keys(G.HEROES).filter(R.heroUnlocked);
     body.innerHTML =
-      `<div class="hub-heroes">${heroes.map((x) => `<button class="${x === h ? 'on' : ''}" data-h="${x}">${G.heroShort(x)}${M.points(x) > 0 ? ' <i class="dot"></i>' : ''}</button>`).join('')}</div>` +
+      `<div class="hub-heroes">${heroes.map((x) => `<button class="${x === h ? 'on' : ''}" data-h="${x}">${G.heroShort(x)}${M.spendable(x) ? ' <i class="dot"></i>' : ''}</button>`).join('')}</div>` +
       `<div class="lvl"><div class="lvl-top"><b>${L`Niveau ${lv.level}`}</b><span>${lv.next ? L`${lv.into} / ${lv.next} expérience` : T('Niveau maximum')}</span></div>` +
       `<div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
-      `<div class="lvl-pts">${pts > 0 ? `<b>${L`${pts} point${pts > 1 ? 's' : ''} à dépenser`}</b> ${L`: touche une compétence dorée.`}` : T('Gagne de l’expérience en jouant (étages, ennemis, gardiens, pactes) pour obtenir des points.')}</div></div>` +
+      `<div class="lvl-pts">${M.spendable(h) ? `<b>${L`${pts} point${pts > 1 ? 's' : ''} à dépenser`}</b> ${L`: touche une compétence dorée.`}` : pts > 0 ? T('Arbre complet : les niveaux suivants ouvrent encore ta piste de déblocages.') : T('Gagne de l’expérience en jouant (étages, ennemis, gardiens, pactes) pour obtenir des points.')}</div>` +
+      nextUnlockHTML(h) +
+      `</div>` +
       `<div class="tree">${G.TREES[h]
         .map(
           (br) =>
@@ -362,10 +371,37 @@
     }
   }
 
+  // ---- piste de déblocage du héros (audit 6.3)
+  /** Une case de la piste : ouverte (image et nom, à toucher pour lire) ou scellée (le niveau qui l'ouvre). */
+  function trackTile(x, open, fresh) {
+    const def = G.Meta.defOf(x.kind, x.id);
+    if (!open) return `<div class="unl sealed unl-${x.kind}"><span class="unl-q">?</span><span class="unl-n">${G.Meta.kindName(x.kind)}</span><span class="unl-k">${L`Niveau ${x.lv}`}</span></div>`;
+    const img = x.kind === 'card' ? G.Art.cardArt(x.id) : x.kind === 'relic' ? G.Art.relic(x.id) : G.Art.vitrail(x.id);
+    const hook = x.kind === 'card' ? `data-card="${x.id}"` : `data-tip="${x.kind}:${x.id}"`;
+    return `<button class="unl open unl-${x.kind}${fresh ? ' fresh' : ''}" ${hook}><img alt="" src="${img}"><span class="unl-n">${def.name}</span><span class="unl-k">${G.Meta.kindName(x.kind)}</span></button>`;
+  }
+  /** Les cartes de la piste s'ouvrent en grand ; reliques et vitraux passent par l'infobulle (data-tip). */
+  function bindTrack(el) {
+    $$('.unl[data-card]', el).forEach((b) => (b.onclick = () => openCardView(G.newCard(b.dataset.card))));
+  }
+  function hubTrack(el, h) {
+    if (!el || !G.TRACKS[h]) return;
+    const M = G.Meta;
+    el.innerHTML = `<div class="track-grid">${G.TRACKS[h].map((x) => trackTile(x, M.trackOpen(h, x.lv))).join('')}</div>`;
+    bindTrack(el);
+  }
+
   // ---- collection
   function lockHint(lock) {
     const a = G.ACH.find((x) => x.id === lock);
     return a ? L`Succès « ${a.name} »` : '';
+  }
+  /** Indice d'un contenu scellé : le succès à obtenir, ou le niveau du héros qui l'ouvre. */
+  function sealHint(kind, id) {
+    const def = G.Meta.defOf(kind, id);
+    if (def && def.lock && G.Meta.locked(def.lock)) return lockHint(def.lock);
+    const t = G.Meta.trackOf(kind, id);
+    return t && !G.Meta.trackOpen(t.hero, t.lv) ? L`${G.heroShort(t.hero)}, niveau ${t.lv}` : '';
   }
   function hubCollection(body) {
     const col = G.Meta.collection();
@@ -409,7 +445,7 @@
               ce.onclick = () => openCardView(card);
               grid.appendChild(ce);
             } else {
-              grid.insertAdjacentHTML('beforeend', `<div class="card unknown-card">${unknown(T('Carte inconnue'), G.CARDS[id].lock && G.Meta.locked(G.CARDS[id].lock) ? lockHint(G.CARDS[id].lock) : '')}</div>`);
+              grid.insertAdjacentHTML('beforeend', `<div class="card unknown-card">${unknown(T('Carte inconnue'), sealHint('card', id))}</div>`);
             }
           });
       }
@@ -417,7 +453,7 @@
       cb.innerHTML = `<div class="col-list">${col.relics
         .map((id) => {
           const r = G.RELICS[id];
-          if (!col.seen.r[id]) return `<div class="col-item">${unknown(T('Relique inconnue'), r.lock && G.Meta.locked(r.lock) ? lockHint(r.lock) : '')}</div>`;
+          if (!col.seen.r[id]) return `<div class="col-item">${unknown(T('Relique inconnue'), sealHint('relic', id) || (r.hero ? G.HEROES[r.hero].name : ''))}</div>`;
           return `<div class="col-item"><img alt="" src="${G.Art.relic(id)}"><div><div class="t">${r.name}</div><div class="d">${r.desc}</div></div></div>`;
         })
         .join('')}</div>`;
@@ -425,7 +461,7 @@
       cb.innerHTML = `<div class="col-list">${col.vitraux
         .map((id) => {
           const v = G.VITRAUX[id];
-          if (!(col.seen.v && col.seen.v[id])) return `<div class="col-item">${unknown(T('Vitrail inconnu'), G.HEROES[v.hero].name)}</div>`;
+          if (!(col.seen.v && col.seen.v[id])) return `<div class="col-item">${unknown(T('Vitrail inconnu'), sealHint('vitrail', id) || G.HEROES[v.hero].name)}</div>`;
           return `<div class="col-item"><img alt="" src="${G.Art.vitrail(id)}"><div><div class="t">${v.name} <small>· ${G.HEROES[v.hero].name}</small></div><div class="d">${v.lv[0].desc}</div><div class="d lv1">${L`Raviver : ${v.lv[1].desc}`}</div></div></div>`;
         })
         .join('')}</div>`;
@@ -634,5 +670,5 @@
     if (!document.hidden && R.run && UI.inGame()) R.run.stats.time = (R.run.stats.time || 0) + 5;
   }, 5000);
 
-  Object.assign(S, { hubAch, hubCollection, hubSkills, hubStats, openDeck, openPacts });
+  Object.assign(S, { hubAch, hubCollection, hubSkills, hubStats, hubTrack, bindTrack, trackTile, openDeck, openPacts });
 })(window.G = window.G || {});

@@ -216,8 +216,13 @@
       ? `<div class="xp-gain"><div class="xp-line"><b>${L`+${xp.xp} expérience`}</b> ${L`pour ${G.HEROES[run.hero].name.toLowerCase()}`}` +
         ((run.pacts || []).length || run.mut || cycles ? ` <small>(${[(run.pacts || []).length ? T('pactes') : '', run.mut ? T('mutateur') : '', cycles ? T('boucles') : ''].filter(Boolean).join(', ')} : +${Math.round((G.Meta.pactXp(run.pacts) + G.Meta.mutXp(run.mut) + cycles * 0.1) * 100)} %)</small>` : '') +
         `</div><div class="xp-bar"><div class="xp-fill" style="width:${lv.next ? Math.round((lv.into / lv.next) * 100) : 100}%"></div></div>` +
-        `<div class="xp-lv">${L`Niveau ${lv.level}${xp.after > xp.before ? ` — <b>${L`${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser`}</b>` : ''}`}</div></div>`
+        `<div class="xp-lv">${L`Niveau ${lv.level}${xp.after > xp.before && G.Meta.spendable(run.hero) ? ` — <b>${L`${xp.after - xp.before} point${xp.after - xp.before > 1 ? 's' : ''} de compétence à dépenser`}</b>` : ''}`}</div>` +
+        S.nextUnlockHTML(run.hero) +
+        `</div>`
       : '';
+    // la piste du héros : ce que les niveaux gagnés viennent d'ouvrir (audit 6.3)
+    const fresh = xp ? G.Meta.trackBetween(run.hero, xp.before, xp.after) : [];
+    const freshHTML = fresh.length ? `<div class="end-new"><div class="eu-k">${T('Nouveau dans ta réserve')}</div><div class="track-grid">${fresh.map((x) => S.trackTile(x, true, true)).join('')}</div></div>` : '';
     go('end', () => {
       el.innerHTML =
         `<div class="title-rose lit" style="width:min(46vw,200px)"><img alt="" src="${G.Art.rosace(victory || trial ? 'win' : 'lose', victory || trial ? 'or' : 'nuit', 220)}"></div>` +
@@ -225,13 +230,15 @@
         `<p>${trial ? T('Le gardien de l’acte I est tombé. La suite t’attend dans le jeu complet : deux autres actes, leurs gardiens, puis l’ascension sans fin.') : run.trueEnd ? T('Le Verrier premier lâche sa canne. Pour la première fois, il regarde la rosace sans y chercher de défaut, puis s’efface dans la lumière. Au loin, les cloches sonnent un jour que personne n’avait vu.') : run.secret ? T('La fissure se referme sur toi. Le Verrier premier t’a vaincu, mais la rosace reste sauve : tu pourras revenir lui disputer sa canne.') : cycles ? L`Tu as franchi le dernier gardien puis tenu ${cycles} boucle${cycles > 1 ? 's' : ''} de plus, avant de tomber à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire garde ton nom.` : won ? L`${G.ENEMIES[(run.bosses && run.bosses[3]) || 'eveque'].name.split(',')[0]} s’effondre en mille éclats de lumière. Dans la nef, le jour revient, couleur de rubis et de saphir.` : L`Tu es tombé à l’acte ${ROMAN[run.act]}, ${G.ACT_POOLS[run.act].name.toLowerCase()}. Le grimoire se referme, mais il se souviendra.`}</p>` +
         `<div class="end-stats"><div><b>${run.floor}</b><small>${L`Étages`}</small></div><div><b>${s.kills}</b><small>${L`Ennemis`}</small></div><div><b>${s.cards}</b><small>${L`Cartes jouées`}</small></div>${cycles ? `<div><b>${cycles}</b><small>${L`Boucle${cycles > 1 ? 's' : ''}`}</small></div>` : ''}</div>` +
         xpHTML +
+        freshHTML +
         unlockList(run, newPalier, unlocks) +
         `<div class="menu">` +
         (trial ? trialButtons() : '') +
         `<button class="btn ${trial ? '' : 'gold'}" id="b-again">${L`Nouvelle ascension`}</button>` +
         `<div class="share-row"><button class="btn sm" id="b-share">${L`Partager l’affiche`}</button><button class="btn sm ghost" id="b-copy">${L`Copier le résumé`}</button></div>` +
-        (xp && G.Meta.points(run.hero) > 0 ? `<button class="btn" id="b-skills">${L`Dépenser mes points`}</button>` : '') +
+        (xp && G.Meta.spendable(run.hero) ? `<button class="btn" id="b-skills">${L`Dépenser mes points`}</button>` : '') +
         `<button class="btn ghost" id="b-home">${L`Accueil`}</button></div>`;
+      S.bindTrack(el);
       $('#b-again').onclick = () => openHome('play', run.hero);
       $('#b-share').onclick = () => sharePoster(run, victory);
       $('#b-copy').onclick = () => copyText(shareLine(run, victory));

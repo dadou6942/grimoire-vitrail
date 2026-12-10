@@ -42,7 +42,7 @@
   let homeTab = 'play';
   let selHero = 'chevalier';
   let selPalier = null;
-  const anyPoints = () => G.Meta && Object.keys(G.HEROES).some((h) => R.heroUnlocked(h) && G.Meta.points(h) > 0);
+  const anyPoints = () => G.Meta && Object.keys(G.HEROES).some((h) => R.heroUnlocked(h) && G.Meta.spendable(h));
   const startHero = () => (R.heroUnlocked(selHero) ? selHero : 'chevalier');
 
   /** Ouvre l'accueil sur un onglet (depuis n'importe quel écran). */
@@ -72,7 +72,7 @@
     const keepScroll = prevBody && prevBody.classList.contains('tab-' + homeTab) && S.current === 'title' ? prevBody.scrollTop : 0;
     const hero = homeTab === 'play' && R.hasSave() && R.load() ? R.run.hero : startHero();
     const lv = M.levelOf(M.hero(hero).xp);
-    const pts = M.points(hero);
+    const pts = M.spendable(hero) ? M.points(hero) : 0;
     el.innerHTML =
       `<header class="home-head">` +
       `<button class="lv-badge" id="h-level" aria-label="${L`Niveau ${lv.level} : ouvrir les héros`}">${lv.level}</button>` +
@@ -226,7 +226,7 @@
           const ok = R.heroUnlocked(x.id);
           return (
             `<button class="hero-pick ${x.id === selHero ? 'sel' : ''} ${ok ? '' : 'locked'}" data-h="${x.id}"><img alt="" src="${G.Art.hero(x.id)}">` +
-            `<div class="nm">${G.heroShort(x.id)}${ok && G.Meta.points(x.id) > 0 ? ' <i class="dot"></i>' : ''}</div>${ok ? '' : `<div class="lock">${lockText(x)}</div>`}</button>`
+            `<div class="nm">${G.heroShort(x.id)}${ok && G.Meta.spendable(x.id) ? ' <i class="dot"></i>' : ''}</div>${ok ? '' : `<div class="lock">${lockText(x)}</div>`}</button>`
           );
         })
         .join('')}</div>` +
@@ -240,7 +240,8 @@
           `<button class="btn gold sm" id="b-hero-play">${h.play}</button></div>`
         : `<div class="facts"><span>${L`${lockText(h)} pour l’éveiller.`}</span></div>`) +
       `</div>` +
-      (open ? `<div class="shop-sec">${L`Compétences`}</div><div class="hero-tree"></div>` : '');
+      (open ? `<div class="shop-sec">${L`Compétences`}</div><div class="hero-tree"></div>` : '') +
+      (open ? `<div class="shop-sec">${L`Déblocages · ${G.Meta.trackCount(selHero).open}/${G.Meta.trackCount(selHero).total}`}</div><p class="track-intro">${T('Chaque niveau de ce héros ajoute des cartes, des reliques ou des vitraux à sa réserve.')}</p><div class="hero-track"></div>` : '');
     $$('.hero-pick', body).forEach((b) => {
       b.onclick = () => {
         selHero = b.dataset.h;
@@ -262,6 +263,7 @@
     };
     S.hubHero = selHero;
     S.hubSkills($('.hero-tree', body));
+    S.hubTrack($('.hero-track', body), selHero);
   }
 
   // ---- Profil : compte, réglages, statistiques

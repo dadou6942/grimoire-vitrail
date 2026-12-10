@@ -59,7 +59,7 @@
     if (!asked) {
       c.finish();
       run.stats.kills += c.enemies.filter((e) => !(e.away && e.spawnedBy)).length;
-      for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(run);
+      for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(run, c);
       // le premier gardien de chaque sorte qui tombe brise un vitrail de plus dans la Verrière des gardiens
       const fresh = type === 'boss' && G.Meta ? c.enemies.filter((e) => e.def.boss && !(G.Meta.stats().enemies[e.id] > 0)).map((e) => e.name) : [];
       // statistiques et succès du combat

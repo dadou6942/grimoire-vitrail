@@ -418,6 +418,114 @@ for (const ev of G.EVENTS) {
   ok(light.cond(R), 'suite de Lumière ouverte avec 3 de Lumière');
 }
 
+// Pistes de déblocage (audit 6.3) et reliques des héros (audit 7.2).
+{
+  const R = G.Run;
+  const M = G.Meta;
+  const heroes = Object.keys(G.HEROES);
+  for (const h of heroes) {
+    const t = G.TRACKS[h] || [];
+    ok(t.length >= 20 && t.length <= 30, `piste ${h} : ${t.length} déblocages (20 à 30 attendus)`);
+    const keys = new Set();
+    for (const x of t) {
+      const d = M.defOf(x.kind, x.id);
+      ok(d && d.hero === h && !d.lock && !d.legacy, `piste ${h} : ${x.kind} ${x.id} inconnu, d’un autre héros ou déjà scellé par un succès`);
+      ok(x.lv >= 1 && x.lv <= M.MAX_LEVEL, `piste ${h} : niveau ${x.lv} hors de 1 à ${M.MAX_LEVEL}`);
+      ok(!keys.has(x.kind + x.id), `piste ${h} : ${x.id} en double`);
+      keys.add(x.kind + x.id);
+    }
+    ok(['card', 'relic', 'vitrail'].every((k) => t.some((x) => x.kind === k)), `piste ${h} : cartes, reliques et vitraux`);
+  }
+  const heroRelics = Object.keys(G.RELICS).filter((id) => G.RELICS[id].hero);
+  ok(heroRelics.length >= 18 && heroRelics.every((id) => M.trackOf('relic', id)), `reliques des héros : ${heroRelics.length}, chacune sur la piste de son héros`);
+  const glass = heroRelics.filter((id) => { const r = G.RELICS[id]; return r.eclat || r.awake || /vitra|rosace|Éclat/.test(r.desc); });
+  ok(glass.length * 2 >= heroRelics.length, `reliques des héros : ${glass.length} sur ${heroRelics.length} jouent avec les vitraux, la rosace ou l’Éclat (la moitié attendue)`);
+
+  // profil neuf : la piste est scellée ; chaque niveau en ouvre une part ; niveau 15 : tout ; la Verrière du jour ouvre tout
+  const xpFor = (lv) => { let s = 0; for (let l = 0; l < lv; l++) s += M.need(l); return s; };
+  const keep = JSON.stringify(R.meta.heroes || {});
+  for (const h of heroes) {
+    const t = G.TRACKS[h];
+    M.hero(h).xp = 0;
+    R.newRun(h, 0, []);
+    const cards = () => ['c', 'u', 'r'].flatMap((r) => R.cardPool(r));
+    const relics = () => R.relicPool(['c', 'u', 'r']);
+    const sealed = (x) => (x.kind === 'card' ? !cards().includes(x.id) : x.kind === 'relic' ? !relics().includes(x.id) : !R.vitrailPool().includes(x.id));
+    ok(t.every(sealed), `piste ${h} : tout est scellé pour un profil neuf`);
+    ok(relics().every((id) => !G.RELICS[id].hero || G.RELICS[id].hero === h), `réserve ${h} : aucune relique d’un autre héros`);
+    ok(['c', 'u', 'r'].every((r) => cards().some((id) => G.CARDS[id].hero === h && G.CARDS[id].rarity === r)) && R.vitrailPool().length >= 4, `réserve ${h} : chaque rareté et 4 vitraux au moins dès le départ`);
+    ok(R.prepOffers().every((o) => o.cards.length === 3), `réserve ${h} : les offres de départ gardent trois cartes`);
+    M.hero(h).xp = xpFor(3);
+    ok(t.filter((x) => x.lv <= 3).every((x) => !sealed(x)) && t.filter((x) => x.lv > 3).every(sealed), `piste ${h} : le niveau 3 ouvre exactement les niveaux 1 à 3`);
+    ok(M.trackBetween(h, 2, 3).length === t.filter((x) => x.lv === 3).length && M.trackNext(h).lv === 4, `piste ${h} : déblocages du niveau 3, puis prochain au niveau 4`);
+    M.hero(h).xp = xpFor(M.MAX_LEVEL);
+    ok(t.every((x) => !sealed(x)) && !M.trackNext(h) && M.trackCount(h).open === t.length, `piste ${h} : au niveau ${M.MAX_LEVEL}, tout est ouvert`);
+    M.hero(h).xp = 0;
+    R.run.daily = 'test';
+    ok(t.every((x) => !sealed(x)), `piste ${h} : la Verrière du jour ouvre toute la réserve`);
+    R.clear();
+  }
+  // arbre complet : plus de pastille, même avec des points en trop (audit 6.2)
+  {
+    const st = M.hero('chevalier');
+    st.xp = xpFor(M.MAX_LEVEL);
+    st.alloc = G.TREES.chevalier.flatMap((br) => br.nodes.map((n) => n.id));
+    ok(M.points('chevalier') > 0 && !M.spendable('chevalier'), 'arbre complet : des points restent, mais aucune pastille');
+    st.alloc.pop();
+    ok(M.spendable('chevalier'), 'arbre presque complet : la pastille revient');
+    st.alloc = [];
+  }
+  R.meta.heroes = JSON.parse(keep);
+
+  // les reliques des héros agissent : Éclat, éveil de la rosace, PV payés, pastille allumée d'avance, vitraux sertis
+  const fight = (h, relic, prep) => {
+    R.newRun(h, 0, []);
+    if (relic) R.gainRelic(relic);
+    if (prep) prep();
+    const c = new G.Combat('gargouille');
+    c.start();
+    return c;
+  };
+  const burst = (c) => ['atk', 'skl', 'pow'].forEach((k) => c.lightPrism(k));
+  const wake = (c) => { c.dormant = G.ROSACE.need; c.wakeRosace(); };
+  const burnAll = (c) => c.alive().map((e) => e.st.brulure || 0);
+  const relicProbe = {
+    gorgerin: () => { const a = fight('chevalier', null, () => R.gainVitrail('serment')).p.block; return fight('chevalier', 'gorgerin', () => R.gainVitrail('serment')).p.block === a + 3; },
+    fourreau: () => { const c = fight('chevalier', 'fourreau'); const card = G.newCard('taille'); c.hand.push(card); c.ink = 9; const hp = c.e.hp + c.e.block; c.play(card); return c.stats.fourreau === 1 && hp - (c.e.hp + c.e.block) >= 9; },
+    etrier: () => fight('chevalier', 'etrier').prism.includes('skl') && !fight('chevalier').prism.includes('skl'),
+    heaume: () => { const c = fight('chevalier', 'heaume'); c.payHp(c.p.hp - Math.floor(c.p.maxHp / 2) + 1); return (c.p.st.force || 0) === 3; },
+    clouVerre: () => { const c = fight('chevalier', 'clouVerre'); c.p.block = 6; burst(c); return c.eclat && c.p.block === 12; },
+    fanal: () => { const c = fight('chevalier', 'fanal'); const b = c.p.block; wake(c); return c.awake && c.p.block === b + 5; },
+    sceauGuet: () => { const prep = () => { R.gainVitrail('serment'); R.run.vitraux[0].lvl = 1; }; return fight('chevalier', 'sceauGuet', prep).ink === fight('chevalier', null, prep).ink + 1; },
+    soufflet: () => { const c = fight('sorciere', 'soufflet'); const card = G.newCard('etincelle'); c.hand.push(card); const b = c.e.st.brulure || 0; c.play(card); return (c.e.st.brulure || 0) >= b + 2; },
+    chandelle: () => fight('sorciere', 'chandelle').dormant === 1,
+    mecheSoufre: () => { const a = burnAll(fight('sorciere', null, () => R.gainVitrail('pageArdente')))[0]; return burnAll(fight('sorciere', 'mecheSoufre', () => R.gainVitrail('pageArdente')))[0] === a + 2; },
+    prismeCendre: () => { const c = fight('sorciere', 'prismeCendre'); c.e.st.brulure = 4; burst(c); return c.e.st.brulure === 8; },
+    encrierBraise: () => { const c = fight('sorciere', 'encrierBraise'); const b = burnAll(c)[0]; wake(c); return burnAll(c)[0] === b + 2; },
+    lutrin: () => { const c = fight('sorciere', 'lutrin'); c.ink = 9; for (let i = 0; i < 4; i++) { const k = G.newCard('mecheLente'); c.hand.push(k); c.play(k); } return c.stats.lutrin === 4 && c.ink === 9 - 4 + 1; },
+    oeilBraise: () => { const prep = () => { R.gainVitrail('pageArdente'); R.run.vitraux[0].lvl = 1; }; return burnAll(fight('sorciere', 'oeilBraise', prep))[0] === burnAll(fight('sorciere', null, prep))[0] + 3; },
+    garrot: () => { R.newRun('saigneur', 0, []); R.gainRelic('garrot'); R.run.hp = 10; for (const fx of R.effects()) if (fx.combatEnd) fx.combatEnd(R.run); return R.run.hp === 17 + (R.has('calice') ? 9 : 0); },
+    lancette: () => { const c = fight('saigneur', 'lancette'); const ink = c.ink; c.payHp(1); c.payHp(1); return c.ink === ink + 1; },
+    veinePlomb: () => (fight('saigneur', 'veinePlomb', () => { R.run.act = 2; R.gainVitrail('soif'); R.gainVitrail('furie'); }).p.st.force || 0) === 1,
+    cilice: () => { const c = fight('saigneur', 'cilice'); const b = c.p.block; c.payHp(2); return c.p.block === b + 2; },
+    coupeVeilles: () => { const c = fight('saigneur', 'coupeVeilles'); c.p.hp -= 10; const hp = c.p.hp; wake(c); return c.p.hp === hp + 4; },
+    osselet: () => { const c = fight('saigneur', 'osselet'); c.p.hp -= 10; const hp = c.p.hp; const n = c.hand.length; burst(c); return c.p.hp === hp + 3 && c.hand.length === n + 1; },
+    rosaceSang: () => { const c = fight('saigneur', 'rosaceSang'); c.payHp(6); const hp = c.p.hp; burst(c); return c.p.hp === hp + 6; },
+  };
+  ok(fight('chevalier').p.block === 4, 'Écu de saphir : les 4 Armure du début du combat tiennent au premier tour');
+  for (const id of heroRelics) {
+    let res = false;
+    try {
+      res = relicProbe[id] && relicProbe[id]();
+    } catch (e) {
+      res = false;
+      console.log('  ', id, e.message);
+    }
+    ok(res, `relique ${id} : sans effet visible en combat`);
+  }
+  R.clear();
+}
+
 // Plateformes (audit 10.2 et 10.3) : l'essai et la démo s'arrêtent après l'acte I, l'achat unique passe
 // par le pont natif, les bilans de partie n'existent qu'avec l'accord du joueur et ne portent aucun identifiant.
 async function platformChecks() {

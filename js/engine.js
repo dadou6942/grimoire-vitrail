@@ -559,7 +559,8 @@
     if (r.onGain) r.onGain();
   };
   R.relicPool = function (rarities) {
-    return Object.keys(G.RELICS).filter((id) => rarities.includes(G.RELICS[id].rarity) && !R.has(id) && !(G.Meta && G.Meta.locked(G.RELICS[id].lock)));
+    // les reliques d'un héros ne sortent que pour lui ; le contenu scellé (succès, piste du héros) attend son déblocage
+    return Object.keys(G.RELICS).filter((id) => rarities.includes(G.RELICS[id].rarity) && !R.has(id) && (!G.RELICS[id].hero || G.RELICS[id].hero === R.run.hero) && !(G.Meta && G.Meta.lockedItem('relic', id)));
   };
   R.randomRelic = function () {
     const roll = rand();
@@ -588,7 +589,7 @@
 
   // les cartes incolores entrent dans la réserve une fois sur deux : elles complètent les cartes du héros sans les noyer
   R.cardPool = function (rarity) {
-    return Object.keys(G.CARDS).filter((id) => (G.CARDS[id].hero === R.run.hero || (G.CARDS[id].hero === 'neutre' && rand() < 0.5)) && G.CARDS[id].rarity === rarity && !G.CARDS[id].legacy && !(G.Meta && G.Meta.locked(G.CARDS[id].lock)));
+    return Object.keys(G.CARDS).filter((id) => (G.CARDS[id].hero === R.run.hero || (G.CARDS[id].hero === 'neutre' && rand() < 0.5)) && G.CARDS[id].rarity === rarity && !G.CARDS[id].legacy && !(G.Meta && G.Meta.lockedItem('card', id)));
   };
   R.rollRarity = function (boost) {
     const r = rand();
@@ -614,7 +615,7 @@
       if (!fx.prep) continue;
       const pool = Object.keys(G.CARDS).filter((id) => {
         const d = G.CARDS[id];
-        return d.hero === R.run.hero && d.type === fx.prep && d.rarity === 'c' && !d.legacy && !(G.Meta && G.Meta.locked(d.lock));
+        return d.hero === R.run.hero && d.type === fx.prep && d.rarity === 'c' && !d.legacy && !(G.Meta && G.Meta.lockedItem('card', id));
       });
       const cards = shuffle(pool).slice(0, 3);
       // échange : la carte de base de ce type quitte le paquet si l'on en prend une
@@ -1014,7 +1015,7 @@
     const ch = R.vitrailChoices(2 + R.fxSum('vitrailChoices'));
     return ch.length ? ch : null;
   };
-  R.vitrailPool = () => Object.keys(G.VITRAUX).filter((id) => G.VITRAUX[id].hero === R.run.hero && !R.hasVitrail(id));
+  R.vitrailPool = () => Object.keys(G.VITRAUX).filter((id) => G.VITRAUX[id].hero === R.run.hero && !R.hasVitrail(id) && !(G.Meta && G.Meta.lockedItem('vitrail', id)));
   /** Propose n vitraux différents (les peu communs sortent plus souvent). */
   R.vitrailChoices = function (n) {
     const pool = shuffle(R.vitrailPool());
@@ -1185,9 +1186,10 @@
     effectHook(name, ...args) {
       for (const fx of R.effects()) {
         if (!fx[name]) continue;
-        const before = fx.relic ? JSON.stringify([this.p.block, this.p.st, this.e.st, this.ink, this.hand.length]) : '';
+        const sig = () => JSON.stringify([this.p.block, this.p.hp, this.p.st, this.e.st, this.ink, this.hand.length, this.dormant, this.prism.length, this.alive().map((e) => e.st.brulure || 0)]);
+        const before = fx.relic ? sig() : '';
         fx[name](this, ...args);
-        if (fx.relic && JSON.stringify([this.p.block, this.p.st, this.e.st, this.ink, this.hand.length]) !== before) this.emit({ t: 'relic', id: fx.relic });
+        if (fx.relic && sig() !== before) this.emit({ t: 'relic', id: fx.relic });
       }
     }
     relicHook(name, ...args) {
@@ -1228,6 +1230,7 @@
       if (this.p.st.transe && !this.over && this.capOk('transe')) this.draw(this.p.st.transe);
       if (this.p.st.hemorragie && !this.over) this.pierce(Math.floor(n / this.p.st.hemorragie));
       if (this.p.st.sangDormant && !this.over && this.capOk('sangDormant')) this.dormantAdd(this.p.st.sangDormant);
+      if (!this.over) this.effectHook('paid', n);
     }
     /** Verse de l'Encre dormante dans la rosace (au plus G.ROSACE.cap gouttes) ; renvoie ce qui a été versé. */
     dormantAdd(n) {
@@ -1506,8 +1509,11 @@
     startTurn() {
       this.turn++;
       const p = this.p;
-      if (p.st.remparts) p.block = Math.min(p.block, p.st.remparts);
-      else if (!p.st.rempart) p.block = 0;
+      // l'Armure gagnée au début du combat (Écu de saphir, Écu renforcé, Gorgerin…) tient jusqu'au premier coup ennemi
+      if (this.turn > 1) {
+        if (p.st.remparts) p.block = Math.min(p.block, p.st.remparts);
+        else if (!p.st.rempart) p.block = 0;
+      }
       this.tcount = {};
       p.st.epines = 0;
       this.ink = R.energyPerTurn();
@@ -1571,6 +1577,7 @@
       if (this.awake) {
         this.prism = ['pow'];
         this.emit({ t: 'awake', by: this.awake });
+        this.effectHook('awake');
       }
     }
     chooseIntents() {
@@ -1585,6 +1592,23 @@
       this.chooseIntents();
     }
 
+    /** Allume une pastille de la rosace (atk, skl, pow) ; la troisième du tour fait jaillir l'Éclat. */
+    lightPrism(k) {
+      if ((k !== 'atk' && k !== 'skl' && k !== 'pow') || this.prism.includes(k)) return;
+      this.prism.push(k);
+      if (this.prism.length === 3 && !this.eclat && !this.over) {
+        this.eclat = true;
+        // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
+        if (R.fxSum('eclatBoth')) {
+          this.gainInk(1);
+          this.block(4);
+        } else if (this.askEclat) this.eclatPending = true;
+        else this.gainInk(1);
+        this.emit({ t: 'eclat' });
+        this.onEclat();
+        if (!this.over) this.effectHook('eclat');
+      }
+    }
     /** Un Éclat vient de jaillir : les Pouvoirs de la rosace répondent. */
     onEclat() {
       const st = this.p.st;
@@ -1659,21 +1683,7 @@
       }
       this.stats.playedTurn++;
       // rosace du tour : une Attaque, une Technique et un Pouvoir joués dans le même tour = Éclat (+1 Encre)
-      for (const k of kinds) {
-        if ((k !== 'atk' && k !== 'skl' && k !== 'pow') || this.prism.includes(k)) continue;
-        this.prism.push(k);
-        if (this.prism.length === 3 && !this.eclat && !this.over) {
-          this.eclat = true;
-          // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
-          if (R.fxSum('eclatBoth')) {
-            this.gainInk(1);
-            this.block(4);
-          } else if (this.askEclat) this.eclatPending = true;
-          else this.gainInk(1);
-          this.emit({ t: 'eclat' });
-          this.onEclat();
-        }
-      }
+      for (const k of kinds) this.lightPrism(k);
       // transformation de la carte (bénédiction)
       const ench = card.ench && G.ENCH[card.ench];
       if (ench && ench.onPlay && !this.over) ench.onPlay(this);

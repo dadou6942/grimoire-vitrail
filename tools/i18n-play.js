@@ -190,7 +190,7 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
   });
   // chaque carte, normale et améliorée, dans les deux thèmes, à la taille de la collection (la plus petite) :
   // le texte doit tenir dans son cadre et le nom sur sa ligne
-  const overflow = await page.evaluate(() => {
+  const overflow = await page.evaluate(async () => {
     const bad = [];
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:4px;width:100%;';
@@ -199,6 +199,9 @@ const KEEP = /Grimoire de Vitrail|de Vitrail|Français/g;
     const before = root.getAttribute('data-theme');
     for (const theme of ['jour', 'nuit']) {
       root.setAttribute('data-theme', theme);
+      // les polices du thème doivent être chargées avant la mesure (la Nef de nuit est le thème par défaut)
+      await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+      await document.fonts.ready;
       box.innerHTML = '';
       const els = [];
       for (const id of Object.keys(G.CARDS))

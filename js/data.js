@@ -8,7 +8,7 @@
   // ------------------------------------------------------------------ héros
   const HEROES = {
     chevalier: {
-      id: 'chevalier', name: 'Le Chevalier', short: 'Chevalier', of: 'du Chevalier', play: 'Jouer avec le Chevalier', title: 'Gardien de la nef', hp: 96, color: 'saphir',
+      id: 'chevalier', name: 'Le Chevalier', short: 'Chevalier', of: 'du Chevalier', play: 'Jouer avec le Chevalier', title: 'Gardien de la nef', hp: 92, color: 'saphir',
       deck: ['taille', 'taille', 'taille', 'taille', 'taille', 'egide', 'egide', 'egide', 'egide', 'heurt'],
       relic: 'ecuSaphir', art: 'knight',
       desc: 'Armure, contre-attaques et endurance. Il tient la ligne jusqu’à ce que l’ennemi se brise.',
