@@ -526,6 +526,47 @@ const check = (ok, label, extra) => {
       await small.close();
     }
 
+    // récompense et marchand sur ordinateur (second audit 2.3) : cartes à gauche, reliques et vitraux à droite,
+    // la récompense tient sans défiler, toute la marchandise du marchand se voit d'un coup (le service peut demander de défiler)
+    {
+      const wide = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR' });
+      const wp = await wide.newPage();
+      wp.on('pageerror', (e) => errors.push(e.message));
+      await wp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, combat: true, groups: true, glass: true, map: true, vitrail: true } })));
+      await wp.goto(base);
+      await wp.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
+      const lay = await wp.evaluate(async () => {
+        const S = G.UI.shared;
+        const R = G.Run;
+        const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+        const box = (el) => el.getBoundingClientRect();
+        const fits = (id) => {
+          const sc = document.querySelector(`#${id} .scroll`);
+          const floor = box(document.querySelector(`#${id} .actions`)).top;
+          return sc.scrollHeight <= sc.clientHeight + 1 && box(sc).bottom <= floor + 1;
+        };
+        R.newRun('chevalier', 0, []);
+        S.C.type = 'combat';
+        const rw = { gold: 18, cards: R.cardChoices(3, 0), upgraded: [false, true, false], potion: Object.keys(G.POTIONS)[0], relic: R.randomRelic(), vitraux: Object.keys(G.VITRAUX).slice(0, 3) };
+        S.go('reward', () => S.renderReward(rw));
+        await pause(1500);
+        const cs = [...document.querySelectorAll('#reward .card-row .card')].map(box);
+        const ra = box(document.querySelector('#reward .col-a'));
+        const rb = box(document.querySelector('#reward .col-b'));
+        const reward = { oneRow: cs.length === 3 && cs.every((c) => Math.abs(c.top - cs[0].top) < 2), side: rb.left >= ra.right, fits: fits('reward') };
+        S.go('shop', () => S.renderShop(true));
+        await pause(1500);
+        const sa = box(document.querySelector('#shop .col-a'));
+        const sb = box(document.querySelector('#shop .col-b'));
+        const view = box(document.querySelector('#shop .scroll')).bottom;
+        const shop = { side: sb.left >= sa.right && sb.top < sa.bottom, wares: sa.bottom <= view + 1 && sb.bottom <= view + 1 };
+        return { reward, shop };
+      });
+      check(lay.reward.oneRow && lay.reward.side && lay.reward.fits, 'récompense en 1280×800 : trois cartes sur une ligne, vitraux à droite, rien à faire défiler', lay.reward);
+      check(lay.shop.side && lay.shop.wares, 'marchand en 1280×800 : cartes à gauche, reliques, vitraux et fioles à droite, toute la marchandise visible sans défiler', lay.shop);
+      await wide.close();
+    }
+
     // ordinateur (audit 2.3) : consignes « Clique », bulle du guide à côté de l'ennemi, main de 7 cartes côte à côte,
     // clic droit sur une carte = lecture en grand
     const desk = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });

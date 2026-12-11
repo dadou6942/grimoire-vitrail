@@ -1574,3 +1574,21 @@ button.loot-pill:focus-visible { outline: 2px solid var(--gold-hi); outline-offs
 .text-ask .seg button { min-height: 36px; padding: 4px 8px; font-size: 14px; white-space: nowrap; }
 /* le choix de taille des textes prend une ligne : le portrait se fait un peu plus petit pour que le bouton reste dégagé */
 #title:has(.text-ask) .play-hero { width: min(40vw, 11vh, 170px); }
+/* récompense et marchand sur ordinateur (second audit 2.3) : les cartes à gauche, reliques, vitraux et fioles à droite,
+   les boutons sous le contenu ; sur téléphone, les blocs se suivent comme avant */
+@media (min-width: 1000px) {
+  html.wide #reward .cols, html.wide #shop .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: 'a b' 'c b'; column-gap: 28px; align-items: start; }
+  html.wide .cols > .col-a { grid-area: a; }
+  html.wide .cols > .col-b { grid-area: b; }
+  html.wide .cols > .col-c { grid-area: c; }
+  html.wide #reward .cols > .col-b:empty { display: none; }
+  html.wide #reward .cols:has(> .col-b:empty) { grid-template-columns: 1fr; }
+  html.wide .cols > .col-b .shop-relics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html.wide .cols > .col-b .shop-relic { width: auto; display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; align-items: start; align-content: start; text-align: left; padding: 8px 10px; }
+  html.wide .cols > .col-b .shop-relic img { grid-row: span 3; width: 40px; height: 40px; }
+  html.wide .cols > .col-b .shop-relic .price { justify-content: flex-start; }
+  /* trois cartes par ligne à côté de la colonne de droite (les grands textes gardent leurs grandes cartes) */
+  html.wide:not(.big-text) #reward .cols:has(> .col-b:not(:empty)) .card-row .card,
+  html.wide:not(.big-text) #shop .cols .card-row .card { --cw: 128px; }
+  html.wide #shop .cols > .col-c .choice-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}

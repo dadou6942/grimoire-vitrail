@@ -187,9 +187,10 @@
             .map((id) => `<button class="shop-relic b-boss" data-id="${id}"><img alt="" src="${G.Art.relic(id)}"><div class="t">${G.RELICS[id].name}</div><div class="d">${G.RELICS[id].desc}</div></button>`)
             .join('')}</div>`
         : (
+          `<div class="cols"><div class="col-a">` +
           `<div class="shop-sec">${L`${hasBoss ? T('Étape 2 sur 2 · ') : ''}Ajoute une carte à ton grimoire (une seule)`}</div>` +
           (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">${L`Relancer les cartes (${R.run.rerolls} pour cet acte)`}</button></div>` : '') +
-          `<div class="card-row"></div>` +
+          `<div class="card-row"></div></div><div class="col-b">` +
           (hasBoss
             ? rw.bossChoice
               ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bossChoice)}"><div><div class="t">${G.RELICS[rw.bossChoice].name}</div><div class="d">${G.RELICS[rw.bossChoice].desc}</div></div><button class="link-btn" id="b-reboss">${L`Changer`}</button></div>`
@@ -197,7 +198,8 @@
             : '') +
           (rw.vitraux && rw.vitraux.length
             ? `<div class="shop-sec">${L`Un vitrail à équiper (facultatif)`}</div><p class="shop-note">${L`Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.`}</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
-            : ''))) +
+            : '') +
+          `</div></div>`)) +
       `</div>` +
       (relicStep
         ? `<div class="actions duo"><button class="btn ghost" id="b-noboss">${L`N’en prendre aucune`}</button><button class="btn gold" id="b-boss-ok" disabled>${L`Choisis une relique`}</button></div>`
@@ -422,9 +424,9 @@
     el.innerHTML =
       topbar(whereText()) +
       `<div class="panel-head"><h2>${L`Le Marchand`}</h2><p>${L`« Tout se vend, même la lumière. Surtout la lumière. »`}</p></div>` +
-      `<div class="scroll">` +
-      `<div class="shop-sec">${L`Cartes`}</div><div class="card-row shop-cards"></div>` +
-      `<div class="shop-sec">${L`Reliques`}</div><div class="shop-relics">${S.stock.relics
+      `<div class="scroll"><div class="cols">` +
+      `<div class="col-a"><div class="shop-sec">${L`Cartes`}</div><div class="card-row shop-cards"></div></div>` +
+      `<div class="col-b"><div class="shop-sec">${L`Reliques`}</div><div class="shop-relics">${S.stock.relics
         .map((x, i) => `<button class="shop-relic ${x.sold ? 'sold' : ''}" data-i="${i}" style="${x.sold ? 'visibility:hidden' : ''}"><img alt="" src="${G.Art.relic(x.id)}"><div class="t">${G.RELICS[x.id].name}</div><div class="d">${G.RELICS[x.id].desc}</div>${pr(x.price)}</button>`)
         .join('')}</div>` +
       ((S.stock.vitraux || []).length
@@ -434,10 +436,10 @@
         : '') +
       `<div class="shop-sec">${L`Fioles`}</div><div class="shop-relics">${S.stock.potions
         .map((x, i) => `<button class="shop-relic shop-pot" data-p="${i}" style="${x.sold ? 'visibility:hidden' : ''}"><img alt="" src="${G.Art.potion(x.id)}"><div class="t">${G.POTIONS[x.id].name}</div><div class="d">${G.POTIONS[x.id].desc}</div>${pr(x.price)}</button>`)
-        .join('')}</div>` +
-      `<div class="shop-sec">${L`Service`}</div><div class="choice-list"><button class="choice" id="b-remove" ${S.stock.removed || run.gold < S.stock.remove ? 'disabled' : ''}><span class="t">${L`Effacer une page — ${S.stock.remove} or`}</span><span class="d">${S.stock.removed ? T('Déjà fait aujourd’hui.') : T('Retire une carte de ton grimoire.')}</span></button>` +
-      `<button class="choice" id="b-shop-bless" ${S.stock.blessed || run.gold < (S.stock.bless || 90) ? 'disabled' : ''}><span class="t">${L`Bénir une carte — ${S.stock.bless || 90} or`}</span><span class="d">${S.stock.blessed ? T('Déjà fait aujourd’hui.') : T('Une bénédiction au choix sur une carte de ton grimoire.')}</span></button></div>` +
-      `</div>` +
+        .join('')}</div></div>` +
+      `<div class="col-c"><div class="shop-sec">${L`Service`}</div><div class="choice-list"><button class="choice" id="b-remove" ${S.stock.removed || run.gold < S.stock.remove ? 'disabled' : ''}><span class="t">${L`Effacer une page — ${S.stock.remove} or`}</span><span class="d">${S.stock.removed ? T('Déjà fait aujourd’hui.') : T('Retire une carte de ton grimoire.')}</span></button>` +
+      `<button class="choice" id="b-shop-bless" ${S.stock.blessed || run.gold < (S.stock.bless || 90) ? 'disabled' : ''}><span class="t">${L`Bénir une carte — ${S.stock.bless || 90} or`}</span><span class="d">${S.stock.blessed ? T('Déjà fait aujourd’hui.') : T('Une bénédiction au choix sur une carte de ton grimoire.')}</span></button></div></div>` +
+      `</div></div>` +
       `<div class="actions"><button class="btn gold" id="b-leave">${L`Partir`}</button></div>`;
     bindTopbar(el);
     $$('.shop-pot', el).forEach((b) => {
