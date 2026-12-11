@@ -394,6 +394,8 @@ tools/i18n-check.js     traductions complètes et marques correctes : node tools
 tools/i18n-play.js      parcours d’interface dans une langue (textes oubliés, cartes qui débordent, variantes B comprises) : node tools/i18n-play.js en
 tools/edition.js        copie du jeu dans une édition donnée, pour une enveloppe native : node tools/edition.js demo desktop/app
 tools/reports.js        résumé des bilans de partie anonymes (tests filmés, serveur) : node tools/reports.js bilans.json
+tools/actionlint.sh     valide les workflows GitHub (actionlint épinglé) ; un workflow au YAML invalide ne se lance pas, la CI ne peut donc pas le signaler elle-même
+.githooks/pre-push      avant chaque envoi : workflows, syntaxe des scripts, version ; à activer une fois : git config core.hooksPath .githooks
 desktop/, mobile/       enveloppes Steam (Electron) et mobiles (Capacitor), squelettes non testés
 docs/MARCHE.md          pitch, modèle d'achat, protocole de tests filmés, démo de Next Fest
 .github/workflows/      vérifications automatiques à chaque envoi (syntaxe, version, sauvegardes, bot, interface)

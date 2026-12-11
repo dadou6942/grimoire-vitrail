@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Avant chaque envoi : workflows valides et scripts sans erreur de syntaxe (second audit 9.2).
+# À activer une fois par copie du dépôt : git config core.hooksPath .githooks
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ]; then
+  bash tools/actionlint.sh
+elif command -v actionlint >/dev/null; then
+  actionlint -no-color -shellcheck= -pyflakes=
+else
+  echo "actionlint introuvable : workflows non vérifiés (installez-le, ou validez avec tools/actionlint.sh sous Linux)." >&2
+fi
+for f in js/*.js js/lang/*.js sw.js tools/*.js desktop/*.js mobile/*.js; do node --check "$f"; done
+node tools/check-version.js

@@ -6,3 +6,5 @@ desktop/dist/
 mobile/www/
 mobile/ios/
 mobile/android/
+# actionlint téléchargé par tools/actionlint.sh
+.tools/
