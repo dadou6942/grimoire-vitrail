@@ -124,7 +124,7 @@
         return S.endRun(true);
       }
       reward.gold = R.gainGold(70);
-      reward.bossRelics = G.shuffle(R.relicPool(['boss'])).slice(0, 3);
+      reward.bossRelics = G.shuffle(R.relicPool(['boss'])).slice(0, 3 + R.fxSum('bossChoices'));
     }
     // fioles : souvent après un combat, toujours dans la brume
     const potChance = type === 'boss' ? 0 : mod && mod.potion ? 1 : type === 'elite' ? 0.6 : 0.4;

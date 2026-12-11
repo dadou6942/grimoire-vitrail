@@ -32,7 +32,7 @@ jobs:
       - name: Premier Éclat (second audit 1.1 ; joueur qui suit le combat guidé, au plus tard au 2e combat dans 50 % des parties)
         run: PREMIER_MIN=50 node tools/premier-eclat.js 300
       - name: Poids de l'arbre de compétences (cible 10 à 15 points, marge pour le hasard ; 1 200 parties par cas, ±4 points)
-        run: SKILLS_MAX=25 NODES=0 node tools/skills.js 1200
+        run: SKILLS_MAX=18 NODES=0 node tools/skills.js 1200
       - name: Parcours d'interface (Chromium)
         run: |
           npm install --no-save --no-audit --no-fund playwright

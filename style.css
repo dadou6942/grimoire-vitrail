@@ -1563,3 +1563,7 @@ button.loot-pill:focus-visible { outline: 2px solid var(--gold-hi); outline-offs
 .loot-pill svg { fill: #d9ad52; }
 .loot-pill .lp-ico { width: 26px; text-align: center; font-size: 18px; color: var(--gold-hi); }
 .card-row .card { --cw: min(29vw, 120px, calc((100vw - 64px) / 3)); }
+/* relique de gardien au choix parmi 4 (Armurerie, Butin des cendres) : deux colonnes, image à gauche, pour tenir à l'écran */
+.boss-relics:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.boss-relics:has(> :nth-child(4)) .shop-relic { display: grid; grid-template-columns: 36px 1fr; column-gap: 8px; align-items: start; align-content: start; text-align: left; }
+.boss-relics:has(> :nth-child(4)) .shop-relic img { grid-row: span 2; width: 36px; height: 36px; }

@@ -193,11 +193,13 @@ disparaît pour laisser toute la place au jeu.
   On peut tout réinitialiser gratuitement.
   L'arbre donne surtout des **choix**, peu de puissance brute : **Préparatifs** (au départ, échanger une carte de base
   contre une carte commune du héros au choix parmi 3), relance des cartes de récompense une fois par acte, relique d'élite
-  au choix parmi 2, vitraux au choix parmi 3, une carte de plus chez le marchand ou dans les récompenses, or, fiole,
-  et quelques petits bonus (2 Armure en début de combat d'élite ou de gardien, 1 Brûlure à tous, +3 PV…).
-  L'arbre complet ajoute de 14 à 24 points de victoire au bot au palier 0 (3.0, 1 200 parties par cas : Chevalier +24,
-  Sorcière +19, Saigneur +14 ; contre 65 à 75 avant la refonte). La cible de l'audit 6.1 est de 10 à 15 : le correctif de
-  l'Armure de début de combat a rendu Écu renforcé effectif, d'où ses 2 Armure réservées aux élites et aux gardiens ;
+  au choix parmi 2, relique de gardien au choix parmi 4, vitraux au choix parmi 3, une carte de plus chez le marchand ou
+  dans les récompenses, or, fiole, et quelques petits bonus (2 Armure en début de combat d'élite ou de gardien, +3 PV…).
+  L'arbre complet ajoute de 8 à 13 points de victoire au bot au palier 0 (second audit 6.1, 1 200 parties par cas :
+  Chevalier +10, Sorcière +8, Saigneur +13 ; 14 à 24 en 3.0, 65 à 75 avant la refonte). Les deux nœuds les plus lourds,
+  Armurerie (Préparatifs du Chevalier, +12) et Étincelles errantes (1 Brûlure à tous, +9), sont devenus des choix de
+  relique de gardien. La CI échoue au-delà de +18. Le correctif de l'Armure de début de combat a rendu Écu renforcé
+  effectif, d'où ses 2 Armure réservées aux élites et aux gardiens ;
   `node tools/skills.js 600` le mesure, nœud par nœud, à hasard fixé (SEED=… pour un autre tirage). Il n'agit pas dans la **Verrière du jour**, la même partie pour tous.
 - **Cartes transformées** : une carte peut être **bénie** (moins chère, conservée en main, plus forte…)
   à l'autel ou chez le marchand, ou **maudite** (bien plus puissante, mais coûteuse en PV ou épuisée) lors d'événements.

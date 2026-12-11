@@ -68,7 +68,7 @@
   // 3 branches de 4 nœuds par héros ; on débloque les nœuds dans l'ordre de la branche.
   // Depuis l'audit (6.1), l'arbre donne surtout des choix (prep : une carte au choix au départ,
   // reliques d'élite au choix, récompenses plus larges) et de petits bonus : l'arbre complet
-  // ajoute une quinzaine de points de victoire au bot (palier 0), contre plus de 60 auparavant.
+  // ajoute de 8 à 13 points de victoire au bot (palier 0, second audit 6.1 ; la CI échoue au-delà de 18), contre plus de 60 auparavant.
   // Il est sans effet dans la Verrière du jour. Mesure : node tools/skills.js.
   const N = {};
   const node = (id, name, desc, fx) => (N[id] = Object.assign({ id, name, desc }, fx));
@@ -87,6 +87,7 @@
     retrait: (id, name) => node(id, name, T('Chez le marchand, effacer une carte coûte 25 or de moins.'), { runStart: (run) => (run.removeCost = Math.max(25, run.removeCost - 25)) }),
     etal: (id, name) => node(id, name, T('Le marchand vend 1 carte de plus (peu commune).'), { shopCards: 1 }),
     relance: (id, name) => node(id, name, T('Une fois par acte, tu peux relancer les cartes proposées après un combat.'), { rerolls: 1 }),
+    gardien: (id, name) => node(id, name, T('Les gardiens te laissent choisir leur relique parmi 4 au lieu de 3.'), { bossChoices: 1 }),
   };
   // branche commune : le pèlerin (ressources et choix)
   const pilgrim = (h) => [
@@ -99,7 +100,7 @@
     chevalier: [
       { name: T('Rempart'), nodes: [
         node('ch_a1', T('Écu renforcé'), T('Gagne 2 Armure au début des combats d’élite et de gardien.'), { combatStart: (c) => c.enemies.some((e) => G.ENEMIES[e.id] && (G.ENEMIES[e.id].elite || G.ENEMIES[e.id].boss)) && c.block(2) }),
-        node('ch_a2', T('Armurerie'), prep('chevalier', 'skl'), prepFx('skl')),
+        opt.gardien('ch_a2', T('Armurerie')), // second audit 6.1 : une Technique au choix au départ pesait +12 points
         node('ch_a3', T('Cuir épais'), T('+3 PV maximum.'), { runStart: (run) => { run.maxHp += 3; run.hp += 3; } }),
         opt.vitraux('ch_a4', T('Héraldique')),
       ] },
@@ -113,7 +114,7 @@
     ],
     sorciere: [
       { name: T('Cendre'), nodes: [
-        node('so_a1', T('Étincelles errantes'), T('Au début de chaque combat, applique 1 Brûlure à tous les ennemis.'), { combatStart: (c) => c.enemies.forEach((e) => c.apply('brulure', 1, e)) }),
+        opt.gardien('so_a1', T('Butin des cendres')), // second audit 6.1 : 1 Brûlure à tous en début de combat pesait +9 points
         opt.etal('so_a2', T('Libraire')),
         opt.relance('so_a3', T('Seconde lecture')),
         opt.vitraux('so_a4', T('Vitraux de cendre')),
