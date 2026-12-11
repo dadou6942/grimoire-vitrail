@@ -210,12 +210,19 @@
     rememberChoice();
     // premier lancement : pas de jargon (Palier, Pactes, Voie) ni de seconde partie à choisir tant qu'aucune ascension n'est terminée
     const rookie = !((R.meta.stats && R.meta.stats.runs) || R.meta.wins);
+    // premier lancement sur téléphone : on propose les grands textes (cartes deux par rangée) une fois (second audit 2.2)
+    const phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 500;
+    const askText = rookie && phone && !UI.settings.askedText;
+    const textAsk = askText
+      ? `<div class="look-row text-ask"><div class="lab">${L`Taille des textes`}</div><div class="seg" id="text-ask"><button data-v="0" class="${UI.settings.bigText ? '' : 'on'}">${L`Normale`}</button><button data-v="1" class="${UI.settings.bigText ? 'on' : ''}">${L`Grands textes`}</button></div></div>`
+      : '';
     const chips = rookie ? '' : `<div class="chips"><button id="b-palier">${L`Palier`} <b>${selPalier}</b></button><button id="b-pacts">${L`Pactes :`} <b>${S.pactLabel()}</b></button><button id="b-build">${S.buildLabel(id)}</button></div>`;
     body.innerHTML =
       `<div class="play-title"><div class="kicker">${L`Un jeu de cartes et de verre`}</div><h1>${L`Grimoire`}<small>${L`de Vitrail`}</small></h1></div>` +
       `<button class="play-hero" id="b-pick-hero" aria-label="${L`Changer de porteur`}"><img alt="" src="${G.Art.hero(id)}"></button>` +
       `<h2 class="play-name">${h.name}</h2><div class="play-sub">${h.title}</div>` +
       chips +
+      textAsk +
       `<button class="btn gold play-go" id="b-start">${rookie ? T('Commencer l’aventure') : T('Nouvelle ascension')}</button>` +
       (rookie ? '' : dailyCard()) +
       `<div class="foot">${R.meta.wins ? L`Victoires : ${R.meta.wins}` : rookie ? T('Trois actes, un gardien au bout de chacun. Une partie dure une vingtaine de minutes.') : T('La rosace attend ton retour.')}</div>`;
@@ -230,6 +237,14 @@
       };
     }
     $('#b-pick-hero').onclick = () => openHome('heroes');
+    document.querySelectorAll('#text-ask button').forEach((b) => {
+      b.onclick = () => {
+        UI.settings.bigText = b.dataset.v === '1';
+        S.saveSettings();
+        S.applyLook();
+        document.querySelectorAll('#text-ask button').forEach((x) => x.classList.toggle('on', x === b));
+      };
+    });
     if (!rookie) {
       $('#b-palier').onclick = () => openHome('heroes');
       $('#b-pacts').onclick = () => S.openPacts();
@@ -239,6 +254,10 @@
       };
     }
     $('#b-start').onclick = () => {
+      if (askText) {
+        UI.settings.askedText = true; // proposé une fois : ensuite, le réglage vit dans Apparence
+        S.saveSettings();
+      }
       R.newRun(id, selPalier, S.selPacts.filter((p) => G.Meta.pactAvailable(p)), { mut: S.selMut && G.Meta.mutAvailable(S.selMut) ? S.selMut : undefined, build: (S.buildFor(id) || {}).id });
       go('map', renderMap).then(() => UI.toast(T('Acte I · ') + G.ACT_POOLS[1].name));
     };

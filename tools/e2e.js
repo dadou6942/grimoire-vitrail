@@ -53,8 +53,10 @@ const check = (ok, label, extra) => {
     check(true, 'le titre s’affiche');
     check(await page.evaluate(() => !document.querySelector('#b-palier') && !document.querySelector('#b-daily') && /Commencer/.test(document.querySelector('#b-start').textContent)), 'premier lancement : écran d’accueil sans jargon (ni Palier, ni Pactes, ni Verrière du jour)');
 
+    check(await page.evaluate(() => document.querySelectorAll('#text-ask button').length === 2), 'premier lancement sur téléphone : la taille des textes est proposée (second audit 2.2)');
     await page.click('#b-start');
     await page.waitForTimeout(1200);
+    check(await page.evaluate(() => G.UI.settings.askedText === true && !G.UI.settings.bigText), 'la taille des textes n’est proposée qu’une fois, et rien ne change sans choix');
     check(await page.evaluate(() => document.querySelectorAll('.mn-lab').length === document.querySelectorAll('.mn.reach').length && document.querySelectorAll('.mn.reach').length > 0), 'chaque salle accessible porte son nom');
     const pict = await page.evaluate(() => {
       const nodes = [...document.querySelectorAll('.map-board .mn')];

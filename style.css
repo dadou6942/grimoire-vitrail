@@ -1567,3 +1567,10 @@ button.loot-pill:focus-visible { outline: 2px solid var(--gold-hi); outline-offs
 .boss-relics:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .boss-relics:has(> :nth-child(4)) .shop-relic { display: grid; grid-template-columns: 36px 1fr; column-gap: 8px; align-items: start; align-content: start; text-align: left; }
 .boss-relics:has(> :nth-child(4)) .shop-relic img { grid-row: span 2; width: 36px; height: 36px; }
+/* premier lancement sur téléphone : taille des textes proposée sous le bouton (second audit 2.2) */
+.look-row.text-ask { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(340px, 92%); margin: 6px auto 8px; }
+.text-ask > .lab { font-size: 11px; letter-spacing: 0.1em; white-space: nowrap; }
+.text-ask .seg { flex: 1; flex-wrap: nowrap; }
+.text-ask .seg button { min-height: 36px; padding: 4px 8px; font-size: 14px; white-space: nowrap; }
+/* le choix de taille des textes prend une ligne : le portrait se fait un peu plus petit pour que le bouton reste dégagé */
+#title:has(.text-ask) .play-hero { width: min(40vw, 11vh, 170px); }
