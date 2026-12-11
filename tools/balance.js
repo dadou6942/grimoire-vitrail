@@ -3,7 +3,9 @@
  * le taux de victoire, l'acte où il meurt et les PV perdus par salle (courbe de tension, audit 4.3).
  * Usage : node tools/balance.js [parties] [héros]
  * ONLY=id force cet ennemi, cette élite ou ce gardien (« gardien imposé ») quand il appartient à l'acte.
- * NEWBIE=1 joue avec un profil neuf : la piste de déblocage des héros reste scellée (sinon : profil vétéran). */
+ * NEWBIE=1 joue avec un profil neuf : la piste de déblocage des héros reste scellée (sinon : profil vétéran).
+ * HORS_GARDIENS_MIN=25 : échoue si moins de 25 % des défaites ont lieu hors des gardiens (second audit 4.2).
+ * Essais : PRESSURE="2:1.1:1.1,3:1.2:1.2" (acte:PV:dégâts des élites et meutes rudes), LAST_BOSS_HP=0.9. */
 'use strict';
 const HERO = process.argv[3] || 'chevalier';
 const GROUPS = process.env.NOGROUPS ? 0 : 1;
@@ -31,6 +33,14 @@ function load() {
   if (process.env.BOSS_STEPS) G.BOSS_HP_STEPS = process.env.BOSS_STEPS.split(',').map((s) => s.split(':').map(Number));
   if (process.env.BOSS_RAGE) G.BOSS_RAGE = Number(process.env.BOSS_RAGE);
   if (process.env.ALTAR_DIM) G.ALTAR_DIM = Number(process.env.ALTAR_DIM);
+  if (process.env.PRESSURE) {
+    G.PRESSURE = {};
+    for (const s of process.env.PRESSURE.split(',')) {
+      const [act, hp, dmg] = s.split(':').map(Number);
+      G.PRESSURE[act] = { hp, dmg };
+    }
+  }
+  if (process.env.LAST_BOSS_HP) G.LAST_BOSS_HP = Number(process.env.LAST_BOSS_HP);
   return G;
 }
 
@@ -190,6 +200,8 @@ const N = Number(process.argv[2]) || 400;
 console.log('Héros :', HERO);
 const G = load();
 let wins = 0;
+let lost = 0;
+let lostBoss = 0;
 const deaths = {};
 const tension = {};
 for (let i = 0; i < N; i++) {
@@ -198,6 +210,8 @@ for (let i = 0; i < N; i++) {
   else {
     const k = `${r.cycle ? 'boucle ' + r.cycle + ' ' : ''}acte ${r.act} (${r.step})`;
     deaths[k] = (deaths[k] || 0) + 1;
+    lost++;
+    if (r.step === 'boss') lostBoss++;
   }
   for (const m of r.rooms) {
     const k = `${m.cycle ? 'boucle ' + m.cycle + ' ' : ''}acte ${m.act} ${{ combat: 'combat ordinaire', rude: 'meute rude', elite: 'élite', boss: 'gardien' }[m.step]}`;
@@ -213,6 +227,9 @@ console.log(`Victoires : ${wins}/${N} (${((wins / N) * 100).toFixed(1)} %)`);
 Object.keys(deaths)
   .sort()
   .forEach((k) => console.log(`  morts en ${k} : ${deaths[k]}`));
+// second audit 4.2 : le chemin compte si l'on peut aussi tomber ailleurs que devant un gardien
+const away = lost ? ((lost - lostBoss) / lost) * 100 : 0;
+console.log(`Défaites hors gardiens : ${lost - lostBoss}/${lost} (${away.toFixed(1)} %)`);
 // courbe de tension : ce que coûte chaque salle, et la part des salles qui coûtent plus d'un quart des PV max
 console.log('PV perdus par salle (moyenne, part des PV max, salles à plus de 25 % des PV max, défaites) :');
 Object.keys(tension)
@@ -222,4 +239,9 @@ Object.keys(tension)
     const pct = (x) => ((x / t.n) * 100).toFixed(0).padStart(3) + ' %';
     console.log(`  ${k.padEnd(26)} ${(t.lost / t.n).toFixed(1).padStart(5)} PV  ${pct(t.share)}   rudes ${pct(t.rude)}   défaites ${t.deaths}  (${t.n} salles)`);
   });
+const min = Number(process.env.HORS_GARDIENS_MIN);
+if (min && away < min) {
+  console.log(`ÉCHEC : moins de ${min} % des défaites hors gardiens.`);
+  process.exitCode = 1;
+}
 }

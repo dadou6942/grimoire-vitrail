@@ -1073,6 +1073,10 @@
   G.BOSS_HP_STEPS = G.BOSS_HP_STEPS || [[5, 1.07], [7, 1.07]]; // [palier, PV des gardiens ×], cumulés
   G.BOSS_RAGE = G.BOSS_RAGE !== undefined ? G.BOSS_RAGE : 1; // palier 9 : Force gagnée en plus à mi-vie
   G.ALTAR_DIM = G.ALTAR_DIM || 0.2; // palier 4 : part des PV max soignée à l'autel (0,3 avant le palier 4)
+  // second audit 4.2 : une part du danger du dernier gardien passe aux élites et aux meutes rudes des actes II et III,
+  // pour que le chemin compte (réglé avec tools/balance.js : part des défaites hors gardiens)
+  G.PRESSURE = G.PRESSURE || { 2: { hp: 1.05, dmg: 1.03 }, 3: { hp: 1.1, dmg: 1.06 } }; // [acte] : PV et dégâts ×
+  G.LAST_BOSS_HP = G.LAST_BOSS_HP || 0.88; // PV des gardiens de l'acte III ×
   // rude3 : meute rude (audit 4.3), trois ennemis aguerris, nettement plus dangereux qu'une meute ordinaire
   const MINION = { pack2: { hp: 0.6, dmg: 0.6 }, pack3: { hp: 0.45, dmg: 0.45 }, escort: { hp: 0.3, dmg: 0.4 }, rude3: { hp: 0.5, dmg: 0.5 } };
   G.MINION = MINION;
@@ -1085,6 +1089,9 @@
     let hp = Math.round(def.hp[0] + roll * (def.hp[1] - def.hp[0]));
     if (scale) hp = Math.max(6, Math.round(hp * scale.hp));
     if (mod === 'cuirasse') hp = Math.round(hp * 1.15);
+    const press = G.PRESSURE[run.act];
+    if (press && (def.elite || scale === MINION.rude3)) hp = Math.round(hp * press.hp);
+    if (def.boss && run.act === 3) hp = Math.round(hp * G.LAST_BOSS_HP);
     hp = Math.round(hp * (G.HP_MUL || 1));
     const pal = run.palier || 0;
     if (pal >= 1) hp = Math.round(hp * 1.05);
@@ -1111,6 +1118,8 @@
       st: Object.assign({}, def.start || {}), intent: null, turn: idx, moveKey: null,
       minion: !!scale, dmgMul: scale ? scale.dmg : 1,
     };
+    const press = G.PRESSURE[run.act];
+    if (press && (def.elite || scale === MINION.rude3)) e.dmgMul *= press.dmg;
     if (mod === 'fervent') e.st.force = (e.st.force || 0) + (scale ? 1 : 2);
     if (pal >= 2 && def.elite) e.st.force = (e.st.force || 0) + 1;
     if (cyc) e.st.force = (e.st.force || 0) + R.cycleForce(cyc);

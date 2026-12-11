@@ -25,6 +25,10 @@ jobs:
         run: node tools/i18n-check.js en
       - name: Bot d'équilibrage (rapide)
         run: node tools/balance.js 40 chevalier
+      - name: "Défaites hors gardiens (second audit 4.2 : élites et meutes rudes comptent, au moins 20 % des défaites par héros)"
+        run: |
+          set -o pipefail
+          for h in chevalier sorciere saigneur; do HORS_GARDIENS_MIN=20 node tools/balance.js 1500 "$h" | grep -E 'Héros|Victoires|hors gardiens|ÉCHEC'; done
       - name: Pente des paliers (aucun palier ne divise par plus de deux les victoires du précédent)
         run: PALIERS_CHECK=1 node tools/paliers.js 800
       - name: "Fréquence de l'Éclat (cible de l'audit 4.1 : un Éclat dans 40 à 60 % des combats ; marge pour le bot, qui ne le vise pas)"
