@@ -157,6 +157,19 @@
     return id;
   };
 
+  // butin du combat : une rangée de pastilles, pour que les cartes à choisir tiennent à l'écran (audit 2.1) ;
+  // une pastille se touche pour lire la relique ou la fiole
+  function lootPills(rw) {
+    const tip = (title, text) => `data-tip="intent:" data-title="${esc(title)}" data-text="${esc(text)}"`;
+    const pills = [];
+    if (rw.gold) pills.push(`<span class="loot-pill">${icon('coin')}<span>+${L`${rw.gold} or`}</span></span>`);
+    if (rw.stolen) pills.push(`<button type="button" class="loot-pill" ${tip(L`${rw.stolen} or récupérés`, T('Le voleur rend ce qu’il t’a pris.'))}><span class="lp-ico">↩</span><span>${L`${rw.stolen} or récupérés`}</span></button>`);
+    if (rw.relic) pills.push(`<button type="button" class="loot-pill" data-tip="relic:${rw.relic}"><img alt="" src="${G.Art.relic(rw.relic)}"><span>${G.RELICS[rw.relic].name}</span></button>`);
+    if (rw.bonusRelic) pills.push(`<button type="button" class="loot-pill" ${tip(G.RELICS[rw.bonusRelic].name, L`Le reliquaire ouvert à temps. ${G.RELICS[rw.bonusRelic].desc}`)}><img alt="" src="${G.Art.relic(rw.bonusRelic)}"><span>${G.RELICS[rw.bonusRelic].name}</span></button>`);
+    if (rw.potion) pills.push(`<button type="button" class="loot-pill" ${tip(G.POTIONS[rw.potion].name, L`${G.POTIONS[rw.potion].desc} Touche-la dans ta ceinture pour la boire.`)}><img alt="" src="${G.Art.potion(rw.potion)}"><span>${G.POTIONS[rw.potion].name}</span></button>`);
+    return pills.length ? `<div class="loot-pills" aria-label="${T('Butin')}">${pills.join('')}</div>` : '';
+  }
+
   function renderReward(rw) {
     const el = $('#reward');
     const boss = C.type === 'boss';
@@ -168,26 +181,23 @@
       topbar(whereText()) +
       `<div class="panel-head"><h2>${boss ? T('Le gardien tombe') : T('Victoire')}</h2><p>${boss ? T('La rosace frémit, une page se tourne.') : T('Le verre se tait. Ramasse ce qui brille.')}</p></div>` +
       `<div class="scroll">` +
-      (rw.gold ? `<div class="loot">${icon('coin').replace('<svg', '<svg style="width:40px;height:40px;fill:#d9ad52"')}<div><div class="t">${rw.gold} or</div><div class="d">${L`Ajouté à ta bourse.`}</div></div></div>` : '') +
-      (rw.stolen ? `<div class="loot"><div class="loot-ico">↩</div><div><div class="t">${L`${rw.stolen} or récupérés`}</div><div class="d">${L`Le voleur rend ce qu’il t’a pris.`}</div></div></div>` : '') +
-      (rw.relic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.relic)}"><div><div class="t">${G.RELICS[rw.relic].name}</div><div class="d">${G.RELICS[rw.relic].desc}</div></div></div>` : '') +
-      (rw.bonusRelic ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bonusRelic)}"><div><div class="t">${G.RELICS[rw.bonusRelic].name}</div><div class="d">${L`Le reliquaire ouvert à temps. ${G.RELICS[rw.bonusRelic].desc}`}</div></div></div>` : '') +
-      (rw.potion ? `<div class="loot"><img alt="" src="${G.Art.potion(rw.potion)}"><div><div class="t">${G.POTIONS[rw.potion].name}</div><div class="d">${L`${G.POTIONS[rw.potion].desc} Touche-la dans ta ceinture pour la boire.`}</div></div></div>` : '') +
+      lootPills(rw) +
       (relicStep
         ? `<div class="shop-sec">${L`Étape 1 sur 2 · choisis une relique ${rw.eliteRelics ? T('d’élite') : T('de gardien')}`}</div><div class="shop-relics boss-relics">${rw.bossRelics
             .map((id) => `<button class="shop-relic b-boss" data-id="${id}"><img alt="" src="${G.Art.relic(id)}"><div class="t">${G.RELICS[id].name}</div><div class="d">${G.RELICS[id].desc}</div></button>`)
             .join('')}</div>`
-        : (hasBoss
+        : (
+          `<div class="shop-sec">${L`${hasBoss ? T('Étape 2 sur 2 · ') : ''}Ajoute une carte à ton grimoire (une seule)`}</div>` +
+          (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">${L`Relancer les cartes (${R.run.rerolls} pour cet acte)`}</button></div>` : '') +
+          `<div class="card-row"></div>` +
+          (hasBoss
             ? rw.bossChoice
               ? `<div class="loot"><img alt="" src="${G.Art.relic(rw.bossChoice)}"><div><div class="t">${G.RELICS[rw.bossChoice].name}</div><div class="d">${G.RELICS[rw.bossChoice].desc}</div></div><button class="link-btn" id="b-reboss">${L`Changer`}</button></div>`
               : `<div class="loot"><div class="loot-ico">—</div><div><div class="t">${L`Aucune relique ${rw.eliteRelics ? T('d’élite') : T('de gardien')}`}</div><div class="d">${L`Tu as laissé les reliques ${rw.eliteRelics ? T('sur place') : T('au gardien')}.`}</div></div><button class="link-btn" id="b-reboss">${L`Changer`}</button></div>`
             : '') +
           (rw.vitraux && rw.vitraux.length
             ? `<div class="shop-sec">${L`Un vitrail à équiper (facultatif)`}</div><p class="shop-note">${L`Un vitrail est un pouvoir permanent pour toute l’ascension. Touche-en un pour le choisir.`}</p><div class="shop-relics v-reward">${rw.vitraux.map((id) => vitrailTile(id, 0, rw.vitrailPick === id ? 'picked' : '')).join('')}</div>`
-            : '') +
-          `<div class="shop-sec">${L`${hasBoss ? T('Étape 2 sur 2 · ') : ''}Ajoute une carte à ton grimoire (une seule)`}</div>` +
-          (R.run.rerolls > 0 && !rw.rerolled ? `<div class="reroll"><button class="link-btn" id="b-reroll">${L`Relancer les cartes (${R.run.rerolls} pour cet acte)`}</button></div>` : '') +
-          `<div class="card-row"></div>`) +
+            : ''))) +
       `</div>` +
       (relicStep
         ? `<div class="actions duo"><button class="btn ghost" id="b-noboss">${L`N’en prendre aucune`}</button><button class="btn gold" id="b-boss-ok" disabled>${L`Choisis une relique`}</button></div>`

@@ -392,6 +392,32 @@ const check = (ok, label, extra) => {
     });
     await trial.close();
 
+    // récompense sur petit téléphone (second audit 2.1) : avec or, fiole, relique et vitraux à la fois,
+    // les cartes à choisir restent entières au-dessus des boutons
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const small = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, locale: 'fr-FR' });
+      const sp = await small.newPage();
+      sp.on('pageerror', (e) => errors.push(e.message));
+      await sp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, combat: true, groups: true, glass: true, map: true } })));
+      await sp.goto(base);
+      await sp.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
+      const rv = await sp.evaluate(async () => {
+        const S = G.UI.shared;
+        const R = G.Run;
+        R.newRun('chevalier', 0, []);
+        S.C.type = 'combat';
+        const rw = { gold: 18, cards: R.cardChoices(3, 0), upgraded: [false, true, false], potion: Object.keys(G.POTIONS)[0], relic: R.randomRelic(), vitraux: Object.keys(G.VITRAUX).slice(0, 3) };
+        S.go('reward', () => S.renderReward(rw));
+        await new Promise((r) => setTimeout(r, 1500));
+        const sc = document.querySelector('#reward .scroll').getBoundingClientRect();
+        const floor = Math.min(sc.bottom, document.querySelector('#reward .actions').getBoundingClientRect().top);
+        const cs = [...document.querySelectorAll('#reward .card-row .card')].map((c) => c.getBoundingClientRect());
+        return { n: cs.length, whole: cs.every((c) => c.top >= sc.top - 1 && c.bottom <= floor + 1 && c.left >= -1 && c.right <= innerWidth + 1), pills: document.querySelectorAll('#reward .loot-pill').length };
+      });
+      check(rv.n === 3 && rv.whole && rv.pills === 3, `récompense en ${w}×${h} : les trois cartes sont entières au-dessus des boutons, le butin tient en pastilles`, rv);
+      await small.close();
+    }
+
     // ordinateur (audit 2.3) : consignes « Clique », bulle du guide à côté de l'ennemi, main de 7 cartes côte à côte,
     // clic droit sur une carte = lecture en grand
     const desk = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });

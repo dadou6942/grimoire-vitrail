@@ -1553,3 +1553,13 @@ html.reduce-motion .card .c-holo { display: none; }
 .guide-txt { flex: 1; }
 html.big-text .guide-bubble { font-size: 17px; }
 .guide-skip { flex: none; font-family: var(--label); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--parch-dim); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+
+/* butin en pastilles (audit 2.1) : les cartes à choisir passent avant tout le reste et tiennent à l'écran */
+.loot-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 2px; }
+.loot-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px 4px 6px; border: 0; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); color: var(--parch); font-family: var(--label); font-size: 15px; line-height: 1.1; }
+button.loot-pill { cursor: pointer; }
+button.loot-pill:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.loot-pill img, .loot-pill svg { width: 26px; height: 26px; flex: none; }
+.loot-pill svg { fill: #d9ad52; }
+.loot-pill .lp-ico { width: 26px; text-align: center; font-size: 18px; color: var(--gold-hi); }
+.card-row .card { --cw: min(29vw, 120px, calc((100vw - 64px) / 3)); }

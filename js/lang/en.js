@@ -1842,7 +1842,7 @@ window.G.I18N.add('en', {
   "Le gardien tombe": "The guardian falls",
   "La rosace frémit, une page se tourne.": "The rose window trembles; a page turns.",
   "Le verre se tait. Ramasse ce qui brille.": "The glass falls silent. Gather what glitters.",
-  "Ajouté à ta bourse.": "Added to your purse.",
+  "Butin": "Loot",
   "{0} or récupérés": "{0} gold recovered",
   "Le voleur rend ce qu’il t’a pris.": "The thief returns what he took from you.",
   "Le reliquaire ouvert à temps. {0}": "The reliquary opened in time. {0}",
