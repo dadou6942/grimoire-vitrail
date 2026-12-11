@@ -35,7 +35,7 @@ jobs:
         run: SKILLS_MAX=18 NODES=0 node tools/skills.js 1200
       - name: Parcours d'interface (Chromium)
         run: |
-          npm install --no-save --no-audit --no-fund playwright
+          npm install --no-save --no-audit --no-fund playwright axe-core
           npx playwright install --with-deps chromium
           node tools/e2e.js
       - name: Fluidité en combat (seuil large, contre les régressions grossières ; processeur ralenti ×4, sans GPU)

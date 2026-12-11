@@ -342,8 +342,8 @@
   // la repose, Y finit le tour, LB et RB changent de cible, X lit la carte en grand, Select ouvre le journal.
   const CLOSERS = { deck: '#b-deck-close', account: '#acc-close', pick: '#b-pick-cancel', menu: '#m-resume' };
   const NATIVE = 'button, a[href], input, select, textarea, [tabindex]';
-  const CLICKY = '.foe, [data-tip], .hand .card';
-  const SKIP = '.overlay, .screen, #coach, #tip, #stage';
+  const CLICKY = '.foe .window, [data-tip], .hand .card'; // l'ennemi se vise par son vitrail : rien de cliquable imbriqué (second audit 9.3)
+  const SKIP = '.overlay, .screen, #coach, #tip, #stage, .foe';
   const DIRS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 
   /** Rend atteignable ce qu'on touche sans que ce soit un bouton : cartes, reliques, ennemis, effets… */

@@ -124,7 +124,7 @@
       `<div class="player-zone">` +
       `<div class="p-head">${icon('heart')}<div class="bar-wrap p-bar" role="img"><div class="block-badge"></div><div class="bar"><div class="lag"></div><div class="fill"></div><div class="preview"></div><div class="txt"></div></div></div></div>` +
       `<div class="statuses p-st"></div>` +
-      `<div class="piles"><button class="pile b-draw" aria-label="${L`Pioche : les cartes que tu vas tirer`}"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span><small>${L`Pioche`}</small></button><button class="pile b-disc" aria-label="${L`Défausse : les cartes déjà jouées`}"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span><small>${L`Défausse`}</small></button><button class="pile b-undo" hidden aria-label="${L`Annuler la dernière carte jouée`}"><span aria-hidden="true">↶</span></button></div>` +
+      `<div class="piles"><button class="pile b-draw" aria-label="${L`Pioche : les cartes que tu vas tirer`}"><span class="pi">${icon('deck')}<b class="n-draw">0</b></span> <small>${L`Pioche`}</small></button><button class="pile b-disc" aria-label="${L`Défausse : les cartes déjà jouées`}"><span class="pi">${icon('discard')}<b class="n-disc">0</b></span> <small>${L`Défausse`}</small></button><button class="pile b-undo" hidden aria-label="${L`Annuler la dernière carte jouée`}"><span aria-hidden="true">↶</span></button></div>` +
       `</div>` +
       `<button class="btn gold end-turn" aria-keyshortcuts="E" title="${L`Fin du tour (touche E)`}">${L`Fin du tour`}</button>` +
       `</div>` +
@@ -396,7 +396,7 @@
       } else it.style.visibility = 'hidden';
       // ce que lit un lecteur d'écran sur l'ennemi : PV, Armure, effets et intention (audit 9.2)
       const sts = Object.keys(e.st).filter((k) => e.st[k] > 0 && G.STATUS[k]).map((k) => `${G.STATUS[k].name} ${e.st[k]}`);
-      f.setAttribute('aria-label', `${e.name}${multi && e === target ? T(' (cible)') : ''}. ${L`${e.hp} PV sur ${e.maxHp}`}${e.block ? ', ' + L`${e.block} Armure` : ''}${sts.length ? ', ' + sts.join(', ') : ''}.${info && !c.over ? ' ' + it.getAttribute('aria-label') : ''}`);
+      $('.window', f).setAttribute('aria-label', `${e.name}${multi && e === target ? T(' (cible)') : ''}. ${L`${e.hp} PV sur ${e.maxHp}`}${e.block ? ', ' + L`${e.block} Armure` : ''}${sts.length ? ', ' + sts.join(', ') : ''}.${info && !c.over ? ' ' + it.getAttribute('aria-label') : ''}`);
       barUpdate($('.e-bar', f), e.hp, e.maxHp, e.block);
       barPreview($('.e-bar', f), e.hp, e.maxHp, e.block, 0);
       $('.e-st', f).innerHTML = statusHTML(e.st);
@@ -414,9 +414,12 @@
     ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small>${drops}<span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
     ink.classList.toggle('empty', c.ink === 0);
     const lit = ['atk', 'skl', 'pow'].filter((t) => c.prism.includes(t)).map((t) => ({ atk: T('Attaque'), skl: T('Technique'), pow: T('Pouvoir') })[t]);
-    ink.setAttribute('aria-label', L`Encre : ${c.ink} sur ${R.energyPerTurn()}. Rosace : ${lit.length ? lit.join(', ') : T('aucune pastille')}${c.eclat ? T(', Éclat obtenu') : ''}.${need ? L` Encre dormante : ${c.dormant} sur ${need}.` : ''}`);
+    ink.setAttribute('aria-label', L`Encre : ${c.ink}/${R.energyPerTurn()}. Rosace : ${lit.length ? lit.join(', ') : T('aucune pastille')}${c.eclat ? T(', Éclat obtenu') : ''}.${need ? L` Encre dormante : ${c.dormant} sur ${need}.` : ''}`);
     $('.n-draw', el).textContent = c.pile.length;
     $('.n-disc', el).textContent = c.discard.length;
+    // le libellé reprend le nombre affiché (second audit 9.3)
+    $('.b-draw', el).setAttribute('aria-label', L`${c.pile.length} Pioche : les cartes que tu vas tirer`);
+    $('.b-disc', el).setAttribute('aria-label', L`${c.discard.length} Défausse : les cartes déjà jouées`);
     renderHand(fresh);
     const anyPlayable = c.hand.some((k) => c.canPlay(k));
     $('.end-turn', el).classList.toggle('glow', !anyPlayable && !C.busy);
@@ -503,7 +506,6 @@
         setTimeout(() => el.classList.remove('drawn'), 600 + delay);
       } else {
         $('.c-text span', el).innerHTML = cardText(card, c);
-        S.cardAria(el, card, c);
       }
       el.classList.toggle('unplayable', !c.canPlay(card));
       let key = $('.c-key', el);
@@ -514,6 +516,8 @@
       }
       const kh = keyHTML(card, c);
       if (key.innerHTML !== kh) key.innerHTML = kh;
+      // la valeur clé affichée sur la carte fait aussi partie de son libellé (second audit 9.3)
+      S.cardAria(el, card, c, [...key.children].map((x) => x.textContent.trim()).filter(Boolean).join(' '));
       const cost = $('.c-cost', el);
       if (cost) cost.classList.toggle('dim', G.cardCost(card) > c.ink);
     });
@@ -1168,7 +1172,7 @@
     ov.innerHTML =
       `<div class="sheet" role="dialog" aria-label="${L`Journal du combat`}"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>${L`Journal`}</h2><span>${L`derniers tours`}</span></div>` +
-      `<div class="gl-scroll">` +
+      `<div class="gl-scroll" tabindex="0">` +
       (turns.length
         ? turns
             .map(

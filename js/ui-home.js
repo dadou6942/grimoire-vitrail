@@ -568,7 +568,7 @@
       const rude = n.mod === 'rude';
       const mod = n.mod ? `<span class="mn-mod${rude ? ' rude' : ''}" title="${G.MODS[n.mod].name}"></span>` : '';
       const name = rude ? T('Combat rude') : NODE_NAME[n.type];
-      return `<button class="${cls}${rude ? ' rude' : ''}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${name}"><img alt="" src="${G.Art.node(n.type, done)}"><span class="mn-ico">${icon(rude ? 'flame' : NODE_ICON[n.type])}</span>${badge}${mod}${can ? `<span class="mn-lab">${name}</span>` : ''}</button>`;
+      return `<button class="${cls}${rude ? ' rude' : ''}" data-r="${r}" data-i="${n.idx}" style="--r:${r};left:${X(n.col)}%;top:${Y(r)}%" aria-label="${name}${n.group ? ` ×${n.group.length}` : ''}"><img alt="" src="${G.Art.node(n.type, done)}"><span class="mn-ico">${icon(rude ? 'flame' : NODE_ICON[n.type])}</span>${mod}${can ? `<span class="mn-lab">${name}</span>` : ''}${badge}</button>`;
     };
     rows.forEach((row, r) => row.forEach((n) => (nodes += node(n, r))));
     nodes += node({ type: 'boss', idx: 0, col: 2, enemy: R.bossOf(run.act) }, R.FLOORS);

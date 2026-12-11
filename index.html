@@ -40,8 +40,8 @@
 <body>
 <!--BODY-->
   <div id="backdrop"><img class="rose" alt=""><div class="beam"></div><div class="beam b2"></div></div>
-  <canvas id="motes"></canvas>
-  <div id="stage">
+  <canvas id="motes" aria-hidden="true"></canvas>
+  <main id="stage">
   <div id="app">
     <section id="title" class="screen"></section>
     <section id="map" class="screen"></section>
@@ -51,7 +51,7 @@
     <section id="shop" class="screen"></section>
     <section id="event" class="screen"></section>
     <section id="end" class="screen"></section>
-  </div>
+  </main>
   <div id="deck" class="overlay"></div>
   <div id="pick" class="overlay"></div>
   <div id="variant" class="overlay"></div>
@@ -65,7 +65,7 @@
   <div id="tip"></div>
   <div id="toast"></div>
   </div>
-  <canvas id="fx"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div id="vignette"></div>
   <div id="iris"><div class="veil"></div><img alt=""></div>
 <!--/BODY-->

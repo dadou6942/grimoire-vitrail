@@ -131,7 +131,7 @@ const check = (ok, label, extra) => {
       card: document.querySelector('#combat .hand .card').getAttribute('aria-label') || '',
       role: document.querySelector('#combat .hand .card').getAttribute('role'),
       tab: document.querySelector('#combat .hand .card').tabIndex,
-      foe: document.querySelector('#combat .foe').getAttribute('aria-label') || '',
+      foe: document.querySelector('#combat .foe .window').getAttribute('aria-label') || '',
     }));
     check(/Encre/.test(a11y.card) && a11y.role === 'button' && a11y.tab === 0 && /PV sur/.test(a11y.foe), 'lecteur d’écran : cartes et ennemis ont un libellé, les cartes sont atteignables au clavier', a11y);
 
@@ -391,6 +391,48 @@ const check = (ok, label, extra) => {
       G.Platform.clearReports();
     });
     await trial.close();
+
+    // accessibilité (second audit 9.3) : axe-core sur les écrans principaux et le paquet, aucune violation
+    {
+      let axePath = null;
+      try {
+        axePath = require.resolve('axe-core/axe.min.js');
+      } catch (e) {
+        check(!process.env.CI, 'axe-core est installé (npm i --no-save axe-core)');
+      }
+      if (axePath) {
+        const ac = await browser.newContext({ ...playwright.devices['iPhone 14'], locale: 'fr-FR' });
+        const ap = await ac.newPage();
+        ap.on('pageerror', (e) => errors.push(e.message));
+        await ap.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, combat: true, groups: true, glass: true, map: true, vitrail: true } })));
+        await ap.goto(base);
+        await ap.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
+        await ap.addScriptTag({ path: axePath });
+        const steps = {
+          titre: null,
+          carte: () => {
+            G.Run.newRun('chevalier', 0, []);
+            G.UI.shared.go('map', G.UI.shared.renderMap);
+          },
+          combat: () => G.UI.shared.go('combat', () => G.UI.shared.startCombat([{ id: 'goule' }, { id: 'goule' }], 'combat')),
+          récompense: () => {
+            G.UI.shared.C.type = 'combat';
+            G.UI.shared.go('reward', () => G.UI.shared.renderReward({ gold: 18, potion: Object.keys(G.POTIONS)[0], cards: G.Run.cardChoices(3, 0), upgraded: [false, false, false], vitraux: Object.keys(G.VITRAUX).slice(0, 2) }));
+          },
+          marchand: () => G.UI.shared.go('shop', () => G.UI.shared.renderShop(true)),
+          événement: () => G.UI.shared.go('event', () => G.UI.shared.renderEvent(G.Run.nextEvent())),
+        };
+        const found = [];
+        for (const [name, fn] of Object.entries(steps)) {
+          if (fn) await ap.evaluate(fn);
+          await ap.waitForTimeout(fn ? 1800 : 300);
+          const v = await ap.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map((x) => `${x.id} (${x.nodes.length}) ${x.nodes[0].target.join(' ')}`));
+          for (const x of v) found.push(`${name} : ${x}`);
+        }
+        check(found.length === 0, 'accessibilité : axe-core ne trouve aucune violation sur le titre, la carte, le combat, la récompense, le marchand et un événement', found);
+        await ac.close();
+      }
+    }
 
     // combat guidé et rosace (second audit 1.1) : garder l'Encre au tour 1, l'Éclat au tour 2
     {

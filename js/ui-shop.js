@@ -31,7 +31,7 @@
       `<div class="sheet" role="dialog" aria-label="${L`La rosace est sauve`}"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>${L`La rosace est sauve`}</h2><span>${L`dernier gardien vaincu`}</span></div>` +
       (onSecret ? `<div class="secret-note"><b>${L`La rosace est complète.`}</b> ${L`Derrière elle, une fissure s’ouvre dans le verre, et quelqu’un y souffle encore.`}</div>` : '') +
-      `<div class="gl-scroll"><div class="gl-row"><span>${L`La victoire est acquise. Tu peux t’arrêter ici, ou`} <b>${L`descendre plus bas`}</b> ${L`: l’acte I se reforme, avec ce que tu as. Chaque boucle rend les ennemis plus résistants (+40 % de PV par boucle) et plus forts à chaque boucle. La partie ne s’arrête qu’à ta chute : plus tu tiens, plus tu gagnes d’expérience.`}</span></div></div>` +
+      `<div class="gl-scroll" tabindex="0"><div class="gl-row"><span>${L`La victoire est acquise. Tu peux t’arrêter ici, ou`} <b>${L`descendre plus bas`}</b> ${L`: l’acte I se reforme, avec ce que tu as. Chaque boucle rend les ennemis plus résistants (+40 % de PV par boucle) et plus forts à chaque boucle. La partie ne s’arrête qu’à ta chute : plus tu tiens, plus tu gagnes d’expérience.`}</span></div></div>` +
       `<div class="menu">${onSecret ? `<button class="btn gold" id="en-secret">${L`Entrer dans la fissure`}</button>` : ''}<button class="btn ${onSecret ? '' : 'gold'}" id="en-go">${L`Descendre plus bas`}</button><button class="btn ghost" id="en-end">${L`Achever l’ascension`}</button></div></div>`;
     ov.classList.add('show');
     const close = () => ov.classList.toggle('show', false);

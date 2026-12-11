@@ -383,9 +383,15 @@
   }
   /** Libellé lu par les lecteurs d'écran (audit 9.2) : nom, coût, type et effet, sans les icônes. */
   const plain = (html) => String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  function cardAria(el, card, combat) {
+  // boutons du haut : le libellé contient le compteur affiché (second audit 9.3)
+  const glassLabel = () => L`Voir la rosace, ${R.equippedVitraux().length}/${R.slotCount()}`;
+  const deckLabel = (run) => L`Voir le paquet, ${run.deck.length} cartes`;
+  // libellé dans l'ordre de ce qui est écrit sur la carte (coût, nom, type, texte), puis le coût en clair :
+  // le lecteur d'écran et la commande vocale reconnaissent la carte par ce qu'on y lit (second audit 9.3)
+  function cardAria(el, card, combat, key) {
     const cost = G.cardCost(card);
-    el.setAttribute('aria-label', `${G.cardName(card)}. ${cost >= 0 ? L`${cost} Encre` : T('Injouable')}, ${plain(typeLabel(G.CARDS[card.id]))}. ${plain(cardText(card, combat))}`);
+    const ench = card.ench && G.ENCH[card.ench];
+    el.setAttribute('aria-label', `${cost >= 0 ? cost + ' ' : ''}${ench ? ench.name + ' ' : ''}${G.cardName(card)}, ${plain(typeLabel(G.CARDS[card.id]))}. ${plain(cardText(card, combat))} ${key ? key + ' ' : ''}${cost >= 0 ? L`Coût : ${cost} Encre.` : T('Injouable.')}`);
   }
   function cardEl(card, combat) {
     const def = G.CARDS[card.id];
@@ -399,14 +405,16 @@
     const ench = card.ench && G.ENCH[card.ench];
     if (ench) el.classList.add('ench', 'ench-' + ench.kind);
     cardAria(el, card, combat);
-    el.innerHTML =
-      `<div class="c-art"><img alt="" src="${G.Art.cardArt(card.id)}"><div class="c-light"></div></div>` +
-      (cost >= 0 ? `<div class="c-cost">${cost}</div>` : '') +
-      (ench ? `<div class="c-ench" title="${ench.desc}">${ench.name}</div>` : '') +
-      `<div class="c-name${nameCls ? ' ' + nameCls : ''}">${G.cardName(card)}</div>` +
-      `<div class="c-type${Array.isArray(def.prism) ? ' dual' : ''}">${typeLabel(def)}</div>` +
-      `<div class="c-text"><span>${cardText(card, combat)}</span></div>` +
-      `<div class="c-glint"></div>`;
+    // des espaces entre les blocs : le texte lu d'un bloc à l'autre reste fait de mots séparés (second audit 9.3)
+    el.innerHTML = [
+      `<div class="c-art"><img alt="" src="${G.Art.cardArt(card.id)}"><div class="c-light"></div></div>`,
+      cost >= 0 ? `<div class="c-cost">${cost}</div>` : '',
+      ench ? `<div class="c-ench" title="${ench.desc}">${ench.name}</div>` : '',
+      `<div class="c-name${nameCls ? ' ' + nameCls : ''}">${G.cardName(card)}</div>`,
+      `<div class="c-type${Array.isArray(def.prism) ? ' dual' : ''}">${typeLabel(def)}</div>`,
+      `<div class="c-text"><span>${cardText(card, combat)}</span></div>`,
+      `<div class="c-glint"></div>`,
+    ].filter(Boolean).join(' ');
     return el;
   }
   UI.cardEl = cardEl;
@@ -476,8 +484,8 @@
       `<div class="stat hp">${icon('heart')}<span class="v-hp">${run.hp}/${run.maxHp}</span></div>` +
       `<div class="stat gold">${icon('coin')}<span class="v-gold">${run.gold}</span></div>` +
       `<div class="where">${(where || '').replace(/^([^·]+?)( · .*)$/, '$1<span class="w-n">$2</span>')}</div>` +
-      `<button class="icon-btn b-glass" aria-label="${L`Voir la rosace`}">${icon('rose')}<span class="badge">${R.equippedVitraux().length}/${R.slotCount()}</span></button>` +
-      `<button class="icon-btn b-deck" aria-label="${L`Voir le paquet`}">${icon('deck')}<span class="badge">${run.deck.length}</span></button>` +
+      `<button class="icon-btn b-glass" aria-label="${glassLabel()}">${icon('rose')}<span class="badge">${R.equippedVitraux().length}/${R.slotCount()}</span></button>` +
+      `<button class="icon-btn b-deck" aria-label="${deckLabel(run)}">${icon('deck')}<span class="badge">${run.deck.length}</span></button>` +
       `<button class="icon-btn b-menu" aria-label="${L`Menu`}">${icon('menu')}</button>` +
       `</div>` +
       `<div class="belt"><div class="relics">${relicsHTML()}</div><div class="potions" data-key="${run.potions.join(',')}">${potionsHTML()}</div></div>`
@@ -508,9 +516,15 @@
     if (g) g.textContent = run.gold;
     goldWatch(run);
     const gb = $('.b-glass .badge', root);
-    if (gb) gb.textContent = `${R.equippedVitraux().length}/${R.slotCount()}`;
+    if (gb) {
+      gb.textContent = `${R.equippedVitraux().length}/${R.slotCount()}`;
+      gb.parentNode.setAttribute('aria-label', glassLabel());
+    }
     const badge = $('.b-deck .badge', root);
-    if (badge) badge.textContent = run.deck.length;
+    if (badge) {
+      badge.textContent = run.deck.length;
+      badge.parentNode.setAttribute('aria-label', deckLabel(run));
+    }
     const rel = $('.relics', root);
     if (rel && rel.children.length !== run.relics.length + R.equippedVitraux().length + R.actRules().length) rel.innerHTML = relicsHTML();
     const pots = $('.potions', root);
@@ -577,7 +591,7 @@
     ov.innerHTML =
       `<div class="sheet" role="dialog" aria-label="${L`Glossaire`}"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>${L`Glossaire`}</h2><span>${L`Règles en bref`}</span></div>` +
-      `<div class="gl-scroll">` +
+      `<div class="gl-scroll" tabindex="0">` +
       `<div class="gl-rules"><b>${L`Un tour`}</b> ${L`: tu as 3 Encre. Touche une carte pour la lire et voir ce qu’elle fera aux jauges, touche-la encore (ou glisse-la vers le haut) pour la jouer. Appui long : la lire en grand. L’icône ↶ annule la dernière carte, une fois par tour.`}</div>` +
       `<div class="gl-rules"><b>${L`Rosace du tour`}</b> ${L`: les trois pastilles (rubis, saphir, or) s’allument quand tu joues une Attaque, une Technique et un Pouvoir. Les trois dans le même tour : <b>Éclat</b>, au choix +1 Encre ou +4 Armure ; certains Pouvoirs y répondent.`}</div>` +
       `<div class="gl-rules"><b>${L`Encre dormante`}</b> ${L`: l’Encre que tu ne dépenses pas n’est pas perdue, elle se dépose dans la rosace (les gouttes sous ton Encre). Deux gouttes l’<b>éveillent</b> au début du tour suivant : sa pastille Pouvoir est déjà allumée, il te reste à jouer une Attaque et une Technique pour l’Éclat.`}</div>` +
@@ -609,7 +623,7 @@
     ov.innerHTML =
       `<div class="sheet" role="dialog" aria-label="${L`Nouveautés`}"><div class="handle"></div>` +
       `<div class="sheet-head"><h2>${L`Nouveautés`}</h2><span>${L`version ${esc(window.GRIMOIRE_VERSION || '')}`}</span></div>` +
-      `<div class="gl-scroll">` +
+      `<div class="gl-scroll" tabindex="0">` +
       shown.map((n) => `<div class="look-row"><div class="lab">${esc(n.v)} · ${esc(n.title)}</div>${n.items.map((t) => `<div class="gl-row news-row"><span>${esc(t)}</span></div>`).join('')}</div>`).join('') +
       `</div>` +
       `<button class="btn gold" id="nw-ok">${L`Compris`}</button></div>`;
