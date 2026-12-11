@@ -412,7 +412,7 @@ const check = (ok, label, extra) => {
       const playType = async (type, armor) => {
         const uid = await gp.evaluate(([t, a]) => {
           const c = G.UI.C.combat;
-          const k = c.hand.find((x) => G.CARDS[x.id].type === t && (!a || G.cardVals(x).b > 0) && c.canPlay(x));
+          const k = c.hand.filter((x) => G.CARDS[x.id].type === t && (!a || G.cardVals(x).b > 0) && c.canPlay(x)).sort((x, y) => G.cardCost(x) - G.cardCost(y))[0];
           return k && k.uid;
         }, [type, armor]);
         if (!uid) return;
@@ -461,6 +461,24 @@ const check = (ok, label, extra) => {
         return { n: cs.length, whole: cs.every((c) => c.top >= sc.top - 1 && c.bottom <= floor + 1 && c.left >= -1 && c.right <= innerWidth + 1), pills: document.querySelectorAll('#reward .loot-pill').length };
       });
       check(rv.n === 3 && rv.whole && rv.pills === 3, `récompense en ${w}×${h} : les trois cartes sont entières au-dessus des boutons, le butin tient en pastilles`, rv);
+      if (w === 390) {
+        // second audit 1.2 : un succès obtenu sur un écran de choix attend la carte pour s'afficher
+        const held = await sp.evaluate(async () => {
+          const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+          G.UI.banner('<div class="ap-t">Essai</div>');
+          await pause(7000); // au-delà des 6 s où un bandeau attend une place libre : seule la mise en attente le retient
+          const onReward = document.querySelector('#ach-pop').classList.contains('show');
+          G.UI.shared.go('map', G.UI.shared.renderMap);
+          // sur la carte, le bandeau cherche une place libre (au plus 6 s après le succès, comme ailleurs)
+          let onMap = false;
+          for (let i = 0; i < 20 && !onMap; i++) {
+            await pause(500);
+            onMap = document.querySelector('#ach-pop').classList.contains('show');
+          }
+          return { onReward, onMap };
+        });
+        check(!held.onReward && held.onMap, 'un succès attend la fin de l’écran de choix et s’affiche sur la carte', held);
+      }
       await small.close();
     }
 

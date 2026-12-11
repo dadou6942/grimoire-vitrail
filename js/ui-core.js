@@ -82,6 +82,9 @@
   function show(id) {
     $$('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
     S.current = id;
+    // un écran de choix s'ouvre : le bandeau de succès affiché se retire et attend son tour (second audit 1.2)
+    if (HOLD_ACH.includes(id)) holdBanner();
+    else setTimeout(pumpNotes, 400);
     hideTip();
     if (G.Audio) G.Audio.scene(id, R.run);
     if (G.FX && G.FX.setDust) G.FX.setDust(dustWanted());
@@ -146,11 +149,21 @@
     noteCur = null;
     setTimeout(pumpNotes, 260);
   }
+  // écrans de choix : les bandeaux de succès y attendent, pour réapparaître sur la carte ou l'écran de fin (second audit 1.2)
+  const HOLD_ACH = ['reward', 'shop', 'event', 'altar'];
+  const holding = () => HOLD_ACH.includes(S.current);
+  function holdBanner() {
+    const cur = noteCur;
+    if (!cur || cur.item.kind !== 'ach') return;
+    notes.unshift(cur.item);
+    endNote();
+  }
   function pumpNotes() {
     clearTimeout(pumpNotes.wait);
     if (noteCur || !notes.length) return;
     // les messages passent avant les bandeaux : ils répondent à un geste
-    const item = notes.find((n) => n.kind === 'toast') || notes[0];
+    const item = notes.find((n) => n.kind === 'toast') || (holding() ? null : notes[0]);
+    if (!item) return; // seuls des bandeaux attendent, sur un écran de choix : show() relance la file
     const el = $(item.kind === 'ach' ? '#ach-pop' : '#toast');
     if (item.kind === 'ach') el.innerHTML = item.html;
     else el.textContent = item.text;
