@@ -1,0 +1,20 @@
+name: Poids des reliques
+# Chaque semaine, et à chaque changement de version (sw.js) : aucune relique au-delà de +25 points de victoires
+# pour le bot, ni sous −5 (second audit 5.1). Une vingtaine de minutes : hors des vérifications de chaque envoi.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    paths: ['sw.js']
+  workflow_dispatch:
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reliques dans la norme (bot, 500 parties par relique et par héros)
+        run: IMPACT_CHECK=1 node tools/impact.js relics 500

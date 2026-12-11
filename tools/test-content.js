@@ -499,7 +499,7 @@ for (const ev of G.EVENTS) {
     sceauGuet: () => { const prep = () => { R.gainVitrail('serment'); R.run.vitraux[0].lvl = 1; }; return fight('chevalier', 'sceauGuet', prep).ink === fight('chevalier', null, prep).ink + 1; },
     soufflet: () => { const c = fight('sorciere', 'soufflet'); const card = G.newCard('etincelle'); c.hand.push(card); const b = c.e.st.brulure || 0; c.play(card); return (c.e.st.brulure || 0) >= b + 2; },
     chandelle: () => fight('sorciere', 'chandelle').dormant === 1,
-    mecheSoufre: () => { const a = burnAll(fight('sorciere', null, () => R.gainVitrail('pageArdente')))[0]; return burnAll(fight('sorciere', 'mecheSoufre', () => R.gainVitrail('pageArdente')))[0] === a + 2; },
+    mecheSoufre: () => { const a = burnAll(fight('sorciere', null, () => R.gainVitrail('pageArdente')))[0]; return burnAll(fight('sorciere', 'mecheSoufre', () => R.gainVitrail('pageArdente')))[0] === a + 1; },
     prismeCendre: () => { const c = fight('sorciere', 'prismeCendre'); c.e.st.brulure = 4; burst(c); return c.e.st.brulure === 8; },
     encrierBraise: () => { const c = fight('sorciere', 'encrierBraise'); const b = burnAll(c)[0]; wake(c); return burnAll(c)[0] === b + 2; },
     lutrin: () => { const c = fight('sorciere', 'lutrin'); c.ink = 9; for (let i = 0; i < 4; i++) { const k = G.newCard('mecheLente'); c.hand.push(k); c.play(k); } return c.stats.lutrin === 4 && c.ink === 9 - 4 + 1; },
@@ -509,7 +509,7 @@ for (const ev of G.EVENTS) {
     veinePlomb: () => (fight('saigneur', 'veinePlomb', () => { R.run.act = 2; R.gainVitrail('soif'); R.gainVitrail('furie'); }).p.st.force || 0) === 1,
     cilice: () => { const c = fight('saigneur', 'cilice'); const b = c.p.block; c.payHp(2); return c.p.block === b + 2; },
     coupeVeilles: () => { const c = fight('saigneur', 'coupeVeilles'); c.p.hp -= 10; const hp = c.p.hp; wake(c); return c.p.hp === hp + 4; },
-    osselet: () => { const c = fight('saigneur', 'osselet'); c.p.hp -= 10; const hp = c.p.hp; const n = c.hand.length; burst(c); return c.p.hp === hp + 3 && c.hand.length === n + 1; },
+    osselet: () => { const c = fight('saigneur', 'osselet'); c.p.hp -= 10; const hp = c.p.hp; const n = c.hand.length; burst(c); return c.p.hp === hp + 2 && c.hand.length === n + 1; },
     rosaceSang: () => { const c = fight('saigneur', 'rosaceSang'); c.payHp(6); const hp = c.p.hp; burst(c); return c.p.hp === hp + 6; },
   };
   ok(fight('chevalier').p.block === 4, 'Écu de saphir : les 4 Armure du début du combat tiennent au premier tour');
