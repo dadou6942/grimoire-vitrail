@@ -149,7 +149,7 @@
     }
     // tout premier combat : une main qui permet d'attaquer puis de se protéger, et des consignes qui attendent ses gestes
     const guided = n === 1 && type === 'combat' && !UI.settings.tuto.combat && !UI.settings.tuto.guided;
-    if (guided) guideRig(c);
+    if (guided) c.guided(); // main d'Attaques et d'Armure, rosace éveillée par une seule goutte (second audit 1.1)
     c.start();
     if (guided) guideIntent(c);
     renderCombat(true);
@@ -168,19 +168,11 @@
     attack: T('Touche une <b>Attaque</b> (rouge), puis touche-la encore pour frapper.'),
     block: T('L’épée de l’ennemi annonce son <b>attaque</b>. Joue une carte d’<b>Armure</b> (bleue) pour l’absorber.'),
     end: T('Plus d’Encre ? <b>Fin du tour</b> : l’ennemi agit, puis tu repioches.'),
+    keep: T('Garde l’Encre qui reste : en fin de tour, elle se dépose en <b>goutte</b> dans la rosace, à droite de l’Encre. <b>Fin du tour</b> !'),
+    eclat: T('La goutte a éveillé la <b>rosace</b> : sa pastille Pouvoir brille déjà. Joue une <b>Attaque</b> (rouge) et une <b>Technique</b> (bleue) ce tour : trois pastilles allumées font jaillir un <b>Éclat</b>.'),
     done: T('Bien joué ! <b>Choisir, jouer, finir le tour</b> : tu sais l’essentiel.'),
+    doneEclat: T('<b>Éclat !</b> Garder de l’Encre éveille la rosace ; d’habitude, il faut <b>deux gouttes</b>. Tu sais l’essentiel.'),
   };
-  /** Place au bout de la pioche deux Attaques et deux cartes d'Armure : elles seront tirées en premier. */
-  function guideRig(c) {
-    const take = (f, n) => {
-      const got = [];
-      for (let i = c.pile.length - 1; i >= 0 && got.length < n; i--) if (f(c.pile[i])) got.push(c.pile.splice(i, 1)[0]);
-      return got;
-    };
-    const atk = take((k) => G.CARDS[k.id].type === 'atk', 2);
-    const blk = take((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0, 2);
-    c.pile.push(...atk, ...blk);
-  }
   /** Premier tour guidé : un ennemi annonce une attaque (la plus douce qu'il ait), pour que la consigne d'Armure dise vrai. */
   function guideIntent(c) {
     const isAtk = (m) => !!(m && m.dmg > 0);
@@ -206,8 +198,10 @@
     const hasBlock = c.ink > 0 && attacked && c.hand.some((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0 && c.canPlay(k));
     if (c.stats.played < 1 && c.hand.some((k) => G.CARDS[k.id].type === 'atk' && c.canPlay(k))) return 'attack';
     if (c.stats.played < 2 && hasBlock && c.turn < 2) return 'block';
-    if (c.turn < 2) return 'end';
-    return 'done';
+    if (c.turn < 2) return c.ink > 0 && c.needOf() ? 'keep' : 'end';
+    // tour 2 : la goutte gardée a éveillé la rosace, il reste une Attaque et une Technique à jouer
+    if (c.turn === 2 && c.awake && !c.eclat && c.prism.length < 3) return 'eclat';
+    return c.stats.eclats ? 'doneEclat' : 'done';
   }
   /** Une consigne dépassée (Encre épuisée, intention changée) s'efface tout de suite, sans attendre la suivante. */
   function guideHideStale() {
@@ -243,12 +237,19 @@
     if (!guide.on) return;
     const c = C.combat;
     if (!c || c.over || S.current !== 'combat') return guideStop(true);
+    const g0 = $('#guide');
+    // le choix de l'Éclat s'ouvre : la bulle s'efface, elle reviendra après
+    if (c.eclatPending) {
+      if (g0) g0.className = '';
+      guide.shown = '';
+      return;
+    }
     const step = guideStepOf(c);
     const find = (f) => {
       const k = c.hand.find(f);
       return k ? handEls.get(k.uid) || $(`#combat .hand .card[data-uid="${k.uid}"]`) : null;
     };
-    const target = step === 'attack' ? find((k) => G.CARDS[k.id].type === 'atk') : step === 'block' ? find((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0) : step === 'end' ? $('#combat .end-turn') : null;
+    const target = step === 'attack' ? find((k) => G.CARDS[k.id].type === 'atk') : step === 'block' ? find((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0) : step === 'end' || step === 'keep' ? $('#combat .end-turn') : step === 'eclat' ? $('#combat .ink') : null;
     const g = $('#guide');
     if (!g) return;
     const key = step + (target ? target.dataset.uid || '' : '');
@@ -281,9 +282,9 @@
       pos = beside || onFoe || (r.top > stageH() * 0.45 ? `bottom:${stageH() - r.top + 16}px` : `top:${r.bottom + 16}px`);
     } else if (beside) pos = beside;
     g.className = 'show';
-    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" data-step="${step}" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step === 'done' ? 'OK' : T('Passer')}</button></div>`;
+    g.innerHTML = ring + `<div class="coach-bubble guide-bubble" data-step="${step}" style="${pos}"><span class="guide-txt">${GUIDE_TEXT[step]}</span><button class="guide-skip">${step.startsWith('done') ? 'OK' : T('Passer')}</button></div>`;
     $('.guide-skip', g).onclick = () => guideStop(true);
-    if (step === 'done') setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
+    if (step.startsWith('done')) setTimeout(() => guide.on && guide.shown.startsWith('done') && guideStop(true), 9000);
   }
 
 
@@ -407,8 +408,8 @@
     $('.p-bar', el).dataset.incoming = c.over ? 0 : c.incoming();
     $('.p-st', el).innerHTML = statusHTML(c.p.st);
     const ink = $('.ink', el);
-    // Encre dormante : les gouttes déposées dans la rosace (2 l'éveillent au tour suivant)
-    const need = (G.ROSACE && G.ROSACE.need) || 0;
+    // Encre dormante : les gouttes déposées dans la rosace (2 l'éveillent au tour suivant, 1 dans le combat guidé)
+    const need = c.needOf();
     const drops = need ? `<span class="dormant" aria-hidden="true">${Array.from({ length: need }, (_, i) => `<i class="${i < c.dormant ? 'on' : ''}"></i>`).join('')}</span>` : '';
     ink.innerHTML = `${c.ink}<small>/${R.energyPerTurn()}</small>${drops}<span class="prism"><i class="pr-atk"></i><i class="pr-skl"></i><i class="pr-pow"></i></span>`;
     ink.classList.toggle('empty', c.ink === 0);
@@ -1154,7 +1155,7 @@
         logPush(T('La rosace s’éveille : sa pastille Pouvoir est déjà allumée'), 'good');
         break;
       case 'dormant':
-        logPush(L`${ev.n} Encre dormante déposée dans la rosace (${ev.total}/${(G.ROSACE && G.ROSACE.need) || 2})`, '');
+        logPush(L`${ev.n} Encre dormante déposée dans la rosace (${ev.total}/${C.combat ? C.combat.needOf() : 2})`, '');
         break;
     }
   }

@@ -29,6 +29,8 @@ jobs:
         run: PALIERS_CHECK=1 node tools/paliers.js 800
       - name: "Fréquence de l'Éclat (cible de l'audit 4.1 : un Éclat dans 40 à 60 % des combats ; marge pour le bot, qui ne le vise pas)"
         run: ECLAT_SHARE_MIN=30 ECLAT_SHARE_MAX=65 ECLAT_MIN=35 ECLAT_MAX=120 node tools/eclat.js 300
+      - name: Premier Éclat (second audit 1.1 ; joueur qui suit le combat guidé, au plus tard au 2e combat dans 50 % des parties)
+        run: PREMIER_MIN=50 node tools/premier-eclat.js 300
       - name: Poids de l'arbre de compétences (cible 10 à 15 points, marge pour le hasard ; 1 200 parties par cas, ±4 points)
         run: SKILLS_MAX=25 NODES=0 node tools/skills.js 1200
       - name: Parcours d'interface (Chromium)

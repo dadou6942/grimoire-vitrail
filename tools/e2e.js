@@ -45,7 +45,7 @@ const check = (ok, label, extra) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript((v) => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: v, tuto: { doors: true, combat: true, groups: true, glass: true, map: true } })), version);
+  await page.addInitScript((v) => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: v, tuto: { doors: true, combat: true, groups: true, glass: true, map: true, vitrail: true } })), version);
 
   try {
     await page.goto(base);
@@ -392,13 +392,59 @@ const check = (ok, label, extra) => {
     });
     await trial.close();
 
+    // combat guidé et rosace (second audit 1.1) : garder l'Encre au tour 1, l'Éclat au tour 2
+    {
+      const gc = await browser.newContext({ ...playwright.devices['iPhone 14'], locale: 'fr-FR' });
+      const gp = await gc.newPage();
+      gp.on('pageerror', (e) => errors.push(e.message));
+      await gp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, map: true } })));
+      await gp.goto(base);
+      await gp.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
+      await gp.evaluate(() => {
+        G.Run.newRun('chevalier', 0, []);
+        G.UI.shared.go('combat', () => G.UI.shared.startCombat('goule', 'combat'));
+      });
+      await gp.waitForSelector('#guide.show .guide-bubble', { timeout: 8000 });
+      const step = async () => {
+        await gp.waitForTimeout(900);
+        return gp.evaluate(() => (document.querySelector('#guide.show .guide-bubble') || { dataset: {} }).dataset.step || '-');
+      };
+      const playType = async (type, armor) => {
+        const uid = await gp.evaluate(([t, a]) => {
+          const c = G.UI.C.combat;
+          const k = c.hand.find((x) => G.CARDS[x.id].type === t && (!a || G.cardVals(x).b > 0) && c.canPlay(x));
+          return k && k.uid;
+        }, [type, armor]);
+        if (!uid) return;
+        for (let i = 0; i < 2; i++) {
+          await gp.click(`#combat .hand .card[data-uid="${uid}"]`, { force: true });
+          await gp.waitForTimeout(i ? 900 : 350);
+        }
+      };
+      const seen = [await step()];
+      await playType('atk');
+      seen.push(await step());
+      await playType('skl', true);
+      seen.push(await step());
+      await gp.click('#combat .end-turn', { force: true });
+      await gp.waitForFunction(() => G.UI.C.combat.turn === 2 && !G.UI.C.busy, null, { timeout: 10000 });
+      seen.push(await step());
+      await playType('atk');
+      await playType('skl');
+      const pick = await gp.$('.eclat-pick button');
+      if (pick) await pick.click();
+      seen.push(await step());
+      check(seen.join(' ') === 'attack block keep eclat doneEclat', 'combat guidé : attaquer, se protéger, garder l’Encre, puis l’Éclat au tour suivant', seen);
+      await gc.close();
+    }
+
     // récompense sur petit téléphone (second audit 2.1) : avec or, fiole, relique et vitraux à la fois,
     // les cartes à choisir restent entières au-dessus des boutons
     for (const [w, h] of [[390, 664], [320, 568]]) {
       const small = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, locale: 'fr-FR' });
       const sp = await small.newPage();
       sp.on('pageerror', (e) => errors.push(e.message));
-      await sp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, combat: true, groups: true, glass: true, map: true } })));
+      await sp.addInitScript(() => localStorage.setItem('grimoire-vitrail.settings', JSON.stringify({ intro: true, fast: true, seen: '9.9.9', tuto: { doors: true, combat: true, groups: true, glass: true, map: true, vitrail: true } })));
       await sp.goto(base);
       await sp.waitForFunction(() => window.G && G.UI && G.UI.shared && document.querySelector('#title.show'), null, { timeout: 10000 });
       const rv = await sp.evaluate(async () => {

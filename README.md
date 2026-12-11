@@ -379,6 +379,7 @@ js/ui-end.js            fin de partie, clavier et manette, démarrage
 tools/balance.js        un bot joue des centaines de parties pour mesurer la difficulté
 tools/enemies.js        PV perdus par combat avec le paquet de départ
 tools/eclat.js          fréquence de l'Éclat de la rosace (pour 100 combats), mesurée par le bot : node tools/eclat.js 300
+tools/premier-eclat.js  combat où vient le premier Éclat (profil neuf ; premier combat joué comme le combat guidé, GUIDE=0 sans) : node tools/premier-eclat.js 300
 tools/paliers.js        taux de victoire du bot à chaque palier, et chutes de plus de moitié : node tools/paliers.js 1000
 tools/impact.js         poids de chaque carte et relique (le bot en part avec, contre sans) : node tools/impact.js all 500, à chaque version
 tools/skills.js         poids de l'arbre de compétences (bot, nœud par nœud et arbre complet) : node tools/skills.js 600

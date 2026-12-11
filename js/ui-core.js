@@ -203,6 +203,7 @@
   // ------------------------------------------------------------------ conseils de première partie
   const TUTO = {
     doors: [{ sel: '#map .map-board', text: T('Voici la carte de l’acte, à lire <b>de bas en haut</b>. Les salles qui brillent sont celles où tu peux entrer : <b>touche-en une</b> pour voir ce qu’elle cache, puis <b>Franchir</b>. Les traits montrent où chaque chemin mène : le gardien t’attend tout en haut.') }],
+    vitrail: [{ sel: '#reward .v-reward', text: T('Ton premier <b>vitrail</b> ! C’est un pouvoir permanent, qui t’accompagne jusqu’à la fin de l’ascension. <b>Touche-en un</b> pour le choisir : il est serti avec la carte que tu prends, ou seul avec « Vitrail seulement ».') }],
     groups: [{ sel: '#combat .foes', text: T('Plusieurs ennemis ! <b>Glisse une carte sur l’un d’eux</b> pour le viser, ou touche-le pour en faire ta cible. Le cadre doré montre qui est visé.') }],
     combat: [
       { sel: '#combat .intent', text: T('Voici ce que l’ennemi fera à son tour. Ici, l’épée indique une <b>attaque</b> et ses dégâts.') },

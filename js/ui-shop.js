@@ -261,6 +261,15 @@
       if (sk) sk.textContent = rw.vitrailPick ? T('Vitrail seulement, sans carte') : T('Ne rien prendre');
     };
     syncSkip();
+    // premier vitrail proposé : une bulle l'explique (second audit 1.1)
+    if (rw.vitraux && rw.vitraux.length && !UI.settings.tuto.vitrail) {
+      setTimeout(() => {
+        const v = $('.v-reward', el);
+        if (!v || S.current !== 'reward') return;
+        v.scrollIntoView({ block: 'nearest' });
+        setTimeout(() => S.current === 'reward' && $('.v-reward', el) && S.tutorial('vitrail'), 350);
+      }, 900);
+    }
     const row = $('.card-row', el);
     let chosen = null;
     let chosenUp = false;

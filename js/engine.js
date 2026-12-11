@@ -1570,8 +1570,9 @@
           this.emit({ t: 'dormant', n, total: this.dormant, by: 'lumiere' });
         }
       }
-      if (RS.need && this.dormant >= RS.need) {
-        this.dormant -= RS.need;
+      const need = this.needOf();
+      if (need && this.dormant >= need) {
+        this.dormant -= need;
         this.awake = 'ink';
       }
       if (this.awake) {
@@ -1592,12 +1593,31 @@
       this.chooseIntents();
     }
 
+    /** Tout premier combat, guidé : deux Attaques et deux cartes d'Armure au bout de la pioche (tirées en premier),
+     * et une seule goutte d'Encre gardée éveille la rosace. Avant start(). Rejoué par tools/premier-eclat.js. */
+    guided() {
+      const take = (f, n) => {
+        const got = [];
+        for (let i = this.pile.length - 1; i >= 0 && got.length < n; i--) if (f(this.pile[i])) got.push(this.pile.splice(i, 1)[0]);
+        return got;
+      };
+      const atk = take((k) => G.CARDS[k.id].type === 'atk', 2);
+      const blk = take((k) => G.CARDS[k.id].type === 'skl' && G.cardVals(k).b > 0, 2);
+      this.pile.push(...atk, ...blk);
+      this.rosaceNeed = 1;
+    }
+    /** Gouttes d'Encre dormante qui éveillent la rosace dans ce combat (le combat guidé n'en demande qu'une). */
+    needOf() {
+      const RS = G.ROSACE || {};
+      return RS.need ? this.rosaceNeed || RS.need : 0;
+    }
     /** Allume une pastille de la rosace (atk, skl, pow) ; la troisième du tour fait jaillir l'Éclat. */
     lightPrism(k) {
       if ((k !== 'atk' && k !== 'skl' && k !== 'pow') || this.prism.includes(k)) return;
       this.prism.push(k);
       if (this.prism.length === 3 && !this.eclat && !this.over) {
         this.eclat = true;
+        this.stats.eclats = (this.stats.eclats || 0) + 1;
         // à l'écran : le joueur choisit (+1 Encre ou +4 Armure) ; sans interface (bot, tests) : +1 Encre
         if (R.fxSum('eclatBoth')) {
           this.gainInk(1);
@@ -1908,6 +1928,7 @@
       ink: this.ink,
       prism: this.prism.slice(),
       dormant: this.dormant || undefined,
+      rosaceNeed: this.rosaceNeed || undefined,
       awake: this.awake || undefined,
       eclat: this.eclat,
       eclatPending: this.eclatPending || undefined,
@@ -1943,6 +1964,7 @@
     c.ink = snap.ink;
     c.prism = Array.isArray(snap.prism) ? snap.prism.filter((t) => t === 'atk' || t === 'skl' || t === 'pow') : [];
     c.dormant = Math.max(0, Math.min(9, Number(snap.dormant) || 0));
+    if (snap.rosaceNeed === 1) c.rosaceNeed = 1;
     c.awake = snap.awake === 'ink' ? 'ink' : null;
     c.eclat = !!snap.eclat;
     c.eclatPending = !!snap.eclatPending;
